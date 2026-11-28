@@ -132,3 +132,22 @@ describe("StampDutyTaxGuideScreen", () => {
     expect(fullText).toContain("Stamp Act 1899");
   });
 });
+
+describe("StampDutyTaxGuideScreen search copy", () => {
+  it("keeps the title and description within search result limits", () => {
+    expect(en.stampDutyGuide.metaTitle.length).toBeLessThanOrEqual(60);
+    expect(en.stampDutyGuide.metaDescription.length).toBeGreaterThanOrEqual(120);
+    expect(en.stampDutyGuide.metaDescription.length).toBeLessThanOrEqual(160);
+  });
+
+  it("shows the cost intro and the scope note in the hero without quoting a rate", () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<StampDutyTaxGuideScreen />);
+    });
+    const text = textOf(tree!.root);
+    expect(text).toContain(en.stampDutyGuide.intro);
+    expect(text).toContain(en.stampDutyGuide.scopeNote);
+    expect(`${en.stampDutyGuide.intro} ${en.stampDutyGuide.scopeNote}`).not.toMatch(/\d/);
+  });
+});

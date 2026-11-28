@@ -101,6 +101,12 @@ export function StampDutyTaxGuideScreen() {
           <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
             {t("stampDutyGuide.subheading")}
           </Text>
+          <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
+            {t("stampDutyGuide.intro")}
+          </Text>
+          <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
+            {t("stampDutyGuide.scopeNote")}
+          </Text>
         </View>
 
         {/* Which fees apply: no rates, because they change every year */}
