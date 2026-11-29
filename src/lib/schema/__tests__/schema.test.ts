@@ -3,6 +3,7 @@ import {
   areaCrumbs,
   articleSchema,
   breadcrumbSchema,
+  datasetSchema,
   faqPageSchema,
   guideCrumbs,
   itemListSchema,
@@ -213,5 +214,21 @@ describe("webPageSchema", () => {
     expect(node.name).toBe("Flats for Sale in Gulshan");
     expect(node.dateModified).toBe("2026-11-20T12:00:00Z");
     expect(node.isPartOf).toMatchObject({ "@type": "WebSite" });
+  });
+});
+
+describe("datasetSchema", () => {
+  it("includes a valid license URL pointing to the Terms of Use page", () => {
+    const node = datasetSchema({
+      url: "https://www.homenetbd.com/resources/property-price-index",
+      name: "Dhaka Property Price Index",
+      description: "Live average asking prices per square foot across Dhaka neighbourhoods.",
+    }) as Record<string, any>;
+
+    expect(node["@type"]).toBe("Dataset");
+    expect(node.url).toBe("https://www.homenetbd.com/resources/property-price-index");
+    expect(node.license).toBe("https://www.homenetbd.com/terms");
+    expect(node.creator).toMatchObject({ "@type": "Organization", name: "HomeNet BD" });
+    expect(node.publisher).toMatchObject({ "@type": "Organization", "@id": "https://www.homenetbd.com/#organization" });
   });
 });

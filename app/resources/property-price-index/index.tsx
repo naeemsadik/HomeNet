@@ -1,8 +1,7 @@
 import { JsonLd } from "@/components/JsonLd";
 import { PageMeta } from "@/components/PageMeta";
 import { useTranslation } from "@/i18n";
-import { breadcrumbSchema, organizationSchema, ORGANIZATION_ID } from "@/lib/schema";
-import type { SchemaNode } from "@/lib/schema/types";
+import { breadcrumbSchema, datasetSchema, organizationSchema } from "@/lib/schema";
 import { SITE_URL } from "@/lib/seo";
 import { PropertyPriceIndexScreen } from "@/screens/resources/PropertyPriceIndexScreen";
 
@@ -17,23 +16,11 @@ export default function PropertyPriceIndexRoute() {
     { name: "Property Price Index", url: canonicalUrl },
   ];
 
-  const datasetNode: SchemaNode = {
-    "@type": "Dataset",
-    "@id": `${canonicalUrl}#dataset`,
+  const datasetNode = datasetSchema({
     url: canonicalUrl,
     name: t("propertyPriceIndex.headline"),
     description: t("propertyPriceIndex.metaDescription"),
-    inLanguage: "en-BD",
-    creator: {
-      "@type": "Organization",
-      name: "HomeNet BD",
-      url: SITE_URL,
-    },
-    publisher: {
-      "@type": "Organization",
-      "@id": ORGANIZATION_ID,
-    },
-  };
+  });
 
   return (
     <>
