@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
 import { FaqSection } from "@/components/FaqSection";
+import { SourceLinks } from "@/components/SourceLinks";
 import { AppButton } from "@/components/ui";
 import { ChoiceChips, FieldBlock, textInputStyle } from "@/features/valuation/components/FormKit";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -76,25 +77,24 @@ function ResultRow({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * Home-loan calculator: what a flat costs each month, or what price an income
- * can carry. Nothing here is a bank's figure. The reader types the interest
- * rate and picks the term and the share of income, and the page says so.
- */
-/**
  * The questions this page answers below the calculator.
  *
  * Exported so the route's FAQPage markup is built from the same list the
  * page renders: Google accepts that markup only while the answers are
  * visible, and two lists would drift.
  */
-export function mortgageFaqEntries(t: (key: never) => string): { question: string; answer: string }[] {
-  const key = (k: string) => t(k as never);
+export function mortgageFaqEntries(t: (key: TranslationKey) => string): { question: string; answer: string }[] {
   return [
-    { question: key("mortgage.quick1Q"), answer: key("mortgage.quick1A") },
-    { question: key("mortgage.quick2Q"), answer: key("mortgage.quick2A") },
+    { question: t("mortgage.quick1Q"), answer: t("mortgage.quick1A") },
+    { question: t("mortgage.quick2Q"), answer: t("mortgage.quick2A") },
   ];
 }
 
+/**
+ * Home-loan calculator: what a flat costs each month, or what price an income
+ * can carry. Nothing here is a bank's figure. The reader types the interest
+ * rate and picks the term and the share of income, and the page says so.
+ */
 export function MortgageCalculatorScreen() {
   const { t, language } = useTranslation();
   const router = useRouter();
@@ -323,6 +323,18 @@ export function MortgageCalculatorScreen() {
             route builds its FAQPage markup from the same list. */}
         <FaqSection entries={mortgageFaqEntries(t)} title={t("mortgage.quickHeading")} />
         <Text style={styles.quickNote}>{t("mortgage.quickNote")}</Text>
+        <SourceLinks
+          links={[
+            {
+              href: "https://thefinancialexpress.com.bd/bangladesh/june-spread-remains-unchanged-at-57pc",
+              label: t("mortgage.sourceAverages"),
+            },
+            {
+              href: "https://thefinancialexpress.com.bd/economy/bb-discards-smart-formula",
+              label: t("mortgage.sourceSmart"),
+            },
+          ]}
+        />
 
         <View style={styles.note}>
           <Text style={styles.noteTitle}>{t("mortgage.noteTitle")}</Text>

@@ -1,6 +1,6 @@
 import React from "react";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
-import { StampDutyTaxGuideScreen } from "@/screens/resources/StampDutyTaxGuideScreen";
+import { StampDutyTaxGuideScreen, stampDutyFaqEntries } from "@/screens/resources/StampDutyTaxGuideScreen";
 import { en } from "@/i18n";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
 
@@ -44,6 +44,17 @@ describe("StampDutyTaxGuideScreen", () => {
     );
     expect(h1Headers.length).toBe(1);
     expect(textOf(h1Headers[0])).toContain(en.stampDutyGuide.headline);
+  });
+
+  it("renders every answer the FAQ markup lists, before any is opened", () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<StampDutyTaxGuideScreen />);
+    });
+    const entries = stampDutyFaqEntries((key) => en.stampDutyGuide[key.split(".")[1] as "faq1Q"]);
+    expect(entries.length).toBe(8);
+    const fullText = textOf(tree!.root);
+    for (const entry of entries) expect(fullText).toContain(entry.answer);
   });
 
   it("renders semantic h2 headings for all major sections", () => {
