@@ -100,7 +100,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
     it("verifies all 6 routes point to legitimate HomeNet destinations", () => {
       const photoHrefs = PHOTO_FEATURE_CARDS.map((c) => c.href);
       expect(photoHrefs).toEqual([
-        "/sell",
+        "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
         "/buy?type=commercial",
@@ -345,7 +345,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       const renderedHrefs = linkNodes.map((n) => n.props.href);
       expect(renderedHrefs).toEqual([
         "/buy?listing_type=sale&city=Dhaka",
-        "/sell",
+        "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
         "/buy?type=commercial",
@@ -482,7 +482,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       );
       expect(photoLinks).toHaveLength(6);
       expect(photoLinks.map((l: ReactTestInstance) => l.props.href)).toEqual([
-        "/sell",
+        "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
         "/buy?type=commercial",
