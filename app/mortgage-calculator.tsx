@@ -1,9 +1,9 @@
 import { JsonLd } from "@/components/JsonLd";
 import { PageMeta } from "@/components/PageMeta";
 import { useTranslation } from "@/i18n";
-import { breadcrumbSchema, organizationSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqPageSchema, organizationSchema } from "@/lib/schema";
 import { SITE_URL } from "@/lib/seo";
-import { MortgageCalculatorScreen } from "@/features/mortgage/screens/MortgageCalculatorScreen";
+import { MortgageCalculatorScreen, mortgageFaqEntries } from "@/features/mortgage/screens/MortgageCalculatorScreen";
 
 export default function MortgageCalculatorRoute() {
   const { t } = useTranslation();
@@ -20,7 +20,14 @@ export default function MortgageCalculatorRoute() {
         description={t("mortgage.metaDescription")}
         title={t("mortgage.metaTitle")}
       />
-      <JsonLd nodes={[organizationSchema(), breadcrumbSchema(crumbs)]} />
+      <JsonLd
+        nodes={[
+          organizationSchema(),
+          breadcrumbSchema(crumbs),
+          // Same list the page renders below the calculator.
+          faqPageSchema(mortgageFaqEntries(t), `${SITE_URL}/mortgage-calculator`),
+        ]}
+      />
       <MortgageCalculatorScreen />
     </>
   );

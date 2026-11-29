@@ -37,6 +37,30 @@ describe("AppLink on the web", () => {
     container.remove();
   });
 
+  it("gives an outside page a real anchor that opens in a new tab", async () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <AppLink href="https://www.bb.org.bd/rates">
+          <Text>Source</Text>
+        </AppLink>,
+      );
+    });
+
+    const anchor = container.querySelector("a");
+    expect(anchor?.getAttribute("href")).toBe("https://www.bb.org.bd/rates");
+    expect(anchor?.getAttribute("target")).toBe("_blank");
+    expect(anchor?.getAttribute("rel")).toBe("noopener noreferrer");
+
+    await act(async () => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
   it("keeps the style it was given, so a row of logo and name stays a row", async () => {
     const container = document.createElement("div");
     document.body.appendChild(container);

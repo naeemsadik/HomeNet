@@ -170,6 +170,17 @@ export const en = {
     back: "Back",
   },
   mortgage: {
+    sourceAverages: "Source: Bangladesh Bank, home loan rates by bank",
+    sourceSmart: "Source: end of the SMART formula, May 2024",
+    quickHeading: "Quick answers",
+    quick1Q: "How much will a mortgage cost per month in Bangladesh?",
+    quick1A:
+      "As a rule of thumb, every Tk 10 lakh you borrow costs roughly Tk 9,700 to Tk 11,400 a month, depending on the rate and the term. At 10% over 20 years it is about Tk 9,650 per Tk 10 lakh; at 11% about Tk 10,300; at 12.5% about Tk 11,400. Shortening the term to 15 years raises those to roughly Tk 10,700, Tk 11,400 and Tk 12,300. So a Tk 50 lakh loan at 11% over 20 years is close to Tk 51,500 a month. The instalment follows the standard EMI formula, so set your own price, rate and term in the calculator above for a figure you can take to a bank.",
+    quick2Q: "What is the lowest interest rate for a home loan in Bangladesh?",
+    quick2A:
+      "It depends on the bank, your income and the loan size. Bangladesh Bank publishes the rates that banks announce: for October 2026 its table lists home loan rates for 56 banks, from 4% at the lowest to 16% at the highest, and 45 of them quote within 9% to 15%. A very low figure may apply only to a particular scheme or borrower, so ask what you would actually be offered. The table covers banks only. The state-owned Bangladesh House Building Finance Corporation (BHBFC) and housing finance companies also lend for homes. Bangladesh Bank dropped its SMART reference rate formula in May 2024.",
+    quickNote:
+      "Rates move over time. The bank figures above are announced rates for October 2026. Get a written quote from the lender before you budget.",
     metaTitle: "Mortgage Calculator for Bangladesh | HomeNet BD",
     metaDescription: "Work out the monthly instalment on a home loan, or the property price your income can carry. You enter the interest rate and term your bank offers.",
     eyebrow: "Mortgage calculator",
@@ -2861,6 +2872,18 @@ export const en = {
     },
   },
   stampDutyGuide: {
+    sourceFinanceAct: "Source: Finance Act 2022, Schedule I (stamp duty rates)",
+    sourceStampAct: "Source: Stamp Act 1899, sections 17 and 29",
+    sourceIncomeTax: "Source: Income Tax Act 2023 (NBR)",
+    quick1Q: "What is stamp duty and when do you pay it in Bangladesh?",
+    quick1A:
+      "Stamp duty is the government tax on the deed that transfers a property. In Bangladesh it is 1.5% of the consideration written into the sale deed (saf-kabala), up to a maximum of Tk 2 crore in duty, under Schedule I of the Stamp Act 1899 as substituted by the Finance Act 2022. The buyer bears it unless the parties agree otherwise, and it must be paid before or at the time the deed is executed.",
+    quick2Q: "How much is stamp duty for first-time buyers in Bangladesh?",
+    quick2A:
+      "The same rate as for anyone else: 1.5% of the deed value. The Finance Act 2022 entry for a sale deed sets one rate and lists no concession for first-time buyers. A first purchase also carries the registration fee and the local government tax, and the seller pays transfer tax under the Income Tax Act 2023, so budget for the whole set rather than stamp duty on its own.",
+    quick3Q: "When do I pay stamp duty on a property?",
+    quick3A:
+      "Before or at the time the sale deed is executed, which section 17 of the Stamp Act 1899 requires, so it is not a bill that arrives later. Ask the Sub-Registry office how to pay it and which receipts to bring with the deed.",
     metaTitle: "Property Registration Steps, Stamp Duty & Fees | HomeNet BD",
     metaDescription:
       "How to register a flat or property in Bangladesh: the steps, the documents to bring, fees such as stamp duty and registration, and where to check rates.",
@@ -2869,7 +2892,7 @@ export const en = {
     subheading:
       "Which fees apply when you buy or sell property in Bangladesh, the steps at the Sub-Registry, and the documents to bring.",
     intro:
-      "Registration can involve the fees listed below, plus what you pay your deed writer or lawyer. Which ones apply, and who pays them, depends on the sale. This page quotes no rates.",
+      "Registration can involve the fees listed below, plus what you pay your deed writer or lawyer. Which ones apply, and who pays them, depends on the sale. The stamp duty rate is fixed in statute and is given in the questions near the end of this page; the other rates are not quoted here.",
     costGuideLink: "Dhaka flat registration costs: rates and sources",
     scopeNote:
       "This guide covers the fees and taxes paid when a property is registered. It does not cover the tax charged on owning a property.",
@@ -2966,7 +2989,7 @@ export const en = {
     fee5Desc:
       "A tax on the seller's gain or on the deed value, collected when the property is transferred. Who bears it is agreed in the sale agreement.",
     feesNote:
-      "The percentages change with each year's Finance Act and budget, and sources do not agree on every rate, so we do not show them here. Ask the Sub-Registry office or the NBR which rates apply on the day you register.",
+      "Apart from stamp duty, the percentages change with each year's Finance Act and budget, and sources do not agree on every rate, so we do not show them here. Ask the Sub-Registry office or the NBR which rates apply on the day you register.",
   },
   propertyPriceIndex: {
     metaTitle:

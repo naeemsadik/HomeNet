@@ -1,6 +1,6 @@
 import React from "react";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
-import { StampDutyTaxGuideScreen } from "@/screens/resources/StampDutyTaxGuideScreen";
+import { StampDutyTaxGuideScreen, stampDutyFaqEntries } from "@/screens/resources/StampDutyTaxGuideScreen";
 import { en } from "@/i18n";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
 
@@ -46,6 +46,17 @@ describe("StampDutyTaxGuideScreen", () => {
     expect(textOf(h1Headers[0])).toContain(en.stampDutyGuide.headline);
   });
 
+  it("renders every answer the FAQ markup lists, before any is opened", () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<StampDutyTaxGuideScreen />);
+    });
+    const entries = stampDutyFaqEntries((key) => en.stampDutyGuide[key.split(".")[1] as "faq1Q"]);
+    expect(entries.length).toBe(8);
+    const fullText = textOf(tree!.root);
+    for (const entry of entries) expect(fullText).toContain(entry.answer);
+  });
+
   it("renders semantic h2 headings for all major sections", () => {
     let tree: renderer.ReactTestRenderer;
     act(() => {
@@ -71,8 +82,20 @@ describe("StampDutyTaxGuideScreen", () => {
     const fullText = textOf(tree!.root);
     expect(fullText).toContain(en.stampDutyGuide.fee1Title);
     expect(fullText).toContain(en.stampDutyGuide.fee5Title);
-    // Rates change with each Finance Act and are not verified here, so none is shown.
-    expect(fullText).not.toMatch(/\d+(\.\d+)?\s?%/);
+    // The fee list still quotes no rate: registration fee and local government
+    // tax move with each Finance Act and sources disagree on them, so the page
+    // names the fee and sends you to the Sub-Registry.
+    //
+    // The exception is the quick answers, which state the stamp duty rate.
+    // That one is fixed in Schedule I of the Stamp Act 1899 as substituted by
+    // the Finance Act 2022, so it is a statutory figure rather than an
+    // unverified one. Strip those answers out and nothing else may show a %.
+    const withoutSourcedAnswers = [
+      en.stampDutyGuide.quick1A,
+      en.stampDutyGuide.quick2A,
+      en.stampDutyGuide.quick3A,
+    ].reduce((text, answer) => text.replace(answer, ""), fullText);
+    expect(withoutSourcedAnswers).not.toMatch(/\d+(\.\d+)?\s?%/);
     expect(fullText).toContain(en.stampDutyGuide.feesNote);
   });
 
@@ -104,8 +127,8 @@ describe("StampDutyTaxGuideScreen", () => {
       tree = renderer.create(<StampDutyTaxGuideScreen />);
     });
 
-    // FAQ 1 is initially expanded (index 0)
-    expect(textOf(tree!.root)).toContain(en.stampDutyGuide.faq1A);
+    // The first panel is open by default, and the quick answers now lead.
+    expect(textOf(tree!.root)).toContain(en.stampDutyGuide.quick1A);
 
     // Find FAQ 2 button
     const faq2Buttons = tree!.root.findAll(

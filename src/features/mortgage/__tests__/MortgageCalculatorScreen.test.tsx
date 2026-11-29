@@ -1,14 +1,17 @@
 import React from "react";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
 import { TextInput } from "react-native";
-import { MortgageCalculatorScreen } from "../screens/MortgageCalculatorScreen";
+import { MortgageCalculatorScreen, mortgageFaqEntries } from "../screens/MortgageCalculatorScreen";
 import { monthlyInstalment } from "../utils/mortgageMath";
 import { en } from "@/i18n";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: mockPush }),
+  Link: (props: { children: React.ReactNode }) => props.children,
+}));
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 jest.mock("@/components/AppChrome", () => ({
   AppChrome: (props: { children: React.ReactNode }) => props.children,
@@ -43,6 +46,15 @@ describe("MortgageCalculatorScreen", () => {
     expect(root.findAll((n) => n.props.accessibilityRole === "header" && n.props["aria-level"] === 1)).toHaveLength(1);
     for (const input of root.findAllByType(TextInput)) expect(input.props.value).toBe("");
     expect(text()).toContain(en.mortgage.emptyPayment);
+  });
+
+  it("renders every answer the FAQ markup lists, with links to the sources", () => {
+    const { root, text } = setup();
+    const entries = mortgageFaqEntries((key) => en.mortgage[key.split(".")[1] as "quick1Q"]);
+    expect(entries.length).toBe(2);
+    for (const entry of entries) expect(text()).toContain(entry.answer);
+    expect(text()).toContain(en.mortgage.sourceAverages);
+    expect(text()).toContain(en.mortgage.sourceSmart);
   });
 
   it("suggests no interest rate of its own", () => {
