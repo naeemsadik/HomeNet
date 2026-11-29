@@ -7,6 +7,27 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
 import { colorTokens, fonts, layout, radius, shadow, webPointer } from "@/theme";
 
+/**
+ * The questions this page answers, in the order it shows them.
+ *
+ * The route builds its FAQPage markup from this same list: Google accepts
+ * that markup only while the questions are visible, so one list feeds both
+ * rather than two that can fall out of step.
+ */
+export function stampDutyFaqEntries(t: (key: never) => string): { question: string; answer: string }[] {
+  const key = (k: string) => t(k as never);
+  return [
+    { question: key("stampDutyGuide.quick1Q"), answer: key("stampDutyGuide.quick1A") },
+    { question: key("stampDutyGuide.quick2Q"), answer: key("stampDutyGuide.quick2A") },
+    { question: key("stampDutyGuide.quick3Q"), answer: key("stampDutyGuide.quick3A") },
+    { question: key("stampDutyGuide.faq1Q"), answer: key("stampDutyGuide.faq1A") },
+    { question: key("stampDutyGuide.faq2Q"), answer: key("stampDutyGuide.faq2A") },
+    { question: key("stampDutyGuide.faq3Q"), answer: key("stampDutyGuide.faq3A") },
+    { question: key("stampDutyGuide.faq4Q"), answer: key("stampDutyGuide.faq4A") },
+    { question: key("stampDutyGuide.faq5Q"), answer: key("stampDutyGuide.faq5A") },
+  ];
+}
+
 export function StampDutyTaxGuideScreen() {
   const { t } = useTranslation();
   const { isPhone, isTablet } = useResponsive();
@@ -80,6 +101,13 @@ export function StampDutyTaxGuideScreen() {
   ];
 
   const faqs = [
+    // The three searchers actually arrive on: stamp duty and when it is due,
+    // first-time-buyer relief (there is none here), and the payment moment.
+    // They lead, so the answer is the first thing on screen rather than the
+    // sixth thing in a list.
+    { q: t("stampDutyGuide.quick1Q"), a: t("stampDutyGuide.quick1A") },
+    { q: t("stampDutyGuide.quick2Q"), a: t("stampDutyGuide.quick2A") },
+    { q: t("stampDutyGuide.quick3Q"), a: t("stampDutyGuide.quick3A") },
     { q: t("stampDutyGuide.faq1Q"), a: t("stampDutyGuide.faq1A") },
     { q: t("stampDutyGuide.faq2Q"), a: t("stampDutyGuide.faq2A") },
     { q: t("stampDutyGuide.faq3Q"), a: t("stampDutyGuide.faq3A") },

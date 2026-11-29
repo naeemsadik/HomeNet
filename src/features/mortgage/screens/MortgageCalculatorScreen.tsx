@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
+import { FaqSection } from "@/components/FaqSection";
 import { AppButton } from "@/components/ui";
 import { ChoiceChips, FieldBlock, textInputStyle } from "@/features/valuation/components/FormKit";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -79,6 +80,21 @@ function ResultRow({ label, value }: { label: string; value: string }) {
  * can carry. Nothing here is a bank's figure. The reader types the interest
  * rate and picks the term and the share of income, and the page says so.
  */
+/**
+ * The questions this page answers below the calculator.
+ *
+ * Exported so the route's FAQPage markup is built from the same list the
+ * page renders: Google accepts that markup only while the answers are
+ * visible, and two lists would drift.
+ */
+export function mortgageFaqEntries(t: (key: never) => string): { question: string; answer: string }[] {
+  const key = (k: string) => t(k as never);
+  return [
+    { question: key("mortgage.quick1Q"), answer: key("mortgage.quick1A") },
+    { question: key("mortgage.quick2Q"), answer: key("mortgage.quick2A") },
+  ];
+}
+
 export function MortgageCalculatorScreen() {
   const { t, language } = useTranslation();
   const router = useRouter();
@@ -302,6 +318,12 @@ export function MortgageCalculatorScreen() {
           </View>
         </View>
 
+        {/* Directly under the calculator: the two questions people arrive on
+            this page having typed, answered before they scroll past. The
+            route builds its FAQPage markup from the same list. */}
+        <FaqSection entries={mortgageFaqEntries(t)} title={t("mortgage.quickHeading")} />
+        <Text style={styles.quickNote}>{t("mortgage.quickNote")}</Text>
+
         <View style={styles.note}>
           <Text style={styles.noteTitle}>{t("mortgage.noteTitle")}</Text>
           <Text style={styles.noteBody}>{t("mortgage.noteBody")}</Text>
@@ -315,6 +337,13 @@ export function MortgageCalculatorScreen() {
 }
 
 const styles = StyleSheet.create({
+  quickNote: {
+    color: colorTokens.muted,
+    fontFamily: fonts.regular,
+    fontSize: 12.5,
+    lineHeight: 19,
+    marginTop: 8,
+  },
   page: {
     width: "100%",
     maxWidth: 1040,

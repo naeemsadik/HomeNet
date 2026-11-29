@@ -164,6 +164,29 @@ Download your QR-code verified **E-Namzari Khatian** and **Duplicate Carbon Rece
     slug: "how-to-verify-khatian-cs-sa-rs-bs",
     category: "Legal",
     title: "How to Verify Khatian (CS, SA, RS, BS) Before Buying Land or Flats",
+    seoTitle: "Khatian Check: CS, SA, RS and BS Explained",
+    faq: [
+      {
+        question: "What does \"ownership of a house being surveyed\" mean in Bengali?",
+        answer:
+          "It means confirming who owns a property from the land survey record, and the natural Bengali for it is: ভূমি জরিপের রেকর্ড অর্থাৎ খতিয়ান (পর্চা) যাচাই করে জমি বা বাড়ির মালিকানা সম্পর্কে নিশ্চিত হওয়া যায়। Avoid the phrase জরিপাধীন বাড়ির মালিকানা, which a Bengali reader takes to mean the property is inside a survey still being carried out — a different thing entirely. The record itself is the খতিয়ান, also called স্বত্বলিপি, and the copy you are handed is the পর্চা.",
+      },
+      {
+        question: "What is the difference between CS, SA, RS and BS khatian?",
+        answer:
+          "They are four successive land surveys, and each produced its own record for the same plot, so a clean chain runs through all of them. CS (সিএস) is the British-era Cadastral Survey begun in 1888-89; SA (এসএ) is the State Acquisition Survey carried out under the State Acquisition and Tenancy Act 1950 and is the least reliable of the four, because much of it was compiled from landlord-supplied statements; RS (আরএস) is the Revisional Survey that corrected CS; and BS (বিএস), also called the City or Mahanagar survey in urban areas, is the most recent completed one. Published dates for each survey differ between sources, so treat the periods as approximate. Two newer series are now in progress as well: BRS (বাংলাদেশ রিভিশনাল সার্ভে) and the digital BDS (বাংলাদেশ ডিজিটাল সার্ভে).",
+      },
+      {
+        question: "Does a khatian prove that I own the land?",
+        answer:
+          "No. A khatian is the government's record of rights and is evidence of possession, not a document of title, and Bangladeshi courts have said so plainly. Ownership is established by the chain of registered deeds (রেজিস্ট্রিকৃত দলিল), and নামজারি (mutation) then updates the government record to match. Bengali news articles often describe the khatian as proof of ownership; that is journalistic shorthand rather than the legal position. Check the deeds and the khatian together, never one alone.",
+      },
+      {
+        question: "How do I check a khatian online in Bangladesh?",
+        answer:
+          "Start at the Ministry of Land hub, land.gov.bd, and follow ভূমি রেকর্ড ও ম্যাপ through to the land records service at dlrms.land.gov.bd. Choose whether you want the সার্ভে খতিয়ান or the নামজারি খতিয়ান — they are different records and a buyer should look at both — then pick division, district, upazila and mauza, and search by khatian number, দাগ নম্বর or owner name. Viewing is free; a certified copy carries a fee. Fake lookalike sites are common, so reach the service from land.gov.bd rather than from a search result.",
+      },
+    ],
     titleBn: "জমি বা ফ্ল্যাট কেনার আগে খতিয়ান (সিএস, এসএ, আরএস, বিএস) যাচাই করার উপায়",
     excerpt:
       "Learn the four major land surveys in Bangladesh, how to trace the chain of ownership via deed history, and how to verify records on eporcha.gov.bd.",

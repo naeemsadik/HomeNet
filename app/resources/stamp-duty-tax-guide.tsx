@@ -1,10 +1,10 @@
 import { JsonLd } from "@/components/JsonLd";
 import { PageMeta } from "@/components/PageMeta";
 import { useTranslation } from "@/i18n";
-import { breadcrumbSchema, organizationSchema, ORGANIZATION_ID } from "@/lib/schema";
+import { breadcrumbSchema, faqPageSchema, organizationSchema, ORGANIZATION_ID } from "@/lib/schema";
 import type { SchemaNode } from "@/lib/schema/types";
 import { SITE_URL } from "@/lib/seo";
-import { StampDutyTaxGuideScreen } from "@/screens/resources/StampDutyTaxGuideScreen";
+import { StampDutyTaxGuideScreen, stampDutyFaqEntries } from "@/screens/resources/StampDutyTaxGuideScreen";
 
 export default function StampDutyTaxGuideRoute() {
   const { t } = useTranslation();
@@ -48,6 +48,9 @@ export default function StampDutyTaxGuideRoute() {
           organizationSchema(),
           breadcrumbSchema(crumbs),
           articleNode,
+          // Built from the page's own list, so the markup says exactly what
+          // the reader sees.
+          faqPageSchema(stampDutyFaqEntries(t), canonicalUrl),
         ]}
       />
       <StampDutyTaxGuideScreen />
