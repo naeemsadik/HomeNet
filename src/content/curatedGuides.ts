@@ -169,7 +169,7 @@ Download your QR-code verified **E-Namzari Khatian** and **Duplicate Carbon Rece
       {
         question: "What is the difference between CS, SA, RS and BS khatian?",
         answer:
-          "They are records from different land surveys, and the same plot can appear in each of them: CS (সিএস, Cadastral Survey), SA (এসএ, State Acquisition survey), RS (আরএস, Revisional Survey) and BS (বিএস), also called the City survey in urban areas. The article above explains where each one fits. When you buy, follow the ownership through these records and the registered deeds together.",
+          "They are records from different land surveys, and the same plot can appear in each of them: CS (সিএস, Cadastral Survey), SA (এসএ, State Acquisition survey), RS (আরএস, Revisional Survey) and BS (বিএস), also called the City survey in urban areas. CS records come from the first cycle of district surveys, which began in 1888-89. A newer Bangladesh Digital Survey (BDS) was piloted in Patuakhali in 2022 and launched officially in August 2023. The article above explains where each one fits. When you buy, follow the ownership through these records and the registered deeds together.",
       },
       {
         question: "Does a khatian prove that I own the land?",
@@ -179,7 +179,7 @@ Download your QR-code verified **E-Namzari Khatian** and **Duplicate Carbon Rece
       {
         question: "How do I check a khatian online in Bangladesh?",
         answer:
-          "Open the land records service at dlrms.land.gov.bd, also linked from land.gov.bd under ভূমি রেকর্ড ও ম্যাপ. Choose সার্ভে খতিয়ান or নামজারি খতিয়ান, pick the division, district, upazila and mouza, and search by khatian number, or use অধিকতর অনুসন্ধান to search by দাগ নম্বর or owner name. In November 2026 the site lists an online copy with a QR code, and a certified copy, at Tk 120 each.",
+          "Open the land records service at dlrms.land.gov.bd, also linked from land.gov.bd under ভূমি রেকর্ড ও ম্যাপ. Choose সার্ভে খতিয়ান or নামজারি খতিয়ান, pick the division, district, upazila and mouza, and search by khatian number, or use অধিকতর অনুসন্ধান to search by দাগ নম্বর or owner name. In November 2026 the site lists an online copy with a QR code, and a certified copy, at Tk 120 each. Be careful with copies other people hand you: a public warning reported in January 2026 said fraud groups were making fake khatians, DCR slips and land tax receipts with copied QR codes, and to check QR codes only with the official ভূমি app.",
       },
       {
         question: "What should I check besides the khatian before buying?",
@@ -247,6 +247,9 @@ The modern survey. In Dhaka, it is commonly designated as **Dhaka City Survey**.
 - [Ministry of Land portal: land records, mutation and land development tax services](https://land.gov.bd/)
 - [High Court Division, Civil Revision 2098 of 2007: a record of rights is not a document of title](https://supremecourt.gov.bd/resources/documents/77972_CivilRevision_2098of2007.pdf)
 - [High Court Division, First Appeal 191 of 2017: khatian and rent receipts do not create title](https://supremecourt.gov.bd/resources/documents/1520646_First_Appea_No.191_of_2017.pdf)
+- [Banglapedia: survey and settlement operations](https://en.banglapedia.org/index.php/Survey_and_Settlement_Operations)
+- [Bangladesh Post, 6 August 2023: launch of the Bangladesh Digital Survey](https://bangladeshpost.net/posts/journey-of-digital-land-survey-officially-begins-in-bangladesh-117865)
+- [bdnews24, 18 January 2026: warning about forged land documents (Bangla)](https://bangla.bdnews24.com/bangladesh/c1bb8c1e3fb6)
     `.trim(),
     contentMarkdownBn: `
 # জমি বা ফ্ল্যাট কেনার আগে খতিয়ান যাচাইয়ের নিয়ম
@@ -292,6 +295,9 @@ The modern survey. In Dhaka, it is commonly designated as **Dhaka City Survey**.
 - [ভূমি সেবা পোর্টাল: ভূমি রেকর্ড, নামজারি ও ভূমি উন্নয়ন কর](https://land.gov.bd/)
 - [হাইকোর্ট বিভাগ, সিভিল রিভিশন ২০৯৮/২০০৭: খতিয়ান স্বত্বের দলিল নয় (ইংরেজি)](https://supremecourt.gov.bd/resources/documents/77972_CivilRevision_2098of2007.pdf)
 - [হাইকোর্ট বিভাগ, ফার্স্ট আপিল ১৯১/২০১৭: খতিয়ান ও খাজনা রসিদ স্বত্ব সৃষ্টি করে না (ইংরেজি)](https://supremecourt.gov.bd/resources/documents/1520646_First_Appea_No.191_of_2017.pdf)
+- [বাংলাপিডিয়া: জরিপ ও বন্দোবস্ত কার্যক্রম (ইংরেজি)](https://en.banglapedia.org/index.php/Survey_and_Settlement_Operations)
+- [বাংলাদেশ পোস্ট, ৬ আগস্ট ২০২৩: বাংলাদেশ ডিজিটাল সার্ভের উদ্বোধন (ইংরেজি)](https://bangladeshpost.net/posts/journey-of-digital-land-survey-officially-begins-in-bangladesh-117865)
+- [বিডিনিউজ২৪, ১৮ জানুয়ারি ২০২৬: জাল ভূমি নথি নিয়ে সতর্কতা](https://bangla.bdnews24.com/bangladesh/c1bb8c1e3fb6)
     `.trim(),
     author: {
       name: "HomeNet Team",

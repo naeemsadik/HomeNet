@@ -8,7 +8,10 @@ import { en } from "@/i18n";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: mockPush }),
+  Link: (props: { children: React.ReactNode }) => props.children,
+}));
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 jest.mock("@/components/AppChrome", () => ({
   AppChrome: (props: { children: React.ReactNode }) => props.children,
