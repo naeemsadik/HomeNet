@@ -2,6 +2,7 @@ import React from "react";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
 import { StampDutyTaxGuideScreen } from "@/screens/resources/StampDutyTaxGuideScreen";
 import { en } from "@/i18n";
+import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -130,5 +131,36 @@ describe("StampDutyTaxGuideScreen", () => {
     const fullText = textOf(tree!.root);
     expect(fullText).toContain(en.stampDutyGuide.disclaimerTitle);
     expect(fullText).toContain("Stamp Act 1899");
+  });
+});
+
+describe("StampDutyTaxGuideScreen search copy", () => {
+  it("keeps the title and description within search result limits", () => {
+    expect(en.stampDutyGuide.metaTitle.length).toBeLessThanOrEqual(60);
+    expect(en.stampDutyGuide.metaDescription.length).toBeGreaterThanOrEqual(120);
+    expect(en.stampDutyGuide.metaDescription.length).toBeLessThanOrEqual(160);
+  });
+
+  it("links to the article that gives the rates and their sources", () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<StampDutyTaxGuideScreen />);
+    });
+    const slug = "dhaka-flat-registration-costs-breakdown";
+    const links = tree!.root.findAll((n) => n.props.href === `/guides/${slug}`);
+    expect(links.length).toBeGreaterThan(0);
+    expect(textOf(links[0])).toContain(en.stampDutyGuide.costGuideLink);
+    expect(CURATED_PROPERTY_GUIDES.some((guide) => guide.slug === slug)).toBe(true);
+  });
+
+  it("shows the intro and the scope note in the hero without quoting a rate", () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<StampDutyTaxGuideScreen />);
+    });
+    const text = textOf(tree!.root);
+    expect(text).toContain(en.stampDutyGuide.intro);
+    expect(text).toContain(en.stampDutyGuide.scopeNote);
+    expect(`${en.stampDutyGuide.intro} ${en.stampDutyGuide.scopeNote}`).not.toMatch(/\d/);
   });
 });

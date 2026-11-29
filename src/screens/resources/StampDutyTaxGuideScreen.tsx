@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AppChrome } from "@/components/AppChrome";
+import { AppLink } from "@/components/ui";
 import { AlertCircle, Building2, Check, CheckCircle2, ChevronDown, CircleHelp, FileCheck, FileText, Receipt, ShieldCheck } from "@/components/icons";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
@@ -100,6 +101,20 @@ export function StampDutyTaxGuideScreen() {
           </Text>
           <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
             {t("stampDutyGuide.subheading")}
+          </Text>
+          <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
+            {t("stampDutyGuide.intro")}
+          </Text>
+          {/* The rates, with their sources, are in this article; this page quotes none */}
+          <AppLink
+            href="/guides/dhaka-flat-registration-costs-breakdown"
+            accessibilityLabel={t("stampDutyGuide.costGuideLink")}
+            style={styles.costGuideLink}
+          >
+            <Text style={styles.costGuideLinkText}>{t("stampDutyGuide.costGuideLink")}</Text>
+          </AppLink>
+          <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
+            {t("stampDutyGuide.scopeNote")}
           </Text>
         </View>
 
@@ -328,6 +343,18 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: "left",
     marginBottom: 20,
+  },
+  costGuideLink: {
+    minHeight: 44,
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  costGuideLinkText: {
+    fontFamily: fonts.semiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colorTokens.brandText,
+    textDecorationLine: "underline",
   },
 
   // ─── Sections Common ──────────────────────────────────────────────────

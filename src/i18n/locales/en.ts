@@ -2861,13 +2861,18 @@ export const en = {
     },
   },
   stampDutyGuide: {
-    metaTitle: "Stamp Duty & Property Tax Guide | HomeNet BD",
+    metaTitle: "Property Registration Steps, Stamp Duty & Fees | HomeNet BD",
     metaDescription:
-      "A plain guide to the fees, steps and documents involved in registering property in Bangladesh: stamp duty, registration fee, local government tax and the Sub-Registry process.",
+      "How to register a flat or property in Bangladesh: the steps, the documents to bring, fees such as stamp duty and registration, and where to check rates.",
     eyebrow: "Tax & Legal Guide",
-    headline: "Bangladesh Property Registration, Stamp Duty & Tax Guide",
+    headline: "Property Registration in Bangladesh: Steps, Documents and Fees",
     subheading:
       "Which fees apply when you buy or sell property in Bangladesh, the steps at the Sub-Registry, and the documents to bring.",
+    intro:
+      "Registration can involve the fees listed below, plus what you pay your deed writer or lawyer. Which ones apply, and who pays them, depends on the sale. This page quotes no rates.",
+    costGuideLink: "Dhaka flat registration costs: rates and sources",
+    scopeNote:
+      "This guide covers the fees and taxes paid when a property is registered. It does not cover the tax charged on owning a property.",
     workflowTitle: "6-Step Property Registration Workflow",
     workflowSubtitle:
       "A structured step-by-step procedure to legally register property at the Sub-Registry office.",
@@ -2937,7 +2942,7 @@ export const en = {
     disclaimerBody:
       "This page explains the process in general terms, for information only. It is not legal or tax advice. Rates, mouza values and procedures change and can differ by area. Check the current position with the Sub-Registry office, the National Board of Revenue (NBR) or a qualified property lawyer before you pay or sign anything.",
     feesTitle:
-      "Which fees and taxes apply",
+      "Fees and taxes that can apply to a registration",
     feesSubtitle:
       "These are the costs that usually come up when a deed is registered. Agree who pays each one and write it into the sale agreement.",
     fee1Title:
@@ -3012,14 +3017,16 @@ export const en = {
       "Use these figures to compare areas. For a loan or a sale, a surveyor or an agent who visits the property may value it differently.",
   },
   propertyValuationGuide: {
-    metaTitle: "Property Valuation Guide Bangladesh 2026 | HomeNet",
+    metaTitle: "Property Valuation Bangladesh: Home Appraisal | HomeNet",
     metaDescription:
-      "How property is valued in Bangladesh: what raises or lowers a price, how the government Mouza rate differs from market value, and what a bank surveyor checks.",
+      "How a home appraisal works in Bangladesh: what raises or lowers a price, how the Mouza rate differs from market value, and what a bank surveyor checks.",
     eyebrow:
       "Valuation guide",
-    headline: "Bangladesh Property Valuation Guide",
+    headline: "Property Valuation in Bangladesh: How a Home Appraisal Works",
     subheading:
       "How appraisers, banks and the Sub-Registry look at a property's value, and what affects the price.",
+    intro:
+      "A home appraisal, or property valuation, is an estimate of what a property is worth. In Bangladesh the Sub-Registry, a bank's surveyor and the open market can each point to a different figure. The sections below explain why, and what a surveyor checks.",
     factorsTitle: "5 Core Factors Determining Valuation in Bangladesh",
     factorsSubtitle:
       "Professional surveyors weigh structural, regulatory, and environmental metrics during an inspection.",

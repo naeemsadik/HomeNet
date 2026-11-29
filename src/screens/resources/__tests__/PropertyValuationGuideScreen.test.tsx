@@ -137,3 +137,19 @@ describe("PropertyValuationGuideScreen", () => {
     expect(mockPush).toHaveBeenCalledWith("/instant-valuation");
   });
 });
+
+describe("PropertyValuationGuideScreen search copy", () => {
+  it("keeps the title and description within search result limits", () => {
+    expect(en.propertyValuationGuide.metaTitle.length).toBeLessThanOrEqual(60);
+    expect(en.propertyValuationGuide.metaDescription.length).toBeGreaterThanOrEqual(120);
+    expect(en.propertyValuationGuide.metaDescription.length).toBeLessThanOrEqual(160);
+  });
+
+  it("shows the home appraisal intro in the hero", () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<PropertyValuationGuideScreen />);
+    });
+    expect(textOf(tree!.root)).toContain(en.propertyValuationGuide.intro);
+  });
+});
