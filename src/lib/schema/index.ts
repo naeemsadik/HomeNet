@@ -14,6 +14,7 @@ export * from "./listing";
 export * from "./valuation";
 export * from "./article";
 export * from "./webpage";
+export * from "./dataset";
 
 /** Drops undefined values and empty objects left behind by optional fields. */
 function prune(value: SchemaValue): SchemaValue {
