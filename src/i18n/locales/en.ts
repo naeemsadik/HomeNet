@@ -170,7 +170,7 @@ export const en = {
     back: "Back",
   },
   mortgage: {
-    sourceAverages: "Source: average lending rates for June 2026",
+    sourceAverages: "Source: Bangladesh Bank, home loan rates by bank",
     sourceSmart: "Source: end of the SMART formula, May 2024",
     quickHeading: "Quick answers",
     quick1Q: "How much will a mortgage cost per month in Bangladesh?",
@@ -178,9 +178,9 @@ export const en = {
       "As a rule of thumb, every Tk 10 lakh you borrow costs roughly Tk 9,700 to Tk 11,400 a month, depending on the rate and the term. At 10% over 20 years it is about Tk 9,650 per Tk 10 lakh; at 11% about Tk 10,300; at 12.5% about Tk 11,400. Shortening the term to 15 years raises those to roughly Tk 10,700, Tk 11,400 and Tk 12,300. So a Tk 50 lakh loan at 11% over 20 years is close to Tk 51,500 a month. The instalment follows the standard EMI formula, so set your own price, rate and term in the calculator above for a figure you can take to a bank.",
     quick2Q: "What is the lowest interest rate for a home loan in Bangladesh?",
     quick2A:
-      "There is no single lowest rate: what you are offered depends on your income, the lender and the loan size. As a guide, Bangladesh Bank figures for June 2026, reported by The Financial Express, put the average lending rate at 11.86% across all banks and 13.75% at non-bank financial institutions. These averages cover every kind of loan, not only home loans. The state-owned Bangladesh House Building Finance Corporation (BHBFC) also lends for housing, so ask it for its current rate and compare that with written quotes from banks. Bangladesh Bank dropped its SMART reference rate formula in May 2024.",
+      "It depends on the bank, your income and the loan size. Bangladesh Bank publishes the rates that banks announce: for October 2026 its table lists home loan rates for 56 banks, from 4% at the lowest to 16% at the highest, and 45 of them quote within 9% to 15%. A very low figure may apply only to a particular scheme or borrower, so ask what you would actually be offered. The table covers banks only. The state-owned Bangladesh House Building Finance Corporation (BHBFC) and housing finance companies also lend for homes. Bangladesh Bank dropped its SMART reference rate formula in May 2024.",
     quickNote:
-      "Rates move over time. The averages above are for June 2026. Get a written quote from the lender before you budget.",
+      "Rates move over time. The bank figures above are announced rates for October 2026. Get a written quote from the lender before you budget.",
     metaTitle: "Mortgage Calculator for Bangladesh | HomeNet BD",
     metaDescription: "Work out the monthly instalment on a home loan, or the property price your income can carry. You enter the interest rate and term your bank offers.",
     eyebrow: "Mortgage calculator",

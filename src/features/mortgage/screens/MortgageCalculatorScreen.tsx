@@ -326,7 +326,7 @@ export function MortgageCalculatorScreen() {
         <SourceLinks
           links={[
             {
-              href: "https://thefinancialexpress.com.bd/bangladesh/june-spread-remains-unchanged-at-57pc",
+              href: "https://www.bb.org.bd/en/index.php/financialactivity/interestlending",
               label: t("mortgage.sourceAverages"),
             },
             {

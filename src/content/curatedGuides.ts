@@ -169,17 +169,17 @@ Download your QR-code verified **E-Namzari Khatian** and **Duplicate Carbon Rece
       {
         question: "What is the difference between CS, SA, RS and BS khatian?",
         answer:
-          "They are four successive land surveys, and each produced its own record for the same plot, so a clean chain runs through all of them. CS (সিএস) is the British-era Cadastral Survey begun in 1888-89; SA (এসএ) is the State Acquisition Survey carried out under the State Acquisition and Tenancy Act 1950; RS (আরএস) is the Revisional Survey that corrected CS; and BS (বিএস), also called the City or Mahanagar survey in urban areas, is the most recent completed one. Published dates for each survey differ between sources, so treat the periods as approximate. Two newer series are now in progress as well: BRS (বাংলাদেশ রিভিশনাল সার্ভে) and the digital BDS (বাংলাদেশ ডিজিটাল সার্ভে).",
+          "They are records from different land surveys, and the same plot can appear in each of them: CS (সিএস, Cadastral Survey), SA (এসএ, State Acquisition survey), RS (আরএস, Revisional Survey) and BS (বিএস), also called the City survey in urban areas. The article above explains where each one fits. When you buy, follow the ownership through these records and the registered deeds together.",
       },
       {
         question: "Does a khatian prove that I own the land?",
         answer:
-          "No. A khatian is the government's record of rights and is evidence of possession, not a document of title. Ownership is established by the chain of registered deeds (রেজিস্ট্রিকৃত দলিল), and নামজারি (mutation) then updates the government record to match. Bengali news articles often describe the khatian as proof of ownership; that is journalistic shorthand rather than the legal position. Check the deeds and the khatian together, never one alone.",
+          "No. The High Court Division has held that a record of rights such as a khatian is not a document of title, though it can be evidence of possession. Ownership is traced through the chain of registered deeds (রেজিস্ট্রিকৃত দলিল), and নামজারি (mutation) records a change of owner. Check the deeds and the khatian together, never one alone.",
       },
       {
         question: "How do I check a khatian online in Bangladesh?",
         answer:
-          "Start at the Ministry of Land hub, land.gov.bd, and follow ভূমি রেকর্ড ও ম্যাপ through to the land records service at dlrms.land.gov.bd. Choose whether you want the সার্ভে খতিয়ান or the নামজারি খতিয়ান — they are different records and a buyer should look at both — then pick division, district, upazila and mauza, and search by khatian number, দাগ নম্বর or owner name. Fake lookalike sites are common, so reach the service from land.gov.bd rather than from a search result.",
+          "Open the land records service at dlrms.land.gov.bd, also linked from land.gov.bd under ভূমি রেকর্ড ও ম্যাপ. Choose সার্ভে খতিয়ান or নামজারি খতিয়ান, pick the division, district, upazila and mouza, and search by khatian number, or use অধিকতর অনুসন্ধান to search by দাগ নম্বর or owner name. In November 2026 the site lists an online copy with a QR code, and a certified copy, at Tk 120 each.",
       },
       {
         question: "What should I check besides the khatian before buying?",
@@ -238,6 +238,15 @@ The modern survey. In Dhaka, it is commonly designated as **Dhaka City Survey**.
 
 3. **Check for Injunctions & Vested Property Lists**:
    Confirm at the Sub-registry and AC Land office that the property is not classified as *Khas* (government land), *Arpita* (vested property), or encumbered by bank liens or ongoing court injunctions.
+
+---
+
+## Sources
+
+- [Land records service (DLRMS): khatian search and copy fees](https://dlrms.land.gov.bd/)
+- [Ministry of Land portal: land records, mutation and land development tax services](https://land.gov.bd/)
+- [High Court Division, Civil Revision 2098 of 2007: a record of rights is not a document of title](https://supremecourt.gov.bd/resources/documents/77972_CivilRevision_2098of2007.pdf)
+- [High Court Division, First Appeal 191 of 2017: khatian and rent receipts do not create title](https://supremecourt.gov.bd/resources/documents/1520646_First_Appea_No.191_of_2017.pdf)
     `.trim(),
     contentMarkdownBn: `
 # জমি বা ফ্ল্যাট কেনার আগে খতিয়ান যাচাইয়ের নিয়ম
@@ -274,6 +283,15 @@ The modern survey. In Dhaka, it is commonly designated as **Dhaka City Survey**.
 
 ৩. **খাস, অর্পিত বা আদালতের নিষেধাজ্ঞা যাচাই:**
    সংশ্লিষ্ট সাব-রেজিস্ট্রি এবং এসিল্যান্ড অফিসে খোঁজ নিয়ে নিশ্চিত হোন যে জমিটি খাস, অর্পিত সম্পত্তি, কোনো ব্যাংকে দায়বদ্ধ বা দেওয়ানি আদালতের নিষেধাজ্ঞার আওতাভুক্ত নয়।
+
+---
+
+## সূত্র
+
+- [ভূমি রেকর্ড ও ম্যাপ সেবা (ডিএলআরএমএস): খতিয়ান অনুসন্ধান ও কপির ফি](https://dlrms.land.gov.bd/)
+- [ভূমি সেবা পোর্টাল: ভূমি রেকর্ড, নামজারি ও ভূমি উন্নয়ন কর](https://land.gov.bd/)
+- [হাইকোর্ট বিভাগ, সিভিল রিভিশন ২০৯৮/২০০৭: খতিয়ান স্বত্বের দলিল নয় (ইংরেজি)](https://supremecourt.gov.bd/resources/documents/77972_CivilRevision_2098of2007.pdf)
+- [হাইকোর্ট বিভাগ, ফার্স্ট আপিল ১৯১/২০১৭: খতিয়ান ও খাজনা রসিদ স্বত্ব সৃষ্টি করে না (ইংরেজি)](https://supremecourt.gov.bd/resources/documents/1520646_First_Appea_No.191_of_2017.pdf)
     `.trim(),
     author: {
       name: "HomeNet Team",
