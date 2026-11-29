@@ -2861,15 +2861,16 @@ export const en = {
     },
   },
   stampDutyGuide: {
-    metaTitle: "Flat Registration Cost, Stamp Duty & Fees | HomeNet BD",
+    metaTitle: "Property Registration Steps, Stamp Duty & Fees | HomeNet BD",
     metaDescription:
-      "What makes up the cost of registering a flat or property in Bangladesh: stamp duty, registration fee and local tax. Steps, documents and where to check rates.",
+      "How to register a flat or property in Bangladesh: the steps, the documents to bring, fees such as stamp duty and registration, and where to check rates.",
     eyebrow: "Tax & Legal Guide",
-    headline: "Property Registration Cost in Bangladesh: Stamp Duty, Fees and Steps",
+    headline: "Property Registration in Bangladesh: Steps, Documents and Fees",
     subheading:
       "Which fees apply when you buy or sell property in Bangladesh, the steps at the Sub-Registry, and the documents to bring.",
     intro:
-      "The cost of registering a flat or apartment is the sum of the fees listed below, plus what you pay your deed writer or lawyer. The percentages change each year, so this page does not quote them. It shows which fees to ask about and where to confirm the current rates.",
+      "Registration can involve the fees listed below, plus what you pay your deed writer or lawyer. Which ones apply, and who pays them, depends on the sale. This page quotes no rates.",
+    costGuideLink: "Dhaka flat registration costs: rates and sources",
     scopeNote:
       "This guide covers the fees and taxes paid when a property is registered. It does not cover the tax charged on owning a property.",
     workflowTitle: "6-Step Property Registration Workflow",
@@ -2941,7 +2942,7 @@ export const en = {
     disclaimerBody:
       "This page explains the process in general terms, for information only. It is not legal or tax advice. Rates, mouza values and procedures change and can differ by area. Check the current position with the Sub-Registry office, the National Board of Revenue (NBR) or a qualified property lawyer before you pay or sign anything.",
     feesTitle:
-      "What makes up the cost of registering a flat or property",
+      "Fees and taxes that can apply to a registration",
     feesSubtitle:
       "These are the costs that usually come up when a deed is registered. Agree who pays each one and write it into the sale agreement.",
     fee1Title:
