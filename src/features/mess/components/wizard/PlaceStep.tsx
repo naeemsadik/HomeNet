@@ -106,11 +106,9 @@ export function PlaceStep() {
       </FieldBlock>
 
       <FieldBlock label={t("mess.wizard.place.pin")} hint={t("mess.wizard.place.pinHelp")} error={location.error}>
-        {Platform.OS === "web" ? (
-          <View style={styles.map}>
-            <LocationPicker value={location.value} openAt={location.value ?? openAt} onChange={location.onChange} />
-          </View>
-        ) : null}
+        {/* Not boxed: the picker is a whole field group (label, button, search, map,
+            help line) that sizes itself, so a fixed-height frame clipped it. */}
+        {Platform.OS === "web" ? <LocationPicker value={location.value} openAt={location.value ?? openAt} onChange={location.onChange} /> : null}
         {location.value ? (
           <View style={styles.pinRow}>
             <MapPin size={15} color={colorTokens.brandText} />
@@ -186,7 +184,6 @@ const styles = StyleSheet.create({
   },
   selectText: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colorTokens.ink },
   placeholder: { color: colorTokens.subtle },
-  map: { height: 320, borderRadius: radius.lg, overflow: "hidden", borderWidth: 1, borderColor: colorTokens.border },
   pinRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   pinText: { flex: 1, fontFamily: fonts.semiBold, fontSize: 14, color: colorTokens.brandText },
   clearPin: { flexDirection: "row", alignItems: "center", gap: 4, minHeight: 36 },
