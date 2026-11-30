@@ -77,6 +77,9 @@ export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: Feature
   };
 
   const handlePressOut = () => {
+    if (pointerTimeoutRef.current) {
+      clearTimeout(pointerTimeoutRef.current);
+    }
     pointerTimeoutRef.current = setTimeout(() => {
       isPointerDownRef.current = false;
     }, 0);
@@ -84,12 +87,15 @@ export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: Feature
 
   const handleFocus = (e?: any) => {
     if (Platform.OS === "web") {
-      const target = (e?.nativeEvent?.target ?? e?.target) as
+      const target = (e?.nativeEvent?.target ?? e?.currentTarget ?? e?.target) as
         | { matches?: (selector: string) => boolean }
         | undefined;
       const isKeyboardFocus =
         !isPointerDownRef.current &&
-        (typeof target?.matches === "function" ? target.matches(":focus-visible") : false);
+        (typeof target?.matches === "function"
+          ? target.matches(":focus-visible")
+          : typeof document !== "undefined" &&
+            document.activeElement?.matches?.(":focus-visible")) === true;
       setIsFocused(isKeyboardFocus);
     } else {
       setIsFocused(true);

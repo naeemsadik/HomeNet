@@ -44,7 +44,7 @@ export const CardTitleLinkRow = memo(function CardTitleLinkRow({
   onHoverChange,
   onFocusChange,
   isInteractiveActive: isControlledActive,
-  standalone = !href ? false : undefined,
+  standalone,
 }: CardTitleLinkRowProps) {
   const isStandalone = standalone ?? Boolean(href && isControlledActive === undefined);
   const [isHovered, setIsHovered] = useState(false);
