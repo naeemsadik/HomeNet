@@ -3,6 +3,7 @@ import { safeGoBack, withReturnTo } from "@/lib/navigation";
 import Head from "expo-router/head";
 import { ArrowLeft, Bath, BedDouble, Building2, Calendar, Camera, Check, ChevronLeft, ChevronRight, Flag, Heart, MapPin, Maximize2, Phone, RotateCcw, Share2, ShieldCheck, TrendingUp, UserRound } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { openExternalUrl } from "@/lib/safeUrl";
 import {
   ActivityIndicator,
   Platform,

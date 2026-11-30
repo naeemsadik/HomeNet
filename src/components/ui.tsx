@@ -18,6 +18,7 @@ import {
 import { colors, colorTokens, fonts, radius, webPointer, brandButtonState } from "@/theme";
 import { OverlayModal } from "@/components/OverlayModal";
 import { useResponsive } from "@/hooks/useResponsive";
+import { openExternalUrl } from "@/lib/safeUrl";
 import { ModalSafeView } from "@/components/ModalSafeView";
 
 export function AppLink({
