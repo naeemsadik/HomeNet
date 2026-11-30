@@ -23,7 +23,6 @@ interface GoogleAccountsId {
       text: "signin_with" | "signup_with";
       logo_alignment: "left";
       width: number;
-      locale: string;
     },
   ) => void;
 }
@@ -48,16 +47,27 @@ const MAX_WIDTH = 400;
 const BUTTON_HEIGHT = 44;
 
 let scriptPromise: Promise<GoogleAccountsId> | null = null;
+// Google's button text locale is fixed at script-load time via `hl`, not per-render;
+// track which locale is currently loaded so a language change reloads the script.
+let loadedLocale: string | null = null;
 
-/** Loads Google's script once. A failed load (blocked, offline) can be retried. */
-function loadGoogle(): Promise<GoogleAccountsId> {
+/** Loads Google's script once per locale. A failed load (blocked, offline) can be retried. */
+function loadGoogle(locale: string): Promise<GoogleAccountsId> {
   const ready = window.google?.accounts?.id;
-  if (ready) return Promise.resolve(ready);
-  if (scriptPromise) return scriptPromise;
+  if (ready && loadedLocale === locale) return Promise.resolve(ready);
+  if (scriptPromise && loadedLocale === locale) return scriptPromise;
+
+  if (loadedLocale !== null) {
+    // Locale changed: drop the old script and initialize() state so the new one applies.
+    document.querySelector(`script[src^="${GIS_SRC}"]`)?.remove();
+    delete (window as { google?: unknown }).google;
+    initialized = false;
+  }
+  loadedLocale = locale;
 
   scriptPromise = new Promise<GoogleAccountsId>((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = GIS_SRC;
+    script.src = `${GIS_SRC}?hl=${encodeURIComponent(locale)}`;
     script.async = true;
     script.onload = () => {
       const api = window.google?.accounts?.id;
@@ -68,7 +78,8 @@ function loadGoogle(): Promise<GoogleAccountsId> {
     document.head.appendChild(script);
   }).catch((error) => {
     scriptPromise = null;
-    document.querySelector(`script[src="${GIS_SRC}"]`)?.remove();
+    loadedLocale = null;
+    document.querySelector(`script[src^="${GIS_SRC}"]`)?.remove();
     throw error;
   });
   return scriptPromise;
@@ -115,7 +126,7 @@ export function GoogleSignInButton({ mode, onCredential, disabled }: GoogleSignI
     let cancelled = false;
     const send = (idToken: string) => onCredentialRef.current(idToken);
 
-    loadGoogle()
+    loadGoogle(language)
       .then((api) => {
         if (cancelled) return;
         initializeOnce(api, clientId);
@@ -131,8 +142,6 @@ export function GoogleSignInButton({ mode, onCredential, disabled }: GoogleSignI
           text: mode === "signup" ? "signup_with" : "signin_with",
           logo_alignment: "left",
           width: Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, available))),
-          // The page's language, not the browser's.
-          locale: language,
         });
       })
       .catch(() => {
