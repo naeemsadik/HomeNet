@@ -23,6 +23,7 @@ interface GoogleAccountsId {
       text: "signin_with" | "signup_with";
       logo_alignment: "left";
       width: number;
+      locale: string;
     },
   ) => void;
 }
@@ -47,26 +48,23 @@ const MAX_WIDTH = 400;
 const BUTTON_HEIGHT = 44;
 
 let scriptPromise: Promise<GoogleAccountsId> | null = null;
-// Google's button text locale is fixed at script-load time via `hl`, not per-render;
-// track which locale is currently loaded so a language change reloads the script.
-let loadedLocale: string | null = null;
 
-/** Loads Google's script once per locale. A failed load (blocked, offline) can be retried. */
+/**
+ * Loads Google's script once. A failed load (blocked, offline) can be retried.
+ *
+ * The button's language comes from two places. Google first draws a plain
+ * button worded in the script's `hl`, then swaps in its own iframe, which is
+ * worded by renderButton's `locale`. `hl` is set from the language at first
+ * load and `locale` on every render. The script is never reloaded on a language
+ * change: that would mean deleting `window.google`, which Google Maps shares.
+ */
 function loadGoogle(locale: string): Promise<GoogleAccountsId> {
   const ready = window.google?.accounts?.id;
-  if (ready && loadedLocale === locale) return Promise.resolve(ready);
-  if (scriptPromise && loadedLocale === locale) return scriptPromise;
+  if (ready) return Promise.resolve(ready);
+  if (scriptPromise) return scriptPromise;
 
-  if (loadedLocale !== null) {
-    // Locale changed: drop the old script and initialize() state so the new one applies.
-    document.querySelector(`script[src^="${GIS_SRC}"]`)?.remove();
-    delete (window as { google?: unknown }).google;
-    initialized = false;
-  }
-  loadedLocale = locale;
-
+  const script = document.createElement("script");
   scriptPromise = new Promise<GoogleAccountsId>((resolve, reject) => {
-    const script = document.createElement("script");
     script.src = `${GIS_SRC}?hl=${encodeURIComponent(locale)}`;
     script.async = true;
     script.onload = () => {
@@ -78,8 +76,7 @@ function loadGoogle(locale: string): Promise<GoogleAccountsId> {
     document.head.appendChild(script);
   }).catch((error) => {
     scriptPromise = null;
-    loadedLocale = null;
-    document.querySelector(`script[src^="${GIS_SRC}"]`)?.remove();
+    script.remove();
     throw error;
   });
   return scriptPromise;
@@ -142,6 +139,8 @@ export function GoogleSignInButton({ mode, onCredential, disabled }: GoogleSignI
           text: mode === "signup" ? "signup_with" : "signin_with",
           logo_alignment: "left",
           width: Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, available))),
+          // The page's language, not the browser's or the Google account's.
+          locale: language,
         });
       })
       .catch(() => {

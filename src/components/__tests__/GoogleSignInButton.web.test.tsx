@@ -14,7 +14,7 @@ type ButtonProps = { mode: "signin" | "signup"; onCredential: (t: string) => voi
 function setup() {
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID = CLIENT_ID;
   const initialize: Config[] = [];
-  const rendered: { text: string; width: number; shape?: string }[] = [];
+  const rendered: { text: string; width: number; shape?: string; locale?: string }[] = [];
   const scriptSrcs: string[] = [];
   let appended = 0;
 
@@ -34,7 +34,8 @@ function setup() {
       scriptSrcs.push(script.src);
       setTimeout(() => {
         if (outcome === "load") {
-          (window as unknown as { google?: unknown }).google = { accounts: { id: api as never } };
+          const w = window as unknown as { google?: Record<string, unknown> };
+          w.google = { ...w.google, accounts: { id: api as never } };
           script.onload?.(new Event("load"));
         } else {
           script.onerror?.(new Event("error") as never);
@@ -48,7 +49,11 @@ function setup() {
   let createElement!: typeof React.createElement;
   let act!: (callback: () => Promise<unknown>) => Promise<void>;
   let createRoot!: (container: Element) => { render: (node: React.ReactNode) => void; unmount: () => void };
+  let setLanguage!: (lang: "en" | "bn") => void;
   jest.isolateModules(() => {
+    // The same copy of the language store the button reads.
+    const languageStore = require("@/i18n").useLanguageStore;
+    setLanguage = (lang) => languageStore.getState().setLanguage(lang);
     const react = require("react");
     createElement = react.createElement;
     act = react.act;
@@ -73,7 +78,19 @@ function setup() {
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
 
-  return { initialize, rendered, api, scriptsAppended: () => appended, scriptSrcs, answerScript, mount, settle };
+  const switchLanguage = (lang: "en" | "bn") => act(async () => setLanguage(lang));
+
+  return {
+    initialize,
+    rendered,
+    api,
+    scriptsAppended: () => appended,
+    scriptSrcs,
+    answerScript,
+    mount,
+    settle,
+    switchLanguage,
+  };
 }
 
 afterEach(() => {
@@ -81,6 +98,8 @@ afterEach(() => {
   delete (window as unknown as { google?: unknown }).google;
   delete process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
   document.body.replaceChildren();
+  // A language switch is saved in the browser; the next test starts in English.
+  window.localStorage.clear();
 });
 
 describe("GoogleSignInButton (web)", () => {
@@ -95,15 +114,32 @@ describe("GoogleSignInButton (web)", () => {
     expect(t.rendered[0].text).toBe("signin_with");
     // Squared like the fields beside it.
     expect(t.rendered[0].shape).toBe("rectangular");
-    // The page's language, set via the script's `hl` param (Google's button has no
-    // per-render locale option; it is fixed when the script itself loads).
+    // In the page's language: `hl` words Google's plain first button, `locale` its iframe.
     expect(t.scriptSrcs[0]).toContain("hl=en");
+    expect(t.rendered[0].locale).toBe("en");
     expect(t.rendered[0].width).toBeGreaterThanOrEqual(200);
     expect(t.rendered[0].width).toBeLessThanOrEqual(400);
     expect(t.initialize).toHaveLength(1);
     expect(t.initialize[0].client_id).toBe(CLIENT_ID);
     expect(t.scriptsAppended()).toBe(1);
     expect(view.container.querySelector("button")).not.toBeNull();
+  });
+
+  it("redraws in the new language without reloading Google's script or touching Google Maps", async () => {
+    const t = setup();
+    const maps = { importLibrary: jest.fn() };
+    (window as unknown as { google?: unknown }).google = { maps };
+    t.answerScript("load");
+
+    await t.mount({ mode: "signin", onCredential: () => undefined });
+    await t.settle();
+    await t.switchLanguage("bn");
+    await t.settle();
+
+    expect(t.rendered.map((options) => options.locale)).toEqual(["en", "bn"]);
+    expect(t.scriptsAppended()).toBe(1);
+    expect(t.initialize).toHaveLength(1);
+    expect((window as unknown as { google?: { maps?: unknown } }).google?.maps).toBe(maps);
   });
 
   it("words the button for sign-up in the sign-up form", async () => {
