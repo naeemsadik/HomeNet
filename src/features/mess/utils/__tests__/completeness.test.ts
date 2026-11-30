@@ -11,8 +11,15 @@ function completeListing(): CompletenessInput {
       guest_policy: "day_only",
       current_residents: 3,
       total_seats: 4,
+      total_rooms: 2,
+      washroom_count: 1,
+      floor_level: 0,
+      tenant_type: "students_only",
+      managed_by: "landlord",
       contact_channels: ["phone"],
     },
+    title: "Seats near UIU",
+    area: { id: "area-1" },
     seats: [{ status: "available" }],
     charges: CHARGE_CATEGORIES.map((category) => ({ category, billing: "included" as const })),
     media: [{ label: "room" }, { label: "washroom" }, { label: "building" }],
@@ -30,8 +37,12 @@ describe("completenessChecks (PRD 2.3.4)", () => {
   it("names every missing part of an empty draft", () => {
     const missing = missingForSubmit({ mess: null, seats: [], charges: [], media: [], location_lat: null, location_lng: null });
     expect(missing).toEqual([
+      "area",
       "pin",
       "gender_policy",
+      "room_counts",
+      "washroom_count",
+      "floor_level",
       "current_residents",
       "available_seat",
       "costs",
@@ -41,7 +52,10 @@ describe("completenessChecks (PRD 2.3.4)", () => {
       "photo_room",
       "photo_washroom",
       "photo_building",
+      "tenant_type",
+      "managed_by",
       "contact_channels",
+      "title",
     ]);
   });
 

@@ -13,7 +13,7 @@ import { toApiError } from "@/services/apiClient";
 import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useTranslation } from "@/i18n";
 import { MESS_ENABLED, SELLER_FEEDBACK_ENABLED } from "@/lib/features";
-import { listingPath } from "@/lib/listingPath";
+import { isMessSubtype, listingPath } from "@/lib/listingPath";
 
 /** A ?status= from a link counts only when it names a filter the list has. */
 const statusFromLink = (value: string | undefined) =>
@@ -56,10 +56,19 @@ export function AdminPropertiesScreen() {
     subtype: MESS_ENABLED && messOnly ? "mess,seat_share" : undefined,
   });
 
-  const { approveProperty, rejectProperty, deleteProperty } = useAdminPropertyMutations();
+  const { approveProperty, rejectProperty, deleteProperty, moderateMessListing } = useAdminPropertyMutations();
 
   const properties = data?.pages.flatMap((page) => page.items) ?? [];
   const total = data?.pages[0]?.total ?? 0;
+
+  /** Mess listings are approved and sent back through /v1/mess. */
+  function isMessListing(id: string) {
+    return isMessSubtype(properties.find((item) => item.id === id)?.subtype);
+  }
+
+  const mutations = [approveProperty, rejectProperty, deleteProperty, moderateMessListing];
+  const isMutating = mutations.some((mutation) => mutation.isPending);
+  const mutationError = mutations.find((mutation) => mutation.error)?.error;
 
   function handleDeleteConfirm() {
     if (deleteTarget) {
@@ -92,15 +101,19 @@ export function AdminPropertiesScreen() {
         properties={properties}
         total={total}
         isLoading={isLoading}
-        isMutating={approveProperty.isPending || rejectProperty.isPending || deleteProperty.isPending}
+        isMutating={isMutating}
         activeStatus={status}
         searchQuery={search}
         onStatusChange={setStatus}
         onSearchChange={setSearch}
         messOnly={MESS_ENABLED ? messOnly : undefined}
         onMessOnlyChange={MESS_ENABLED ? setMessOnly : undefined}
-        onApprove={(id) => approveProperty.mutate(id)}
-        onReject={(id) => rejectProperty.mutate(id)}
+        onApprove={(id) =>
+          isMessListing(id) ? moderateMessListing.mutate({ id, status: "active" }) : approveProperty.mutate(id)
+        }
+        onReject={(id) =>
+          isMessListing(id) ? moderateMessListing.mutate({ id, status: "draft" }) : rejectProperty.mutate(id)
+        }
         onDelete={setDeleteTarget}
         onView={handleView}
         onRequestChanges={SELLER_FEEDBACK_ENABLED ? setFeedbackProperty : undefined}
@@ -115,11 +128,7 @@ export function AdminPropertiesScreen() {
           {toApiError(error).message} {t("admin.roles.retry")}
         </Text>
       ) : null}
-      {approveProperty.error || rejectProperty.error || deleteProperty.error ? (
-        <Text style={styles.errorText}>
-          {toApiError(approveProperty.error || rejectProperty.error || deleteProperty.error).message}
-        </Text>
-      ) : null}
+      {mutationError ? <Text style={styles.errorText}>{toApiError(mutationError).message}</Text> : null}
 
       <ConfirmDialog
         visible={!!deleteTarget}

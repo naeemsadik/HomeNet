@@ -547,24 +547,31 @@ The app's Mess & Seat Share module (`/mess`, PRD v1.0) is built and switched off
   demo data in a build made with `EXPO_PUBLIC_MESS_FIXTURES=true`. It enforces the rules below,
   and its tests (`api/__tests__/fixtureServer.test.ts`) are the cases the API should pass too.
 
-A mess listing is a `Property` row (`type: residential`, `listing_type: rent`, `subtype: "mess"` or
-`"seat_share"`) plus a 1:1 `MessDetails` row, seats, utility charges and precomputed campus
-distances (PRD 2.1 and 2.2). Media, submit, moderation and saved listings use the existing
-`/v1/properties/:id/*` routes.
+A mess listing is a `Property` row (`category: student_accommodation`, `subtype: "mess"` or
+`"seat_share"`) plus a 1:1 `MessDetail` row, seats, utility charges and precomputed campus
+distances (PRD 2.1 and 2.2). Submit, photos and approve/send-back have their own `/v1/mess`
+routes; archive, publish, restore and reject use `/v1/properties/:id/*`; owner delete uses
+`/v1/property-delete/:id`. Built in the backend's `MessModule` (`apps/api/src/modules/property/mess`).
 
 ### 13a. Routes
 
 | Method and path | Auth | Body or query | `data` | Errors the app handles |
 |---|---|---|---|---|
-| `GET /v1/universities` | public | `include_inactive=true` (staff, `manage_areas`) | `University[]`, campuses nested | — |
+| `GET /v1/universities` | public | — | active `University[]`, campuses nested | — |
+| `GET /v1/universities/admin` | 🔒 `manage_areas` | — | every `University[]`, hidden ones too | 403 |
 | `POST /v1/universities`, `PATCH /v1/universities/:id` | 🔒 `manage_areas` | `UniversityInput` | `University` | 403, 404, **409 duplicate `short_name`** |
 | `DELETE /v1/universities/:id` | 🔒 `manage_areas` | — | — | 403, 404 |
-| `POST /v1/campuses`, `PATCH /v1/campuses/:id` | 🔒 `manage_areas` | `CampusInput` (PATCH without `university_id`) | `Campus` | 403, 404 |
+| `POST /v1/campuses`, `PATCH /v1/campuses/:id` | 🔒 `manage_areas` | `CampusInput` (PATCH without `university_id`; only the fields sent change) | `Campus` | 403, 404, 422 unknown `university_id` |
 | `DELETE /v1/campuses/:id` | 🔒 `manage_areas` | — | — | 403, 404 |
-| `GET /v1/mess` | public | `MessFilters` + `page`, `limit` (max 30) | `{ items: MessCard[], total, page, limit }` | — |
+| `GET /v1/mess` | public | `MessFilters` + `page`, `limit` (max 50) | `{ items: MessCard[], total, page, limit }` | — |
 | `GET /v1/mess/:id` | public | — | `MessDetail` | 404 (also for a listing that is not active, unless owner or `moderate_listing`) |
 | `GET /v1/mess/my` | 🔒 | `page`, `limit` | `{ items: MyMessListing[], ... }` | 401 |
-| `POST /v1/mess` | 🔒 `manage_properties` | `UpsertMessDto` (`property_id` present = update) | `{ id, status }` | 401, 403 (not the owner), 422 `data.errors` |
+| `POST /v1/mess` | 🔒 owner | `UpsertMessDto` (`property_id` present = update) | `{ id, status }` (201 on create, 200 on update) | 401, 404 (not the owner), 409 in review or closed, 422 unknown `area_id` |
+| `POST /v1/mess/:id/submit` | 🔒 owner | — | `{ id, status: "pending" }` | 404, 409, **422 `data.errors`** (one line per missing piece) |
+| `POST /v1/mess/:id/media` | 🔒 owner | form: `file`, `label`, `display_order?` | `MessMedia` | 400 (20 photos max), 404, 409 in review |
+| `DELETE /v1/mess/media/:mediaId` | 🔒 owner | — | — | 404, 409 in review |
+| `GET /v1/mess/admin` | 🔒 `moderate_listing` or `manage_properties` | `status?`, `search?`, `page`, `limit` | `{ items: MessModerationRow[], ... }` | 403 |
+| `PATCH /v1/mess/:id/admin` | 🔒 `manage_properties` | `{ status: "active" \| "draft" }` | `{ id, status }` | 409 not in review, 422 `data.errors` when incomplete |
 | `PATCH /v1/mess/:id/seats/:seatId` | 🔒 owner | `{ status: "available" \| "reserved" \| "filled" }` | — | 403, 404 |
 | `POST /v1/mess/:id/confirm` | 🔒 owner | — | — | 403, 404 |
 | `POST /v1/mess/:id/contact` | 🔒 | `{ channel: "phone" \| "whatsapp" }` | `{ phone }` or `{ whatsapp_url }` | **401** sign in, **403** verified only, **400** channel not offered, **429** rate limit |
@@ -592,24 +599,32 @@ campus was asked for. Order by the sort, then `p.id`, so offset pages never repe
      `all_in_min`, `all_in_max`, `costs_complete`, `available_seats` and `Property.price = all_in_min`
      in the same transaction as the upsert, and again on a seat status change.
    - house-rule keys on cards and detail: `utils/rules.ts` (`deriveRuleKeys`).
-4. **Submit checks.** `POST /v1/properties/:id/submit` on a mess subtype answers 422 with one
-   message per failed check in `data.errors`, from the list in `utils/completeness.ts`
-   (`completenessChecks`): pin, gender policy, current residents, residents ≤ total seats, an
-   available seat, all eight bill categories answered, smoking, meal and guest policy, a `room`,
-   `washroom` and `building` photo, and at least one contact channel. The moderator's checklist on
-   `/mess/:id` shows the same list.
-5. **Photo labels.** `POST /v1/properties/:id/media` accepts a `label` form field: `room`,
+4. **Submit checks.** `POST /v1/mess/:id/submit`, and approval (`PATCH /v1/mess/:id/admin`), answer
+   422 with one message per failed check in `data.errors`, from the list in `utils/completeness.ts`
+   (`completenessChecks`): area, pin, gender policy, rooms and seats, washrooms, floor, current
+   residents, residents ≤ total seats, an available seat, all eight bill categories answered,
+   smoking, meal and guest policy, a `room`, `washroom` and `building` photo, who can stay, who
+   manages it, at least one contact channel and a title of 5+ characters. The API also needs a
+   phone number on the lister's account when phone or WhatsApp is offered. The moderator's
+   checklist on `/mess/:id` shows the same list.
+5. **Photo labels.** `POST /v1/mess/:id/media` takes a `label` form field: `room`,
    `washroom`, `building`, `kitchen`, `common_area` or `other`, returned on each media item.
 6. **Contact.** Reveals are free and need sign-in. Limits: 5 an hour and 20 a day per seeker
    across listings; above 30 in 24 hours on one listing, alert the lister and admins. With
    `verified_seekers_only`, require `email_verified`. `whatsapp_url` is a `https://wa.me/<digits>`
    link; the app adds the prefilled text.
+   **Built so far:** the 5-an-hour limit (seeing the same listing again is free and not counted
+   twice), 429 with `Retry-After`, and "verified" read as any sign-in identity with
+   `verified_at`. **Not built yet:** the 20-a-day cap and the alerts above 30 reveals a day.
 7. **Walking distances** are computed when a listing's pin is saved, never per search: one OSRM
    `table` call (foot profile) for every campus within 6 km, falling back to straight line × 1.35
    at 80 m a minute with `approximate: true` (PRD 2.4). Recompute when a campus is added or moved.
-8. **Freshness.** `last_confirmed_at` older than 30 days leaves search; a daily job sends a
+   **Built so far:** the straight-line fallback only, so every distance is `approximate: true`;
+   recomputed on save and when a campus is added, moved or hidden. **Not built yet:** OSRM routing.
+8. **Freshness.** `last_confirmed_at` older than 30 days leaves search (built); a daily job sends a
    "Still available?" notification at 14 days (`link: "/mess/my"`) and archives at 60. When the
    last seat fills, the listing leaves search and users who saved it are notified.
+   **Not built yet:** the daily reminder, the 60-day archive job and the notice to users who saved it.
 9. **Universities.** Seed the 15 survey universities (BRACU, UIU, ULAB, DIU, DU, EWU, IUB, NSU,
    UAP, AUST, AIUB, BUET, BUP, IUT, JU) with campus **gate** coordinates checked on a map. The
    fixture coordinates in the app are made up and must not be copied.
