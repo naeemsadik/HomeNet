@@ -2856,6 +2856,13 @@ export const bn: TranslationSchema = {
         photo_washroom: "ওয়াশরুমের ছবি",
         photo_building: "বাড়ির গেটের ছবি",
         contact_channels: "যোগাযোগের অন্তত একটি উপায়",
+        area: "এলাকা",
+        room_counts: "রুম ও সিটের সংখ্যা",
+        washroom_count: "ওয়াশরুমের সংখ্যা",
+        floor_level: "কোন তলায়",
+        tenant_type: "কারা থাকতে পারেন",
+        managed_by: "কে দেখাশোনা করেন",
+        title: "অন্তত ৫ অক্ষরের শিরোনাম",
       },
     },
     my: {

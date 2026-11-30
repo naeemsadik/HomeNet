@@ -2854,6 +2854,13 @@ export const en = {
         photo_washroom: "Washroom photo",
         photo_building: "Building entrance photo",
         contact_channels: "A way to be contacted",
+        area: "Area",
+        room_counts: "Rooms and seats",
+        washroom_count: "Washrooms",
+        floor_level: "Which floor",
+        tenant_type: "Who can stay",
+        managed_by: "Who manages it",
+        title: "A title of at least 5 characters",
       },
     },
     my: {
