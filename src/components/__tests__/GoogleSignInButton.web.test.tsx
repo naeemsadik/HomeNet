@@ -16,6 +16,7 @@ function setup() {
   const initialize: Config[] = [];
   const rendered: { text: string; width: number; shape?: string; locale?: string }[] = [];
   const scriptSrcs: string[] = [];
+  const scripts: HTMLScriptElement[] = [];
   let appended = 0;
 
   const api = {
@@ -32,6 +33,9 @@ function setup() {
       appended += 1;
       const script = node as HTMLScriptElement;
       scriptSrcs.push(script.src);
+      scripts.push(script);
+      // Really in the page, so a test can see whether it is taken out again.
+      Node.prototype.appendChild.call(document.head, script);
       setTimeout(() => {
         if (outcome === "load") {
           const w = window as unknown as { google?: Record<string, unknown> };
@@ -86,6 +90,7 @@ function setup() {
     api,
     scriptsAppended: () => appended,
     scriptSrcs,
+    scripts,
     answerScript,
     mount,
     settle,
@@ -98,6 +103,7 @@ afterEach(() => {
   delete (window as unknown as { google?: unknown }).google;
   delete process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
   document.body.replaceChildren();
+  document.head.querySelectorAll("script").forEach((script) => script.remove());
   // A language switch is saved in the browser; the next test starts in English.
   window.localStorage.clear();
 });
@@ -140,6 +146,18 @@ describe("GoogleSignInButton (web)", () => {
     expect(t.scriptsAppended()).toBe(1);
     expect(t.initialize).toHaveLength(1);
     expect((window as unknown as { google?: { maps?: unknown } }).google?.maps).toBe(maps);
+  });
+
+  it("loads Google's script in Bangla when the page is already in Bangla", async () => {
+    const t = setup();
+    t.answerScript("load");
+    await t.switchLanguage("bn");
+
+    await t.mount({ mode: "signin", onCredential: () => undefined });
+    await t.settle();
+
+    expect(t.scriptSrcs).toEqual(["https://accounts.google.com/gsi/client?hl=bn"]);
+    expect(t.rendered[0].locale).toBe("bn");
   });
 
   it("words the button for sign-up in the sign-up form", async () => {
@@ -209,6 +227,17 @@ describe("GoogleSignInButton (web)", () => {
     expect(t.scriptsAppended()).toBe(1);
     expect(t.api.renderButton).not.toHaveBeenCalled();
     expect(view.container.querySelector("button")).toBeNull();
+  });
+
+  it("takes its own script out of the page when the load fails", async () => {
+    const t = setup();
+    t.answerScript("error");
+
+    await t.mount({ mode: "signin", onCredential: () => undefined });
+    await t.settle();
+
+    expect(t.scripts).toHaveLength(1);
+    expect(document.head.contains(t.scripts[0])).toBe(false);
   });
 
   it("tries again after a failed load", async () => {
