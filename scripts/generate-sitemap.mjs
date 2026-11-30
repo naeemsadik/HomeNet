@@ -38,7 +38,6 @@ const STATIC_PAGES = [
   { path: "/buy", file: "app/buy.tsx", changefreq: "daily", priority: "0.9" },
   { path: "/rent", file: "app/rent.tsx", changefreq: "daily", priority: "0.9" },
   { path: "/areas", file: "app/areas.tsx", changefreq: "weekly", priority: "0.7" },
-  { path: "/sell", file: "app/sell.tsx", changefreq: "monthly", priority: "0.7" },
   { path: "/instant-valuation", file: "app/instant-valuation.tsx", changefreq: "monthly", priority: "0.8" },
   { path: "/guides", file: "app/guides/index.tsx", changefreq: "weekly", priority: "0.6" },
   { path: "/about", file: "app/about.tsx", changefreq: "yearly", priority: "0.4" },

@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
 import {
   HomeFeatureSections,
@@ -9,7 +9,7 @@ import {
 } from "@/content/homeFeatureSections";
 import { en } from "@/i18n/locales/en";
 import { bn } from "@/i18n/locales/bn";
-import { colorTokens } from "@/theme";
+import { colorTokens, radius } from "@/theme";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -100,7 +100,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
     it("verifies all 6 routes point to legitimate HomeNet destinations", () => {
       const photoHrefs = PHOTO_FEATURE_CARDS.map((c) => c.href);
       expect(photoHrefs).toEqual([
-        "/sell",
+        "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
         "/buy?type=commercial",
@@ -286,15 +286,15 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         });
       });
 
-      // Find the row inside firstLink
-      const row = firstLink.find(
+      // Find the card container inside firstLink
+      const cardContainer = firstLink.find(
         (node: ReactTestInstance) =>
           node.type === View &&
           Array.isArray(node.props.style) &&
-          node.props.style.some((s: any) => s && s.flexDirection === "row")
+          node.props.style.some((s: any) => s && s.borderRadius === radius.card)
       );
-      const rowStylesPointer = StyleSheet.flatten(row.props.style);
-      expect(rowStylesPointer.outlineColor).toBeUndefined();
+      const cardStylesPointer = StyleSheet.flatten(cardContainer.props.style);
+      expect(cardStylesPointer.outlineColor).toBeUndefined();
 
       // 2. Keyboard focus sequence: onBlur -> onFocus (keyboard-driven with :focus-visible)
       act(() => {
@@ -308,9 +308,46 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         });
       });
 
-      const rowStylesKeyboard = StyleSheet.flatten(row.props.style);
-      expect(rowStylesKeyboard.outlineColor).toBe(colorTokens.brand);
-      expect(rowStylesKeyboard.outlineWidth).toBe(2);
+      const cardStylesKeyboard = StyleSheet.flatten(cardContainer.props.style);
+      expect(cardStylesKeyboard.outlineColor).toBe(colorTokens.brand);
+      expect(cardStylesKeyboard.outlineWidth).toBe(2);
+    });
+
+    it("ensures the entire card bounding box (image, badge, body) is wrapped inside a single link", () => {
+      let tree: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(<HomeFeatureSections />);
+      });
+
+      const cardTitles = [
+        en.home.featureSections.photoCards.listProperty.title,
+        en.home.featureSections.photoCards.valuation.title,
+        en.home.featureSections.photoCards.guides.title,
+        en.home.featureSections.photoCards.commercial.title,
+        en.home.featureSections.photoCards.mess.title,
+        en.home.featureSections.photoCards.holiday.title,
+      ];
+
+      // Verify each card renders as a single link containing both image and title
+      for (const title of cardTitles) {
+        const cardLink = tree!.root.find(
+          (node: ReactTestInstance) =>
+            node.props.accessibilityRole === "link" && node.props.accessibilityLabel === title
+        );
+        expect(cardLink).toBeDefined();
+
+        const images = cardLink.findAll((n: ReactTestInstance) => n.type === "img");
+        expect(images).toHaveLength(1);
+
+        // Ensure no nested <a> tags exist inside the card
+        const nestedAnchors = cardLink.findAll((n: ReactTestInstance) => n.type === "a");
+        expect(nestedAnchors).toHaveLength(0);
+
+        // Ensure CardTitleLinkRow does not render an additional nested Pressable
+        const pressables = cardLink.findAllByType(Pressable);
+        // Exactly one Pressable for the card itself
+        expect(pressables).toHaveLength(1);
+      }
     });
   });
 
@@ -345,7 +382,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       const renderedHrefs = linkNodes.map((n) => n.props.href);
       expect(renderedHrefs).toEqual([
         "/buy?listing_type=sale&city=Dhaka",
-        "/sell",
+        "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
         "/buy?type=commercial",
@@ -482,7 +519,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       );
       expect(photoLinks).toHaveLength(6);
       expect(photoLinks.map((l: ReactTestInstance) => l.props.href)).toEqual([
-        "/sell",
+        "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
         "/buy?type=commercial",
