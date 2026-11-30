@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useLanguageStore } from "@/i18n";
 import { getAdminProperties } from "@/services/propertyApi";
+import { getMessModeration } from "@/features/mess/api/messApi";
 import type { PropertyAdminItem } from "../../types/admin";
 import { useAdminProperties } from "../../hooks/useAdminProperties";
 import { PropertyAdminList } from "../PropertyAdminList";
@@ -18,6 +19,10 @@ jest.mock("@/services/propertyApi", () => ({
   getAdminProperties: jest.fn(),
   adminUpdateProperty: jest.fn(),
   adminDeleteProperty: jest.fn(),
+}));
+jest.mock("@/features/mess/api/messApi", () => ({
+  getMessModeration: jest.fn(),
+  moderateMess: jest.fn(),
 }));
 
 let container: HTMLDivElement;
@@ -102,8 +107,9 @@ describe("Admin listings: the Shared living filter", () => {
 });
 
 describe("useAdminProperties", () => {
-  it("asks the API for mess listings only when the filter is on", async () => {
+  it("reads the mess queue only when the filter is on", async () => {
     (getAdminProperties as jest.Mock).mockResolvedValue({ data: { items: [], total: 0, page: 1, limit: 20 } });
+    (getMessModeration as jest.Mock).mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 });
     function Probe({ subtype }: { subtype?: string }) {
       useAdminProperties({ subtype });
       return null;
@@ -116,9 +122,11 @@ describe("useAdminProperties", () => {
         </QueryClientProvider>,
       ),
     );
-    expect(getAdminProperties).toHaveBeenCalledWith(expect.objectContaining({ subtype: "mess,seat_share", page: 1 }));
+    // Mess listings are their own category: the property list never returns them.
+    expect(getMessModeration).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
+    expect(getAdminProperties).not.toHaveBeenCalled();
 
-    (getAdminProperties as jest.Mock).mockClear();
+    (getMessModeration as jest.Mock).mockClear();
     await act(async () =>
       root.render(
         <QueryClientProvider client={client}>
@@ -127,5 +135,6 @@ describe("useAdminProperties", () => {
       ),
     );
     expect(getAdminProperties).toHaveBeenCalledWith(expect.not.objectContaining({ subtype: expect.anything() }));
+    expect(getMessModeration).not.toHaveBeenCalled();
   });
 });

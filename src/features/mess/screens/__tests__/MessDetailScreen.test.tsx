@@ -263,7 +263,7 @@ describe("MessDetailScreen for staff", () => {
     expect(container.querySelector('[aria-label="Washroom photo: Missing"]')).not.toBeNull();
     // What passes is one tap away, so the checklist does not push the listing off the screen.
     expect(container.querySelector('[aria-label="Room photo: Done"]')).toBeNull();
-    const toggle = [...container.querySelectorAll('[role="button"]')].find((el) => el.textContent === "Show passed checks (11)") as HTMLElement;
+    const toggle = [...container.querySelectorAll('[role="button"]')].find((el) => el.textContent === "Show passed checks (18)") as HTMLElement;
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     await act(async () => toggle.click());
     expect(container.querySelector('[aria-label="Room photo: Done"]')).not.toBeNull();

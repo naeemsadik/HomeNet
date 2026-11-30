@@ -78,10 +78,16 @@ describe("fixture backend listing flow", () => {
     await settle(
       fixtureBackend.upsertMess({
         property_id: id,
+        area_id: "area-badda",
         location_lat: 23.79,
         location_lng: 90.44,
         mess: {
           gender_policy: "male",
+          total_rooms: 2,
+          washroom_count: 1,
+          floor_level: 3,
+          tenant_type: "students_only",
+          managed_by: "landlord",
           smoking_policy: "not_allowed",
           meal_system: "none",
           guest_policy: "day_only",

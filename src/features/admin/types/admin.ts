@@ -46,12 +46,22 @@ export interface UserWithRoles {
 }
 
 // ─── Property Admin ────────────────────────────────────────────────────────
-export type PropertyAdminItem = Property & {
+/**
+ * A row of the admin listing table: the fields the list draws. Property rows
+ * and mess queue rows both fit it, so neither needs a cast.
+ */
+export type PropertyAdminItem = Pick<
+  Property,
+  "id" | "title" | "subtype" | "status" | "is_verified" | "price" | "price_currency" | "created_at" | "updated_at"
+> & {
+  ready_to_publish?: boolean;
+  area?: { id: string; name: string } | null;
   user?: {
     id: string;
     full_name: string;
     avatar_url: string | null;
   };
+  media?: { id: string; url: string; thumbnail_url?: string | null }[];
   _count?: {
     media: number;
   };

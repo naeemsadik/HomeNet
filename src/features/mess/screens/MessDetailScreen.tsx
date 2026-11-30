@@ -250,7 +250,7 @@ function MessDetailView({ detail }: { detail: MessDetail }) {
               <Building size={44} color={colorTokens.subtle} />
             </View>
           )}
-          <GenderBadge gender={mess.gender_policy} style={styles.heroBadge} />
+          {mess.gender_policy ? <GenderBadge gender={mess.gender_policy} style={styles.heroBadge} /> : null}
           {media.length > 1 ? (
             <View style={styles.photoCount}>
               <Text style={styles.photoCountText}>{t("mess.detail.photoCount", { count: n(media.length) })}</Text>
@@ -313,7 +313,10 @@ function MessDetailView({ detail }: { detail: MessDetail }) {
                 <Text style={styles.muted}>{t("mess.detail.noDistances")}</Text>
               )}
               <View style={styles.factGrid}>
-                <Fact yes text={mess.floor_level === 0 ? t("mess.detail.groundFloor") : t("mess.detail.floor", { level: n(mess.floor_level) })} />
+                {/* A draft (seen by its owner or a moderator) may not have every fact yet. */}
+                {mess.floor_level != null ? (
+                  <Fact yes text={mess.floor_level === 0 ? t("mess.detail.groundFloor") : t("mess.detail.floor", { level: n(mess.floor_level) })} />
+                ) : null}
                 <Fact yes={mess.has_lift} text={mess.has_lift ? t("mess.detail.lift") : t("mess.detail.noLift")} />
                 <Fact yes={mess.has_security_guard} text={t("mess.detail.guard")} />
                 <Fact yes={mess.has_cctv} text={t("mess.detail.cctv")} />
@@ -332,22 +335,28 @@ function MessDetailView({ detail }: { detail: MessDetail }) {
 
             <Section title={t("mess.detail.roomTitle")}>
               <View style={styles.factGrid}>
-                <Fact
-                  yes
-                  text={
-                    mess.current_residents === 0
-                      ? t("mess.occupancy.livingNone")
-                      : mess.current_residents === 1
-                        ? t("mess.occupancy.livingOne")
-                        : t("mess.occupancy.living", { count: n(mess.current_residents) })
-                  }
-                />
-                <Fact yes text={t("mess.detail.totalSeats", { count: n(mess.total_seats), rooms: n(mess.total_rooms) })} />
-                <Fact yes text={mess.washroom_count === 1 ? t("mess.detail.washroomsOne") : t("mess.detail.washrooms", { count: n(mess.washroom_count) })} />
-                {mess.washroom_count > 0 ? (
+                {mess.current_residents != null ? (
+                  <Fact
+                    yes
+                    text={
+                      mess.current_residents === 0
+                        ? t("mess.occupancy.livingNone")
+                        : mess.current_residents === 1
+                          ? t("mess.occupancy.livingOne")
+                          : t("mess.occupancy.living", { count: n(mess.current_residents) })
+                    }
+                  />
+                ) : null}
+                {mess.total_seats != null && mess.total_rooms != null ? (
+                  <Fact yes text={t("mess.detail.totalSeats", { count: n(mess.total_seats), rooms: n(mess.total_rooms) })} />
+                ) : null}
+                {mess.washroom_count != null ? (
+                  <Fact yes text={mess.washroom_count === 1 ? t("mess.detail.washroomsOne") : t("mess.detail.washrooms", { count: n(mess.washroom_count) })} />
+                ) : null}
+                {mess.washroom_count != null && mess.washroom_count > 0 && mess.total_seats != null ? (
                   <Fact yes text={t("mess.occupancy.perWashroom", { count: n(Math.ceil(mess.total_seats / mess.washroom_count)) })} />
                 ) : null}
-                <Fact yes text={`${t("mess.detail.whoCanStay")}: ${t(`mess.tenant.${mess.tenant_type}`)}`} />
+                {mess.tenant_type ? <Fact yes text={`${t("mess.detail.whoCanStay")}: ${t(`mess.tenant.${mess.tenant_type}`)}`} /> : null}
               </View>
               <Text style={styles.subTitle}>{t("mess.detail.seats")}</Text>
               <SeatAvailabilityList seats={detail.seats} charges={detail.charges} />
@@ -427,7 +436,7 @@ function MessDetailView({ detail }: { detail: MessDetail }) {
             </Section>
 
             <Section title={t("mess.detail.governanceTitle")}>
-              <KeyValue label={t("mess.detail.managedBy")} value={t(`mess.managedBy.${mess.managed_by}`)} />
+              <KeyValue label={t("mess.detail.managedBy")} value={mess.managed_by ? t(`mess.managedBy.${mess.managed_by}`) : t("mess.detail.notSaid")} />
               <KeyValue label={t("mess.detail.rentRevised")} value={mess.rent_last_revised_at ? formatDate(mess.rent_last_revised_at, language) : t("mess.detail.notSaid")} />
               <KeyValue
                 label={t("mess.detail.noticePeriod")}

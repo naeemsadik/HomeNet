@@ -28,6 +28,7 @@ import type {
   MessDetails,
   MessDetailsInput,
   MessFilters,
+  MessModerationRow,
   MyMessListing,
   Seat,
   SeekerPreference,
@@ -129,7 +130,8 @@ const DETAIL_DEFAULTS: MessDetailsInput = {
   verified_seekers_only: false,
 };
 
-function derivedMess(listing: StoredListing): MessDetails {
+/** The demo fills unanswered facts with defaults, so every one is set. */
+function derivedMess(listing: StoredListing): MessDetails & MessDetailsInput {
   const { seats, charges } = listing.detail;
   const mess = { ...DETAIL_DEFAULTS, ...listing.detail.mess };
   const cheapest = cheapestAllIn(seats, charges);
@@ -159,6 +161,7 @@ function cover(detail: Pick<MessDetail, "media">) {
 
 function toCard(listing: StoredListing, campusId?: string): MessCard {
   const detail = toDetail(listing);
+  const mess = derivedMess(listing);
   const open = detail.seats.filter((seat) => seat.status === "available");
   const walk = campusId ? detail.distances.find((row) => row.campus_id === campusId) : undefined;
   return {
@@ -170,27 +173,27 @@ function toCard(listing: StoredListing, campusId?: string): MessCard {
     location_lng: detail.location_lng,
     cover: cover(detail),
     cost: {
-      all_in_min: detail.mess.all_in_min,
-      all_in_max: detail.mess.all_in_max,
+      all_in_min: mess.all_in_min,
+      all_in_max: mess.all_in_max,
       rent_from: open.length ? Math.min(...open.map((seat) => seat.rent)) : 0,
-      costs_complete: detail.mess.costs_complete,
+      costs_complete: mess.costs_complete,
     },
     walk: walk
       ? { campus_short: walk.university_short, walking_min: walk.walking_min, walking_m: walk.walking_m, approximate: walk.approximate }
       : null,
     occupancy: {
-      current_residents: detail.mess.current_residents,
-      available_seats: detail.mess.available_seats,
-      per_washroom: detail.mess.washroom_count > 0 ? Math.ceil(detail.mess.total_seats / detail.mess.washroom_count) : detail.mess.total_seats,
+      current_residents: mess.current_residents,
+      available_seats: mess.available_seats,
+      per_washroom: mess.washroom_count > 0 ? Math.ceil(mess.total_seats / mess.washroom_count) : mess.total_seats,
       washrooms: [...new Set(open.map((seat) => seat.washroom))],
     },
     seat_types: [...new Set(open.map((seat) => seat.seat_type))],
-    gender_policy: detail.mess.gender_policy,
+    gender_policy: mess.gender_policy,
     rules: detail.rules,
-    vibe_tags: detail.mess.vibe_tags,
+    vibe_tags: mess.vibe_tags,
     is_verified: detail.is_verified,
-    preferred_channel: detail.mess.contact_channels[0] ?? "phone",
-    last_confirmed_at: detail.mess.last_confirmed_at,
+    preferred_channel: mess.contact_channels[0] ?? "phone",
+    last_confirmed_at: mess.last_confirmed_at,
   };
 }
 
@@ -198,7 +201,7 @@ function toCard(listing: StoredListing, campusId?: string): MessCard {
 
 function matches(listing: StoredListing, filters: MessFilters): boolean {
   const detail = toDetail(listing);
-  const { mess } = detail;
+  const mess = derivedMess(listing);
   const open = detail.seats.filter((seat) => seat.status === "available");
   const ageDays = (Date.now() - Date.parse(mess.last_confirmed_at)) / 86_400_000;
 
@@ -263,6 +266,13 @@ const SUBMIT_MESSAGES: Record<CompletenessKey, string> = {
   photo_washroom: "Add a washroom photo.",
   photo_building: "Add a building photo.",
   contact_channels: "Choose at least one way to be contacted.",
+  area: "Choose the area.",
+  room_counts: "Fill in total rooms and total seats.",
+  washroom_count: "Fill in washrooms.",
+  floor_level: "Fill in the floor.",
+  tenant_type: "Fill in who can stay.",
+  managed_by: "Fill in who manages the mess.",
+  title: "Give the listing a title of at least 5 characters.",
 };
 
 /** Read from what the lister stored, not the detail: the detail fills unanswered fields with defaults. */
@@ -410,6 +420,56 @@ export const fixtureBackend: MessBackend = {
       .sort((a, b) => b.id.localeCompare(a.id));
     const start = (page - 1) * MY_MESS_PAGE_SIZE;
     return delay({ items: items.slice(start, start + MY_MESS_PAGE_SIZE), total: items.length, page, limit: MY_MESS_PAGE_SIZE });
+  },
+
+  getMessModeration({ status, page, limit }) {
+    if (!userCan("moderate_listing") && !userCan("manage_properties")) return fail("Forbidden", 403);
+    const rows: MessModerationRow[] = [...listings.values()]
+      .filter((listing) => !status || listing.detail.status === status)
+      .map((listing) => {
+        const detail = toDetail(listing);
+        const open = detail.seats.filter((seat) => seat.status === "available");
+        return {
+          id: detail.id,
+          title: detail.title,
+          subtype: detail.subtype,
+          status: detail.status,
+          is_verified: detail.is_verified,
+          area: detail.area,
+          cover: cover(detail),
+          seats: detail.seats,
+          available_seats: detail.mess.available_seats,
+          rent_from: open.length ? Math.min(...open.map((seat) => seat.rent)) : 0,
+          all_in_min: detail.mess.all_in_min,
+          all_in_max: detail.mess.all_in_max,
+          costs_complete: detail.mess.costs_complete,
+          last_confirmed_at: detail.mess.last_confirmed_at,
+          ready_to_publish: Boolean(listing.ready_to_publish),
+          created_at: detail.created_at,
+          updated_at: detail.updated_at,
+          lister: detail.lister,
+        };
+      });
+    const start = (page - 1) * limit;
+    return delay({ items: rows.slice(start, start + limit), total: rows.length, page, limit });
+  },
+
+  moderateMess(id, status) {
+    if (!userCan("manage_properties")) return fail("Forbidden", 403);
+    const listing = listings.get(id);
+    if (!listing) return fail("Listing not found", 404);
+    if (listing.detail.status !== "pending") return fail("Only a listing waiting for review can be approved or sent back", 409);
+    if (status === "active") {
+      const problems = submitProblems(listing);
+      if (problems.length) return fail("This listing is not complete yet", 422, problems);
+      listing.detail.status = "active";
+      listing.detail.is_verified = true;
+      listing.detail.mess.last_confirmed_at = new Date().toISOString();
+    } else {
+      listing.detail.status = "draft";
+      listing.detail.is_verified = false;
+    }
+    return delay({ id, status: listing.detail.status });
   },
 
   upsertMess(dto) {
