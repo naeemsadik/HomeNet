@@ -36,6 +36,8 @@ const STEP_LABELS: Record<WizardStep, TranslationKey> = {
   review: "mess.wizard.steps.review",
 };
 
+const COLUMN_WIDTH = 760;
+
 /** Array fields whose own errors (not their items') sit under `.root`, as useFieldArray reads them. */
 const FIELD_ARRAYS = new Set(["seats", "charges"]);
 
@@ -95,7 +97,7 @@ export function MessListingWizard({ editId }: { editId?: string }) {
   return (
     <AppChrome formPage active="post">
       <PageMeta title={editId ? t("mess.meta.editTitle") : t("mess.meta.createTitle")} noindex />
-      <DemoNotice />
+      <DemoNotice columnWidth={COLUMN_WIDTH} />
       {start ? (
         <WizardForm
           key={`${editId ?? "new"}-${attempt}`}
@@ -365,7 +367,7 @@ function WizardForm({ start, isEdit, onStartOver }: { start: WizardStart; isEdit
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center", gap: 14, paddingVertical: 80 },
   centerText: { fontFamily: fonts.semiBold, fontSize: 16, color: colorTokens.ink },
-  column: { width: "100%", maxWidth: 760, alignSelf: "center", paddingTop: 16, paddingBottom: 48, gap: 16 },
+  column: { width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center", paddingTop: 16, paddingBottom: 48, gap: 16 },
   header: { gap: 8 },
   h1: { fontFamily: fonts.headingExtraBold, fontSize: 28, lineHeight: 36, color: colorTokens.ink },
   h1Phone: { fontSize: 23, lineHeight: 30 },

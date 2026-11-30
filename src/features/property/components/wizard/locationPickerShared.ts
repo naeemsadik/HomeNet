@@ -1,3 +1,4 @@
+import type { TranslationKey } from "@/i18n";
 import { DHAKA_CENTER, type MapPoint } from "../../constants/areaCenters";
 import { MAP_AREA_ZOOM, MAP_CITY_ZOOM } from "../../constants/map";
 
@@ -15,8 +16,9 @@ export const sameSpot = (a: MapPoint, b: MapPoint) => Math.abs(a.lat - b.lat) < 
 /** Whole-city view until an area is chosen, then a neighbourhood view. */
 export const zoomFor = (openAt: MapPoint) => (sameSpot(openAt, DHAKA_CENTER) ? MAP_CITY_ZOOM : MAP_AREA_ZOOM);
 
-export const LOCATION_MESSAGES: Record<number, string> = {
-  1: "Location access is blocked. Allow it in your browser's address bar, or tap the map instead.",
-  2: "We couldn't work out where you are. Tap the map instead.",
-  3: "Finding your location took too long. Tap the map instead.",
+/** Geolocation error codes, as the message shown for each. */
+export const LOCATION_MESSAGES: Record<number, TranslationKey> = {
+  1: "wizard.mapPicker.denied",
+  2: "wizard.mapPicker.unavailable",
+  3: "wizard.mapPicker.timeout",
 };
