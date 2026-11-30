@@ -8,7 +8,7 @@
   "build": {
     "env": {
       "EXPO_PUBLIC_MESS_ENABLED": "true",
-      "EXPO_PUBLIC_MESS_FIXTURES": "true"
+      "EXPO_PUBLIC_MESS_FIXTURES": "false"
     }
   },
   "redirects": [
