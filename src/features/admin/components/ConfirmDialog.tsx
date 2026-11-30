@@ -1,5 +1,5 @@
 import { USE_NATIVE_DRIVER } from "@/lib/animation";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { AlertTriangle, Trash2, type LucideIcon } from "@/components/icons";
 import { colorTokens, fontTokens, radiusTokens } from "@/theme";
@@ -34,7 +34,7 @@ export function ConfirmDialog({
   const { t } = useTranslation();
   const effectiveConfirm = confirmLabel ?? t("common.confirm");
   const effectiveCancel = cancelLabel ?? t("common.cancel");
-  const scale = useRef(new Animated.Value(0.9)).current;
+  const [scale] = useState(() => new Animated.Value(0.9));
 
   useEffect(() => {
     if (visible) {

@@ -590,20 +590,24 @@ const styles = StyleSheet.create({
   },
   contactRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 10,
+    columnGap: 10,
+    rowGap: 8,
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderTopWidth: 1,
     borderTopColor: colorTokens.divider,
   },
+  // Wide enough for a full 11-digit number: when the actions do not fit beside it,
+  // they wrap to their own line instead of squeezing the number into an ellipsis.
   owner: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     flexShrink: 1,
-    minWidth: 0,
+    minWidth: 170,
   },
   avatar: {
     width: 38,
@@ -642,6 +646,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    marginLeft: "auto",
   },
   iconBtn: {
     width: 38,
