@@ -28,6 +28,8 @@ export const en = {
     openUserMenu: "Open user menu",
     savedProperties: "Saved properties",
     profileSettings: "Profile settings",
+    myListings: "My listings",
+    sellerDashboard: "Seller dashboard",
   },
   hero: {
     tabLabel: "{{label}} properties",
@@ -117,6 +119,7 @@ export const en = {
     searchHomesForSale: "Search homes for sale",
     searchHomesForRent: "Search homes for rent",
     recentlySold: "Recently sold",
+    recentlyRented: "Recently rented",
     commercialForSale: "Commercial properties",
     newDevelopments: "New developments",
     studentHousing: "Student & bachelor housing",
@@ -167,6 +170,17 @@ export const en = {
     back: "Back",
   },
   mortgage: {
+    sourceAverages: "Source: Bangladesh Bank, home loan rates by bank",
+    sourceSmart: "Source: end of the SMART formula, May 2024",
+    quickHeading: "Quick answers",
+    quick1Q: "How much will a mortgage cost per month in Bangladesh?",
+    quick1A:
+      "As a rule of thumb, every Tk 10 lakh you borrow costs roughly Tk 9,700 to Tk 11,400 a month, depending on the rate and the term. At 10% over 20 years it is about Tk 9,650 per Tk 10 lakh; at 11% about Tk 10,300; at 12.5% about Tk 11,400. Shortening the term to 15 years raises those to roughly Tk 10,700, Tk 11,400 and Tk 12,300. So a Tk 50 lakh loan at 11% over 20 years is close to Tk 51,500 a month. The instalment follows the standard EMI formula, so set your own price, rate and term in the calculator above for a figure you can take to a bank.",
+    quick2Q: "What is the lowest interest rate for a home loan in Bangladesh?",
+    quick2A:
+      "It depends on the bank, your income and the loan size. Bangladesh Bank publishes the rates that banks announce: for October 2026 its table lists home loan rates for 56 banks, from 4% at the lowest to 16% at the highest, and 45 of them quote within 9% to 15%. A very low figure may apply only to a particular scheme or borrower, so ask what you would actually be offered. The table covers banks only. The state-owned Bangladesh House Building Finance Corporation (BHBFC) and housing finance companies also lend for homes. Bangladesh Bank dropped its SMART reference rate formula in May 2024.",
+    quickNote:
+      "Rates move over time. The bank figures above are announced rates for October 2026. Get a written quote from the lender before you budget.",
     metaTitle: "Mortgage Calculator for Bangladesh | HomeNet BD",
     metaDescription: "Work out the monthly instalment on a home loan, or the property price your income can carry. You enter the interest rate and term your bank offers.",
     eyebrow: "Mortgage calculator",
@@ -372,6 +386,7 @@ export const en = {
     purposeRent: "for rent",
     purposeShortLet: "for short stays",
     purposeSold: "sold",
+    purposeRented: "rented",
     purposeAll: "for sale or rent",
     everywhere: "Bangladesh",
     gridView: "Grid view",
@@ -389,6 +404,8 @@ export const en = {
     resetFilters: "Reset filters",
   },
   propertyDetail: {
+    closedSoldBody: "This property has been sold. It is shown for price reference.",
+    closedRentedBody: "This property has been let. It is shown for rent reference.",
     forSale: "For Sale",
     forRent: "For Rent",
     holidayStay: "Holiday Stay",
@@ -420,6 +437,7 @@ export const en = {
     location: "Location & neighbourhood",
     sellerInfo: "Seller Information",
     askingPrice: "Asking price",
+    lastAskingPrice: "Last asking price",
     inquire: "Email",
     call: "Call",
     whatsapp: "WhatsApp",
@@ -483,8 +501,8 @@ export const en = {
     signUp: "Create an account",
     resetPassword: "Reset password",
     brandSubtitle: "Property marketplace · Bangladesh",
-    signInTab: "Sign In",
-    signUpTab: "Create Account",
+    signInTab: "Sign in",
+    signUpTab: "Create account",
     email: "Email",
     emailPlaceholder: "Enter your email",
     emailAddressPlaceholder: "Email address",
@@ -503,10 +521,10 @@ export const en = {
     sendResetLink: "Send Reset Link",
     dontHaveAccount: "Don't have an account?",
     alreadyHaveAccount: "Already have an account?",
-    signInButton: "Sign In",
+    signInButton: "Sign in",
     signInInstead: "Sign in instead",
     signUpButton: "Sign Up",
-    createAccountButton: "Create Account",
+    createAccountButton: "Create account",
     signUpFree: "Sign up free",
     orContinueWith: "Or continue with",
     orContinueWithEmail: "or continue with email",
@@ -526,6 +544,9 @@ export const en = {
     accessDenied: "You don't have access",
     adminRequiredDesc: "This area needs an administrator role. Ask an admin if you think this is wrong.",
     continueWithGoogle: "Continue with Google",
+    signInWithGoogle: "Sign in with Google",
+    signUpWithGoogle: "Sign up with Google",
+    googleErrorTitle: "Google sign-in",
     enterOtp: "Enter OTP / Verification Code",
     enterOtpPlaceholder: "Enter 6-digit verification code",
     signInToSave: "Sign in to save properties",
@@ -1909,6 +1930,7 @@ export const en = {
       headingRent: "Properties for Rent in {{location}}",
       headingShortLet: "Find property for a holiday stay in {{location}}",
       headingSold: "Recently sold in {{location}}",
+      headingRented: "Recently rented in {{location}}",
       headingAll: "Find property for sale & rent in {{location}}",
       locationPlaceholder: "Enter location, area or project...",
       update: "Update",
@@ -2850,13 +2872,30 @@ export const en = {
     },
   },
   stampDutyGuide: {
-    metaTitle: "Stamp Duty & Property Tax Guide | HomeNet BD",
+    sourceFinanceAct: "Source: Finance Act 2022, Schedule I (stamp duty rates)",
+    sourceStampAct: "Source: Stamp Act 1899, sections 17 and 29",
+    sourceIncomeTax: "Source: Income Tax Act 2023 (NBR)",
+    quick1Q: "What is stamp duty and when do you pay it in Bangladesh?",
+    quick1A:
+      "Stamp duty is the government tax on the deed that transfers a property. In Bangladesh it is 1.5% of the consideration written into the sale deed (saf-kabala), up to a maximum of Tk 2 crore in duty, under Schedule I of the Stamp Act 1899 as substituted by the Finance Act 2022. The buyer bears it unless the parties agree otherwise, and it must be paid before or at the time the deed is executed.",
+    quick2Q: "How much is stamp duty for first-time buyers in Bangladesh?",
+    quick2A:
+      "The same rate as for anyone else: 1.5% of the deed value. The Finance Act 2022 entry for a sale deed sets one rate and lists no concession for first-time buyers. A first purchase also carries the registration fee and the local government tax, and the seller pays transfer tax under the Income Tax Act 2023, so budget for the whole set rather than stamp duty on its own.",
+    quick3Q: "When do I pay stamp duty on a property?",
+    quick3A:
+      "Before or at the time the sale deed is executed, which section 17 of the Stamp Act 1899 requires, so it is not a bill that arrives later. Ask the Sub-Registry office how to pay it and which receipts to bring with the deed.",
+    metaTitle: "Property Registration Steps, Stamp Duty & Fees | HomeNet BD",
     metaDescription:
-      "A plain guide to the fees, steps and documents involved in registering property in Bangladesh: stamp duty, registration fee, local government tax and the Sub-Registry process.",
+      "How to register a flat or property in Bangladesh: the steps, the documents to bring, fees such as stamp duty and registration, and where to check rates.",
     eyebrow: "Tax & Legal Guide",
-    headline: "Bangladesh Property Registration, Stamp Duty & Tax Guide",
+    headline: "Property Registration in Bangladesh: Steps, Documents and Fees",
     subheading:
       "Which fees apply when you buy or sell property in Bangladesh, the steps at the Sub-Registry, and the documents to bring.",
+    intro:
+      "Registration can involve the fees listed below, plus what you pay your deed writer or lawyer. Which ones apply, and who pays them, depends on the sale. The stamp duty rate is fixed in statute and is given in the questions near the end of this page; the other rates are not quoted here.",
+    costGuideLink: "Dhaka flat registration costs: rates and sources",
+    scopeNote:
+      "This guide covers the fees and taxes paid when a property is registered. It does not cover the tax charged on owning a property.",
     workflowTitle: "6-Step Property Registration Workflow",
     workflowSubtitle:
       "A structured step-by-step procedure to legally register property at the Sub-Registry office.",
@@ -2926,7 +2965,7 @@ export const en = {
     disclaimerBody:
       "This page explains the process in general terms, for information only. It is not legal or tax advice. Rates, mouza values and procedures change and can differ by area. Check the current position with the Sub-Registry office, the National Board of Revenue (NBR) or a qualified property lawyer before you pay or sign anything.",
     feesTitle:
-      "Which fees and taxes apply",
+      "Fees and taxes that can apply to a registration",
     feesSubtitle:
       "These are the costs that usually come up when a deed is registered. Agree who pays each one and write it into the sale agreement.",
     fee1Title:
@@ -2950,7 +2989,7 @@ export const en = {
     fee5Desc:
       "A tax on the seller's gain or on the deed value, collected when the property is transferred. Who bears it is agreed in the sale agreement.",
     feesNote:
-      "The percentages change with each year's Finance Act and budget, and sources do not agree on every rate, so we do not show them here. Ask the Sub-Registry office or the NBR which rates apply on the day you register.",
+      "Apart from stamp duty, the percentages change with each year's Finance Act and budget, and sources do not agree on every rate, so we do not show them here. Ask the Sub-Registry office or the NBR which rates apply on the day you register.",
   },
   propertyPriceIndex: {
     metaTitle:
@@ -3001,14 +3040,16 @@ export const en = {
       "Use these figures to compare areas. For a loan or a sale, a surveyor or an agent who visits the property may value it differently.",
   },
   propertyValuationGuide: {
-    metaTitle: "Property Valuation Guide Bangladesh 2026 | HomeNet",
+    metaTitle: "Property Valuation Bangladesh: Home Appraisal | HomeNet",
     metaDescription:
-      "How property is valued in Bangladesh: what raises or lowers a price, how the government Mouza rate differs from market value, and what a bank surveyor checks.",
+      "How a home appraisal works in Bangladesh: what raises or lowers a price, how the Mouza rate differs from market value, and what a bank surveyor checks.",
     eyebrow:
       "Valuation guide",
-    headline: "Bangladesh Property Valuation Guide",
+    headline: "Property Valuation in Bangladesh: How a Home Appraisal Works",
     subheading:
       "How appraisers, banks and the Sub-Registry look at a property's value, and what affects the price.",
+    intro:
+      "A home appraisal, or property valuation, is an estimate of what a property is worth. In Bangladesh the Sub-Registry, a bank's surveyor and the open market can each point to a different figure. The sections below explain why, and what a surveyor checks.",
     factorsTitle: "5 Core Factors Determining Valuation in Bangladesh",
     factorsSubtitle:
       "Professional surveyors weigh structural, regulatory, and environmental metrics during an inspection.",
@@ -3802,6 +3843,22 @@ export const en = {
     feedbackHeading: "Feedback & Assistance",
     feedbackBody: "If you experience any accessibility barrier while browsing properties on HomeNet, please email our accessibility team at accessibility@homenetbd.com or support@homenetbd.com. We investigate every issue promptly.",
   },
+  availability: {
+    legend: "Availability",
+    available: "Available",
+    sold: "Sold",
+    rented: "Rented",
+    showAvailable: "Show available properties",
+    showSold: "Show sold properties",
+    showRented: "Show rented properties",
+    emptySoldTitle: "No sold properties to show yet",
+    emptySoldBody:
+      "Nothing has been marked sold in this search. Completed lets are listed separately.",
+    emptySoldLink: "Browse recently rented properties",
+    emptyRentedTitle: "No rented properties to show yet",
+    emptyRentedBody: "Nothing has been marked rented in this search. Try a wider area.",
+  },
+
   faq: {
     areaHeading: "Frequently asked questions about {{area}}",
     guideHeading: "Frequently asked questions",

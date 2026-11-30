@@ -1,7 +1,8 @@
 import React, { memo, useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Link, type Href } from "expo-router";
 import { Check, Copy } from "@/components/icons";
-import { isSafeLinkUrl, openExternalUrl } from "@/lib/safeUrl";
+import { isSafeLinkUrl } from "@/lib/safeUrl";
 import { useTranslation } from "@/i18n";
 import { colors, fonts, radius, webPointer } from "@/theme";
 
@@ -85,21 +86,25 @@ function renderInlineText(text: string, keyPrefix: string) {
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
       const [, linkText, linkUrl] = linkMatch;
+      // A page of this site: one slash, so "//other.host" does not count.
+      const internal = /^\/(?![/\\])/.test(linkUrl);
       // Guide text can come from the API; a javascript: link would run.
       // Unsafe links render as plain text rather than a link that does nothing.
-      if (!isSafeLinkUrl(linkUrl)) {
+      if (!internal && !isSafeLinkUrl(linkUrl)) {
         return <Text key={key}>{linkText}</Text>;
       }
 
+      // The router's Link is a real <a href> on the web, which crawlers follow.
       return (
-        <Text
-          accessibilityRole="link"
+        <Link
+          href={linkUrl as Href}
           key={key}
-          onPress={() => openExternalUrl(linkUrl)}
+          rel={internal ? undefined : "noopener noreferrer"}
           style={styles.linkText}
+          target={internal ? undefined : "_blank"}
         >
           {linkText}
-        </Text>
+        </Link>
       );
     }
 

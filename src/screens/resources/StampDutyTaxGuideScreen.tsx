@@ -1,10 +1,32 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { AppChrome } from "@/components/AppChrome";
+import { SourceLinks } from "@/components/SourceLinks";
+import { AppLink } from "@/components/ui";
 import { AlertCircle, Building2, Check, CheckCircle2, ChevronDown, CircleHelp, FileCheck, FileText, Receipt, ShieldCheck } from "@/components/icons";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useTranslation } from "@/i18n";
+import { useTranslation, type TranslationKey } from "@/i18n";
 import { colorTokens, fonts, layout, radius, shadow, webPointer } from "@/theme";
+
+/**
+ * The questions this page answers, in the order it shows them.
+ *
+ * The route builds its FAQPage markup from this same list: Google accepts
+ * that markup only while the questions are visible, so one list feeds both
+ * rather than two that can fall out of step.
+ */
+export function stampDutyFaqEntries(t: (key: TranslationKey) => string): { question: string; answer: string }[] {
+  return [
+    { question: t("stampDutyGuide.quick1Q"), answer: t("stampDutyGuide.quick1A") },
+    { question: t("stampDutyGuide.quick2Q"), answer: t("stampDutyGuide.quick2A") },
+    { question: t("stampDutyGuide.quick3Q"), answer: t("stampDutyGuide.quick3A") },
+    { question: t("stampDutyGuide.faq1Q"), answer: t("stampDutyGuide.faq1A") },
+    { question: t("stampDutyGuide.faq2Q"), answer: t("stampDutyGuide.faq2A") },
+    { question: t("stampDutyGuide.faq3Q"), answer: t("stampDutyGuide.faq3A") },
+    { question: t("stampDutyGuide.faq4Q"), answer: t("stampDutyGuide.faq4A") },
+    { question: t("stampDutyGuide.faq5Q"), answer: t("stampDutyGuide.faq5A") },
+  ];
+}
 
 export function StampDutyTaxGuideScreen() {
   const { t } = useTranslation();
@@ -78,13 +100,8 @@ export function StampDutyTaxGuideScreen() {
     { title: t("stampDutyGuide.doc7Title"), desc: t("stampDutyGuide.doc7Desc") },
   ];
 
-  const faqs = [
-    { q: t("stampDutyGuide.faq1Q"), a: t("stampDutyGuide.faq1A") },
-    { q: t("stampDutyGuide.faq2Q"), a: t("stampDutyGuide.faq2A") },
-    { q: t("stampDutyGuide.faq3Q"), a: t("stampDutyGuide.faq3A") },
-    { q: t("stampDutyGuide.faq4Q"), a: t("stampDutyGuide.faq4A") },
-    { q: t("stampDutyGuide.faq5Q"), a: t("stampDutyGuide.faq5A") },
-  ];
+  // The same list the route turns into FAQPage markup.
+  const faqs = stampDutyFaqEntries(t);
 
   return (
     <AppChrome>
@@ -100,6 +117,20 @@ export function StampDutyTaxGuideScreen() {
           </Text>
           <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
             {t("stampDutyGuide.subheading")}
+          </Text>
+          <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
+            {t("stampDutyGuide.intro")}
+          </Text>
+          {/* The rates, with their sources, are in this article; this page quotes none */}
+          <AppLink
+            href="/guides/dhaka-flat-registration-costs-breakdown"
+            accessibilityLabel={t("stampDutyGuide.costGuideLink")}
+            style={styles.costGuideLink}
+          >
+            <Text style={styles.costGuideLinkText}>{t("stampDutyGuide.costGuideLink")}</Text>
+          </AppLink>
+          <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
+            {t("stampDutyGuide.scopeNote")}
           </Text>
         </View>
 
@@ -229,7 +260,7 @@ export function StampDutyTaxGuideScreen() {
                         size={20}
                         style={styles.faqQuestionIcon}
                       />
-                      <Text style={styles.faqQuestionText}>{faq.q}</Text>
+                      <Text style={styles.faqQuestionText}>{faq.question}</Text>
                     </View>
                     <View
                       style={[
@@ -240,16 +271,36 @@ export function StampDutyTaxGuideScreen() {
                       <ChevronDown color={colorTokens.body} size={20} />
                     </View>
                   </Pressable>
-                  {isExpanded ? (
-                    <View style={styles.faqAnswerWrap}>
-                      <Text style={styles.faqAnswerText}>{faq.a}</Text>
-                    </View>
-                  ) : null}
+                  {/* Hidden, not unmounted: the static HTML must hold every
+                      answer the FAQPage markup lists. */}
+                  <View
+                    aria-hidden={!isExpanded}
+                    style={isExpanded ? styles.faqAnswerWrap : styles.faqAnswerHidden}
+                  >
+                    <Text style={styles.faqAnswerText}>{faq.answer}</Text>
+                  </View>
                 </View>
               );
             })}
           </View>
         </View>
+
+        <SourceLinks
+          links={[
+            {
+              href: "https://bdlaws.minlaw.gov.bd/act-1409/act-chapter-print-2323.html",
+              label: t("stampDutyGuide.sourceFinanceAct"),
+            },
+            {
+              href: "https://bdlaws.minlaw.gov.bd/act-details-77.html",
+              label: t("stampDutyGuide.sourceStampAct"),
+            },
+            {
+              href: "https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf",
+              label: t("stampDutyGuide.sourceIncomeTax"),
+            },
+          ]}
+        />
 
         {/* Statutory Legal Disclaimer */}
         <View style={styles.disclaimerSection}>
@@ -328,6 +379,18 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: "left",
     marginBottom: 20,
+  },
+  costGuideLink: {
+    minHeight: 44,
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  costGuideLinkText: {
+    fontFamily: fonts.semiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colorTokens.brandText,
+    textDecorationLine: "underline",
   },
 
   // ─── Sections Common ──────────────────────────────────────────────────
@@ -510,6 +573,10 @@ const styles = StyleSheet.create({
   },
   faqChevronWrapRotated: {
     transform: [{ rotate: "180deg" }],
+  },
+  faqAnswerHidden: {
+    height: 0,
+    overflow: "hidden",
   },
   faqAnswerWrap: {
     paddingHorizontal: 16,

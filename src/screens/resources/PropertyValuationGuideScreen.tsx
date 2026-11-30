@@ -112,6 +112,9 @@ export function PropertyValuationGuideScreen() {
           <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
             {t("propertyValuationGuide.subheading")}
           </Text>
+          <Text style={[styles.heroCopy, isPhone && styles.heroCopyPhone]}>
+            {t("propertyValuationGuide.intro")}
+          </Text>
         </View>
 
         {/* 5 Core Factors Driving Value */}

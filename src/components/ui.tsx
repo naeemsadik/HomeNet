@@ -18,7 +18,7 @@ import {
 import { colors, colorTokens, fonts, radius, webPointer, brandButtonState } from "@/theme";
 import { OverlayModal } from "@/components/OverlayModal";
 import { useResponsive } from "@/hooks/useResponsive";
-import { openExternalUrl } from "@/lib/safeUrl";
+import { ModalSafeView } from "@/components/ModalSafeView";
 
 export function AppLink({
   href,
@@ -57,8 +57,10 @@ export function AppLink({
   // calls router.push on click is invisible to Google: it follows only anchors,
   // so none of the site's internal links led it anywhere and every page it knew
   // of came from the sitemap alone. The router's Link renders the anchor and
-  // still navigates in place (and opens a new tab on ctrl/cmd-click).
-  if (Platform.OS === "web" && href.startsWith("/")) {
+  // still navigates in place (and opens a new tab on ctrl/cmd-click). Outside
+  // pages get an anchor too, so a cited source is visible to a crawler.
+  const outside = /^https?:\/\//.test(href);
+  if (Platform.OS === "web" && (outside || href.startsWith("/"))) {
     return (
       // The style goes on Link, flattened: with asChild, Link hands the anchor its
       // own style and the child's is lost. Given to the child, every link on the
@@ -66,8 +68,18 @@ export function AppLink({
       // onPress goes on the child, never on Link. Link spreads its own props over
       // its navigation handler, so even onPress={undefined} replaced it, and the
       // click fell through to the anchor as a full page load.
-      <Link asChild href={href as Href} style={StyleSheet.flatten([webPointer, style]) as TextStyle}>
-        <Pressable accessibilityLabel={accessibilityLabel} accessibilityRole="link" onPress={onPress}>
+      <Link
+        asChild
+        href={href as Href}
+        style={StyleSheet.flatten([webPointer, style]) as TextStyle}
+      >
+        <Pressable
+          accessibilityLabel={accessibilityLabel}
+          accessibilityRole="link"
+          onPress={onPress}
+          // On the child: with asChild, Link's own target and rel do not reach the anchor.
+          {...(outside ? { hrefAttrs: { target: "_blank", rel: "noopener noreferrer" } } : null)}
+        >
           {children}
         </Pressable>
       </Link>
@@ -289,7 +301,7 @@ export function SelectField({
         <ChevronDown color={colors.green} size={14} />
       </Pressable>
       <OverlayModal animationType="fade" onRequestClose={() => setOpen(false)} visible={open}>
-        <View style={styles.selectModalLayer}>
+        <ModalSafeView style={styles.selectModalLayer}>
           <Pressable accessibilityLabel="Close options" onPress={() => setOpen(false)} style={styles.selectModalOverlay} />
           <View style={styles.selectMenu}>
             {options.map((option) => {
@@ -309,7 +321,7 @@ export function SelectField({
               );
             })}
           </View>
-        </View>
+        </ModalSafeView>
       </OverlayModal>
     </View>
   );
