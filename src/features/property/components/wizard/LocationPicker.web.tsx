@@ -6,6 +6,7 @@ import type { Map as LeafletMap, Marker } from "leaflet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { LocateFixed, X } from "@/components/icons";
+import { useTranslation, type TranslationKey } from "@/i18n";
 import { webPointer } from "@/theme";
 import type { MapPoint } from "../../constants/areaCenters";
 import { MAP_ATTRIBUTION, MAP_MAX_ZOOM, MAP_PIN_ZOOM, MAP_TILE_URL } from "../../constants/map";
@@ -35,6 +36,7 @@ export function LocationPicker(props: LocationPickerProps) {
  * opens, so it adds nothing to the rest of the app.
  */
 function LeafletLocationPicker({ value, openAt, onChange }: LocationPickerProps) {
+  const { t } = useTranslation();
   const { lat: openLat, lng: openLng } = openAt;
   const hostRef = useRef<HTMLDivElement | null>(null);
   const leafletRef = useRef<LeafletModule | null>(null);
@@ -48,7 +50,8 @@ function LeafletLocationPicker({ value, openAt, onChange }: LocationPickerProps)
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [locating, setLocating] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Kept as a key, so a language change rewords a message already showing.
+  const [notice, setNotice] = useState<TranslationKey | null>(null);
 
   /** Puts the pin at a point, creating it if needed. Does not tell the form. */
   const showPin = useCallback((point: MapPoint) => {
@@ -153,7 +156,7 @@ function LeafletLocationPicker({ value, openAt, onChange }: LocationPickerProps)
   const useMyLocation = () => {
     setNotice(null);
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setNotice("This browser can't share your location. Tap the map instead.");
+      setNotice("wizard.mapPicker.noGeolocation");
       return;
     }
     setLocating(true);
@@ -180,28 +183,28 @@ function LeafletLocationPicker({ value, openAt, onChange }: LocationPickerProps)
   return (
     <View style={styles.formGroup}>
       <View style={styles.formLabelRow}>
-        <Text style={styles.formLabel}>Pin the exact location</Text>
+        <Text style={styles.formLabel}>{t("wizard.mapPicker.pinTitle")}</Text>
         <View style={styles.locationActions}>
           <Pressable
-            accessibilityHint="Places the pin where this device is now"
-            accessibilityLabel="Use my current location"
+            accessibilityHint={t("wizard.mapPicker.useMyLocationHint")}
+            accessibilityLabel={t("wizard.mapPicker.useMyLocationAria")}
             accessibilityRole="button"
             disabled={locating || status !== "ready"}
             onPress={useMyLocation}
             style={[styles.subtypePill, webPointer]}
           >
             <LocateFixed color="#5C6B66" size={14} />
-            <Text style={styles.subtypePillText}>{locating ? "Locating…" : "Use my location"}</Text>
+            <Text style={styles.subtypePillText}>{locating ? t("wizard.mapPicker.locating") : t("wizard.mapPicker.useMyLocation")}</Text>
           </Pressable>
           {value ? (
             <Pressable
-              accessibilityLabel="Remove the pin"
+              accessibilityLabel={t("wizard.mapPicker.removePin")}
               accessibilityRole="button"
               onPress={clearPin}
               style={[styles.subtypePill, webPointer]}
             >
               <X color="#5C6B66" size={14} />
-              <Text style={styles.subtypePillText}>Clear</Text>
+              <Text style={styles.subtypePillText}>{t("wizard.mapPicker.clear")}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -209,22 +212,19 @@ function LeafletLocationPicker({ value, openAt, onChange }: LocationPickerProps)
 
       <View style={styles.mapContainer}>
         <div
-          aria-label="Map. Click or tap to place the pin."
+          aria-label={t("wizard.mapPicker.mapAria")}
           ref={hostRef}
           role="application"
           style={{ width: "100%", height: "100%", background: "#F4F6F5" }}
         />
-        {status === "loading" ? <Text style={styles.mapStatus}>Loading map…</Text> : null}
+        {status === "loading" ? <Text style={styles.mapStatus}>{t("wizard.mapPicker.loading")}</Text> : null}
         {status === "error" ? (
-          <Text style={styles.mapStatus}>The map couldn't load. Paste a Google Maps link below instead.</Text>
+          <Text style={styles.mapStatus}>{t("wizard.mapPicker.failed")}</Text>
         ) : null}
       </View>
 
       <Text style={styles.formHelperText}>
-        {notice ??
-          (value
-            ? "Drag the pin to fine-tune it."
-            : "Click or tap the map to drop a pin on the exact spot.")}
+        {t(notice ?? (value ? "wizard.mapPicker.dragHelp" : "wizard.mapPicker.clickHelp"))}
       </Text>
     </View>
   );
