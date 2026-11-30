@@ -15,11 +15,17 @@ import { colorTokens, fonts, radius, webPointer } from "@/theme";
 
 export interface CardTitleLinkRowProps {
   title: string;
-  href: Href;
+  href?: Href;
   titleStyle?: TextStyle;
   containerStyle?: ViewStyle;
   onHoverChange?: (isHovered: boolean) => void;
   onFocusChange?: (isFocused: boolean) => void;
+  /**
+   * When true or when rendered inside a full-card link (like FeaturePhotoCard),
+   * renders purely as the title + animated arrow row without its own <Link> / <Pressable> wrapper.
+   */
+  isInteractiveActive?: boolean;
+  standalone?: boolean;
 }
 
 /**
@@ -37,7 +43,10 @@ export const CardTitleLinkRow = memo(function CardTitleLinkRow({
   containerStyle,
   onHoverChange,
   onFocusChange,
+  isInteractiveActive: isControlledActive,
+  standalone,
 }: CardTitleLinkRowProps) {
+  const isStandalone = standalone ?? Boolean(href && isControlledActive === undefined);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -120,8 +129,27 @@ export const CardTitleLinkRow = memo(function CardTitleLinkRow({
     onFocusChange?.(false);
   };
 
-  const isInteractiveActive = isHovered || isFocused;
-  const translateX = isInteractiveActive && !reduceMotion ? 3 : 0;
+  const effectiveActive = isControlledActive !== undefined ? isControlledActive : (isHovered || isFocused);
+  const translateX = effectiveActive && !reduceMotion ? 3 : 0;
+
+  const contentRow = (
+    <View style={[styles.row, !isStandalone && isFocused && styles.rowFocused]}>
+      <Text numberOfLines={1} style={[styles.title, titleStyle]}>
+        {title}
+      </Text>
+      <View style={[styles.arrowContainer, { transform: [{ translateX }] }]}>
+        <ArrowRight color={colorTokens.brandText} size={18} strokeWidth={2.4} />
+      </View>
+    </View>
+  );
+
+  if (!isStandalone || !href) {
+    return (
+      <View style={[styles.container, containerStyle]}>
+        {contentRow}
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, containerStyle]}>

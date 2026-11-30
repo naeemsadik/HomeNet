@@ -1,13 +1,16 @@
-import React, { memo, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import {
+  AccessibilityInfo,
   Platform,
+  Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { Image } from "expo-image";
+import { Link } from "expo-router";
 import { useTranslation } from "@/i18n";
-import { colorTokens, fonts, radius } from "@/theme";
+import { colorTokens, fonts, radius, webPointer } from "@/theme";
 import type { PhotoFeatureItem } from "@/content/homeFeatureSections";
 import { CardTitleLinkRow } from "./CardTitleLinkRow";
 
@@ -19,63 +22,167 @@ export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: Feature
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const isPointerDownRef = useRef(false);
+  const pointerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const isRevealed = isHovered || isFocused;
+  useEffect(() => {
+    return () => {
+      if (pointerTimeoutRef.current) {
+        clearTimeout(pointerTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === "web" && typeof window !== "undefined" && window.matchMedia) {
+      const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      setReduceMotion(mediaQuery.matches);
+      const listener = (event: MediaQueryListEvent) => {
+        setReduceMotion(event.matches);
+      };
+      if (typeof mediaQuery.addEventListener === "function") {
+        mediaQuery.addEventListener("change", listener);
+        return () => mediaQuery.removeEventListener("change", listener);
+      } else if (typeof (mediaQuery as any).addListener === "function") {
+        (mediaQuery as any).addListener(listener);
+        return () => (mediaQuery as any).removeListener(listener);
+      }
+    } else if (Platform.OS !== "web") {
+      AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
+      const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
+      return () => sub?.remove();
+    }
+  }, []);
+
+  const isHoverSupported = () => {
+    if (Platform.OS === "web" && typeof window !== "undefined" && window.matchMedia) {
+      return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    }
+    return false;
+  };
+
+  const handleHoverIn = () => {
+    if (isHoverSupported()) {
+      setIsHovered(true);
+    }
+  };
+
+  const handleHoverOut = () => {
+    setIsHovered(false);
+  };
+
+  const handlePressIn = () => {
+    isPointerDownRef.current = true;
+  };
+
+  const handlePressOut = () => {
+    if (pointerTimeoutRef.current) {
+      clearTimeout(pointerTimeoutRef.current);
+    }
+    pointerTimeoutRef.current = setTimeout(() => {
+      isPointerDownRef.current = false;
+    }, 0);
+  };
+
+  const handleFocus = (e?: any) => {
+    if (Platform.OS === "web") {
+      const target = (e?.nativeEvent?.target ?? e?.currentTarget ?? e?.target) as
+        | { matches?: (selector: string) => boolean }
+        | undefined;
+      const isKeyboardFocus =
+        !isPointerDownRef.current &&
+        (typeof target?.matches === "function"
+          ? target.matches(":focus-visible")
+          : typeof document !== "undefined" &&
+            document.activeElement?.matches?.(":focus-visible")) === true;
+      setIsFocused(isKeyboardFocus);
+    } else {
+      setIsFocused(true);
+    }
+  };
+
+  const handleBlur = () => {
+    if (pointerTimeoutRef.current) {
+      clearTimeout(pointerTimeoutRef.current);
+    }
+    isPointerDownRef.current = false;
+    setIsFocused(false);
+  };
+
+  const isRevealed = (isHovered || isFocused) && !reduceMotion;
 
   const title = t(item.titleKey);
   const description = t(item.descriptionKey);
   const badge = t(item.badgeKey);
 
   return (
-    <View
-      onPointerEnter={() => {
-        if (
-          Platform.OS === "web" &&
-          typeof window !== "undefined" &&
-          window.matchMedia &&
-          !window.matchMedia("(hover: hover)").matches
-        ) {
-          return;
-        }
-        setIsHovered(true);
-      }}
-      onPointerLeave={() => setIsHovered(false)}
-      style={[styles.card, isRevealed && styles.cardHovered]}
-    >
-      <View style={styles.imageContainer}>
-        <Image
-          accessibilityLabel={t(item.imageAltKey)}
-          accessibilityIgnoresInvertColors
-          cachePolicy="memory-disk"
-          contentFit="cover"
-          source={{ uri: item.imageSource }}
-          style={[styles.image, isRevealed && styles.imageHovered]}
-        />
-        {/* Category badge pill in top-left */}
-        <View aria-hidden={true} style={styles.badge}>
-          <Text style={styles.badgeText}>{badge}</Text>
-        </View>
-      </View>
+    <Link asChild href={item.href}>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={title}
+        onBlur={handleBlur}
+        onFocus={handleFocus}
+        onHoverIn={handleHoverIn}
+        onHoverOut={handleHoverOut}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={StyleSheet.flatten([styles.pressable, webPointer])}
+      >
+        <View
+          style={[
+            styles.card,
+            (isHovered || isFocused) && styles.cardHovered,
+            isFocused && styles.cardFocused,
+          ]}
+        >
+          <View style={styles.imageContainer}>
+            <Image
+              accessibilityLabel={t(item.imageAltKey)}
+              accessibilityIgnoresInvertColors
+              cachePolicy="memory-disk"
+              contentFit="cover"
+              source={{ uri: item.imageSource }}
+              style={[styles.image, isRevealed && styles.imageHovered]}
+            />
+            {/* Category badge pill in top-left */}
+            <View aria-hidden={true} style={styles.badge}>
+              <Text style={styles.badgeText}>{badge}</Text>
+            </View>
+          </View>
 
-      <View style={styles.body}>
-        <View style={styles.content}>
-          <CardTitleLinkRow
-            href={item.href}
-            onFocusChange={setIsFocused}
-            onHoverChange={setIsHovered}
-            title={title}
-            titleStyle={styles.title}
-          />
-          <Text style={styles.description}>
-            {description}
-          </Text>
+          <View style={styles.body}>
+            <View style={styles.content}>
+              <CardTitleLinkRow
+                isInteractiveActive={isHovered || isFocused}
+                standalone={false}
+                title={title}
+                titleStyle={styles.title}
+              />
+              <Text style={styles.description}>
+                {description}
+              </Text>
+            </View>
+          </View>
         </View>
-      </View>
-    </View>
+      </Pressable>
+    </Link>
   );
 });
 
 const styles = StyleSheet.create({
+  pressable: {
+    flex: 1,
+    width: "100%",
+    ...Platform.select({
+      web: {
+        outlineWidth: 0,
+        outlineStyle: "none" as any,
+        textDecorationLine: "none" as any,
+        cursor: "pointer",
+      },
+    }),
+  },
   card: {
     backgroundColor: colorTokens.surface,
     borderRadius: radius.card,
@@ -83,6 +190,7 @@ const styles = StyleSheet.create({
     borderColor: colorTokens.border,
     overflow: "hidden",
     flex: 1,
+    width: "100%",
     minWidth: 280,
     position: "relative",
     ...Platform.select({
@@ -101,6 +209,16 @@ const styles = StyleSheet.create({
       },
       default: {
         elevation: 3,
+      },
+    }),
+  },
+  cardFocused: {
+    ...Platform.select({
+      web: {
+        outlineStyle: "solid",
+        outlineWidth: 2,
+        outlineColor: colorTokens.brand,
+        outlineOffset: 2,
       },
     }),
   },

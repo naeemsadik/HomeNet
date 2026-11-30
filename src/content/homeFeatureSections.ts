@@ -1,6 +1,7 @@
 import type { Href } from "expo-router";
 import type { TranslationKey } from "@/i18n";
 import { stockImage } from "@/lib/cloudinaryImage";
+import { LIST_PROPERTY_PATH } from "@/lib/startListing";
 
 export interface PhotoFeatureItem {
   id: string;
@@ -22,7 +23,7 @@ export const PHOTO_FEATURE_CARDS: readonly PhotoFeatureItem[] = [
     badgeKey: "home.featureSections.photoCards.listProperty.badge",
     titleKey: "home.featureSections.photoCards.listProperty.title",
     descriptionKey: "home.featureSections.photoCards.listProperty.description",
-    href: "/sell",
+    href: LIST_PROPERTY_PATH,
     imageSource: stockImage(
       "https://images.unsplash.com/photo-1582407947304-fd86f028f716?auto=format&fit=crop&w=800&q=80"
     ),
