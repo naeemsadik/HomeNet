@@ -9,12 +9,19 @@ import { colorTokens, fonts, layout, radius } from "@/theme";
  * real, nothing posted is kept, and no number in them belongs to anyone. Renders nothing
  * once the page is on the real API.
  */
-export function DemoNotice({ embedded = false }: { embedded?: boolean } = {}) {
+export function DemoNotice({
+  embedded = false,
+  columnWidth,
+}: {
+  embedded?: boolean;
+  /** The page's own column, for a page narrower than the default: the banner lines up with it. */
+  columnWidth?: number;
+} = {}) {
   const { t } = useTranslation();
   if (!MESS_DEMO) return null;
   return (
     // Embedded: inside a page that already has its own width and gutter (My listings).
-    <View accessibilityRole="alert" style={embedded ? null : styles.wrap}>
+    <View accessibilityRole="alert" style={embedded ? null : [styles.wrap, columnWidth ? { maxWidth: columnWidth, paddingHorizontal: 0 } : null]}>
       <View style={styles.box}>
         <AlertCircle color={colorTokens.warningText} size={18} strokeWidth={2} />
         <View style={styles.text}>

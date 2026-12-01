@@ -73,3 +73,19 @@ describe("ResultListingCard with a mess listing (a mess row in generic results)"
     await done();
   });
 });
+
+describe("ResultListingCard contact row", () => {
+  it("wraps the actions below the number instead of cutting the number off", async () => {
+    const { container, done } = await render({ ...(listing([]) as unknown as Record<string, unknown>), phone: ["01793268944"] } as unknown as Property);
+
+    // Jest cannot lay out, so this pins the two styles that keep the number whole.
+    const number = Array.from(container.querySelectorAll("div")).find((el) => el.textContent === "01793268944" && el.children.length === 0);
+    const above: CSSStyleDeclaration[] = [];
+    for (let el = number?.parentElement; el && el !== container; el = el.parentElement) above.push(window.getComputedStyle(el));
+
+    expect(number).toBeDefined();
+    expect(above.some((style) => style.minWidth === "170px")).toBe(true);
+    expect(above.some((style) => style.flexWrap === "wrap")).toBe(true);
+    await done();
+  });
+});

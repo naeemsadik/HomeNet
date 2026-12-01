@@ -7,6 +7,8 @@ const CLIENT_ID = "123-abc.apps.googleusercontent.com";
 jest.mock("@/lib/features", () => ({ GOOGLE_CLIENT_ID: "123-abc.apps.googleusercontent.com" }));
 const mockNotify = jest.fn();
 jest.mock("@/lib/alert", () => ({ notify: (...args: unknown[]) => mockNotify(...args) }));
+const mockReportError = jest.fn();
+jest.mock("@/lib/errorLogger", () => ({ reportError: (...args: unknown[]) => mockReportError(...args) }));
 
 const mockGoogle = {
   configure: jest.fn(),
@@ -54,14 +56,22 @@ describe("Google sign-in in the Android app", () => {
   });
 
   it.each([
-    ["Google rejects the app (wrong certificate)", () => mockGoogle.signIn.mockRejectedValue({ code: "10" }), /sign you in with Google/],
-    ["no token comes back", () => mockGoogle.signIn.mockResolvedValue({ type: "success", data: { idToken: null } }), /sign you in with Google/],
+    ["Google rejects the app (wrong certificate)", () => mockGoogle.signIn.mockRejectedValue({ code: "10" }), /email and password/],
+    ["the phone cannot reach Google", () => mockGoogle.signIn.mockRejectedValue({ code: "7" }), /internet connection/],
+    ["no token comes back", () => mockGoogle.signIn.mockResolvedValue({ type: "success", data: { idToken: null } }), /email and password/],
     ["Play services are missing", () => mockGoogle.hasPlayServices.mockRejectedValueOnce({ code: "PLAY" }), /isn't available/],
   ])("explains when %s", async (_label, arrange, message) => {
     arrange();
     expect(await press()).not.toHaveBeenCalled();
     expect(mockNotify).toHaveBeenCalledTimes(1);
     expect(mockNotify.mock.calls[0][1]).toMatch(message);
+  });
+
+  it("records the code behind a failure, which the message does not show", async () => {
+    const failure = { code: "10" };
+    mockGoogle.signIn.mockRejectedValue(failure);
+    await press();
+    expect(mockReportError).toHaveBeenCalledWith(failure, { source: "google-sign-in", code: "10" });
   });
 
   it("does nothing while the form is busy", async () => {

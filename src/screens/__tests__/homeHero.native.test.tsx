@@ -3,6 +3,7 @@ import { Dimensions, Text } from "react-native";
 import renderer, { act, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useLanguageStore } from "@/i18n";
 import { HomeScreen } from "@/screens/HomeScreen";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -70,5 +71,33 @@ describe("the phone home hero in the Android app", () => {
     }
     expect(heights.length).toBeGreaterThan(0);
     for (const height of heights) expect(height).toBe(236 + STATUS_BAR);
+  });
+});
+
+describe("the home hero headline's letter spacing", () => {
+  const spacing = (language: "en" | "bn") => {
+    act(() => useLanguageStore.getState().setLanguage(language));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+    act(() => {
+      tree = renderer.create(
+        <QueryClientProvider client={client}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
+      );
+    });
+    const headline = tree.root.find((n) => n.type === Text && n.props.accessibilityRole === "header");
+    return flat(headline.props.style).letterSpacing as number;
+  };
+
+  afterAll(() => useLanguageStore.getState().setLanguage("en"));
+
+  it("stays tight in English", () => {
+    expect(spacing("en")).toBeLessThan(0);
+  });
+
+  it("is not tightened in Bangla, where it ran the words together", () => {
+    expect(Math.abs(spacing("bn"))).toBe(0);
   });
 });

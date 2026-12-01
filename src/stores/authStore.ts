@@ -64,6 +64,13 @@ function authError(error: unknown) {
   return { error: normalized.message, errorCode: normalized.errorCode };
 }
 
+/**
+ * Whether it is known that nobody is signed in. False while the saved session is
+ * still being restored: every full page load starts there, and treating it as
+ * signed out flashed sign-in prompts at people who were signed in.
+ */
+export const isSignedOut = (state: { hydrated: boolean; user: AuthUser | null }) => state.hydrated && !state.user;
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   loading: false,
