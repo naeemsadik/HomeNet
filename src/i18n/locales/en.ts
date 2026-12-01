@@ -3745,6 +3745,8 @@ export const en = {
     googleNoEmail: "This Google account has no verified email. Please use another way to sign in.",
     googleEmailInUse: "An account with this email already exists. Sign in with your email and password instead.",
     googleUnavailable: "Google sign-in isn't available right now. Please use your email instead.",
+    googleDeviceFailed: "We couldn't sign you in with Google. Try again, or use your email and password.",
+    googleNetwork: "We couldn't reach Google. Check your internet connection and try again.",
     noPassword: "You sign in with Google, so there is no password to change.",
     accountNotFound: "We couldn't find that account.",
     accountForbidden: "You can't make changes to this account.",

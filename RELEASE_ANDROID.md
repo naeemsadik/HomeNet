@@ -80,7 +80,7 @@ compiles, but **Play rejects it**: upload only an EAS build.
 | Deploy the backend branch `feat/maps-link-resolver-reverse-geocode-area-centres` | Pasting a short Google Maps link, and the address and area from a pin. Without it the app shows "We can't open short links yet" and everything else works. | backend repo |
 | **Delete Cloudinary files when an account is deleted** | Deleting an account removes the database rows (listings, saved items, sessions) but **not the photos stored at Cloudinary**. The privacy policy says so honestly; Play expects deletion to remove user data. | `docs/BACKEND_REQUIREMENTS.md` §10 |
 | A **reviewer account** with a few listings | Play's reviewer must sign in. Put its email and password in *App content → App access*. | you |
-| Google sign-in on Android | The website has Google sign-in (see `GOOGLE_SIGN_IN.md`); the Android app does not show the button yet. It needs an Android OAuth client (package + Play signing SHA-1) and a native sign-in. Facebook sign-in does not exist. | you / backend |
+| Google sign-in on Android | The app signs in natively. It works only if an Android OAuth client holds the SHA-1 of the key that signed the build (`GOOGLE_SIGN_IN.md`). Facebook sign-in does not exist. | you |
 
 ## 5. Test the build on a phone (you)
 
@@ -97,6 +97,10 @@ Install the APK from step 3 on a real Android phone. **Ideally two: an older one
 - [ ] Switch to বাংলা, **close the app completely and reopen**: it should still be Bangla
 - [ ] **Report this listing** opens your mail app with the listing named
 - [ ] Profile → Account security → Permanently delete account (use a throwaway account)
+- [ ] **Sign in with Google**, on a build installed from Play (a test track): other builds
+      are signed with other keys and prove nothing about it
+- [ ] **Shared living**: open it from the home screen, search, open a listing, and go
+      through the listing form up to, not including, submit
 - [ ] Back button works on every screen and never closes the app unexpectedly
 - [ ] Keyboard never hides the field you are typing in
 - [ ] Nothing is hidden behind the status bar or the bottom navigation bar (Android 15
