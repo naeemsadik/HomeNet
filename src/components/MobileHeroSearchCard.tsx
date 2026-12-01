@@ -110,8 +110,9 @@ export function MobileHeroSearchCard() {
       beds: filters.minBedrooms || filters.maxBedrooms || undefined,
     });
 
-    const qs = params.toString();
-    router.push((qs ? `${target}?${qs}` : target) as never);
+    // Without it Browse opens on its own search card and the visitor has to search again.
+    params.set("searched", "1");
+    router.push(`${target}?${params.toString()}` as never);
   };
 
   const primaryButtonLabel =

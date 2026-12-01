@@ -458,6 +458,7 @@ export const en = {
     goBack: "Go Back",
     back: "Back",
     openGoogleMaps: "Open Google Maps",
+    mapApproximate: "Approximate location, worked out from the address. Confirm it with the owner.",
     mapFor: "Google Map for {{title}}",
     similarProperties: "Similar properties",
     seeAll: "See all",
