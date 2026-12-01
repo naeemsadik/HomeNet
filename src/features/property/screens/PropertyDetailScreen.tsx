@@ -38,6 +38,7 @@ import { BookVisitModal } from "../components/BookVisitModal";
 import { ReportListingModal } from "../components/ReportListingModal";
 import { PropertyLightbox } from "../components/PropertyLightbox";
 import { PropertyLocationSection, type NearbyPlace } from "../components/PropertyLocationSection";
+import { mapSearchQuery } from "../utils/mapQuery";
 import { WhatsAppIcon } from "../components/WhatsAppIcon";
 import { contactPhone, listerDisplay, whatsappUrl } from "../utils/lister";
 import { NoTranslateText } from "@/components/NoTranslateText";
@@ -454,7 +455,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
   const mapLocationQuery = property
     ? property.latitude && property.longitude
       ? `${property.latitude},${property.longitude}`
-      : `${property.address ? property.address + ", " : ""}${property.location}, Bangladesh`
+      : mapSearchQuery(property.address, property.location)
     : "";
 
   const googleMapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapLocationQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
@@ -935,6 +936,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
               location={property.location}
               mapEmbedUrl={googleMapsEmbedUrl}
               mapExternalUrl={googleMapsExternalUrl}
+              approximate={!(property.latitude && property.longitude)}
               nearbyPlaces={property.nearbyPlaces}
               title={property.title}
             />

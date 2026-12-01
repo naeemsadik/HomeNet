@@ -460,6 +460,7 @@ export const bn: TranslationSchema = {
     goBack: "পেছনে যান",
     back: "পেছনে",
     openGoogleMaps: "গুগল ম্যাপে দেখুন",
+    mapApproximate: "আনুমানিক অবস্থান, ঠিকানা থেকে বের করা। মালিকের কাছে নিশ্চিত হয়ে নিন।",
     mapFor: "{{title}}-এর গুগল ম্যাপ",
     similarProperties: "অনুরূপ প্রপার্টিসমূহ",
     seeAll: "সবগুলো দেখুন",

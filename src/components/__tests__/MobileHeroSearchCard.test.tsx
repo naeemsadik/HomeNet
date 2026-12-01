@@ -125,7 +125,8 @@ describe("MobileHeroSearchCard", () => {
       primaryBtn?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
 
-    expect(router.push).toHaveBeenCalledWith("/rent?subtype=short-let&listing_type=short_let");
+    // searched=1: without it Browse opens on its own search card, and the visitor searches twice.
+    expect(router.push).toHaveBeenCalledWith("/rent?subtype=short-let&listing_type=short_let&searched=1");
 
     await act(async () => {
       root.unmount();

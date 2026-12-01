@@ -19,6 +19,8 @@ type PropertyLocationSectionProps = {
   nearbyPlaces: NearbyPlace[];
   mapEmbedUrl: string;
   mapExternalUrl: string;
+  /** The listing has no coordinates: Google placed the pin from the address text. */
+  approximate?: boolean;
 };
 
 /**
@@ -33,6 +35,7 @@ export function PropertyLocationSection({
   nearbyPlaces,
   mapEmbedUrl,
   mapExternalUrl,
+  approximate = false,
 }: PropertyLocationSectionProps) {
   const { t } = useTranslation();
   const place = address || location;
@@ -63,6 +66,8 @@ export function PropertyLocationSection({
           </Text>
         </View>
       </View>
+
+      {approximate ? <Text style={styles.mapApproximate}>{t("propertyDetail.mapApproximate")}</Text> : null}
 
       {/* Nearby Points of Interest */}
       {nearbyPlaces.length > 0 && (
