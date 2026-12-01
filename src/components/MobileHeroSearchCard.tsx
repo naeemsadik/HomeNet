@@ -23,7 +23,7 @@ import {
   type SearchPurpose,
 } from "@/features/property/utils/searchFilters";
 import type { Area } from "@/types/api";
-import { useAuthStore } from "@/stores/authStore";
+import { isSignedOut, useAuthStore } from "@/stores/authStore";
 import { useAuthModalStore } from "@/stores/useAuthModalStore";
 import { MESS_ENABLED } from "@/lib/features";
 
@@ -35,6 +35,7 @@ const MOBILE_TABS: MobileTab[] = ["buy", "rent", "holiday", ...(MESS_ENABLED ? (
 export function MobileHeroSearchCard() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
+  const signedOut = useAuthStore(isSignedOut);
   const [activeTab, setActiveTab] = useState<MobileTab>("buy");
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
@@ -271,7 +272,7 @@ export function MobileHeroSearchCard() {
       </View>
 
       {/* 4. Signed out: invite to sign in, as a quiet card */}
-      {!user ? (
+      {signedOut ? (
         <View style={styles.signInCard}>
           <Text style={styles.signInTitle}>{t("search.mobileHero.signInTitle")}</Text>
           <Text style={styles.signInCopy}>{t("search.mobileHero.signInCopy")}</Text>
