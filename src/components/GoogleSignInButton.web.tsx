@@ -49,15 +49,23 @@ const BUTTON_HEIGHT = 44;
 
 let scriptPromise: Promise<GoogleAccountsId> | null = null;
 
-/** Loads Google's script once. A failed load (blocked, offline) can be retried. */
-function loadGoogle(): Promise<GoogleAccountsId> {
+/**
+ * Loads Google's script once. A failed load (blocked, offline) can be retried.
+ *
+ * The button's language comes from two places. Google first draws a plain
+ * button worded in the script's `hl`, then swaps in its own iframe, which is
+ * worded by renderButton's `locale`. `hl` is set from the language at first
+ * load and `locale` on every render. The script is never reloaded on a language
+ * change: that would mean deleting `window.google`, which Google Maps shares.
+ */
+function loadGoogle(locale: string): Promise<GoogleAccountsId> {
   const ready = window.google?.accounts?.id;
   if (ready) return Promise.resolve(ready);
   if (scriptPromise) return scriptPromise;
 
+  const script = document.createElement("script");
   scriptPromise = new Promise<GoogleAccountsId>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = GIS_SRC;
+    script.src = `${GIS_SRC}?hl=${encodeURIComponent(locale)}`;
     script.async = true;
     script.onload = () => {
       const api = window.google?.accounts?.id;
@@ -68,7 +76,7 @@ function loadGoogle(): Promise<GoogleAccountsId> {
     document.head.appendChild(script);
   }).catch((error) => {
     scriptPromise = null;
-    document.querySelector(`script[src="${GIS_SRC}"]`)?.remove();
+    script.remove();
     throw error;
   });
   return scriptPromise;
@@ -115,7 +123,7 @@ export function GoogleSignInButton({ mode, onCredential, disabled }: GoogleSignI
     let cancelled = false;
     const send = (idToken: string) => onCredentialRef.current(idToken);
 
-    loadGoogle()
+    loadGoogle(language)
       .then((api) => {
         if (cancelled) return;
         initializeOnce(api, clientId);
@@ -131,7 +139,7 @@ export function GoogleSignInButton({ mode, onCredential, disabled }: GoogleSignI
           text: mode === "signup" ? "signup_with" : "signin_with",
           logo_alignment: "left",
           width: Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, available))),
-          // The page's language, not the browser's.
+          // The page's language, not the browser's or the Google account's.
           locale: language,
         });
       })

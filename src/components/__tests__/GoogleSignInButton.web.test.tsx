@@ -15,6 +15,8 @@ function setup() {
   process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID = CLIENT_ID;
   const initialize: Config[] = [];
   const rendered: { text: string; width: number; shape?: string; locale?: string }[] = [];
+  const scriptSrcs: string[] = [];
+  const scripts: HTMLScriptElement[] = [];
   let appended = 0;
 
   const api = {
@@ -30,9 +32,14 @@ function setup() {
     jest.spyOn(document.head, "appendChild").mockImplementation(((node: Node) => {
       appended += 1;
       const script = node as HTMLScriptElement;
+      scriptSrcs.push(script.src);
+      scripts.push(script);
+      // Really in the page, so a test can see whether it is taken out again.
+      Node.prototype.appendChild.call(document.head, script);
       setTimeout(() => {
         if (outcome === "load") {
-          (window as unknown as { google?: unknown }).google = { accounts: { id: api as never } };
+          const w = window as unknown as { google?: Record<string, unknown> };
+          w.google = { ...w.google, accounts: { id: api as never } };
           script.onload?.(new Event("load"));
         } else {
           script.onerror?.(new Event("error") as never);
@@ -46,7 +53,11 @@ function setup() {
   let createElement!: typeof React.createElement;
   let act!: (callback: () => Promise<unknown>) => Promise<void>;
   let createRoot!: (container: Element) => { render: (node: React.ReactNode) => void; unmount: () => void };
+  let setLanguage!: (lang: "en" | "bn") => void;
   jest.isolateModules(() => {
+    // The same copy of the language store the button reads.
+    const languageStore = require("@/i18n").useLanguageStore;
+    setLanguage = (lang) => languageStore.getState().setLanguage(lang);
     const react = require("react");
     createElement = react.createElement;
     act = react.act;
@@ -71,7 +82,20 @@ function setup() {
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
 
-  return { initialize, rendered, api, scriptsAppended: () => appended, answerScript, mount, settle };
+  const switchLanguage = (lang: "en" | "bn") => act(async () => setLanguage(lang));
+
+  return {
+    initialize,
+    rendered,
+    api,
+    scriptsAppended: () => appended,
+    scriptSrcs,
+    scripts,
+    answerScript,
+    mount,
+    settle,
+    switchLanguage,
+  };
 }
 
 afterEach(() => {
@@ -79,6 +103,9 @@ afterEach(() => {
   delete (window as unknown as { google?: unknown }).google;
   delete process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
   document.body.replaceChildren();
+  document.head.querySelectorAll("script").forEach((script) => script.remove());
+  // A language switch is saved in the browser; the next test starts in English.
+  window.localStorage.clear();
 });
 
 describe("GoogleSignInButton (web)", () => {
@@ -91,8 +118,10 @@ describe("GoogleSignInButton (web)", () => {
 
     expect(t.api.renderButton).toHaveBeenCalledTimes(1);
     expect(t.rendered[0].text).toBe("signin_with");
-    // Squared like the fields beside it, and in the page's language rather than the browser's.
+    // Squared like the fields beside it.
     expect(t.rendered[0].shape).toBe("rectangular");
+    // In the page's language: `hl` words Google's plain first button, `locale` its iframe.
+    expect(t.scriptSrcs[0]).toContain("hl=en");
     expect(t.rendered[0].locale).toBe("en");
     expect(t.rendered[0].width).toBeGreaterThanOrEqual(200);
     expect(t.rendered[0].width).toBeLessThanOrEqual(400);
@@ -100,6 +129,35 @@ describe("GoogleSignInButton (web)", () => {
     expect(t.initialize[0].client_id).toBe(CLIENT_ID);
     expect(t.scriptsAppended()).toBe(1);
     expect(view.container.querySelector("button")).not.toBeNull();
+  });
+
+  it("redraws in the new language without reloading Google's script or touching Google Maps", async () => {
+    const t = setup();
+    const maps = { importLibrary: jest.fn() };
+    (window as unknown as { google?: unknown }).google = { maps };
+    t.answerScript("load");
+
+    await t.mount({ mode: "signin", onCredential: () => undefined });
+    await t.settle();
+    await t.switchLanguage("bn");
+    await t.settle();
+
+    expect(t.rendered.map((options) => options.locale)).toEqual(["en", "bn"]);
+    expect(t.scriptsAppended()).toBe(1);
+    expect(t.initialize).toHaveLength(1);
+    expect((window as unknown as { google?: { maps?: unknown } }).google?.maps).toBe(maps);
+  });
+
+  it("loads Google's script in Bangla when the page is already in Bangla", async () => {
+    const t = setup();
+    t.answerScript("load");
+    await t.switchLanguage("bn");
+
+    await t.mount({ mode: "signin", onCredential: () => undefined });
+    await t.settle();
+
+    expect(t.scriptSrcs).toEqual(["https://accounts.google.com/gsi/client?hl=bn"]);
+    expect(t.rendered[0].locale).toBe("bn");
   });
 
   it("words the button for sign-up in the sign-up form", async () => {
@@ -169,6 +227,17 @@ describe("GoogleSignInButton (web)", () => {
     expect(t.scriptsAppended()).toBe(1);
     expect(t.api.renderButton).not.toHaveBeenCalled();
     expect(view.container.querySelector("button")).toBeNull();
+  });
+
+  it("takes its own script out of the page when the load fails", async () => {
+    const t = setup();
+    t.answerScript("error");
+
+    await t.mount({ mode: "signin", onCredential: () => undefined });
+    await t.settle();
+
+    expect(t.scripts).toHaveLength(1);
+    expect(document.head.contains(t.scripts[0])).toBe(false);
   });
 
   it("tries again after a failed load", async () => {
