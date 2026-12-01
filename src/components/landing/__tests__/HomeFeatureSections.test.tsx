@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/stores/authStore";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
@@ -63,6 +64,8 @@ function getNestedValue(obj: Record<string, any>, path: string): string | undefi
 describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // These render the page for a visitor: the saved session was checked and there is none.
+    useAuthStore.setState({ user: null, hydrated: true });
     mockResponsive = {
       isPhone: false,
       isTablet: false,
