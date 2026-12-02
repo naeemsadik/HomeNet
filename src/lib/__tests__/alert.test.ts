@@ -1,3 +1,4 @@
+import { useToastStore } from "@/lib/toast";
 import { confirmAction, notify } from "@/lib/alert";
 
 // The jest-expo web preset runs with Platform.OS === "web", which is exactly
@@ -16,17 +17,17 @@ describe("alert helpers on web", () => {
     await expect(confirmAction("Delete Property", "Delete it?", { destructive: true })).resolves.toBe(false);
   });
 
-  it("notify shows the message and then runs onConfirm", () => {
+  it("notify shows a non-blocking toast, never window.alert, then runs onConfirm", () => {
     const alert = jest.spyOn(window, "alert").mockImplementation(() => {});
     const onConfirm = jest.fn();
     notify("Success", "Profile updated.", { onConfirm });
-    expect(alert).toHaveBeenCalledWith("Success\n\nProfile updated.");
+    expect(alert).not.toHaveBeenCalled();
+    expect(useToastStore.getState().toast?.message).toBe("Success. Profile updated.");
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it("notify with only a title shows just the title", () => {
-    const alert = jest.spyOn(window, "alert").mockImplementation(() => {});
     notify("Link copied");
-    expect(alert).toHaveBeenCalledWith("Link copied");
+    expect(useToastStore.getState().toast?.message).toBe("Link copied");
   });
 });

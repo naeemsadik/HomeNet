@@ -2,6 +2,8 @@ import React from "react";
 import { View, Text, Pressable, ScrollView, Image, StyleSheet } from "react-native";
 import { useTranslation } from "@/i18n";
 import { notify } from "@/lib/alert";
+import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
+import { showToast } from "@/lib/toast";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Trash2, Plus } from "@/components/icons";
 import { colorTokens, fonts } from "@/theme";
@@ -38,27 +40,35 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
 
     if (result.canceled || !result.assets?.length) return;
 
+    // The same checks as the listing form: type and size first, then each
+    // photo is scaled down so a weak connection can carry it.
+    const accepted = result.assets.filter((asset) => !checkPickedMedia({ ...asset, file: asset.file ?? undefined }, "image"));
+    if (accepted.length < result.assets.length) {
+      showToast(t("wizard.upload.skippedInvalid", { count: result.assets.length - accepted.length }));
+    }
+    if (!accepted.length) return;
+
     const newImages = await Promise.all(
-      result.assets.map(async (asset) => {
-        let file: Blob | File | undefined;
-        if (asset.uri) {
-          try {
-            const response = await fetch(asset.uri);
-            file = await response.blob();
-            if ((globalThis as any).File && !(file instanceof (globalThis as any).File)) {
-              file = new (globalThis as any).File([file], asset.fileName || "image.jpg", {
-                type: file.type || "image/jpeg",
-              });
-            }
-          } catch {
-            // ignore
-          }
+      accepted.map(async (asset) => {
+        const prepared = await prepareImageForUpload({ ...asset, file: asset.file ?? undefined });
+        if (isTooLargeAfterPrep(prepared)) return null;
+        if (prepared instanceof Blob) return { uri: asset.uri, file: prepared };
+        // The phone gives a file path; the edit flow uploads a Blob.
+        try {
+          const blob = await (await fetch(prepared.uri)).blob();
+          return { uri: asset.uri, file: blob };
+        } catch {
+          return { uri: asset.uri, file: undefined };
         }
-        return { uri: asset.uri, file };
       }),
     );
 
-    onAdd(newImages);
+    const ready = newImages.filter((image): image is { uri: string; file: Blob | undefined } => image !== null);
+    // Still over the limit after scaling down (very rare): say so rather than drop it silently.
+    if (ready.length < newImages.length) {
+      showToast(t("wizard.upload.skippedInvalid", { count: newImages.length - ready.length }));
+    }
+    if (ready.length) onAdd(ready);
   };
 
   return (

@@ -203,6 +203,7 @@ export { default as HeartHandshake } from "lucide-react-native/icons/heart-hands
 export { default as Home } from "lucide-react-native/icons/house";
 export { default as IdCard } from "lucide-react-native/icons/id-card";
 export { default as Image } from "lucide-react-native/icons/image";
+export { default as ImageOff } from "lucide-react-native/icons/image-off";
 export { default as Info } from "lucide-react-native/icons/info";
 export { default as KeyRound } from "lucide-react-native/icons/key-round";
 export { default as LandPlot } from "lucide-react-native/icons/land-plot";
@@ -347,4 +348,5 @@ export const Youtube = ({
   );
 
 export { Linkedin as LinkedIn, Youtube as YouTube };
-
+export { default as Wifi } from "lucide-react-native/icons/wifi";
+export { default as WifiOff } from "lucide-react-native/icons/wifi-off";

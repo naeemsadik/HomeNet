@@ -1544,6 +1544,27 @@ export const en = {
     explainerUnmuteBtn: "Click for Sound",
   },
   wizard: {
+    draft: {
+      restoredTitle: "Picked up where you left off",
+      restoredBody: "Your listing draft was saved on this device. Photos that were not uploaded need to be added again.",
+      restoredBodyWhen: "Saved on this device, {when}. Photos that were not uploaded need to be added again.",
+      continue: "Continue",
+      startFresh: "Start fresh",
+    },
+    upload: {
+      partialTitle: "{uploaded} of {total} uploaded, {failed} didn't go through",
+      partialBody: "The ones that went through are saved. Retry sends only the rest; nothing is uploaded twice.",
+      retryFailed: "Retry failed ({count})",
+      failedBadge: "Not uploaded",
+      photosLost: "This draft's saved listing was deleted, so its uploaded photos are gone. Add them again, then submit.",
+      skippedInvalid: "Some photos were skipped. Use JPG, PNG or WebP, up to 10 MB each.",
+    },
+    leave: {
+      title: "Leave without your photos?",
+      message: "Your details are saved as a draft, but photos that are not uploaded yet will be lost.",
+      confirm: "Leave",
+      stay: "Stay",
+    },
     steps: {
       basics: "Basics",
       details: "Details",
@@ -2166,6 +2187,7 @@ export const en = {
     },
   },
   errorBoundary: {
+    sectionMessage: "This part of the page couldn't be shown.",
     title: "Something went wrong",
     message: "An unexpected error occurred while displaying this page. Our team has been notified.",
     tryAgain: "Try again",
@@ -3724,7 +3746,15 @@ export const en = {
     sessionExpiredTitle: "Please sign in again",
     sessionExpiredMessage: "Your session has expired. Sign in, then try deleting your account again.",
   },
+  network: {
+    waitingForConnection: "Waiting for a connection. This listing will load when you are back online.",
+    offline: "You're offline",
+    backOnline: "Back online",
+    slow: "Taking longer than usual. Your connection may be slow.",
+    retry: "Retry",
+  },
   errors: {
+    offline: "No internet connection. Check your data or Wi-Fi, then try again.",
     generic: "Something went wrong. Please try again.",
     serverError: "Something went wrong on our side. Please try again in a moment.",
     unavailable: "This service is busy right now. Please try again in a few minutes.",
@@ -3784,6 +3814,8 @@ export const en = {
     lookupBusy: "Address lookup is busy. Please try again in a moment.",
   },
   contact: {
+    phoneCopied: "Phone number copied: {phone}",
+    callThisNumber: "Call {phone}",
     metaTitle: "Contact Us | HomeNet BD Support & Office",
     metaDescription: "Get in touch with HomeNet BD. Contact customer support, listing verification team, or visit our office in Gulshan, Dhaka.",
     eyebrow: "GET IN TOUCH",

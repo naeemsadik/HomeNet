@@ -1,5 +1,5 @@
 import { currentState } from "@/lib/a11yState";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import {
   ArrowLeft,
   Check,
@@ -12,6 +12,8 @@ import { useEffect, useRef, useState } from "react";
 import { PRICE_ON_REQUEST, useTranslation } from "@/i18n";
 import {
   ActivityIndicator,
+  BackHandler,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -28,7 +30,10 @@ import { SellerShell } from "@/features/seller/components/SellerShell";
 import { FormFooter } from "@/components/FormFooter";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useAuthStore } from "@/stores/authStore";
-import { toApiError } from "@/services/apiClient";
+import { isOfflineError, toApiError } from "@/services/apiClient";
+import { getMyProperties } from "@/services/propertyApi";
+import { isTimeoutError } from "@/lib/queryClient";
+import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { confirmAction, notify } from "@/lib/alert";
 import type { UploadInput } from "@/services/upload";
 import { colorTokens, webPointer } from "@/theme";
@@ -49,6 +54,8 @@ import {
   useUploadMedia,
 } from "../hooks/usePropertyMutations";
 import { usePropertyWizardStore } from "../stores/propertyWizardStore";
+import { findTimedOutCreate } from "../utils/duplicateGuard";
+import { DraftRestoredNotice, UploadIssuePanel } from "../components/wizard/WizardNotices";
 import { styles } from "./PropertyCreateWizard.styles";
 import { WizardBasicsStep } from "../components/wizard/WizardBasicsStep";
 import { WizardDetailsStep } from "../components/wizard/WizardDetailsStep";
@@ -58,6 +65,21 @@ import { WizardReviewStep } from "../components/wizard/WizardReviewStep";
 import { storedListingTypeFor } from "../utils/listingType";
 import { uploadLocalMedia } from "../utils/localMedia";
 import { toWhatsAppFormat } from "../utils/lister";
+
+const MEDIA_PROBLEM_KEYS = {
+  imageType: "wizard.validation.imagesAllowed",
+  videoType: "wizard.validation.videosAllowed",
+  imageSize: "wizard.validation.imageSizeLimit",
+  videoSize: "wizard.validation.videoSizeLimit",
+} as const;
+
+/** Some photos did not upload; the panel lists them, so the save stops here. */
+class PartialUploadError extends Error {
+  constructor(public readonly cause: unknown) {
+    super("Some media failed to upload");
+    this.name = "PartialUploadError";
+  }
+}
 
 export function PropertyCreateWizard() {
   const { t } = useTranslation();
@@ -79,6 +101,65 @@ export function PropertyCreateWizard() {
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const scrollRef = useRef<ScrollView>(null);
+  /** Photos that failed in the last save: how many went, how many did not. */
+  const [uploadIssue, setUploadIssue] = useState<{ uploaded: number; failed: number; total: number } | null>(null);
+  /** When a create timed out without an answer; the server may still have made the listing. */
+  const createAttemptRef = useRef<number | null>(null);
+  const lastActionRef = useRef<"submit" | "draft">("submit");
+  /** A picked photo is being scaled down; the add buttons wait. */
+  const [preparingMedia, setPreparingMedia] = useState(false);
+
+  // A draft saved on this device belongs to whoever wrote it.
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  useEffect(() => {
+    if (!userId) return;
+    const current = usePropertyWizardStore.getState();
+    if (current.ownerId && current.ownerId !== userId) {
+      current.reset();
+      current.dismissRestoredDraft();
+    }
+    usePropertyWizardStore.getState().setOwner(userId);
+  }, [userId]);
+
+  // Photos still on the device are the one thing a reload loses (the typed
+  // fields are saved as a draft), so only they make leaving worth a warning.
+  const hasUnsentMedia = store.media.some((media) => media.file);
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined" || !hasUnsentMedia) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsentMedia]);
+
+  // Android back: a step back inside the form, then a check before leaving
+  // photos behind. Never while a save is running.
+  // Only while the wizard is the screen in front: a hidden wizard under a
+  // pushed screen must not catch that screen's back presses.
+  const isFocused = useIsFocused();
+  useEffect(() => {
+    if (Platform.OS !== "android" || !isFocused) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      const state = usePropertyWizardStore.getState();
+      if (state.isSubmitting) return true;
+      if (state.currentStep > 1) {
+        state.setCurrentStep((state.currentStep - 1) as 1 | 2 | 3 | 4);
+        return true;
+      }
+      if (!state.media.some((media) => media.file)) return false;
+      void confirmAction(t("wizard.leave.title"), t("wizard.leave.message"), {
+        confirmLabel: t("wizard.leave.confirm"),
+        cancelLabel: t("wizard.leave.stay"),
+        destructive: true,
+      }).then((leave) => {
+        if (leave) router.canGoBack() ? router.back() : router.replace("/seller" as never);
+      });
+      return true;
+    });
+    return () => sub.remove();
+  }, [t, isFocused]);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
@@ -166,10 +247,49 @@ export function PropertyCreateWizard() {
 
   /** Writes the listing to the API: the first time it creates it, after that it updates it. */
   const saveListing = async () => {
-    const result = store.propertyId
-      ? await updatePropertyMutation.mutateAsync({ id: store.propertyId, dto: buildDto() })
-      : await createPropertyMutation.mutateAsync(buildDto());
-    const propertyId = result.data?.id ?? store.propertyId;
+    let existingId = store.propertyId;
+    // The last create timed out: it may have worked on the server. Adopt that
+    // listing rather than make a second one.
+    if (!existingId && createAttemptRef.current) {
+      const recent = await getMyProperties({ limit: 10 }).catch(() => null);
+      existingId = findTimedOutCreate(recent?.data?.items ?? [], store.title, createAttemptRef.current);
+      if (existingId) store.setPropertyId(existingId);
+    }
+    let result;
+    if (existingId) {
+      try {
+        result = await updatePropertyMutation.mutateAsync({ id: existingId, dto: buildDto() });
+      } catch (error) {
+        // The listing this draft remembers is gone (deleted from My Listings).
+        // Forget it and create a new one instead of failing every save.
+        if ((error as { status?: number | null }).status !== 404) throw error;
+        store.setPropertyId(null);
+        existingId = null;
+        // Photos already uploaded belonged to the deleted listing; they will not
+        // carry over to a new one, so drop them and ask for them again.
+        const media = usePropertyWizardStore.getState().media;
+        const onDevice = media.filter((item) => item.file);
+        if (onDevice.length < media.length) {
+          store.setMedia(onDevice);
+          throw new Error(t("wizard.upload.photosLost"));
+        }
+      }
+    }
+    if (!result) {
+      const attemptedAt = Date.now();
+      try {
+        result = await createPropertyMutation.mutateAsync(buildDto());
+      } catch (error) {
+        // No answer is not the same as "not created". An offline refusal never left the device.
+        const status = (error as { status?: number | null }).status ?? null;
+        if (!isOfflineError(error) && (isTimeoutError(error) || status === null)) {
+          createAttemptRef.current ??= attemptedAt;
+        }
+        throw error;
+      }
+    }
+    createAttemptRef.current = null;
+    const propertyId = result.data?.id ?? existingId;
     if (!propertyId) throw new Error("The API did not return a property ID.");
     store.setPropertyId(propertyId);
     return propertyId;
@@ -179,8 +299,9 @@ export function PropertyCreateWizard() {
 
   /** Uploads the photos and videos still on the device to the saved listing. */
   const uploadPendingMedia = async (propertyId: string) => {
+    setUploadIssue(null);
     try {
-      await uploadLocalMedia(
+      const outcome = await uploadLocalMedia(
         usePropertyWizardStore.getState().media,
         async (file, type, displayOrder) => {
           const response = await uploadMediaMutation.mutateAsync({ propertyId, file, type, displayOrder });
@@ -189,10 +310,28 @@ export function PropertyCreateWizard() {
         },
         store.replaceMedia,
         (done, total) => setUploadProgress({ done, total }),
+        (localId) => store.setMediaFailed(localId, true),
       );
+      if (outcome.failedIds.length) {
+        setUploadIssue({ uploaded: outcome.uploaded, failed: outcome.failedIds.length, total: outcome.total });
+        throw new PartialUploadError(outcome.firstError);
+      }
     } finally {
       setUploadProgress(null);
     }
+  };
+
+  /** The panel says what failed; the red banner would only repeat it. */
+  const showSaveError = (error: unknown) => {
+    if (error instanceof PartialUploadError) {
+      setLocalError(isOfflineError(error.cause) ? toApiError(error.cause).message : null);
+      return;
+    }
+    setLocalError(toApiError(error).message);
+  };
+
+  const retryFailedUploads = () => {
+    void (lastActionRef.current === "draft" ? handleSaveDraft() : handleSubmit());
   };
 
   const validateStep = (step: number) => {
@@ -305,6 +444,9 @@ export function PropertyCreateWizard() {
       setLocalError(t("wizard.validation.draftNeedsArea"));
       return;
     }
+    // Read live: a second tap can land before the disabled button re-renders.
+    if (usePropertyWizardStore.getState().isSubmitting) return;
+    lastActionRef.current = "draft";
     try {
       store.setIsSubmitting(true);
       setLocalError(null);
@@ -319,13 +461,14 @@ export function PropertyCreateWizard() {
         },
       });
     } catch (error) {
-      setLocalError(toApiError(error).message);
+      showSaveError(error);
     } finally {
       store.setIsSubmitting(false);
     }
   };
 
   const handlePickMedia = async (mediaType: "image" | "video") => {
+    if (preparingMedia) return;
     const existingCount = store.media.filter((media) => media.mediaType === mediaType).length;
     const maxCount = mediaType === "image" ? 20 : 3;
     if (existingCount >= maxCount) {
@@ -342,32 +485,32 @@ export function PropertyCreateWizard() {
     if (result.canceled || !result.assets[0]) return;
 
     const asset = result.assets[0];
-    const allowedTypes = mediaType === "image"
-      ? ["image/jpeg", "image/png", "image/webp"]
-      : ["video/mp4", "video/webm"];
-    if (asset.mimeType && !allowedTypes.includes(asset.mimeType)) {
-      setLocalError(
-        mediaType === "image"
-          ? t("wizard.validation.imagesAllowed")
-          : t("wizard.validation.videosAllowed"),
-      );
-      return;
-    }
-    const maxBytes = mediaType === "image" ? 10 * 1024 * 1024 : 100 * 1024 * 1024;
-    if (asset.fileSize && asset.fileSize > maxBytes) {
-      setLocalError(
-        mediaType === "image"
-          ? t("wizard.validation.imageSizeLimit")
-          : t("wizard.validation.videoSizeLimit"),
-      );
+    const problem = checkPickedMedia({ ...asset, file: asset.file ?? undefined }, mediaType);
+    if (problem) {
+      setLocalError(t(MEDIA_PROBLEM_KEYS[problem]));
       return;
     }
 
-    const file: UploadInput = asset.file ?? {
-      uri: asset.uri,
-      name: asset.fileName || (mediaType === "image" ? "property.jpg" : "property.mp4"),
-      type: asset.mimeType || (mediaType === "image" ? "image/jpeg" : "video/mp4"),
-    };
+    // Photos are scaled down here, once, so every later upload attempt is small.
+    let file: UploadInput;
+    if (mediaType === "image") {
+      setPreparingMedia(true);
+      try {
+        file = await prepareImageForUpload({ ...asset, file: asset.file ?? undefined });
+      } finally {
+        setPreparingMedia(false);
+      }
+      if (isTooLargeAfterPrep(file)) {
+        setLocalError(t(MEDIA_PROBLEM_KEYS.imageSize));
+        return;
+      }
+    } else {
+      file = asset.file ?? {
+        uri: asset.uri,
+        name: asset.fileName || "property.mp4",
+        type: asset.mimeType || "video/mp4",
+      };
+    }
     // Kept on the device; it is uploaded when the listing is saved or submitted.
     setLocalError(null);
     store.addMedia({
@@ -401,6 +544,9 @@ export function PropertyCreateWizard() {
       setLocalError(errors[0] as string);
       return;
     }
+    // Read live: a second tap can land before the disabled button re-renders.
+    if (usePropertyWizardStore.getState().isSubmitting) return;
+    lastActionRef.current = "submit";
     try {
       store.setIsSubmitting(true);
       setLocalError(null);
@@ -415,15 +561,16 @@ export function PropertyCreateWizard() {
         area: store.areaName || store.district || undefined,
         price: store.price ? Number(store.price) : undefined,
       });
+      // Sent: the device copy of the draft is no longer needed.
+      store.reset();
       notify(t("wizard.toast.submittedTitle"), t("wizard.toast.submittedMessage"), {
         confirmLabel: t("wizard.toast.viewMyListings"),
         onConfirm: () => {
-          store.reset();
           router.replace("/my-properties" as never);
         },
       });
     } catch (error) {
-      setLocalError(toApiError(error).message);
+      showSaveError(error);
     } finally {
       store.setIsSubmitting(false);
     }
@@ -525,6 +672,25 @@ export function PropertyCreateWizard() {
                 <Text style={styles.errorBannerText}>{localError}</Text>
               </View>
             ) : null}
+            {store.restoredDraft && !store.isSubmitting ? (
+              <DraftRestoredNotice
+                onContinue={store.dismissRestoredDraft}
+                onStartFresh={() => {
+                  store.reset();
+                  setUploadIssue(null);
+                  setLocalError(null);
+                }}
+                updatedAt={store.draftUpdatedAt}
+              />
+            ) : null}
+            {uploadIssue && !store.isSubmitting ? (
+              <UploadIssuePanel
+                failed={uploadIssue.failed}
+                onRetry={retryFailedUploads}
+                total={uploadIssue.total}
+                uploaded={uploadIssue.uploaded}
+              />
+            ) : null}
             {uploadProgress ? (
               <Text accessibilityLiveRegion="polite" style={styles.formHelperText}>
                 {t("wizard.validation.uploadProgress", { done: uploadProgress.done, total: uploadProgress.total })}
@@ -548,7 +714,7 @@ export function PropertyCreateWizard() {
             {/* STEP 4: MEDIA (Figma Node 56:1219) */}
             {store.currentStep === 4 && (
               <WizardMediaStep
-                isUploading={store.isSubmitting}
+                isUploading={store.isSubmitting || preparingMedia}
                 onDeleteMedia={handleDeleteMedia}
                 onPickMedia={handlePickMedia}
               />

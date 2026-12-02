@@ -1,3 +1,6 @@
+import { ErrorBoundary, SectionErrorBoundary } from "@/components/ErrorBoundary";
+import { SlowNetworkNotice } from "@/components/SlowNetworkNotice";
+import { useSlowPending } from "@/hooks/useSlowPending";
 import { pressedState } from "@/lib/a11yState";
 import { trackSearchFilter } from "@/lib/analytics";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -577,8 +580,13 @@ export function BrowseScreen({
     </View>
   ) : null;
 
+  const feedSlow = useSlowPending(feedLoading);
+
   const resultsBody = feedLoading ? (
-    <PropertySkeletonFeed />
+    <>
+      {feedSlow ? <SlowNetworkNotice onRetry={() => void refresh()} /> : null}
+      <PropertySkeletonFeed />
+    </>
   ) : isError && results.length === 0 ? (
     <View style={styles.centerContainer}>
       <Text style={styles.emptyTitle}>{t("browse.loadErrorTitle")}</Text>
@@ -586,27 +594,26 @@ export function BrowseScreen({
       <AppButton icon={RotateCcw} label={t("browse.retry")} onPress={() => void refresh()} />
     </View>
   ) : results.length > 0 ? (
-    <View style={styles.resultsList}>
-      {sortedResults.map((prop) =>
-        isMobile ? (
-          <PropertyCard
-            key={prop.id}
-            onSave={handleToggleSaved}
-            property={prop}
-            saved={isSaved(prop.id)}
-          />
-        ) : (
-          <ResultListingCard
-            key={prop.id}
-            compact={width < 1000}
-            onSave={handleToggleSaved}
-            property={prop}
-            saved={isSaved(prop.id)}
-          />
-        )
-      )}
-      {loadMoreButton}
-    </View>
+    <SectionErrorBoundary>
+      <View style={styles.resultsList}>
+        {sortedResults.map((prop) => (
+          // One malformed listing hides itself instead of taking the list down.
+          <ErrorBoundary fallback={null} key={prop.id}>
+            {isMobile ? (
+              <PropertyCard onSave={handleToggleSaved} property={prop} saved={isSaved(prop.id)} />
+            ) : (
+              <ResultListingCard
+                compact={width < 1000}
+                onSave={handleToggleSaved}
+                property={prop}
+                saved={isSaved(prop.id)}
+              />
+            )}
+          </ErrorBoundary>
+        ))}
+        {loadMoreButton}
+      </View>
+    </SectionErrorBoundary>
   ) : isClosedView ? (
     <View style={styles.emptyContainer}>
       <Search color={colorTokens.brand} size={32} />

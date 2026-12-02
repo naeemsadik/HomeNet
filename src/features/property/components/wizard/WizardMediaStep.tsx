@@ -1,7 +1,8 @@
-import { Camera, Trash2, Video } from "@/components/icons";
+import { AlertCircle, Camera, Trash2, Video } from "@/components/icons";
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from "react-native";
 import { useTranslation } from "@/i18n";
-import { webPointer } from "@/theme";
+import { colorTokens, fonts, radius, webPointer } from "@/theme";
+import { StyleSheet } from "react-native";
 import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
 import { styles } from "../../screens/PropertyCreateWizard.styles";
 
@@ -21,8 +22,14 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
       <Text style={styles.formLabel}>{t("wizard.media.imagesLabel")}</Text>
       <View style={styles.mediaGrid}>
         {store.media.filter((media) => media.mediaType === "image").map((media, idx) => (
-          <View key={media.id} style={styles.mediaCard}>
-            <Image source={{ uri: media.url }} style={styles.mediaImg} />
+          <View key={media.id} style={[styles.mediaCard, media.failed && failedStyles.card]}>
+            <Image source={{ uri: media.url }} style={[styles.mediaImg, media.failed && failedStyles.dim]} />
+            {media.failed ? (
+              <View accessibilityLabel={t("wizard.upload.failedBadge")} style={failedStyles.badge}>
+                <AlertCircle color={colorTokens.onDanger} size={12} strokeWidth={2.5} />
+                <Text style={failedStyles.badgeText}>{t("wizard.upload.failedBadge")}</Text>
+              </View>
+            ) : null}
             {idx === 0 ? (
               <View style={styles.coverBadge}>
                 <Text style={styles.coverBadgeText}>{t("wizard.media.coverBadge")}</Text>
@@ -55,6 +62,7 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
           <View key={media.id} style={styles.uploadedVideoRow}>
             <Video color="#04cf92" size={20} />
             <Text numberOfLines={1} selectable style={styles.uploadedVideoText}>{media.name || t("wizard.media.videoLabel")}</Text>
+            {media.failed ? <Text style={failedStyles.inlineText}>{t("wizard.upload.failedBadge")}</Text> : null}
             <Pressable onPress={() => void onDeleteMedia(media.id)}>
               <Trash2 color="#D4183D" size={17} />
             </Pressable>
@@ -86,3 +94,22 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
     </View>
   );
 }
+
+const failedStyles = StyleSheet.create({
+  card: { borderWidth: 1.5, borderColor: colorTokens.errorText },
+  dim: { opacity: 0.55 },
+  badge: {
+    position: "absolute",
+    left: 6,
+    bottom: 6,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: radius.pill,
+    backgroundColor: colorTokens.errorText,
+  },
+  badgeText: { color: colorTokens.onDanger, fontFamily: fonts.semiBold, fontSize: 11, lineHeight: 15 },
+  inlineText: { color: colorTokens.errorText, fontFamily: fonts.semiBold, fontSize: 12, lineHeight: 16 },
+});
