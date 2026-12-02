@@ -5,7 +5,6 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { ChevronRight } from "@/components/icons";
 import { LIST_PROPERTY_PATH, startListing } from "@/lib/startListing";
-import { GooglePlayButton } from "@/components/Footer";
 import { usePropertyGuides } from "@/features/news/hooks/usePropertyGuides";
 import type { PropertyGuide } from "@/features/news/types/news";
 import { resolveGuideImage } from "@/features/news/utils/guideImageStrategy";
@@ -174,21 +173,9 @@ function NewsStrip() {
   );
 }
 
-/** "Download the Homenet app" card positioned between guides and footer resources. */
-const AppDownloadCard = memo(function AppDownloadCard() {
-  const { t } = useTranslation();
-
-  return (
-    <View style={styles.appDownloadCard}>
-      <Text style={styles.appDownloadTitle}>{t("home.downloadAppTitle")}</Text>
-      <GooglePlayButton />
-    </View>
-  );
-});
-
 /**
  * Everything the phone homepage shows below the search card: feature cards with curated photography,
- * guides strip, and the app download card.
+ * and the guides strip.
  */
 export function MobileHomeSections() {
   return (
@@ -197,7 +184,6 @@ export function MobileHomeSections() {
         <FeatureCardView card={card} key={card.key} />
       ))}
       <NewsStrip />
-      <AppDownloadCard />
     </View>
   );
 }
@@ -304,17 +290,5 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     lineHeight: 21,
     color: colorTokens.ink,
-  },
-  appDownloadCard: {
-    backgroundColor: colorTokens.surfaceSunken,
-    borderRadius: radius.card,
-    padding: 20,
-    marginVertical: 16,
-    gap: 14,
-  },
-  appDownloadTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 18,
-    color: colorTokens.brandText,
   },
 });

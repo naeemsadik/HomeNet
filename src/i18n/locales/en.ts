@@ -1525,7 +1525,6 @@ export const en = {
       newsTitle: "Guides and market updates",
       newsSeeAll: "See all",
     },
-    downloadAppTitle: "Download the Homenet app",
     heroHeadline: "Find Your Dream With Trust",
     subcopy: "Bangladesh's trusted property marketplace",
     requestValuation: "Request property valuation",

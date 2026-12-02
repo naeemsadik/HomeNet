@@ -1527,7 +1527,6 @@ export const bn: TranslationSchema = {
       newsTitle: "গাইড ও বাজারের খবর",
       newsSeeAll: "সব দেখুন",
     },
-    downloadAppTitle: "হোমনেট অ্যাপ ডাউনলোড করুন",
     heroHeadline: "আস্থা নিয়ে স্বপ্ন খুঁজুন",
     subcopy: "বাংলাদেশের বিশ্বস্ত প্রপার্টি মার্কেটপ্লেস",
     requestValuation: "প্রপার্টি মূল্যায়নের আবেদন করুন",
