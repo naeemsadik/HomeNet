@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { usePropertyWizardStore } from "@/features/property/stores/propertyWizardStore";
 import { clearTokens, getAccessToken, getRefreshToken, saveTokens } from "@/services/tokenStorage";
 import {
   changePassword as changePasswordRequest,
@@ -237,6 +238,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   resetSession: () => {
     useSavedStore.getState().clearSaved();
+    // A listing draft holds a phone number, an address and a map pin: it must
+    // not outlive the session on a shared phone or browser.
+    usePropertyWizardStore.getState().clearDraft();
     set({
       user: null,
       loading: false,

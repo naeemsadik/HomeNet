@@ -33,13 +33,23 @@ describe("uploadLocalMedia", () => {
     expect(swapped).toEqual(["a->srv-1", "b->srv-2"]);
   });
 
-  it("carries on past a failed upload and reports which ones failed", async () => {
+  it("ends the round at a lost connection or 5xx and marks the rest, without waiting on each", async () => {
+    const upload = jest
+      .fn()
+      .mockResolvedValueOnce({ id: "srv-a", url: "u", display_order: 0, media_type: "image" })
+      .mockRejectedValueOnce(Object.assign(new Error("Network Error"), { status: null }));
+    const outcome = await uploadLocalMedia([local("a"), local("b"), local("c")], upload, () => {});
+    expect(outcome).toMatchObject({ uploaded: 1, failedIds: ["b", "c"] });
+    expect(upload).toHaveBeenCalledTimes(2);
+  });
+
+  it("carries on past a file the server refused (4xx) and reports which ones failed", async () => {
     const swapped: string[] = [];
     const failed: string[] = [];
     const upload = jest
       .fn()
       .mockResolvedValueOnce({ id: "srv-a", url: "u", display_order: 0, media_type: "image" })
-      .mockRejectedValueOnce(new Error("network"))
+      .mockRejectedValueOnce(Object.assign(new Error("too large"), { status: 413 }))
       .mockResolvedValueOnce({ id: "srv-c", url: "u", display_order: 2, media_type: "image" });
     const outcome = await uploadLocalMedia(
       [local("a"), local("b"), local("c")],

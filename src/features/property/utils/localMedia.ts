@@ -27,8 +27,10 @@ export interface UploadOutcome {
  *
  * One failed file no longer stops the rest: each success is swapped for its
  * stored copy straight away (`onUploaded`), each failure is reported
- * (`onFailed`) and the loop moves on. A retry then sends only what failed.
- * Losing the connection does stop it, since every later file would fail too.
+ * (`onFailed`). A 4xx is about that one file, so the loop moves on; any other
+ * failure (offline, timeout, dropped connection, 5xx) ends the round and marks
+ * the rest, since each later file would only wait out the same failure. A
+ * retry then sends only what failed.
  */
 export async function uploadLocalMedia(
   items: WizardMediaItem[],
@@ -53,8 +55,12 @@ export async function uploadLocalMedia(
       outcome.uploaded += 1;
     } catch (error) {
       outcome.firstError ??= error;
-      if (isOfflineError(error)) {
-        // Everything from here on fails the same way; mark it all for the retry.
+      const status = (error as { status?: number | null } | null)?.status ?? null;
+      const fileProblem = status !== null && status >= 400 && status < 500;
+      if (!fileProblem || isOfflineError(error)) {
+        // A timeout, a lost connection or a server error will hit every file
+        // after this one too, each after its own long wait. End the round and
+        // mark the rest for the retry. Only a 4xx is about this one file.
         for (const rest of pending.slice(index)) {
           outcome.failedIds.push(rest.id);
           onFailed?.(rest.id);

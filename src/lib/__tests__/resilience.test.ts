@@ -1,8 +1,7 @@
 import { onlineManager } from "@tanstack/react-query";
 import { installNetworkListeners, isOnlineNow, useNetworkStore } from "@/lib/network";
 import { isTimeoutError, queryClient, shouldRetryQuery } from "@/lib/queryClient";
-import { isTransientError, withRetry } from "@/lib/retry";
-import { ApiError, isOfflineError, offlineError, UPLOAD_TIMEOUT_MS } from "@/services/apiClient";
+import { ApiError, isOfflineError, UPLOAD_TIMEOUT_MS } from "@/services/apiClient";
 import apiClient from "@/services/apiClient";
 import { en } from "@/i18n";
 import { uploadPropertyMedia } from "@/services/propertyApi";
@@ -62,28 +61,6 @@ describe("read retries", () => {
   });
 });
 
-describe("withRetry", () => {
-  it("retries transient failures and then succeeds", async () => {
-    const fn = jest.fn().mockRejectedValueOnce(new ApiError("Network Error")).mockResolvedValueOnce("ok");
-    await expect(withRetry(fn, { baseDelayMs: 0 })).resolves.toBe("ok");
-    expect(fn).toHaveBeenCalledTimes(2);
-  });
-
-  it("gives up after the retry budget", async () => {
-    const fn = jest.fn().mockRejectedValue(new ApiError("x", 502));
-    await expect(withRetry(fn, { retries: 2, baseDelayMs: 0 })).rejects.toBeInstanceOf(ApiError);
-    expect(fn).toHaveBeenCalledTimes(3);
-  });
-
-  it("never retries a 4xx or an offline refusal", async () => {
-    expect(isTransientError(new ApiError("x", 422))).toBe(false);
-    expect(isTransientError(offlineError())).toBe(false);
-    const fn = jest.fn().mockRejectedValue(offlineError());
-    await expect(withRetry(fn, { baseDelayMs: 0 })).rejects.toBeDefined();
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
-});
-
 describe("media upload request", () => {
   it("uses the long upload timeout instead of the 15 s default", async () => {
     const post = jest.spyOn(apiClient, "post").mockResolvedValue({ data: { success: true, data: { id: "m1" } } });
@@ -94,6 +71,13 @@ describe("media upload request", () => {
       expect.objectContaining({ timeout: UPLOAD_TIMEOUT_MS }),
     );
     expect(UPLOAD_TIMEOUT_MS).toBe(90_000);
+    post.mockRestore();
+  });
+
+  it("never resends an upload by itself: the server may already have stored it", async () => {
+    const post = jest.spyOn(apiClient, "post").mockRejectedValue(new ApiError("Network Error"));
+    await expect(uploadPropertyMedia("p1", new Blob(["x"]), "image", 0)).rejects.toBeDefined();
+    expect(post).toHaveBeenCalledTimes(1);
     post.mockRestore();
   });
 });

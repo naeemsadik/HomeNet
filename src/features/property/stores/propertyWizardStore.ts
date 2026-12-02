@@ -92,6 +92,8 @@ export interface WizardState {
   setOwner: (id: string | null) => void;
   dismissRestoredDraft: () => void;
   reset: () => void;
+  /** Sign-out: forget the draft and its owner, on the device as well as in memory. */
+  clearDraft: () => void;
 }
 
 const initialState = {
@@ -230,8 +232,17 @@ export const usePropertyWizardStore = create<WizardState>()(
 
   dismissRestoredDraft: () => set({ restoredDraft: false }),
 
-  // The owner stays: a draft typed after a reset still belongs to this account.
-  reset: () => set((s) => ({ ...initialState, ownerId: s.ownerId })),
+  // A reset form belongs to whoever opened the wizard in this session (if
+  // anyone), never to an account remembered from an earlier one. A prefill
+  // that resets before the wizard mounts is therefore unowned, and the
+  // wizard claims it for the signed-in user instead of wiping it.
+  reset: () => set({ ...initialState, ownerId: signedInOwner }),
+
+  clearDraft: () => {
+    signedInOwner = null;
+    set({ ...initialState });
+    void usePropertyWizardStore.persist.clearStorage();
+  },
 }),
     {
       name: "homenet_property_wizard",

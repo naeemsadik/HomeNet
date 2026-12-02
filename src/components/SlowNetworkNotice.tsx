@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Clock, RotateCcw } from "@/components/icons";
 import { useTranslation } from "@/i18n";
+import { useNetworkStore } from "@/lib/network";
 import { colorTokens, fonts, radius, webPointer } from "@/theme";
 
 /**
@@ -9,7 +10,10 @@ import { colorTokens, fonts, radius, webPointer } from "@/theme";
  */
 export function SlowNetworkNotice({ onRetry }: { onRetry?: () => void }) {
   const { t, language } = useTranslation();
+  const isOnline = useNetworkStore((s) => s.isOnline);
   const bengali = language === "bn";
+  // Offline the banner already says why nothing loads; "slow" would be wrong.
+  if (!isOnline) return null;
   return (
     <View accessibilityLiveRegion="polite" role="status" style={styles.row} testID="slow-network-notice">
       <Clock color={colorTokens.textSecondary} size={16} strokeWidth={2} />

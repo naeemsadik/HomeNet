@@ -74,7 +74,10 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
   const propertyId = listingKeyFromSegment(rawId);
   const id = propertyId;
   const { isPhone, isTablet } = useResponsive();
-  const { data: apiDetail, error, isLoading, refetch } = usePropertyDetail(propertyId, initialDetail);
+  const { data: apiDetail, error, isLoading, isPending, fetchStatus, refetch } = usePropertyDetail(propertyId, initialDetail);
+  // Offline, the query waits (paused) rather than fails: that is "not loaded
+  // yet", never "this listing does not exist".
+  const waitingForNetwork = isPending && fetchStatus === "paused";
   const detailSlow = useSlowPending(isLoading);
   // A mess listing has its own page, with seats, bills and walking time, where the
   // lister's number is revealed only to a signed-in seeker (PRD D6). Send it there.
@@ -465,7 +468,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
   const googleMapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapLocationQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   const googleMapsExternalUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapLocationQuery)}`;
 
-  if ((isLoading && !property) || messPage) {
+  if ((isLoading && !property) || (waitingForNetwork && !property) || messPage) {
     return (
       <AppChrome active="property">
         {/* A listing the build could not fetch exports as this state. A spinner
@@ -474,7 +477,9 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         <View style={styles.requestState}>
           {detailSlow && !messPage ? <SlowNetworkNotice onRetry={() => void refetch()} /> : null}
           <ActivityIndicator color={colorTokens.brand} size="large" />
-          <Text style={styles.requestError}>{t("propertyDetail.loading")}</Text>
+          <Text style={styles.requestError}>
+            {waitingForNetwork && !messPage ? t("network.waitingForConnection") : t("propertyDetail.loading")}
+          </Text>
         </View>
       </AppChrome>
     );

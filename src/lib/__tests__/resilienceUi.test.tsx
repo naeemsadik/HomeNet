@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import renderer from "react-test-renderer";
-import { checkPickedMedia, MAX_IMAGE_EDGE, prepareImageForUpload, resizeTarget } from "@/lib/imagePrep";
+import { checkPickedMedia, isTooLargeAfterPrep, MAX_IMAGE_EDGE, outputFormat, prepareImageForUpload, resizeTarget } from "@/lib/imagePrep";
 import { findTimedOutCreate } from "@/features/property/utils/duplicateGuard";
 import {
   hasWizardContent,
@@ -21,7 +21,7 @@ import { en } from "@/i18n";
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock("expo-image-manipulator", () => ({
-  SaveFormat: { JPEG: "jpeg" },
+  SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },
   manipulateAsync: jest.fn(),
 }));
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn().mockResolvedValue(true) }));
@@ -30,10 +30,23 @@ const { manipulateAsync } = jest.requireMock("expo-image-manipulator") as { mani
 const { setStringAsync } = jest.requireMock("expo-clipboard") as { setStringAsync: jest.Mock };
 
 describe("pre-flight media checks", () => {
-  it("rejects a wrong type or an oversized file", () => {
+  it("rejects a wrong type, or a video over its limit", () => {
     expect(checkPickedMedia({ uri: "a", mimeType: "image/gif" }, "image")).toBe("imageType");
-    expect(checkPickedMedia({ uri: "a", mimeType: "image/jpeg", fileSize: 11 * 1024 * 1024 }, "image")).toBe("imageSize");
+    expect(checkPickedMedia({ uri: "a", mimeType: "image/jpeg", fileSize: 11 * 1024 * 1024 }, "image", { sizeAfterPrep: false })).toBe("imageSize");
     expect(checkPickedMedia({ uri: "a", mimeType: "video/mp4", fileSize: 101 * 1024 * 1024 }, "video")).toBe("videoSize");
+  });
+
+  it("lets a large photo through to be scaled down; only what is still too big afterwards is refused", () => {
+    expect(checkPickedMedia({ uri: "a", mimeType: "image/jpeg", fileSize: 15 * 1024 * 1024 }, "image")).toBeNull();
+    expect(isTooLargeAfterPrep(new Blob([new Uint8Array(11 * 1024 * 1024)]))).toBe(true);
+    expect(isTooLargeAfterPrep(new Blob(["small"]))).toBe(false);
+  });
+
+  it("keeps PNG and WebP in their own format so transparency survives", () => {
+    expect(outputFormat("image/png").mime).toBe("image/png");
+    expect(outputFormat("image/webp").mime).toBe("image/webp");
+    expect(outputFormat("image/jpeg").mime).toBe("image/jpeg");
+    expect(outputFormat(undefined).mime).toBe("image/jpeg");
   });
 
   it("lets a file through when the picker does not say its size or type", () => {
@@ -107,6 +120,24 @@ describe("wizard draft persistence", () => {
     const cleared = JSON.parse((await AsyncStorage.getItem("homenet_property_wizard")) ?? "{}");
     expect(cleared.state.title).toBe("");
     expect(hasWizardContent(usePropertyWizardStore.getState())).toBe(false);
+  });
+
+  it("sign-out clears the draft and its owner, on the device too", async () => {
+    usePropertyWizardStore.getState().setOwner("user-A");
+    usePropertyWizardStore.getState().setBasics({ title: "Flat with phone and address" });
+    usePropertyWizardStore.getState().clearDraft();
+    await new Promise((r) => setTimeout(r, 0));
+    const AsyncStorage = jest.requireActual("@react-native-async-storage/async-storage/jest/async-storage-mock");
+    expect(await AsyncStorage.getItem("homenet_property_wizard")).toBeNull();
+    expect(usePropertyWizardStore.getState()).toMatchObject({ title: "", ownerId: null });
+  });
+
+  it("a reset never keeps an account remembered from an earlier session", () => {
+    usePropertyWizardStore.setState({ ownerId: "user-A-from-last-week" });
+    usePropertyWizardStore.getState().clearDraft();
+    usePropertyWizardStore.setState({ ownerId: "user-A-from-last-week" });
+    usePropertyWizardStore.getState().reset();
+    expect(usePropertyWizardStore.getState().ownerId).toBeNull();
   });
 
   it("marks and clears a failed upload on one item", () => {

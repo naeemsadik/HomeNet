@@ -1,5 +1,5 @@
 import { currentState } from "@/lib/a11yState";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import {
   ArrowLeft,
   Check,
@@ -33,7 +33,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { isOfflineError, toApiError } from "@/services/apiClient";
 import { getMyProperties } from "@/services/propertyApi";
 import { isTimeoutError } from "@/lib/queryClient";
-import { checkPickedMedia, prepareImageForUpload } from "@/lib/imagePrep";
+import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { confirmAction, notify } from "@/lib/alert";
 import type { UploadInput } from "@/services/upload";
 import { colorTokens, webPointer } from "@/theme";
@@ -136,8 +136,11 @@ export function PropertyCreateWizard() {
 
   // Android back: a step back inside the form, then a check before leaving
   // photos behind. Never while a save is running.
+  // Only while the wizard is the screen in front: a hidden wizard under a
+  // pushed screen must not catch that screen's back presses.
+  const isFocused = useIsFocused();
   useEffect(() => {
-    if (Platform.OS !== "android") return;
+    if (Platform.OS !== "android" || !isFocused) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       const state = usePropertyWizardStore.getState();
       if (state.isSubmitting) return true;
@@ -156,7 +159,7 @@ export function PropertyCreateWizard() {
       return true;
     });
     return () => sub.remove();
-  }, [t]);
+  }, [t, isFocused]);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
@@ -262,6 +265,14 @@ export function PropertyCreateWizard() {
         if ((error as { status?: number | null }).status !== 404) throw error;
         store.setPropertyId(null);
         existingId = null;
+        // Photos already uploaded belonged to the deleted listing; they will not
+        // carry over to a new one, so drop them and ask for them again.
+        const media = usePropertyWizardStore.getState().media;
+        const onDevice = media.filter((item) => item.file);
+        if (onDevice.length < media.length) {
+          store.setMedia(onDevice);
+          throw new Error(t("wizard.upload.photosLost"));
+        }
       }
     }
     if (!result) {
@@ -488,6 +499,10 @@ export function PropertyCreateWizard() {
         file = await prepareImageForUpload({ ...asset, file: asset.file ?? undefined });
       } finally {
         setPreparingMedia(false);
+      }
+      if (isTooLargeAfterPrep(file)) {
+        setLocalError(t(MEDIA_PROBLEM_KEYS.imageSize));
+        return;
       }
     } else {
       file = asset.file ?? {

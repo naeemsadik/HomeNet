@@ -1556,6 +1556,7 @@ export const en = {
       partialBody: "The ones that went through are saved. Retry sends only the rest; nothing is uploaded twice.",
       retryFailed: "Retry failed ({count})",
       failedBadge: "Not uploaded",
+      photosLost: "This draft's saved listing was deleted, so its uploaded photos are gone. Add them again, then submit.",
       skippedInvalid: "Some photos were skipped. Use JPG, PNG or WebP, up to 10 MB each.",
     },
     leave: {
@@ -3746,6 +3747,7 @@ export const en = {
     sessionExpiredMessage: "Your session has expired. Sign in, then try deleting your account again.",
   },
   network: {
+    waitingForConnection: "Waiting for a connection. This listing will load when you are back online.",
     offline: "You're offline",
     backOnline: "Back online",
     slow: "Taking longer than usual. Your connection may be slow.",

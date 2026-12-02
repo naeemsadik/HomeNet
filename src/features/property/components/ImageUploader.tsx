@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable, ScrollView, Image, StyleSheet } from "react-native";
 import { useTranslation } from "@/i18n";
 import { notify } from "@/lib/alert";
-import { checkPickedMedia, prepareImageForUpload } from "@/lib/imagePrep";
+import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { showToast } from "@/lib/toast";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Trash2, Plus } from "@/components/icons";
@@ -51,6 +51,7 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
     const newImages = await Promise.all(
       accepted.map(async (asset) => {
         const prepared = await prepareImageForUpload({ ...asset, file: asset.file ?? undefined });
+        if (isTooLargeAfterPrep(prepared)) return null;
         if (prepared instanceof Blob) return { uri: asset.uri, file: prepared };
         // The phone gives a file path; the edit flow uploads a Blob.
         try {
@@ -62,7 +63,12 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
       }),
     );
 
-    onAdd(newImages);
+    const ready = newImages.filter((image): image is { uri: string; file: Blob | undefined } => image !== null);
+    // Still over the limit after scaling down (very rare): say so rather than drop it silently.
+    if (ready.length < newImages.length) {
+      showToast(t("wizard.upload.skippedInvalid", { count: newImages.length - ready.length }));
+    }
+    if (ready.length) onAdd(ready);
   };
 
   return (
