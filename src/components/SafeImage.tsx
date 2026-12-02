@@ -2,6 +2,7 @@ import { type ComponentProps, type ComponentType, useEffect, useState } from "re
 import { Image as ExpoImage } from "expo-image";
 import { Image as RNImage, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { ImageOff } from "@/components/icons";
+import { useNetworkStore } from "@/lib/network";
 import { colorTokens } from "@/theme";
 
 /**
@@ -36,8 +37,11 @@ function withImageFallback<P extends WithSource>(Component: ComponentType<P>) {
     const { fallbackIconSize, ...rest } = props;
     const key = sourceKey(props.source);
     const [failed, setFailed] = useState(false);
-    // A new photo gets a fresh try.
-    useEffect(() => setFailed(false), [key]);
+    // The moment the connection returns; a photo that failed while offline or on a
+    // dropped signal would otherwise stay a placeholder until the screen is reopened.
+    const reconnectedAt = useNetworkStore((s) => s.reconnectedAt);
+    // A new photo, or a returning connection, gets a fresh try.
+    useEffect(() => setFailed(false), [key, reconnectedAt]);
     if (!key || failed) return <ImagePlaceholder iconSize={fallbackIconSize} style={props.style} />;
     const onError = (...args: never[]) => {
       setFailed(true);
