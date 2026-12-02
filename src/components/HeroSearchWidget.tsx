@@ -131,6 +131,8 @@ export function HeroSearchWidget({
       })
     );
     locationParams(params);
+    // Without it Browse opens on its own search card and the visitor has to search again.
+    params.set("searched", "1");
     trackSearchFilter({
       purpose: purposeForTab(activeTab),
       location: query.trim() || undefined,
