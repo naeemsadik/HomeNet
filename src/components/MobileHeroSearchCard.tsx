@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import {
   Bookmark,
@@ -27,10 +27,9 @@ import { isSignedOut, useAuthStore } from "@/stores/authStore";
 import { useAuthModalStore } from "@/stores/useAuthModalStore";
 import { MESS_ENABLED } from "@/lib/features";
 
-/** "mess" opens Mess & Seat Share (/mess), its own search. */
-type MobileTab = "buy" | "rent" | "holiday" | "mess";
+type MobileTab = "buy" | "rent" | "holiday";
 
-const MOBILE_TABS: MobileTab[] = ["buy", "rent", "holiday", ...(MESS_ENABLED ? (["mess"] as const) : [])];
+const SEARCH_TABS: MobileTab[] = ["buy", "rent", "holiday"];
 
 export function MobileHeroSearchCard() {
   const { t } = useTranslation();
@@ -61,10 +60,6 @@ export function MobileHeroSearchCard() {
   };
 
   const handleTabChange = (tab: MobileTab) => {
-    if (tab === "mess") {
-      router.push("/mess" as never);
-      return;
-    }
     setActiveTab(tab);
     setFilters((prev) => ({
       ...prev,
@@ -115,8 +110,9 @@ export function MobileHeroSearchCard() {
       beds: filters.minBedrooms || filters.maxBedrooms || undefined,
     });
 
-    const qs = params.toString();
-    router.push((qs ? `${target}?${qs}` : target) as never);
+    // Without it Browse opens on its own search card and the visitor has to search again.
+    params.set("searched", "1");
+    router.push(`${target}?${params.toString()}` as never);
   };
 
   const primaryButtonLabel =
@@ -146,25 +142,18 @@ export function MobileHeroSearchCard() {
   return (
     <View style={styles.container}>
       <View style={styles.panel}>
-        {/* 1. Transaction type: underlined tabs */}
-        <View style={styles.tabsRow} accessibilityRole="tablist">
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsScrollContent}
-          >
-            {MOBILE_TABS.map((tab) => {
+        {/* 1. Transaction type: underlined tabs. They wrap: scrolled sideways, the last
+            one was cut to "Share" on a narrow phone or with a large font. */}
+        <View style={styles.tabsRow}>
+          <View style={styles.tabList} accessibilityRole="tablist">
+            {SEARCH_TABS.map((tab) => {
               const isSelected = activeTab === tab;
               const tabLabel =
                 tab === "buy"
                   ? t("search.tabs.buy")
                   : tab === "rent"
                   ? t("search.tabs.rent")
-                  : tab === "holiday"
-                  ? t("search.tabs.holidayStay")
-                  : tab === "mess"
-                  ? t("mess.tab")
-                  : t("search.tabs.sold");
+                  : t("search.tabs.holidayStay");
 
               return (
                 <Pressable
@@ -173,19 +162,25 @@ export function MobileHeroSearchCard() {
                   aria-selected={isSelected}
                   accessibilityLabel={tabLabel}
                   onPress={() => handleTabChange(tab)}
-                  style={[styles.tab, webPointer]}
+                  style={({ pressed }) => [styles.tab, webPointer, pressed && styles.tabPressed]}
                 >
-                  <Text
-                    style={[styles.tabText, isSelected && styles.tabTextActive]}
-                    numberOfLines={1}
-                  >
-                    {tabLabel}
-                  </Text>
+                  <Text style={[styles.tabText, isSelected && styles.tabTextActive]}>{tabLabel}</Text>
                   {isSelected ? <View style={styles.tabUnderline} /> : null}
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
+          {/* Opens its own page, so a link beside the tabs rather than one of them. */}
+          {MESS_ENABLED ? (
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t("mess.tab")}
+              onPress={() => router.push("/mess" as never)}
+              style={({ pressed }) => [styles.tab, webPointer, pressed && styles.tabPressed]}
+            >
+              <Text style={styles.tabText}>{t("mess.tab")}</Text>
+            </Pressable>
+          ) : null}
         </View>
 
         <View style={styles.panelBody}>
@@ -398,23 +393,27 @@ const styles = StyleSheet.create({
     borderBottomColor: colorTokens.divider,
     paddingHorizontal: 12,
     width: "100%",
-  },
-  tabsScrollContent: {
     flexDirection: "row",
-    alignItems: "center",
+    flexWrap: "wrap",
+    columnGap: 4,
+  },
+  // Three of the four shares: each tab and the Shared living link take one, so gaps match.
+  tabList: {
+    flexGrow: 3,
+    flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
-    minWidth: "100%",
-    gap: 8,
+    columnGap: 4,
   },
   tab: {
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 12,
-    // 4, not 8: with a large font "Holiday stay" was cut off at 320 points.
     paddingHorizontal: 4,
     minWidth: 44,
-    overflow: "visible",
   },
+  tabPressed: { opacity: 0.7 },
   tabText: {
     fontFamily: fonts.semiBold,
     fontSize: 16,

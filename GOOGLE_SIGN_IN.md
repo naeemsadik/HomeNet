@@ -63,11 +63,17 @@ project. Only the public client id is needed.
 - `EXPO_PUBLIC_GOOGLE_CLIENT_ID` is fixed at build time: EAS builds read it from
   `eas.json`, local builds from `.env` / `.env.local`.
 - In the same Google Cloud project, create an **Android** OAuth client (package
-  `com.homenetbd.app`) for **each** signing certificate's SHA-1: the Play app signing
-  key (Play Console), the EAS upload key (`npx eas-cli credentials -p android`) and,
-  for local builds, the debug key. Android client ids are not put in the code.
+  `com.homenetbd.app`) for the SHA-1 of the **Play app signing key** (Play Console →
+  Protected with Play → Play Store protection → Manage Play app signing) and, if EAS
+  APKs are installed directly, one for the EAS upload key
+  (`npx eas-cli credentials -p android`). One SHA-1 per client. Android client ids are
+  not put in the code.
+- **Never register the debug key** (`android/app/debug.keystore`) in this project: it
+  is not secret, so anyone could sign an app that Google takes for ours. Local builds
+  are signed with it, so test Google sign-in with an EAS or Play build.
 - A build whose certificate is not registered shows "We couldn't sign you in with
-  Google" after the account is picked.
+  Google" after the account is picked. The code behind it (10 for a certificate
+  mismatch) is in the device log, `adb logcat`.
 - Needs a new native build; it does not work in Expo Go.
 - Before release, check that the Play data safety form and the privacy policy cover
   Google sign-in in the app.

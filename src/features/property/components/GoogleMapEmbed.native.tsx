@@ -59,8 +59,8 @@ export function GoogleMapEmbed({ title, embedUrl }: GoogleMapEmbedProps) {
         allowFileAccess={false}
         mixedContentMode="never"
         setSupportMultipleWindows={false}
-        // A map that pans with one finger keeps the drag from the page's scroll view.
-        nestedScrollEnabled
+        // No nestedScrollEnabled: it kept every drag in the map, so a swipe that started here
+        // could not scroll the listing. Up and down now scrolls the page.
         overScrollMode="never"
         style={styles.web}
       />

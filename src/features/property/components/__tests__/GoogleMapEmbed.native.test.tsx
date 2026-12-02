@@ -4,6 +4,7 @@ import { Image } from "react-native";
 import { WebView } from "react-native-webview";
 import { PropertyLocationSection } from "../PropertyLocationSection";
 import { allowEmbedNavigation, mapPage } from "../GoogleMapEmbed.native";
+import { mapSearchQuery } from "../../utils/mapQuery";
 import { SITE_URL } from "@/lib/seo";
 
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
@@ -58,5 +59,49 @@ describe("the listing's location in the app", () => {
     // A load inside the map's own frame is Google's redirect, not a tapped link.
     expect(allowEmbedNavigation(EMBED, { url: "https://www.google.com/maps/embed?x", isTopFrame: false })).toBe(true);
     expect(mockOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a swipe that starts on the map scroll the page", () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PropertyLocationSection title="Flat" address="a" location="b" nearbyPlaces={[]} mapEmbedUrl={EMBED} mapExternalUrl={EMBED} />,
+      );
+    });
+    expect(tree.root.findByType(WebView).props.nestedScrollEnabled).toBeFalsy();
+    act(() => tree.unmount());
+  });
+
+  it("says the pin is approximate only when the listing has no coordinates", () => {
+    const shown = (approximate: boolean) => {
+      let tree!: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(
+          <PropertyLocationSection title="Flat" address="a" location="b" nearbyPlaces={[]} mapEmbedUrl={EMBED} mapExternalUrl={EMBED} approximate={approximate} />,
+        );
+      });
+      const text = JSON.stringify(tree.toJSON());
+      act(() => tree.unmount());
+      return text.includes("Approximate location");
+    };
+    expect(shown(true)).toBe(true);
+    expect(shown(false)).toBe(false);
+  });
+});
+
+/** "Thana: Mohammadpur" sent Google to Mohammadpur Police Station: thana also means police station. */
+describe("the address searched on the map", () => {
+  it("drops land-record labels and repeats, and keeps the place names", () => {
+    expect(
+      mapSearchQuery("26/1 Jafrabad, Rayerbazar Area, Mouza: Sarai Jafrabad, Thana: Mohammadpur, Dhaka", "Mohammadpur"),
+    ).toBe("26/1 Jafrabad, Rayerbazar Area, Sarai Jafrabad, Mohammadpur, Dhaka, Bangladesh");
+    expect(mapSearchQuery("Mouza: Nandipara (JL 1122), RS Plot 1122, Thana: Sobujbag, Dhaka", "")).toBe(
+      "Nandipara, Sobujbag, Dhaka, Bangladesh",
+    );
+  });
+
+  it("copes with a missing address or area", () => {
+    expect(mapSearchQuery(undefined, "Gulshan, Dhaka")).toBe("Gulshan, Dhaka, Bangladesh");
+    expect(mapSearchQuery("", "")).toBe("Bangladesh");
   });
 });
