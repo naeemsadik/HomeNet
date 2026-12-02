@@ -1,4 +1,6 @@
-import apiClient from "./apiClient";
+import apiClient, { UPLOAD_TIMEOUT_MS } from "./apiClient";
+import { withRetry } from "@/lib/retry";
+import { isTimeoutError } from "@/lib/queryClient";
 import { appendUpload, type UploadInput } from "./upload";
 import { upsertPropertyDtoSchema } from "@/lib/schemas/property";
 import type {
@@ -197,10 +199,17 @@ export async function uploadPropertyMedia(
   if (displayOrder !== undefined) formData.append("display_order", String(displayOrder));
   if (label) formData.append("label", label);
 
-  const { data } = await apiClient.post<ApiResponse<PropertyMedia>>(
-    `/v1/properties/${id}/media`,
-    formData,
-    { headers: { "Content-Type": undefined } },
+  // A photo on a weak 3G signal needs far more than the default 15 s, and a
+  // dropped upload is worth a quiet retry before the seller has to act.
+  // A timeout is not retried by itself: the server may have stored the file
+  // without answering, and a blind resend would add the photo twice.
+  const { data } = await withRetry(
+    () =>
+    apiClient.post<ApiResponse<PropertyMedia>>(`/v1/properties/${id}/media`, formData, {
+      headers: { "Content-Type": undefined },
+      timeout: UPLOAD_TIMEOUT_MS,
+    }),
+    { retryIf: (error) => !isTimeoutError(error) },
   );
   return data;
 }

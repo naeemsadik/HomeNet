@@ -3,13 +3,16 @@ import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
 import { router } from "expo-router";
 import { AlertTriangle, RotateCcw, Home } from "@/components/icons";
 import { reportError } from "@/lib/errorLogger";
-import { colorTokens, fonts, webPointer } from "@/theme";
+import { colorTokens, fonts, radius, webPointer } from "@/theme";
 
 import { useTranslation } from "@/i18n";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
+  /** `null` hides the broken part quietly (the error is still reported). */
   fallback?: ReactNode;
+  /** A fallback that can try again. Wins over `fallback`. */
+  renderFallback?: (reset: () => void) => ReactNode;
 }
 
 interface ErrorBoundaryState {
@@ -106,7 +109,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) {
+      if (this.props.renderFallback) {
+        return this.props.renderFallback(this.handleReset);
+      }
+      if (this.props.fallback !== undefined) {
         return this.props.fallback;
       }
 
@@ -211,4 +217,65 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     color: colorTokens.textPrimary,
   },
+});
+
+/**
+ * Keeps a crash inside one part of a screen: the rest of the page stays, and
+ * this part says it could not be shown, with a way to try again.
+ */
+export function SectionErrorBoundary({ children }: { children: ReactNode }) {
+  return <ErrorBoundary renderFallback={(reset) => <SectionFallback onReset={reset} />}>{children}</ErrorBoundary>;
+}
+
+function SectionFallback({ onReset }: { onReset: () => void }) {
+  const { t, language } = useTranslation();
+  const bn = language === "bn";
+  return (
+    <View role="alert" style={sectionStyles.box}>
+      <AlertTriangle color={colorTokens.textSecondary} size={20} />
+      <Text style={[sectionStyles.text, bn && { lineHeight: 22 }]}>{t("errorBoundary.sectionMessage")}</Text>
+      <Pressable
+        accessibilityLabel={t("errorBoundary.tryAgain")}
+        accessibilityRole="button"
+        onPress={onReset}
+        style={({ pressed }) => [sectionStyles.button, pressed && { opacity: 0.7 }, webPointer]}
+      >
+        <RotateCcw color={colorTokens.textPrimary} size={15} />
+        <Text style={sectionStyles.buttonText}>{t("errorBoundary.tryAgain")}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const sectionStyles = StyleSheet.create({
+  box: {
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 28,
+    paddingHorizontal: 16,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colorTokens.border,
+    backgroundColor: colorTokens.surfaceSunken,
+  },
+  text: {
+    maxWidth: 420,
+    textAlign: "center",
+    color: colorTokens.textSecondary,
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  button: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 16,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colorTokens.border,
+    backgroundColor: colorTokens.surface,
+  },
+  buttonText: { color: colorTokens.textPrimary, fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 20 },
 });

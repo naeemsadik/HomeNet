@@ -1,4 +1,6 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { UploadInput } from "@/services/upload";
 
 type PropertyType = "residential" | "commercial" | "land" | "parking";
@@ -16,6 +18,8 @@ export interface WizardMediaItem {
   mediaType: "image" | "video";
   file?: UploadInput;
   name?: string;
+  /** The last upload of this local file failed; it is still on the device for a retry. */
+  failed?: boolean;
 }
 
 export interface WizardState {
@@ -59,6 +63,12 @@ export interface WizardState {
   propertyId: string | null;
   currentStep: 1 | 2 | 3 | 4 | 5;
   isSubmitting: boolean;
+  /** Who the saved draft belongs to, so another account on this device never sees it. */
+  ownerId: string | null;
+  /** When the form last changed, for "Draft from ..." and to tell an empty form from a draft. */
+  draftUpdatedAt: number | null;
+  /** Set when this session opened with a draft from an earlier visit. */
+  restoredDraft: boolean;
 
   // Actions
   setBasics: (data: Partial<Pick<WizardState, "title" | "type" | "subtype" | "listingType" | "description" | "price" | "areaSize" | "areaUnit" | "areaId" | "areaName" | "address">>) => void;
@@ -77,6 +87,10 @@ export interface WizardState {
   setPropertyId: (id: string | null) => void;
   setCurrentStep: (step: 1 | 2 | 3 | 4 | 5) => void;
   setIsSubmitting: (v: boolean) => void;
+  /** Marks a local file whose upload failed, or clears the mark. */
+  setMediaFailed: (id: string, failed: boolean) => void;
+  setOwner: (id: string | null) => void;
+  dismissRestoredDraft: () => void;
   reset: () => void;
 }
 
@@ -114,9 +128,52 @@ const initialState = {
   propertyId: null as string | null,
   currentStep: 1 as 1 | 2 | 3 | 4 | 5,
   isSubmitting: false,
+  ownerId: null as string | null,
+  draftUpdatedAt: null as number | null,
+  restoredDraft: false,
 };
 
-export const usePropertyWizardStore = create<WizardState>((set) => ({
+/** The fields a seller types; a change to any of them makes the form a draft. */
+const DRAFT_FIELDS = [
+  "title", "description", "price", "areaSize", "bedrooms", "bathrooms", "floor", "facing",
+  "district", "areaId", "address", "locationLat", "locationLng", "phone", "whatsappNumber",
+  "virtualTourUrl", "media", "amenities", "priceOnRequest", "type", "subtype", "listingType", "areaUnit",
+] as const;
+
+/** Whether the form holds anything the seller would be sorry to lose. */
+export function hasWizardContent(state: Pick<WizardState, "title" | "description" | "price" | "address" | "areaId" | "media" | "phone" | "areaSize">): boolean {
+  return Boolean(
+    state.title.trim() ||
+      state.description.trim() ||
+      state.price.trim() ||
+      state.areaSize.trim() ||
+      state.address.trim() ||
+      state.areaId ||
+      state.phone.trim() ||
+      state.media.length,
+  );
+}
+
+/**
+ * What is written to the device. Photos still on the device are left out: a
+ * browser file or a picker URI does not survive a reload, and a thumbnail that
+ * cannot upload is worse than asking the seller to pick it again. Photos
+ * already uploaded to a saved draft are kept.
+ */
+export function persistedWizardDraft(state: WizardState) {
+  const { isSubmitting: _s, restoredDraft: _r, ...rest } = state;
+  const data = Object.fromEntries(
+    Object.entries(rest).filter(([, value]) => typeof value !== "function"),
+  ) as Omit<typeof initialState, "isSubmitting" | "restoredDraft">;
+  return { ...data, media: state.media.filter((item) => !item.file) };
+}
+
+/** The account the wizard was opened by, known even before the saved draft has loaded. */
+let signedInOwner: string | null = null;
+
+export const usePropertyWizardStore = create<WizardState>()(
+  persist(
+  (set) => ({
   ...initialState,
 
   setBasics: (data) => set((s) => ({ ...s, ...data })),
@@ -163,5 +220,44 @@ export const usePropertyWizardStore = create<WizardState>((set) => ({
 
   setIsSubmitting: (v) => set({ isSubmitting: v }),
 
-  reset: () => set(initialState),
-}));
+  setMediaFailed: (id, failed) =>
+    set((s) => ({ media: s.media.map((m) => (m.id === id ? { ...m, failed } : m)) })),
+
+  setOwner: (id) => {
+    signedInOwner = id;
+    set({ ownerId: id });
+  },
+
+  dismissRestoredDraft: () => set({ restoredDraft: false }),
+
+  // The owner stays: a draft typed after a reset still belongs to this account.
+  reset: () => set((s) => ({ ...initialState, ownerId: s.ownerId })),
+}),
+    {
+      name: "homenet_property_wizard",
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: persistedWizardDraft,
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        // The saved draft can arrive after the wizard has named the signed-in
+        // user. If it was written by someone else, it is thrown away here.
+        if (signedInOwner && state.ownerId && state.ownerId !== signedInOwner) {
+          usePropertyWizardStore.setState({ ...initialState, ownerId: signedInOwner });
+          return;
+        }
+        if (signedInOwner && !state.ownerId) usePropertyWizardStore.setState({ ownerId: signedInOwner });
+        if (hasWizardContent(state)) usePropertyWizardStore.setState({ restoredDraft: true, isSubmitting: false });
+      },
+    },
+  ),
+);
+
+// Stamp the draft whenever a typed field changes, so "unsaved changes" and the
+// restore note have something to go on.
+usePropertyWizardStore.subscribe((state, prev) => {
+  if (state.draftUpdatedAt !== prev.draftUpdatedAt) return;
+  if (DRAFT_FIELDS.some((key) => state[key] !== prev[key])) {
+    usePropertyWizardStore.setState({ draftUpdatedAt: hasWizardContent(state) ? Date.now() : null });
+  }
+});

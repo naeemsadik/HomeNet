@@ -5,6 +5,7 @@ import { getSavedProperties, saveProperty, unsaveProperty } from "@/services/pro
 import { useAuthStore } from "@/stores/authStore";
 import { queryClient } from "@/lib/queryClient";
 import { showToast } from "@/lib/toast";
+import { toApiError } from "@/services/apiClient";
 import { useAuthModalStore } from "@/stores/useAuthModalStore";
 import { translate, useLanguageStore } from "@/i18n";
 import type { Property } from "@/features/property/types/property";
@@ -62,11 +63,11 @@ export const useSavedStore = create<SavedState>()(
               queryClient.invalidateQueries({ queryKey: ["properties", "saved"] });
               return false;
             } catch (err) {
-              // Roll back on failure. The heart flipping back is the user's
-              // feedback; the log is for development only, so production
-              // consoles stay clean.
+              // Roll back on failure, and say why: a heart quietly flipping back
+              // reads as a bug, especially when the cause is a lost connection.
               set({ savedIds: currentIds });
               if (__DEV__) console.error("[savedStore] Failed to unsave property on server, rolling back:", err);
+              showToast(toApiError(err).message);
               return true;
             }
           }
@@ -85,6 +86,7 @@ export const useSavedStore = create<SavedState>()(
               // Roll back on failure
               set({ savedIds: currentIds });
               if (__DEV__) console.error("[savedStore] Failed to save property on server, rolling back:", err);
+              showToast(toApiError(err).message);
               return false;
             }
           }

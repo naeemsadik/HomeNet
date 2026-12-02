@@ -1,3 +1,7 @@
+import { SlowNetworkNotice } from "@/components/SlowNetworkNotice";
+import { callPhone } from "@/lib/phone";
+import { SafeRNImage } from "@/components/SafeImage";
+import { useSlowPending } from "@/hooks/useSlowPending";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { safeGoBack, withReturnTo } from "@/lib/navigation";
 import Head from "expo-router/head";
@@ -71,6 +75,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
   const id = propertyId;
   const { isPhone, isTablet } = useResponsive();
   const { data: apiDetail, error, isLoading, refetch } = usePropertyDetail(propertyId, initialDetail);
+  const detailSlow = useSlowPending(isLoading);
   // A mess listing has its own page, with seats, bills and walking time, where the
   // lister's number is revealed only to a signed-in seeker (PRD D6). Send it there.
   const messPage = apiDetail && opensOnMessPage(apiDetail) ? listingPath(apiDetail) : null;
@@ -280,7 +285,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
       propertyId: property.id,
       method: "call",
     });
-    void Linking.openURL(`tel:${property.seller.phone}`);
+    void callPhone(property.seller.phone);
   };
 
   const openWhatsApp = (message: string) => {
@@ -467,7 +472,8 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
             has nothing to index, so it stays out until the next build. */}
         <PageMeta title="Property for sale or rent in Bangladesh | HomeNet BD" noindex noCanonical />
         <View style={styles.requestState}>
-          <ActivityIndicator color="#04cf92" size="large" />
+          {detailSlow && !messPage ? <SlowNetworkNotice onRetry={() => void refetch()} /> : null}
+          <ActivityIndicator color={colorTokens.brand} size="large" />
           <Text style={styles.requestError}>{t("propertyDetail.loading")}</Text>
         </View>
       </AppChrome>
@@ -612,7 +618,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                     accessibilityRole="button"
                     accessibilityLabel={t("propertyDetail.viewAllPhotos", { count: formatLocalizedNumber(totalPhotos, language) })}
                   >
-                    <Image
+                    <SafeRNImage
                       source={{ uri: cdnImage(property.mediaImages[0], 1400) }}
                       accessibilityLabel={`${property.title}, photo 1`}
                       style={styles.mainImage}
@@ -632,7 +638,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                       accessibilityRole="button"
                       accessibilityLabel={`${property.title}, photo 2`}
                     >
-                      <Image
+                      <SafeRNImage
                         source={{ uri: cdnImage(property.mediaImages[1], 700) }}
                         accessibilityLabel={`${property.title}, photo 2`}
                         style={styles.mosaicSideImage}
@@ -648,7 +654,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                       accessibilityRole="button"
                       accessibilityLabel={`${property.title}, photo 3`}
                     >
-                      <Image
+                      <SafeRNImage
                         source={{ uri: cdnImage(property.mediaImages[2], 700) }}
                         accessibilityLabel={`${property.title}, photo 3`}
                         style={styles.mosaicSideImage}
@@ -685,7 +691,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                   accessibilityLabel={t("propertyDetail.viewAllPhotos", { count: formatLocalizedNumber(totalPhotos, language) })}
                 >
                   {property.mediaImages.length ? (
-                    <Image
+                    <SafeRNImage
                       source={{ uri: cdnImage(property.mediaImages[activeImageIndex] || property.mediaImages[0], 1400) }}
                       accessibilityLabel={`${property.title}, photo ${activeImageIndex + 1}`}
                       style={styles.mainImage}
@@ -771,7 +777,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                             webPointer,
                           ]}
                         >
-                          <Image
+                          <SafeRNImage
                             source={{ uri: cdnImage(img, 240) }}
                             accessibilityLabel={`${property.title}, photo ${idx + 1}`}
                             style={styles.thumbnailImg}
@@ -965,7 +971,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                     {property.similarProperties.map((sim) => (
                       <AppLink href={propertyPath(sim)} key={sim.id} style={styles.similarCard}>
                         {sim.imageUrl ? (
-                          <Image
+                          <SafeRNImage
                             source={{ uri: cdnImage(sim.imageUrl, 480) }}
                             accessibilityLabel={sim.title}
                             style={styles.similarThumb}

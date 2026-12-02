@@ -1,4 +1,5 @@
 import React from "react";
+import { callPhone } from "@/lib/phone";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { AppChrome } from "@/components/AppChrome";
 import { FeatureCard } from "@/components/ui";
@@ -27,7 +28,7 @@ export function ContactScreen() {
   };
 
   const handlePhonePress = () => {
-    void Linking.openURL(`tel:+8809612466363`);
+    void callPhone("+8809612466363");
   };
 
   const departments: { icon: LucideIcon; titleKey: string; descKey: string }[] = [

@@ -1,4 +1,6 @@
 import React, { memo } from "react";
+import { callPhone } from "@/lib/phone";
+import { SafeImage } from "@/components/SafeImage";
 import {
   Platform,
   Pressable,
@@ -9,7 +11,6 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import {
@@ -262,11 +263,7 @@ function PropertyCardComponent({
       propertyId: property.id,
       method: "call",
     });
-    const clean = sellerPhone.replace(/[^\d+]/g, "");
-    const telUrl = `tel:${clean}`;
-    if (isSafeLinkUrl(telUrl)) {
-      openExternalUrl(telUrl);
-    }
+    void callPhone(sellerPhone);
   };
 
   const handleWhatsApp = (e?: any) => {
@@ -350,7 +347,7 @@ function PropertyCardComponent({
                       key={`${imgUri}-${idx}`}
                       style={[styles.mobileSlide, cardWidth > 0 ? { width: cardWidth } : null]}
                     >
-                      <Image
+                      <SafeImage
                         source={{ uri: cdnImage(imgUri, 800, 480) }}
                         accessibilityLabel={`${property.title} photo ${idx + 1}`}
                         style={styles.fill}
@@ -362,7 +359,7 @@ function PropertyCardComponent({
                   ))}
                 </ScrollView>
               ) : images.length === 1 ? (
-                <Image
+                <SafeImage
                   source={{ uri: cdnImage(images[0], 800, 480) }}
                   accessibilityLabel={property.title}
                   style={styles.fill}
@@ -562,7 +559,7 @@ function PropertyCardComponent({
           <View style={{ height: mediaHeight, width: "100%", overflow: "hidden" }}>
             {photo ? (
               <>
-                <Image
+                <SafeImage
                   source={{ uri: photo }}
                   accessibilityLabel={property.title}
                   style={StyleSheet.absoluteFill}
@@ -620,7 +617,7 @@ function PropertyCardComponent({
       >
         <View style={[styles.media, { height: mediaHeight }]}>
           {photo ? (
-            <Image
+            <SafeImage
               source={{ uri: photo }}
               accessibilityLabel={property.title}
               style={styles.fill}

@@ -1,4 +1,5 @@
 import type { WizardMediaItem } from "../../stores/propertyWizardStore";
+import { offlineError } from "@/services/apiClient";
 import { uploadLocalMedia, type StoredMedia } from "../localMedia";
 
 const local = (id: string, mediaType: "image" | "video" = "image"): WizardMediaItem => ({
@@ -32,16 +33,34 @@ describe("uploadLocalMedia", () => {
     expect(swapped).toEqual(["a->srv-1", "b->srv-2"]);
   });
 
-  it("stops at a failed upload, having already swapped the ones before it", async () => {
+  it("carries on past a failed upload and reports which ones failed", async () => {
     const swapped: string[] = [];
+    const failed: string[] = [];
     const upload = jest
       .fn()
       .mockResolvedValueOnce({ id: "srv-a", url: "u", display_order: 0, media_type: "image" })
-      .mockRejectedValueOnce(new Error("network"));
-    await expect(
-      uploadLocalMedia([local("a"), local("b"), local("c")], upload, (localId) => swapped.push(localId)),
-    ).rejects.toThrow("network");
-    expect(swapped).toEqual(["a"]);
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValueOnce({ id: "srv-c", url: "u", display_order: 2, media_type: "image" });
+    const outcome = await uploadLocalMedia(
+      [local("a"), local("b"), local("c")],
+      upload,
+      (localId) => swapped.push(localId),
+      undefined,
+      (localId) => failed.push(localId),
+    );
+    expect(swapped).toEqual(["a", "c"]);
+    expect(failed).toEqual(["b"]);
+    expect(outcome).toMatchObject({ uploaded: 2, failedIds: ["b"], total: 3 });
+    expect(upload).toHaveBeenCalledTimes(3);
+  });
+
+  it("stops when the device goes offline and marks the rest as failed", async () => {
+    const upload = jest
+      .fn()
+      .mockResolvedValueOnce({ id: "srv-a", url: "u", display_order: 0, media_type: "image" })
+      .mockRejectedValueOnce(offlineError());
+    const outcome = await uploadLocalMedia([local("a"), local("b"), local("c")], upload, () => {});
+    expect(outcome.failedIds).toEqual(["b", "c"]);
     expect(upload).toHaveBeenCalledTimes(2);
   });
 
@@ -53,6 +72,6 @@ describe("uploadLocalMedia", () => {
       () => {},
       (done, total) => progress.push(`${done}/${total}`),
     );
-    expect(progress).toEqual(["0/2", "1/2"]);
+    expect(progress).toEqual(["0/2", "1/2", "2/2"]);
   });
 });
