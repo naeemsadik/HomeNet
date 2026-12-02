@@ -1,4 +1,5 @@
 import type { WizardMediaItem } from "../../stores/propertyWizardStore";
+import { offlineError } from "@/services/apiClient";
 import { uploadLocalMedia, type StoredMedia } from "../localMedia";
 
 const local = (id: string, mediaType: "image" | "video" = "image"): WizardMediaItem => ({
@@ -32,16 +33,56 @@ describe("uploadLocalMedia", () => {
     expect(swapped).toEqual(["a->srv-1", "b->srv-2"]);
   });
 
-  it("stops at a failed upload, having already swapped the ones before it", async () => {
-    const swapped: string[] = [];
+  it.each([401, 403, 408, 429])(
+    "ends the round at a %i, which is about the session or the rate and not one file, instead of repeating it for every photo",
+    async (status) => {
+      const upload = jest.fn().mockRejectedValue(Object.assign(new Error("refused"), { status }));
+      const failed: string[] = [];
+      const outcome = await uploadLocalMedia([local("a"), local("b"), local("c")], upload, jest.fn(), undefined, (id) => failed.push(id));
+      expect(upload).toHaveBeenCalledTimes(1);
+      expect(outcome.failedIds).toEqual(["a", "b", "c"]);
+      expect(failed).toEqual(["a", "b", "c"]);
+    },
+  );
+
+  it("ends the round at a lost connection or 5xx and marks the rest, without waiting on each", async () => {
     const upload = jest
       .fn()
       .mockResolvedValueOnce({ id: "srv-a", url: "u", display_order: 0, media_type: "image" })
-      .mockRejectedValueOnce(new Error("network"));
-    await expect(
-      uploadLocalMedia([local("a"), local("b"), local("c")], upload, (localId) => swapped.push(localId)),
-    ).rejects.toThrow("network");
-    expect(swapped).toEqual(["a"]);
+      .mockRejectedValueOnce(Object.assign(new Error("Network Error"), { status: null }));
+    const outcome = await uploadLocalMedia([local("a"), local("b"), local("c")], upload, () => {});
+    expect(outcome).toMatchObject({ uploaded: 1, failedIds: ["b", "c"] });
+    expect(upload).toHaveBeenCalledTimes(2);
+  });
+
+  it("carries on past a file the server refused (4xx) and reports which ones failed", async () => {
+    const swapped: string[] = [];
+    const failed: string[] = [];
+    const upload = jest
+      .fn()
+      .mockResolvedValueOnce({ id: "srv-a", url: "u", display_order: 0, media_type: "image" })
+      .mockRejectedValueOnce(Object.assign(new Error("too large"), { status: 413 }))
+      .mockResolvedValueOnce({ id: "srv-c", url: "u", display_order: 2, media_type: "image" });
+    const outcome = await uploadLocalMedia(
+      [local("a"), local("b"), local("c")],
+      upload,
+      (localId) => swapped.push(localId),
+      undefined,
+      (localId) => failed.push(localId),
+    );
+    expect(swapped).toEqual(["a", "c"]);
+    expect(failed).toEqual(["b"]);
+    expect(outcome).toMatchObject({ uploaded: 2, failedIds: ["b"], total: 3 });
+    expect(upload).toHaveBeenCalledTimes(3);
+  });
+
+  it("stops when the device goes offline and marks the rest as failed", async () => {
+    const upload = jest
+      .fn()
+      .mockResolvedValueOnce({ id: "srv-a", url: "u", display_order: 0, media_type: "image" })
+      .mockRejectedValueOnce(offlineError());
+    const outcome = await uploadLocalMedia([local("a"), local("b"), local("c")], upload, () => {});
+    expect(outcome.failedIds).toEqual(["b", "c"]);
     expect(upload).toHaveBeenCalledTimes(2);
   });
 
@@ -53,6 +94,6 @@ describe("uploadLocalMedia", () => {
       () => {},
       (done, total) => progress.push(`${done}/${total}`),
     );
-    expect(progress).toEqual(["0/2", "1/2"]);
+    expect(progress).toEqual(["0/2", "1/2", "2/2"]);
   });
 });

@@ -84,6 +84,12 @@ function say(key: TranslationKey): string {
   return translate(useLanguageStore.getState().language, key);
 }
 
+/**
+ * What a request refused because the device is offline carries as its raw
+ * message, so every screen shows the same "no internet" sentence.
+ */
+export const OFFLINE_MARKER = "HOMENET_OFFLINE";
+
 /** Read at the moment of use, so the text follows the language the reader picked. */
 export const SAFE_GENERIC_MESSAGES = {
   get generic() {
@@ -97,6 +103,9 @@ export const SAFE_GENERIC_MESSAGES = {
   },
   get networkError() {
     return say("errors.networkError");
+  },
+  get offline() {
+    return say("errors.offline");
   },
   get timeout() {
     return say("errors.timeout");
@@ -274,6 +283,9 @@ export function sanitizeErrorMessage(
 
   // 4. Network connection issues
   if (!status) {
+    if (text === OFFLINE_MARKER) {
+      return SAFE_GENERIC_MESSAGES.offline;
+    }
     if (TIMEOUT_PATTERN.test(text)) {
       return SAFE_GENERIC_MESSAGES.timeout;
     }

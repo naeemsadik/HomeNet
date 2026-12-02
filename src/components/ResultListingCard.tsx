@@ -1,4 +1,6 @@
 import { AdminListingActions } from "@/features/property/components/AdminListingActions";
+import { callPhone } from "@/lib/phone";
+import { SafeImage } from "@/components/SafeImage";
 import React, { memo, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -136,12 +138,11 @@ function ResultListingCardComponent({
       propertyId: property.id,
       method: "call",
     });
-    const url = `tel:${ownerPhone.replace(/[^\d+]/g, "")}`;
-    if (isSafeLinkUrl(url)) openExternalUrl(url);
+    void callPhone(ownerPhone);
   };
 
   const photo = (uri: string, w: number, h: number, style: object, label: string) => (
-    <Image
+    <SafeImage
       source={{ uri: cdnImage(uri, w, h) }}
       accessibilityLabel={label}
       style={style}

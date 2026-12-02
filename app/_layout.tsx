@@ -10,6 +10,8 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthModal } from "@/components/AuthModal";
 import { ToastHost } from "@/components/ToastHost";
+import { NetworkBanner } from "@/components/NetworkBanner";
+import { installNetworkListeners } from "@/lib/network";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { trackPageView } from "@/lib/ga";
 import { setUnauthorizedHandler } from "@/services/apiClient";
@@ -77,7 +79,12 @@ export default function RootLayout() {
       queryClient.clear();
     });
     void useAuthStore.getState().hydrate();
-    return () => setUnauthorizedHandler(null);
+    // After mount: the static HTML and the first render always assume online.
+    const stopNetwork = installNetworkListeners();
+    return () => {
+      setUnauthorizedHandler(null);
+      stopNetwork();
+    };
   }, []);
 
   useEffect(() => {
@@ -107,6 +114,7 @@ export default function RootLayout() {
           <StatusBar style="dark" />
           <Stack screenOptions={{ contentStyle: { backgroundColor: "#f8faf9" }, headerShown: false }} />
           <AuthModal />
+          <NetworkBanner />
           <ToastHost />
         </ErrorBoundary>
       </SafeAreaProvider>
