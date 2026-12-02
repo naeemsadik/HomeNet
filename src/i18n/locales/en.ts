@@ -1471,11 +1471,11 @@ export const en = {
           description: "Explore area price benchmarks, buyer guides, and Bangladesh stamp duty rules.",
           imageAlt: "A city skyline (illustration)",
         },
-        commercial: {
-          badge: "COMMERCIAL",
-          title: "Commercial property",
-          description: "Search offices, retail spaces, and commercial properties for sale or rent.",
-          imageAlt: "Modern commercial office building (illustration)",
+        mortgage: {
+          badge: "HOME LOAN",
+          title: "Mortgage calculator",
+          description: "Work out the monthly payment on a home loan, or the price you can afford on your income.",
+          imageAlt: "A model house on floor plans beside a piggy bank (illustration)",
         },
         mess: {
           badge: "STUDENT & MESS",
@@ -1512,10 +1512,10 @@ export const en = {
         copy: "Browse serviced flats and holiday stays.",
         cta: "Search holiday stays",
       },
-      commercial: {
-        title: "Commercial property",
-        copy: "Offices, shops and commercial space to buy or rent.",
-        cta: "Search commercial",
+      mortgage: {
+        title: "Mortgage calculator",
+        copy: "See the monthly payment on a home loan, or what you can afford.",
+        cta: "Open the calculator",
       },
       verified: {
         title: "Verified listings",

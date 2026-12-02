@@ -82,7 +82,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "list-property",
         "instant-valuation",
         "property-guides",
-        "commercial-property",
+        "mortgage-calculator",
         "mess-accommodation",
         "holiday-stay",
       ]);
@@ -106,7 +106,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
-        "/buy?type=commercial",
+        "/mortgage-calculator",
         "/mess",
         "/rent?subtype=short-let",
       ]);
@@ -159,13 +159,13 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       expect((en.home.featureSections.photoCards.listProperty as any).cta).toBeUndefined();
       expect((en.home.featureSections.photoCards.valuation as any).cta).toBeUndefined();
       expect((en.home.featureSections.photoCards.guides as any).cta).toBeUndefined();
-      expect((en.home.featureSections.photoCards.commercial as any).cta).toBeUndefined();
+      expect((en.home.featureSections.photoCards.mortgage as any).cta).toBeUndefined();
       expect((en.home.featureSections.photoCards.mess as any).cta).toBeUndefined();
       expect((en.home.featureSections.photoCards.holiday as any).cta).toBeUndefined();
       expect((bn.home.featureSections.photoCards.listProperty as any).cta).toBeUndefined();
       expect((bn.home.featureSections.photoCards.valuation as any).cta).toBeUndefined();
       expect((bn.home.featureSections.photoCards.guides as any).cta).toBeUndefined();
-      expect((bn.home.featureSections.photoCards.commercial as any).cta).toBeUndefined();
+      expect((bn.home.featureSections.photoCards.mortgage as any).cta).toBeUndefined();
       expect((bn.home.featureSections.photoCards.mess as any).cta).toBeUndefined();
       expect((bn.home.featureSections.photoCards.holiday as any).cta).toBeUndefined();
 
@@ -187,7 +187,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "LISTING",
         "VALUATION",
         "GUIDES",
-        "COMMERCIAL",
+        "HOME LOAN",
         "STUDENT & MESS",
         "HOLIDAY STAY",
       ]);
@@ -195,7 +195,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "লিস্টিং",
         "মূল্যায়ন",
         "গাইড",
-        "কমার্শিয়াল",
+        "হোম লোন",
         "মেস ও ছাত্রাবাস",
         "হলিডে স্টে",
       ]);
@@ -219,7 +219,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "LISTING",
         "VALUATION",
         "GUIDES",
-        "COMMERCIAL",
+        "HOME LOAN",
         "STUDENT & MESS",
         "HOLIDAY STAY",
       ];
@@ -249,7 +249,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         en.home.featureSections.photoCards.listProperty.title,
         en.home.featureSections.photoCards.valuation.title,
         en.home.featureSections.photoCards.guides.title,
-        en.home.featureSections.photoCards.commercial.title,
+        en.home.featureSections.photoCards.mortgage.title,
         en.home.featureSections.photoCards.mess.title,
         en.home.featureSections.photoCards.holiday.title,
       ];
@@ -326,7 +326,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         en.home.featureSections.photoCards.listProperty.title,
         en.home.featureSections.photoCards.valuation.title,
         en.home.featureSections.photoCards.guides.title,
-        en.home.featureSections.photoCards.commercial.title,
+        en.home.featureSections.photoCards.mortgage.title,
         en.home.featureSections.photoCards.mess.title,
         en.home.featureSections.photoCards.holiday.title,
       ];
@@ -388,7 +388,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
-        "/buy?type=commercial",
+        "/mortgage-calculator",
         "/mess",
         "/rent?subtype=short-let",
       ]);
@@ -525,7 +525,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "/property/create",
         "/instant-valuation",
         "/resources/property-price-index",
-        "/buy?type=commercial",
+        "/mortgage-calculator",
         "/mess",
         "/rent?subtype=short-let",
       ]);

@@ -52,21 +52,60 @@ function asLanguage(saved: string | null): SupportedLanguage | null {
   return saved === "bn" || saved === "en" ? saved : null;
 }
 
+/** Time zones Bangladesh has gone by; "Asia/Dacca" is the old name some devices still report. */
+const BANGLADESH_TIME_ZONES = ["Asia/Dhaka", "Asia/Dacca"];
+
 /**
- * The language saved in the browser. Synchronous, so the first paint is already
- * in the right language. On a phone there is no localStorage: this is "en" there,
- * and restoreSavedLanguage() reads the real value from AsyncStorage.
+ * The language a first-time visitor should start in. Bangla when the device
+ * says it is in Bangladesh: its time zone is Dhaka, or its region is BD (en-BD,
+ * bn-BD). English for everyone else, including Bangla speakers elsewhere, such
+ * as bn-IN.
+ *
+ * Read from the device, not from the network: no permission prompt, no request,
+ * nothing leaves the phone. It is a hint, not a fact: a Bangladeshi abroad on a
+ * local clock gets English, and the language switch is one tap away. Never
+ * saved: only a tap on the switch counts as the reader's choice.
  */
-export function getInitialLanguage(): SupportedLanguage {
+export function detectRegionalLanguage(): SupportedLanguage {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (zone && BANGLADESH_TIME_ZONES.includes(zone)) return "bn";
+  } catch {
+    // no Intl time zone: fall through to the locale
+  }
+  try {
+    const locales: string[] = [];
+    if (typeof navigator !== "undefined") {
+      if (Array.isArray(navigator.languages)) locales.push(...navigator.languages);
+      if (navigator.language) locales.push(navigator.language);
+    }
+    locales.push(Intl.DateTimeFormat().resolvedOptions().locale);
+    if (locales.some((tag) => /-BD$/i.test(tag))) return "bn";
+  } catch {
+    // nothing readable: English
+  }
+  return "en";
+}
+
+/** The language saved in the browser, or null: nothing saved, no localStorage (a phone), or storage blocked. */
+function readSavedBrowserLanguage(): SupportedLanguage | null {
   if (Platform.OS === "web" && typeof window !== "undefined" && typeof localStorage !== "undefined") {
     try {
-      const saved = asLanguage(localStorage.getItem(STORAGE_KEY));
-      if (saved) return saved;
+      return asLanguage(localStorage.getItem(STORAGE_KEY));
     } catch {
       // ignore storage access restrictions
     }
   }
-  return "en";
+  return null;
+}
+
+/**
+ * Synchronous, so the first paint is already in the saved language. On a phone
+ * there is no localStorage: this is "en" there, and restoreSavedLanguage()
+ * reads the real value from AsyncStorage.
+ */
+export function getInitialLanguage(): SupportedLanguage {
+  return readSavedBrowserLanguage() ?? "en";
 }
 
 export interface LanguageState {
@@ -108,15 +147,21 @@ export const useLanguageStore = create<LanguageState>((set, get) => ({
 export async function restoreSavedLanguage(): Promise<void> {
   let initial: SupportedLanguage | null;
   if (Platform.OS === "web") {
-    initial = getInitialLanguage();
+    initial = readSavedBrowserLanguage();
   } else {
     try {
       initial = asLanguage(await AsyncStorage.getItem(STORAGE_KEY));
     } catch {
-      initial = null;
+      // The saved choice could not be read, so it may well exist: guessing from
+      // the region could override a reader who picked English. Leave as is.
+      return;
     }
   }
-  if (initial) useLanguageStore.setState({ language: initial, currentLanguage: initial });
+  // Nothing saved yet: start from the visitor's region. Done here, after mount,
+  // and not in getInitialLanguage, so the static HTML and the first render
+  // stay English (what search engines index) and hydration still matches.
+  const next = initial ?? detectRegionalLanguage();
+  useLanguageStore.setState({ language: next, currentLanguage: next });
 }
 
 export function useTranslation() {

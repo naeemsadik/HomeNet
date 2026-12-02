@@ -193,6 +193,29 @@ describe("i18n engine and useTranslation hook", () => {
       expect(useLanguageStore.getState().language).toBe("bn");
       expect(useLanguageStore.getState().currentLanguage).toBe("bn");
     });
+
+    it("starts in Bangla for a visitor in Bangladesh and in English elsewhere, without saving either", () => {
+      const resolved = jest.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions");
+      resolved.mockReturnValue({ timeZone: "Asia/Dhaka", locale: "en-US" } as Intl.ResolvedDateTimeFormatOptions);
+      restoreSavedLanguage();
+      expect(useLanguageStore.getState().language).toBe("bn");
+      expect(localStorage.getItem("homenet_lang")).toBeNull();
+
+      resolved.mockReturnValue({ timeZone: "America/New_York", locale: "en-US" } as Intl.ResolvedDateTimeFormatOptions);
+      restoreSavedLanguage();
+      expect(useLanguageStore.getState().language).toBe("en");
+      resolved.mockRestore();
+    });
+
+    it("keeps a saved English choice on a Dhaka clock", () => {
+      const resolved = jest
+        .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+        .mockReturnValue({ timeZone: "Asia/Dhaka", locale: "en-US" } as Intl.ResolvedDateTimeFormatOptions);
+      localStorage.setItem("homenet_lang", "en");
+      restoreSavedLanguage();
+      expect(useLanguageStore.getState().language).toBe("en");
+      resolved.mockRestore();
+    });
   });
 
   describe("Schema Parity & Translation Integrity", () => {
