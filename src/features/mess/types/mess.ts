@@ -67,7 +67,7 @@ export interface University {
   name: string;
   short_name: string;
   city: string;
-  /** Hidden from students when false. Only the admin list (include_inactive) returns those. */
+  /** Hidden from students when false. Only the staff list (GET /v1/universities/admin) returns those. */
   is_active?: boolean;
   campuses: Campus[];
 }
@@ -173,8 +173,28 @@ export interface MessDetailsInput {
   verified_seekers_only: boolean;
 }
 
-/** MessDetails as the API returns it: the input plus the server's denormalized fields. */
-export interface MessDetails extends MessDetailsInput {
+/** Facts a draft may not have answered yet: the API sends null for them until it does. */
+export type MessDraftOptionalKey =
+  | "gender_policy"
+  | "tenant_type"
+  | "managed_by"
+  | "total_rooms"
+  | "total_seats"
+  | "current_residents"
+  | "washroom_count"
+  | "floor_level"
+  | "smoking_policy"
+  | "guest_policy"
+  | "meal_system";
+
+/**
+ * MessDetails as the API returns it: the input plus the server's denormalized
+ * fields. On a draft the facts above can be null; a live listing has passed
+ * submit and has every one of them.
+ */
+export type MessDetails = Omit<MessDetailsInput, MessDraftOptionalKey> & {
+  [K in MessDraftOptionalKey]: MessDetailsInput[K] | null;
+} & {
   /** Cheapest available seat, rent plus charges, low end. */
   all_in_min: number;
   /** The same seat, high end of variable charges. */
@@ -182,7 +202,7 @@ export interface MessDetails extends MessDetailsInput {
   costs_complete: boolean;
   available_seats: number;
   last_confirmed_at: string;
-}
+};
 
 // ─── Read shapes ─────────────────────────────────────────────────────────────
 
@@ -256,6 +276,16 @@ export interface MyMessListing {
   reveals_7d: number;
   /** Approved and waiting for its owner to press Publish (status is draft), as on a Property. */
   ready_to_publish?: boolean;
+}
+
+/** A row of the staff review queue (GET /v1/mess/admin). */
+export interface MessModerationRow extends Omit<MyMessListing, "reveals_7d"> {
+  /** The cheapest open seat's rent, BDT a month. */
+  rent_from: number;
+  is_verified: boolean;
+  created_at: string;
+  updated_at: string;
+  lister: MessDetail["lister"];
 }
 
 // ─── Search ──────────────────────────────────────────────────────────────────

@@ -1,21 +1,17 @@
 /**
  * The mess API (PRD v1.0, section 2.3), one function per endpoint.
  *
- * Listing media, submit and saved listings reuse the existing /v1/properties
- * routes: a mess listing is a Property row. In a build made with
+ * Archive and publish reuse the shared /v1/properties routes and owner delete
+ * uses /v1/property-delete: a mess listing is a Property row (category
+ * student_accommodation). Submit and
+ * photos have their own /v1/mess routes, because the mess checks and photo
+ * slots differ from a flat's. In a build made with
  * EXPO_PUBLIC_MESS_FIXTURES=true every call is answered by the in-memory demo
  * backend in ./fixtures instead (see fixtureBackend below).
  */
 import apiClient, { ApiError } from "@/services/apiClient";
-import {
-  archiveProperty,
-  deleteProperty,
-  deletePropertyMedia,
-  publishProperty,
-  submitProperty,
-  uploadPropertyMedia,
-} from "@/services/propertyApi";
-import type { UploadInput } from "@/services/upload";
+import { archiveProperty, deleteProperty, publishProperty } from "@/services/propertyApi";
+import { appendUpload, type UploadInput } from "@/services/upload";
 import type { ApiResponse } from "@/types/api";
 import type { PaginatedResponse } from "@/features/property/types/property";
 import { MY_MESS_PAGE_SIZE } from "../constants/paging";
@@ -30,6 +26,7 @@ import type {
   MessDetail,
   MessFilters,
   MessMedia,
+  MessModerationRow,
   MessMutationResult,
   MyMessListing,
   ReportReason,
@@ -53,6 +50,10 @@ export interface MessBackend {
   searchMess(filters: MessFilters, page: number, limit: number): Promise<PaginatedResponse<MessCard>>;
   getMessDetail(id: string): Promise<MessDetail>;
   getMyMessListings(page: number): Promise<PaginatedResponse<MyMessListing>>;
+  /** Staff: the review queue, by status. */
+  getMessModeration(params: { status?: string; page: number; limit: number }): Promise<PaginatedResponse<MessModerationRow>>;
+  /** Staff: "active" approves (422 when incomplete), "draft" sends it back. */
+  moderateMess(id: string, status: "active" | "draft"): Promise<MessMutationResult>;
   upsertMess(dto: UpsertMessDto): Promise<MessMutationResult>;
   submitMess(id: string): Promise<MessMutationResult>;
   /** Owner archive: hides a live or closed listing but keeps it. */
@@ -88,7 +89,7 @@ export const httpBackend: MessBackend = {
   },
 
   async getAdminUniversities() {
-    const { data } = await apiClient.get<ApiResponse<University[]>>("/v1/universities", { params: { include_inactive: true } });
+    const { data } = await apiClient.get<ApiResponse<University[]>>("/v1/universities/admin");
     return unwrap(data);
   },
 
@@ -139,17 +140,27 @@ export const httpBackend: MessBackend = {
     return unwrap(data);
   },
 
+  async getMessModeration(params) {
+    const { data } = await apiClient.get<ApiResponse<PaginatedResponse<MessModerationRow>>>("/v1/mess/admin", { params });
+    return unwrap(data);
+  },
+
+  async moderateMess(id, status) {
+    const { data } = await apiClient.patch<ApiResponse<MessMutationResult>>(`/v1/mess/${enc(id)}/admin`, { status });
+    return unwrap(data);
+  },
+
   async upsertMess(dto) {
     const { data } = await apiClient.post<ApiResponse<MessMutationResult>>("/v1/mess", dto);
     return unwrap(data);
   },
 
   async submitMess(id) {
-    return unwrap(await submitProperty(id));
+    const { data } = await apiClient.post<ApiResponse<MessMutationResult>>(`/v1/mess/${enc(id)}/submit`);
+    return unwrap(data);
   },
 
-  // Archive, delete and publish are the owner's /v1/properties routes, like submit:
-  // the mess API (PRD 2.3) adds none of its own.
+  // Archive and publish: /v1/properties. Delete: /v1/property-delete.
   async archiveMess(id) {
     await archiveProperty(id);
   },
@@ -163,12 +174,18 @@ export const httpBackend: MessBackend = {
   },
 
   async uploadMessMedia(id, file, label, displayOrder) {
-    const media = unwrap(await uploadPropertyMedia(id, file, "image", displayOrder, label));
-    return { id: media.id, url: media.url, label, display_order: media.display_order };
+    const form = new FormData();
+    appendUpload(form, "file", file, "photo.jpg");
+    form.append("label", label);
+    if (displayOrder !== undefined) form.append("display_order", String(displayOrder));
+    const { data } = await apiClient.post<ApiResponse<MessMedia>>(`/v1/mess/${enc(id)}/media`, form, {
+      headers: { "Content-Type": undefined },
+    });
+    return unwrap(data);
   },
 
   async deleteMessMedia(mediaId) {
-    await deletePropertyMedia(mediaId);
+    await apiClient.delete(`/v1/mess/media/${enc(mediaId)}`);
   },
 
   async setSeatStatus(id, seatId, status) {
@@ -227,6 +244,9 @@ export const deleteCampus = (id: string) => backend().deleteCampus(id);
 export const searchMess = (filters: MessFilters, page: number, limit: number) => backend().searchMess(filters, page, limit);
 export const getMessDetail = (id: string) => backend().getMessDetail(id);
 export const getMyMessListings = (page = 1) => backend().getMyMessListings(page);
+export const getMessModeration = (params: { status?: string; page: number; limit: number }) =>
+  backend().getMessModeration(params);
+export const moderateMess = (id: string, status: "active" | "draft") => backend().moderateMess(id, status);
 export const upsertMess = (dto: UpsertMessDto) => backend().upsertMess(dto);
 export const submitMess = (id: string) => backend().submitMess(id);
 export const archiveMess = (id: string) => backend().archiveMess(id);

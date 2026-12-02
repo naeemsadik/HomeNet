@@ -40,7 +40,10 @@ const HERO_IMAGE_MOBILE = { uri: HERO_IMAGE_MOBILE_URL };
 const SHOW_EXPLAINER_VIDEO = false;
 
 export function HomeScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  // The headline's tight spacing is tuned for Latin letters; in Bangla it closes
+  // up the gaps between words.
+  const isBangla = language === "bn";
   const insets = useSafeAreaInsets();
   const {
     isPhone,
@@ -112,7 +115,7 @@ export function HomeScreen() {
             fill them, so it lines up with the card on the left and the right. */}
         <View style={[styles.mobileHeroCopy, { paddingHorizontal: isPhone ? layout.gutterPhone : layout.gutter }]}>
           {/* The page's one <h1>: the homepage had none, so crawlers had no heading to read. */}
-          <FitText accessibilityRole="header" aria-level={1} noTranslate style={styles.mobileHeroHeading}>
+          <FitText accessibilityRole="header" aria-level={1} noTranslate style={[styles.mobileHeroHeading, isBangla && styles.headingBangla]}>
             {t("home.heroHeadline")}
           </FitText>
         </View>
@@ -154,7 +157,7 @@ export function HomeScreen() {
                 { paddingBottom: heroMetrics.copyPad },
               ]}
             >
-              <NoTranslateText accessibilityRole="header" aria-level={1} style={[styles.heroHeading, heroType]}>
+              <NoTranslateText accessibilityRole="header" aria-level={1} style={[styles.heroHeading, heroType, isBangla && styles.headingBangla]}>
                 {t("home.heroHeadline")}
               </NoTranslateText>
             </View>

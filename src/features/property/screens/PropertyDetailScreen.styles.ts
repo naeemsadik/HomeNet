@@ -681,6 +681,13 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: fonts.semiBold,
   },
+  mapApproximate: {
+    color: colorTokens.muted,
+    fontSize: 12.5,
+    lineHeight: 18,
+    fontFamily: fonts.regular,
+    marginTop: 8,
+  },
   nativeMapContainer: {
     width: "100%",
     height: "100%",

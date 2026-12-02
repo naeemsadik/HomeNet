@@ -1,7 +1,7 @@
 import React, { memo, useState } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { useTranslation } from "@/i18n";
-import { useAuthStore } from "@/stores/authStore";
+import { isSignedOut, useAuthStore } from "@/stores/authStore";
 import { useAuthModalStore } from "@/stores/useAuthModalStore";
 import { useResponsive } from "@/hooks/useResponsive";
 import { colorTokens, fonts, radius, webPointer } from "@/theme";
@@ -19,12 +19,12 @@ export interface AccountPromptBannerProps {
  */
 export const AccountPromptBanner = memo(function AccountPromptBanner({ style }: AccountPromptBannerProps) {
   const { t } = useTranslation();
-  const user = useAuthStore((s) => s.user);
+  const signedOut = useAuthStore(isSignedOut);
   const { isPhone, width } = useResponsive();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 
-  if (user) return null;
+  if (!signedOut) return null;
 
   const isMobile = isPhone || width < 768;
   const title = t("home.featureSections.accountBanner.title");

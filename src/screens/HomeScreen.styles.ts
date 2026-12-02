@@ -72,6 +72,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 64,
   },
+  // Listed after the headline styles at each use, so it wins over their spacing.
+  headingBangla: { letterSpacing: 0 },
   mobileHeroHeading: {
     color: "#FFFFFF",
     fontFamily: fonts.headingSemiBold,

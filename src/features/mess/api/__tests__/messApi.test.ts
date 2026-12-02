@@ -74,13 +74,42 @@ describe("httpBackend (the PRD 2.3 contract)", () => {
     expect(client.post).toHaveBeenNthCalledWith(2, "/v1/mess/m1/report", { reason: "fake_listing" });
   });
 
-  it("reuses the property routes for submit and labelled media", async () => {
-    (submitProperty as jest.Mock).mockResolvedValueOnce({ success: true, message: "OK", data: { id: "m1", status: "pending" } });
-    (uploadPropertyMedia as jest.Mock).mockResolvedValueOnce({ success: true, message: "OK", data: { id: "p1", url: "u", display_order: 2 } });
+  it("submits with POST /v1/mess/:id/submit", async () => {
+    client.post.mockResolvedValueOnce(ok({ id: "m1", status: "pending" }));
     await expect(httpBackend.submitMess("m1")).resolves.toEqual({ id: "m1", status: "pending" });
+    expect(client.post).toHaveBeenCalledWith("/v1/mess/m1/submit");
+    expect(submitProperty).not.toHaveBeenCalled();
+  });
+
+  it("uploads a labelled photo to POST /v1/mess/:id/media, without a media_type field", async () => {
+    client.post.mockResolvedValueOnce(ok({ id: "p1", url: "u", label: "washroom", display_order: 2 }));
     const file = { uri: "file://x.jpg", name: "x.jpg", type: "image/jpeg" };
-    await expect(httpBackend.uploadMessMedia("m1", file, "washroom", 2)).resolves.toEqual({ id: "p1", url: "u", label: "washroom", display_order: 2 });
-    expect(uploadPropertyMedia).toHaveBeenCalledWith("m1", file, "image", 2, "washroom");
+    await expect(httpBackend.uploadMessMedia("m1", file, "washroom", 2)).resolves.toEqual({
+      id: "p1",
+      url: "u",
+      label: "washroom",
+      display_order: 2,
+    });
+    const [path, form] = client.post.mock.calls[0] as [string, FormData];
+    expect(path).toBe("/v1/mess/m1/media");
+    expect(form.get("label")).toBe("washroom");
+    expect(form.get("display_order")).toBe("2");
+    // The API refuses fields it does not know.
+    expect(form.get("media_type")).toBeNull();
+    expect(uploadPropertyMedia).not.toHaveBeenCalled();
+  });
+
+  it("deletes a photo with DELETE /v1/mess/media/:id", async () => {
+    const del = (apiClient as unknown as { delete: jest.Mock }).delete;
+    del.mockResolvedValueOnce(ok(null));
+    await httpBackend.deleteMessMedia("p/1");
+    expect(del).toHaveBeenCalledWith("/v1/mess/media/p%2F1");
+  });
+
+  it("reads the full university list from the staff route", async () => {
+    client.get.mockResolvedValueOnce(ok([]));
+    await httpBackend.getAdminUniversities();
+    expect(client.get).toHaveBeenCalledWith("/v1/universities/admin");
   });
 
   it("pages the lister's own listings with GET /v1/mess/my", async () => {

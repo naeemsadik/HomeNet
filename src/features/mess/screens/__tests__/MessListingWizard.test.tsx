@@ -120,6 +120,18 @@ afterEach(async () => {
 });
 
 describe("MessListingWizard", () => {
+  it("does not box the location picker into a fixed height, which clipped its help line", async () => {
+    await render();
+
+    const boxed: string[] = [];
+    for (let el = byLabel("Drop pin")?.parentElement; el && el !== container; el = el.parentElement) {
+      const { height, overflow } = window.getComputedStyle(el);
+      if (height === "320px" || overflow === "hidden") boxed.push(`${height} ${overflow}`);
+    }
+    expect(byLabel("Drop pin")).toBeDefined();
+    expect(boxed).toEqual([]);
+  });
+
   it("walks a new listing through all six steps, saving each one, and submits it", async () => {
     await render();
     expect(text()).toContain("Step 1 of 6");

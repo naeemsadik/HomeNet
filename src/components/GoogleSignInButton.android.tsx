@@ -5,8 +5,12 @@ import Svg, { Path } from "react-native-svg";
 import type { GoogleSignInButtonProps } from "@/components/GoogleSignInButton";
 import { useTranslation } from "@/i18n";
 import { notify } from "@/lib/alert";
+import { reportError } from "@/lib/errorLogger";
 import { GOOGLE_CLIENT_ID } from "@/lib/features";
 import { colorTokens, fonts, googleLogoColors, radius } from "@/theme";
+
+/** Android's status code for "could not reach Google"; the library has no name for it. */
+const NETWORK_ERROR = "7";
 
 /** Google's "G", in its own four colours, as its branding rules require. */
 function GoogleLogo() {
@@ -51,12 +55,19 @@ export function GoogleSignInButton({ mode, onCredential, disabled }: GoogleSignI
       } catch (error) {
         const code = (error as { code?: string }).code;
         if (code === statusCodes.SIGN_IN_CANCELLED || code === statusCodes.IN_PROGRESS) return;
-        notify(
-          t("auth.googleErrorTitle"),
-          t(code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE ? "errors.googleUnavailable" : "errors.googleFailed"),
-        );
+        // The message leaves the code out; without it a wrong signing certificate and a
+        // passing fault look the same.
+        reportError(error, { source: "google-sign-in", code });
+        const message =
+          code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE
+            ? "errors.googleUnavailable"
+            : code === NETWORK_ERROR
+              ? "errors.googleNetwork"
+              : "errors.googleDeviceFailed";
+        notify(t("auth.googleErrorTitle"), t(message));
       }
-    } catch {
+    } catch (error) {
+      reportError(error, { source: "google-sign-in" });
       notify(t("auth.googleErrorTitle"), t("errors.googleUnavailable"));
     } finally {
       setOpening(false);
