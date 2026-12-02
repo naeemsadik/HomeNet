@@ -51,3 +51,55 @@ describe("the language on Android", () => {
     setItem.mockRestore();
   });
 });
+
+describe("the language on a first visit", () => {
+  let spy: jest.SpyInstance | undefined;
+  const zone = (timeZone: string, locale = "en-US") => {
+    spy = jest
+      .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+      .mockReturnValue({ timeZone, locale } as Intl.ResolvedDateTimeFormatOptions);
+  };
+  // Only this test's own spy: restoring every mock would also wipe the AsyncStorage mock.
+  afterEach(() => spy?.mockRestore());
+
+  it("is Bangla on a device in Dhaka", async () => {
+    zone("Asia/Dhaka");
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("bn");
+  });
+
+  it("is Bangla for a Bangladeshi region setting, wherever the clock is", async () => {
+    zone("Europe/London", "en-BD");
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("bn");
+  });
+
+  it("is English abroad, including for Bengali in India", async () => {
+    zone("Asia/Kolkata", "bn-IN");
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("en");
+  });
+
+  it("never overrides a language the reader chose", async () => {
+    zone("Asia/Dhaka");
+    // The storage mock is a plain jest.fn that an earlier test's mockRestore emptied, so the saved value is queued on it.
+    (AsyncStorage.getItem as jest.Mock).mockResolvedValueOnce("en");
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("en");
+  });
+
+  it("is not saved, so only the switch counts as a choice", async () => {
+    zone("Asia/Dhaka");
+    (AsyncStorage.setItem as jest.Mock).mockClear();
+    await restoreSavedLanguage();
+    expect(AsyncStorage.setItem).not.toHaveBeenCalled();
+  });
+
+  it("leaves the language alone when the saved choice cannot be read", async () => {
+    zone("Asia/Dhaka");
+    const getItem = jest.spyOn(AsyncStorage, "getItem").mockRejectedValueOnce(new Error("disk"));
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("en");
+    getItem.mockRestore();
+  });
+});

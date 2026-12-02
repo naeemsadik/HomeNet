@@ -100,7 +100,7 @@ export const en = {
     contactUs: "Contact us",
     allAreas: "All areas",
     resources: "Resources",
-    stampDutyTaxGuide: "Stamp Duty & Tax Guide",
+    stampDutyTaxGuide: "Stamp fee & Tax Guide",
     propertyPriceIndex: "Property Price Index",
     propertyValuationGuide: "Property Valuation Guide",
     propertyNewsTrends: "Property News & Trends",
@@ -1471,11 +1471,11 @@ export const en = {
           description: "Explore area price benchmarks, buyer guides, and Bangladesh stamp duty rules.",
           imageAlt: "A city skyline (illustration)",
         },
-        commercial: {
-          badge: "COMMERCIAL",
-          title: "Commercial property",
-          description: "Search offices, retail spaces, and commercial properties for sale or rent.",
-          imageAlt: "Modern commercial office building (illustration)",
+        mortgage: {
+          badge: "HOME LOAN",
+          title: "Mortgage calculator",
+          description: "Work out the monthly payment on a home loan, or the price you can afford on your income.",
+          imageAlt: "A model house on floor plans beside a piggy bank (illustration)",
         },
         mess: {
           badge: "STUDENT & MESS",
@@ -1512,10 +1512,10 @@ export const en = {
         copy: "Browse serviced flats and holiday stays.",
         cta: "Search holiday stays",
       },
-      commercial: {
-        title: "Commercial property",
-        copy: "Offices, shops and commercial space to buy or rent.",
-        cta: "Search commercial",
+      mortgage: {
+        title: "Mortgage calculator",
+        copy: "See the monthly payment on a home loan, or what you can afford.",
+        cta: "Open the calculator",
       },
       verified: {
         title: "Verified listings",
@@ -1525,7 +1525,6 @@ export const en = {
       newsTitle: "Guides and market updates",
       newsSeeAll: "See all",
     },
-    downloadAppTitle: "Download the Homenet app",
     heroHeadline: "Find Your Dream With Trust",
     subcopy: "Bangladesh's trusted property marketplace",
     requestValuation: "Request property valuation",
@@ -3832,7 +3831,7 @@ export const en = {
     cat3Title: "Legal, RAJUK & Tax Advice",
     cat3Desc: "Comprehensive documentation resources for property mutation, stamp duty, and registrations.",
     cat3Faq1Q: "Where can I calculate stamp duty and registration tax?",
-    cat3Faq1A: "Use our dedicated Stamp Duty & Tax Guide for the latest government fee schedules and breakdown formulas.",
+    cat3Faq1A: "Use our dedicated Stamp fee & Tax Guide for the latest government fee schedules and breakdown formulas.",
     ctaContact: "Need more help? Talk to our Dhaka support team.",
   },
   safety: {
