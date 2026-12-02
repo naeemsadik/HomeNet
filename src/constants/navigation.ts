@@ -12,7 +12,7 @@ export type ResourceLinkItem = NavigationLinkItem;
 export const RESOURCE_LINKS: readonly NavigationLinkItem[] = [
   {
     labelKey: "footer.stampDutyTaxGuide",
-    label: "Stamp Duty & Tax Guide",
+    label: "Stamp fee & Tax Guide",
     href: "/resources/stamp-duty-tax-guide",
   },
   {
