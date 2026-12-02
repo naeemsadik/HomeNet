@@ -33,6 +33,18 @@ describe("uploadLocalMedia", () => {
     expect(swapped).toEqual(["a->srv-1", "b->srv-2"]);
   });
 
+  it.each([401, 403, 408, 429])(
+    "ends the round at a %i, which is about the session or the rate and not one file, instead of repeating it for every photo",
+    async (status) => {
+      const upload = jest.fn().mockRejectedValue(Object.assign(new Error("refused"), { status }));
+      const failed: string[] = [];
+      const outcome = await uploadLocalMedia([local("a"), local("b"), local("c")], upload, jest.fn(), undefined, (id) => failed.push(id));
+      expect(upload).toHaveBeenCalledTimes(1);
+      expect(outcome.failedIds).toEqual(["a", "b", "c"]);
+      expect(failed).toEqual(["a", "b", "c"]);
+    },
+  );
+
   it("ends the round at a lost connection or 5xx and marks the rest, without waiting on each", async () => {
     const upload = jest
       .fn()

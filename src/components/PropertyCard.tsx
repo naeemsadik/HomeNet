@@ -373,7 +373,7 @@ function PropertyCardComponent({
 
               {/* Top-left image counter badge */}
               {images.length > 0 ? (
-              <View style={styles.imageCounterBadge} pointerEvents="none">
+              <View style={[styles.imageCounterBadge, mediaBadges && styles.imageCounterBelowBadges]} pointerEvents="none">
                 <Camera size={13} color={colorTokens.onInk} strokeWidth={2.2} />
                 <Text style={styles.imageCounterText}>
                   {`${activeImageIndex + 1}/${images.length}`}
@@ -901,6 +901,10 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radius.pill,
     backgroundColor: "rgba(11, 26, 23, 0.72)",
+  },
+  // The Verified and Sold badges take the same corner.
+  imageCounterBelowBadges: {
+    top: 46,
   },
   imageCounterText: {
     color: colorTokens.onInk,

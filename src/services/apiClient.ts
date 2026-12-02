@@ -15,7 +15,7 @@ import {
 } from "./tokenStorage";
 
 import { OFFLINE_MARKER, sanitizeErrorMessage } from "@/lib/errorSanitizer";
-import { isOnlineNow } from "@/lib/network";
+import { isOnlineNow, refreshOnlineState } from "@/lib/network";
 import { reportError } from "@/lib/errorLogger";
 
 export class ApiError extends Error {
@@ -121,8 +121,9 @@ export function isOfflineError(error: unknown): boolean {
 export const UPLOAD_TIMEOUT_MS = 90_000;
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-  // Fail at once rather than wait out a timeout, and say why.
-  if (!isOnlineNow()) throw offlineError();
+  // Fail at once rather than wait out a timeout, and say why. The flag can be stale
+  // (a missed online event), so ask the device once before refusing.
+  if (!isOnlineNow() && !(await refreshOnlineState())) throw offlineError();
   const token = await getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

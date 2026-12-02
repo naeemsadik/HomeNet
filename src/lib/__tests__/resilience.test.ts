@@ -1,5 +1,5 @@
 import { onlineManager } from "@tanstack/react-query";
-import { installNetworkListeners, isOnlineNow, useNetworkStore } from "@/lib/network";
+import { installNetworkListeners, isOnlineNow, refreshOnlineState, useNetworkStore } from "@/lib/network";
 import { isTimeoutError, queryClient, shouldRetryQuery } from "@/lib/queryClient";
 import { ApiError, isOfflineError, UPLOAD_TIMEOUT_MS } from "@/services/apiClient";
 import apiClient from "@/services/apiClient";
@@ -34,11 +34,25 @@ describe("network status", () => {
 describe("fail-fast requests while offline", () => {
   afterEach(() => useNetworkStore.setState({ isOnline: true, reconnectedAt: null }));
 
-  it("refuses a request at once with the no-internet message", async () => {
+  it("refuses a request at once with the no-internet message, when the device agrees", async () => {
+    const onLine = jest.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
     useNetworkStore.setState({ isOnline: false });
     const error = await apiClient.get("/v1/anything").catch((e: unknown) => e);
     expect(isOfflineError(error)).toBe(true);
     expect((error as Error).message).toBe(en.errors.offline);
+    onLine.mockRestore();
+  });
+
+  it("asks the device before refusing: a missed online event does not block every request until a reload", async () => {
+    const onLine = jest.spyOn(window.navigator, "onLine", "get").mockReturnValue(true);
+    useNetworkStore.setState({ isOnline: false }); // the flag is stale
+    expect(await refreshOnlineState()).toBe(true);
+    expect(isOnlineNow()).toBe(true);
+
+    onLine.mockReturnValue(false);
+    expect(await refreshOnlineState()).toBe(false);
+    expect(isOnlineNow()).toBe(false);
+    onLine.mockRestore();
   });
 
   it("sends mutations even when TanStack thinks the browser is offline, so they never sit paused", () => {

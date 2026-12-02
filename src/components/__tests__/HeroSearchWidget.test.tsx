@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { HeroSearchWidget } from "@/components/HeroSearchWidget";
 import { useLanguageStore } from "@/i18n";
 import { useResponsive } from "@/hooks/useResponsive";
+import { router } from "expo-router";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -114,5 +115,20 @@ describe("HeroSearchWidget", () => {
       root.unmount();
     });
   });
-});
 
+  it("opens results, not Browse's own search card", async () => {
+    mockUseResponsive.mockReturnValue({ isPhone: false, isDesktop: true, width: 1200 } as ReturnType<typeof useResponsive>);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(<HeroSearchWidget />);
+    });
+    const button = container.querySelector('[aria-label="Search properties for sale"], [aria-label="Search"]');
+    await act(async () => {
+      button?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(router.push).toHaveBeenCalledWith(expect.stringContaining("searched=1"));
+    await act(async () => {
+      root.unmount();
+    });
+  });
+});
