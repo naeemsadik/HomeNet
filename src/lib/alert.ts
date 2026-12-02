@@ -1,5 +1,6 @@
 import { Alert, Platform } from "react-native";
 import { sanitizeErrorMessage } from "./errorSanitizer";
+import { showToast } from "./toast";
 
 /**
  * Cross-platform replacements for `Alert.alert`, which is a no-op on
@@ -30,7 +31,12 @@ function asBody(title: string, message?: string) {
 export function notify(title: string, message?: string, options?: NotifyOptions) {
   const safeMessage = message ? sanitizeErrorMessage(message) : undefined;
   if (Platform.OS === "web") {
-    window.alert(asBody(title, safeMessage));
+    // A toast, not window.alert: it never freezes the page or steals focus,
+    // and it looks the same as the rest of the app's feedback. onConfirm runs
+    // straight away, as it did after the old alert closed.
+    const joiner = /[.!?।]$/.test(title.trim()) ? " " : ". ";
+    const text = safeMessage ? `${title.trim()}${joiner}${safeMessage}` : title;
+    showToast(text, { durationMs: Math.min(9000, Math.max(4000, text.length * 60)) });
     options?.onConfirm?.();
     return;
   }

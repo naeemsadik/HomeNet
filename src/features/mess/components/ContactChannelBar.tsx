@@ -1,4 +1,5 @@
-import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { callPhone } from "@/lib/phone";
 import { Phone, ShieldCheck } from "@/components/icons";
 import { NoTranslateText } from "@/components/NoTranslateText";
 import { WhatsAppIcon } from "@/features/property/components/WhatsAppIcon";
@@ -47,7 +48,7 @@ export function ContactChannelBar({
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={t("mess.contact.callNumber", { phone })}
-          onPress={() => void Linking.openURL(`tel:${phone}`).catch(() => undefined)}
+          onPress={() => void callPhone(phone)}
           style={[styles.phoneRow, webPointer]}
         >
           <Phone size={18} color={colorTokens.brandText} />

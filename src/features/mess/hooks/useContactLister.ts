@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Linking, Platform } from "react-native";
+import { callPhone } from "@/lib/phone";
+import { Platform } from "react-native";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
 import { openExternalUrl } from "@/lib/safeUrl";
@@ -61,7 +62,7 @@ export function useContactLister(listing: { id: string; title: string }, campusN
       const result = await contactLister(listing.id, channel);
       if (channel === "phone" && result.phone) {
         setPhone(result.phone);
-        if (Platform.OS !== "web" || isPhone) void Linking.openURL(`tel:${result.phone}`).catch(() => undefined);
+        if (Platform.OS !== "web" || isPhone) void callPhone(result.phone);
         return;
       }
       if (channel === "whatsapp" && result.whatsapp_url && isWhatsAppUrl(result.whatsapp_url)) {

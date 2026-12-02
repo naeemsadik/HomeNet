@@ -14,7 +14,8 @@ import {
   saveTokens,
 } from "./tokenStorage";
 
-import { sanitizeErrorMessage } from "@/lib/errorSanitizer";
+import { OFFLINE_MARKER, sanitizeErrorMessage } from "@/lib/errorSanitizer";
+import { isOnlineNow, refreshOnlineState } from "@/lib/network";
 import { reportError } from "@/lib/errorLogger";
 
 export class ApiError extends Error {
@@ -107,7 +108,22 @@ const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+/** The error a request gets when the device has no connection. */
+export function offlineError(): ApiError {
+  return new ApiError(OFFLINE_MARKER, null, null, [], OFFLINE_MARKER);
+}
+
+export function isOfflineError(error: unknown): boolean {
+  return error instanceof ApiError && error.rawMessage === OFFLINE_MARKER;
+}
+
+/** Media uploads get far longer than other requests: a phone photo on 3G needs it. */
+export const UPLOAD_TIMEOUT_MS = 90_000;
+
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+  // Fail at once rather than wait out a timeout, and say why. The flag can be stale
+  // (a missed online event), so ask the device once before refusing.
+  if (!isOnlineNow() && !(await refreshOnlineState())) throw offlineError();
   const token = await getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

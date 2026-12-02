@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { usePropertyWizardStore } from "@/features/property/stores/propertyWizardStore";
 import { clearTokens, getAccessToken, getRefreshToken, saveTokens } from "@/services/tokenStorage";
 import {
   changePassword as changePasswordRequest,
@@ -135,6 +136,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } finally {
       await clearTokens();
       useSavedStore.getState().clearSaved();
+      // A listing draft holds a phone number, an address and a map pin: it must
+      // not outlive an explicit sign-out on a shared phone or browser. An expired
+      // session (resetSession on its own) keeps it: the seller signs back in and
+      // carries on, and the wizard already discards a draft another account made.
+      usePropertyWizardStore.getState().clearDraft();
       get().resetSession();
       await notifyUnauthorized();
     }

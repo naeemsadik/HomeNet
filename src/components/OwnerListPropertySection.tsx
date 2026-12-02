@@ -187,7 +187,9 @@ export function OwnerListPropertySection() {
   ], [t]);
 
   const handleAiApply = (data: AiParsedProperty) => {
-    // Hydrate zustand wizard store
+    // A clean form: an older saved draft (its listing, photos and contacts)
+    // must not be merged into what the AI just read.
+    usePropertyWizardStore.getState().reset();
     const store = usePropertyWizardStore.getState();
     store.setBasics({
       ...(data.title !== undefined ? { title: data.title } : {}),
