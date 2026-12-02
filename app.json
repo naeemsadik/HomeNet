@@ -2,7 +2,6 @@
   "expo": {
     "name": "HomenetBD",
     "slug": "homenet",
-    "owner": "ejaz-uddin-swarons-team",
     "scheme": "homenet",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -84,9 +83,11 @@
       "typedRoutes": true
     },
     "extra": {
+      "router": {},
       "eas": {
         "projectId": "48a8f857-63d4-45c7-882b-5608f2c33d39"
       }
-    }
+    },
+    "owner": "ejaz-uddin-swarons-team"
   }
 }
