@@ -397,14 +397,16 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     columnGap: 4,
   },
+  // Three of the four shares: each tab and the Shared living link take one, so gaps match.
   tabList: {
-    flexGrow: 1,
+    flexGrow: 3,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     columnGap: 4,
   },
   tab: {
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 12,
