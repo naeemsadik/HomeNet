@@ -100,7 +100,7 @@ export const en = {
     contactUs: "Contact us",
     allAreas: "All areas",
     resources: "Resources",
-    stampDutyTaxGuide: "Stamp Duty & Tax Guide",
+    stampDutyTaxGuide: "Stamp fee & Tax Guide",
     propertyPriceIndex: "Property Price Index",
     propertyValuationGuide: "Property Valuation Guide",
     propertyNewsTrends: "Property News & Trends",
@@ -3832,7 +3832,7 @@ export const en = {
     cat3Title: "Legal, RAJUK & Tax Advice",
     cat3Desc: "Comprehensive documentation resources for property mutation, stamp duty, and registrations.",
     cat3Faq1Q: "Where can I calculate stamp duty and registration tax?",
-    cat3Faq1A: "Use our dedicated Stamp Duty & Tax Guide for the latest government fee schedules and breakdown formulas.",
+    cat3Faq1A: "Use our dedicated Stamp fee & Tax Guide for the latest government fee schedules and breakdown formulas.",
     ctaContact: "Need more help? Talk to our Dhaka support team.",
   },
   safety: {

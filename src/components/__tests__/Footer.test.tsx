@@ -67,7 +67,7 @@ describe("Footer", () => {
     const fullText = textOf(tree!.root);
 
     // Active resources links should be present
-    expect(fullText).toContain("Stamp Duty & Tax Guide");
+    expect(fullText).toContain("Stamp fee & Tax Guide");
     expect(fullText).toContain("Property Price Index");
     expect(fullText).toContain("Property Valuation Guide");
     expect(fullText).toContain("Property News & Trends");
