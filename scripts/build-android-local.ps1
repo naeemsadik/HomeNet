@@ -94,11 +94,15 @@ try {
   Step 'Gradle bundleRelease (first run is slow)'
   $drive = "${DriveLetter}:"
   if (Test-Path "$drive\") { Fail "Drive $drive is already in use. Pass -DriveLetter with a free letter." }
-  subst $drive $repo
+  # Map the PARENT folder, not the repo itself: Expo's autolinking looks for
+  # package.json by walking up from android/ and never checks a drive root, so a
+  # project sitting at H:\ is not found ("Couldn't find package.json up from H:\android").
+  $repoName = Split-Path $repo -Leaf
+  subst $drive (Split-Path $repo -Parent)
   try {
-    Push-Location "$drive\android"
+    Push-Location "$drive\$repoName\android"
     try {
-      $init = "$drive\scripts\android-signing.init.gradle"
+      $init = "$drive\$repoName\scripts\android-signing.init.gradle"
       & ".\gradlew.bat" --init-script $init --no-daemon bundleRelease
       if ($LASTEXITCODE -ne 0) { Fail 'Gradle build failed.' }
     } finally { Pop-Location }
