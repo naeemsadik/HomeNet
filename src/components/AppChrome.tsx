@@ -316,7 +316,10 @@ function TopBar({
             <Pressable
               onPress={onOpenMenu}
               style={[styles.menuButton, webPointer]}
+              accessibilityRole="button"
               accessibilityLabel={t("nav.openMenu")}
+              // The visible circle is 36 px; this brings the tap area to 48.
+              hitSlop={6}
             >
               <Menu color="#0B1A17" size={18} strokeWidth={2.4} />
             </Pressable>
@@ -416,7 +419,10 @@ function TopBar({
                 isCrystal && styles.menuButtonCrystal,
                 webPointer,
               ]}
+              accessibilityRole="button"
               accessibilityLabel={t("nav.openMenu")}
+              // The visible circle is 32 to 36 px; this brings the tap area to 44 or more.
+              hitSlop={6}
             >
               <Menu
                 color={isCrystal ? "#FFFFFF" : "#0B1A17"}
