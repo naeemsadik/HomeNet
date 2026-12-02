@@ -14,7 +14,7 @@ export default function StampDutyTaxGuideRoute() {
   const crumbs = [
     { name: "Home", url: `${SITE_URL}/` },
     { name: "Resources", url: canonicalUrl },
-    { name: "Stamp Duty & Tax Guide", url: canonicalUrl },
+    { name: "Stamp fee & Tax Guide", url: canonicalUrl },
   ];
 
   const articleNode: SchemaNode = {
