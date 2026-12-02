@@ -35,6 +35,28 @@ export const useNetworkStore = create<NetworkState>((set, get) => ({
 
 export const isOnlineNow = () => useNetworkStore.getState().isOnline;
 
+/**
+ * Asks the device, not the cached flag. A request that finds the flag "offline"
+ * calls this before it is refused: if an online event was missed, the flag would
+ * otherwise stay false and refuse everything until a reload. Updates the store
+ * when the device says it is online.
+ */
+export async function refreshOnlineState(): Promise<boolean> {
+  let online = useNetworkStore.getState().isOnline;
+  try {
+    if (Platform.OS === "web") {
+      online = typeof navigator === "undefined" || navigator.onLine !== false;
+    } else {
+      const NetInfo = (require("@react-native-community/netinfo") as typeof import("@react-native-community/netinfo")).default;
+      online = (await NetInfo.fetch()).isConnected !== false;
+    }
+  } catch {
+    // Cannot ask: keep what is known.
+  }
+  setOnline(online);
+  return online;
+}
+
 function setOnline(online: boolean) {
   useNetworkStore.getState().setOnline(online);
 }

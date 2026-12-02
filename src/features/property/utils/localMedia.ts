@@ -10,6 +10,9 @@ export interface StoredMedia {
   media_type: "image" | "video";
 }
 
+/** 4xx answers that say nothing about the one file: the session, the clock or the rate limit. */
+const ROUND_ENDING_STATUSES = new Set([401, 403, 408, 429]);
+
 export interface UploadOutcome {
   /** Files sent this round that the server stored. */
   uploaded: number;
@@ -56,11 +59,12 @@ export async function uploadLocalMedia(
     } catch (error) {
       outcome.firstError ??= error;
       const status = (error as { status?: number | null } | null)?.status ?? null;
-      const fileProblem = status !== null && status >= 400 && status < 500;
+      const fileProblem = status !== null && status >= 400 && status < 500 && !ROUND_ENDING_STATUSES.has(status);
       if (!fileProblem || isOfflineError(error)) {
-        // A timeout, a lost connection or a server error will hit every file
-        // after this one too, each after its own long wait. End the round and
-        // mark the rest for the retry. Only a 4xx is about this one file.
+        // A timeout, a lost connection, a server error, an ended session (401, 403),
+        // a request timeout (408) or a rate limit (429) will hit every file after
+        // this one too. End the round and mark the rest for the retry. Any other
+        // 4xx (too large, wrong type) is about this one file.
         for (const rest of pending.slice(index)) {
           outcome.failedIds.push(rest.id);
           onFailed?.(rest.id);
