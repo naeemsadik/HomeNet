@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 8,
     paddingHorizontal: 14,
-    borderRadius: radius.pill,
+    borderRadius: radius.card,
     borderWidth: 1,
   },
   offline: {

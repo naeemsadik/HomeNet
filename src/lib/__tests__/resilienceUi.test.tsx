@@ -225,6 +225,22 @@ describe("broken photos", () => {
     expect(tree.root.findAll((n) => n.props.testID === "image-placeholder").length).toBeGreaterThan(0);
   });
 
+  it("a photo that failed offline is tried again when the connection returns", () => {
+    useNetworkStore.setState({ isOnline: true, reconnectedAt: null });
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<SafeImage source={{ uri: "https://res.cloudinary.com/flaky.jpg" }} style={{ width: 10, height: 10 }} />);
+    });
+    const failImage = () => act(() => tree.root.findAll((n) => typeof n.props.onError === "function")[0].props.onError({ error: "network" }));
+    const placeholders = () => tree.root.findAll((n) => n.props.testID === "image-placeholder").length;
+    act(() => useNetworkStore.getState().setOnline(false));
+    failImage();
+    expect(placeholders()).toBeGreaterThan(0);
+    act(() => useNetworkStore.getState().setOnline(true));
+    expect(placeholders()).toBe(0);
+    useNetworkStore.setState({ isOnline: true, reconnectedAt: null });
+  });
+
   it("an empty source goes straight to the placeholder", () => {
     let tree!: renderer.ReactTestRenderer;
     act(() => {
