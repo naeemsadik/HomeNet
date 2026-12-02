@@ -14,6 +14,9 @@ export default function Root({ children }: PropsWithChildren) {
             (expo-router/head), which fills Expo Router's own react-helmet tags.
             A static <title> or description here would be a second, competing
             copy: crawlers would see two. */}
+        {/* Before anything paints: marks a visitor who will be shown Bangla so the English
+            pre-rendered page is not seen first (CSS below; the rules are in the file). */}
+        <script src="/lang-boot.js" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         {/* The homepage hero preload lives in app/index.tsx: every page shares
@@ -68,6 +71,12 @@ export default function Root({ children }: PropsWithChildren) {
               opacity: 0;
               animation: app-ready-fallback 0s 4s forwards;
             }
+          }
+          /* The same hold for a visitor who will be shown Bangla (public/lang-boot.js), on any screen
+             size: the pre-rendered page is English. Shorter fallback: a language flash is not worth a long wait. */
+          html.lang-pending:not(.app-ready) #root {
+            opacity: 0;
+            animation: app-ready-fallback 0s 3s forwards;
           }
           @keyframes app-ready-fallback {
             to { opacity: 1; }

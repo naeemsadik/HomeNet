@@ -71,13 +71,13 @@ const FEATURE_CARDS: FeatureCard[] = [
     cta: "home.mobileCards.holiday.cta",
   },
   {
-    key: "commercial",
+    key: "mortgage",
     image:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
-    href: "/buy?type=commercial",
-    title: "home.mobileCards.commercial.title",
-    copy: "home.mobileCards.commercial.copy",
-    cta: "home.mobileCards.commercial.cta",
+      "https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?auto=format&fit=crop&w=800&q=80",
+    href: "/mortgage-calculator",
+    title: "home.mobileCards.mortgage.title",
+    copy: "home.mobileCards.mortgage.copy",
+    cta: "home.mobileCards.mortgage.cta",
   },
   {
     key: "verified",
