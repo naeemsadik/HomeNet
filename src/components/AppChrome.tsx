@@ -371,7 +371,7 @@ function TopBar({
                 ]}
               >
                 <User color={colorTokens.brandText} size={14} strokeWidth={2.2} />
-                <Text style={styles.mobileHomeSignInText}>{t("auth.signIn")}</Text>
+                <Text style={styles.mobileHomeSignInText} numberOfLines={1} maxFontSizeMultiplier={1.3}>{t("auth.signIn")}</Text>
               </Pressable>
             ) : null}
           </View>
