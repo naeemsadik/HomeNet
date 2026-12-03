@@ -1910,7 +1910,6 @@ export const en = {
       signInButton: "Sign in or create an account",
     },
     searchHomesSold: "Search sold property prices",
-    resultsCount: "{{count}} results",
     listView: "List",
     mapView: "Map",
     allBangladesh: "All of Bangladesh",

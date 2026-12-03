@@ -6,8 +6,12 @@ import { useLanguageStore } from "@/i18n";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const mockChevronProps: Record<string, unknown>[] = [];
 jest.mock("@/components/icons", () => ({
-  ChevronDown: () => "ChevronDown",
+  ChevronDown: (props: Record<string, unknown>) => {
+    mockChevronProps.push(props);
+    return "ChevronDown";
+  },
   Globe: () => "Globe",
 }));
 
@@ -54,6 +58,21 @@ describe("DrawerLanguageDropdown", () => {
     expect(container.querySelector('[aria-label="বাংলা"]')?.getAttribute("role")).toBe("button");
     // "English" appears once, on the trigger, and is not repeated in the list.
     expect(container.textContent?.match(/English/g)).toHaveLength(1);
+    await act(async () => root.unmount());
+  });
+
+  // In the app a transform on the icon itself spun the arrow out of sight when the list opened.
+  it("turns the box around the arrow, not the arrow, when the list opens", async () => {
+    const root = await mount();
+    mockChevronProps.length = 0;
+    await click(container.querySelector('[aria-label="Language selector: English"]'));
+
+    expect(mockChevronProps.length).toBeGreaterThan(0);
+    expect(mockChevronProps.filter((props) => props.style)).toEqual([]);
+    const arrowBox = Array.from(container.querySelectorAll("div")).find(
+      (el) => el.textContent === "ChevronDown" && window.getComputedStyle(el).transform.includes("180deg"),
+    );
+    expect(arrowBox).toBeDefined();
     await act(async () => root.unmount());
   });
 

@@ -36,6 +36,9 @@ const TAB_MAX_FONT_SCALE = 1.2;
 /** Under this width a four-column row cannot fit "Holiday" at the usual size, so the labels step down one size. */
 const NARROW_TAB_WIDTH = 340;
 
+/** A label of two or more words can wrap at a space; a single word cannot without breaking. */
+const canWrap = (label: string) => /\s/.test(label.trim());
+
 export function MobileHeroSearchCard() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
@@ -149,9 +152,11 @@ export function MobileHeroSearchCard() {
   return (
     <View style={styles.container}>
       <View style={styles.panel}>
-        {/* 1. Transaction type: underlined tabs. All four share ONE row in equal columns and
-            a long label wraps inside its own column. Wrapping the items themselves left
-            Shared living alone on a second row on 360 to 400 px phones and with a large font. */}
+        {/* 1. Transaction type: underlined tabs. All four share ONE row, each column as wide as its
+            label needs: in four equal columns the Bangla "Shared living" wrapped at 360 px while
+            "Rent" had room to spare. The row itself never wraps (that left Shared living alone on a
+            second row). Only a label of two or more words may shrink and wrap, so no single word
+            is ever broken. */}
         <View style={styles.tabsRow}>
           <View style={styles.tabList} accessibilityRole="tablist">
             {SEARCH_TABS.map((tab) => {
@@ -170,7 +175,7 @@ export function MobileHeroSearchCard() {
                   aria-selected={isSelected}
                   accessibilityLabel={tabLabel}
                   onPress={() => handleTabChange(tab)}
-                  style={({ pressed }) => [styles.tab, webPointer, pressed && styles.tabPressed]}
+                  style={({ pressed }) => [styles.tab, canWrap(tabLabel) && styles.tabWraps, webPointer, pressed && styles.tabPressed]}
                 >
                   <Text
                     numberOfLines={2}
@@ -190,7 +195,7 @@ export function MobileHeroSearchCard() {
               accessibilityRole="link"
               accessibilityLabel={t("mess.tab")}
               onPress={() => router.push("/mess" as never)}
-              style={({ pressed }) => [styles.tab, webPointer, pressed && styles.tabPressed]}
+              style={({ pressed }) => [styles.tab, canWrap(t("mess.tab")) && styles.tabWraps, webPointer, pressed && styles.tabPressed]}
             >
               <Text
                 numberOfLines={2}
@@ -419,20 +424,24 @@ const styles = StyleSheet.create({
     columnGap: 4,
   },
   tabList: {
-    flex: 3,
+    flexGrow: 3,
+    flexShrink: 1,
+    flexBasis: "auto",
     flexDirection: "row",
     alignItems: "stretch",
     columnGap: 4,
   },
   tab: {
-    flex: 1,
-    minWidth: 0,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: "auto",
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: 10,
     paddingHorizontal: 4,
   },
+  tabWraps: { flexShrink: 1, minWidth: 0 },
   tabPressed: { opacity: 0.7 },
   tabText: {
     fontFamily: fonts.semiBold,

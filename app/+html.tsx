@@ -65,6 +65,11 @@ export default function Root({ children }: PropsWithChildren) {
           * {
             box-sizing: border-box;
           }
+          /* A browser will not shrink an input below about 20 characters unless told to. In a row with
+             icons on a narrow phone that crushed the icons and pushed the show-password eye out of the field. */
+          input, textarea {
+            min-width: 0;
+          }
           /* Pages are pre-rendered at a phone's size (src/hooks/useResponsive.ts). On a wider screen
              that layout would flash and then jump to the real one, so the page stays invisible
              until app/_layout.tsx adds app-ready (a script that loads fast there). It stays in the

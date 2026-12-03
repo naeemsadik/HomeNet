@@ -585,9 +585,9 @@ const styles = StyleSheet.create({
     fontSize: 19,
     lineHeight: 25,
   },
+  // Full strength: at 60% the pencil, the only sign the heading can be edited, nearly vanished.
   editIcon: {
     flexShrink: 0,
-    opacity: 0.6,
   },
   editTitleRow: {
     flexDirection: "row",

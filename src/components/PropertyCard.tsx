@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
     backgroundColor: colorTokens.surfaceSunken,
   },
   placeholderText: {
-    color: colorTokens.subtle,
+    color: colorTokens.muted,
     fontFamily: fonts.medium,
     fontSize: 12,
   },
@@ -1005,7 +1005,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   mobileRecencyText: {
-    color: colorTokens.subtle,
+    color: colorTokens.muted,
     fontFamily: fonts.medium,
     fontSize: 11.5,
     marginTop: 2,

@@ -22,6 +22,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PageMeta } from "@/components/PageMeta";
 import { displaySubtype } from "../constants/holidayStay";
 import {  isHolidayStayType } from "../utils/listingType";
+import { localizedListingTypeName } from "../utils/typeName";
 import { breadcrumbSchema, listingCrumbs, listingSchema } from "@/lib/schema";
 import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -165,6 +166,8 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
       latitude: apiDetail.location_lat,
       longitude: apiDetail.location_lng,
       type: displaySubtype(apiDetail.subtype) || (apiDetail.type ? apiDetail.type.charAt(0).toUpperCase() + apiDetail.type.slice(1) : "Property"),
+      // What the page prints; `type` above stays the stored value analytics counts by.
+      typeLabel: localizedListingTypeName(apiDetail, language) ?? translatePropertyType("Property", language),
       listingType: listingTypeStr,
       price: isPriceOnRequest(apiDetail.price)
         ? priceOnRequestLabel(language)
@@ -615,7 +618,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         {/* Main Content & Sidebar Grid */}
         <View style={[styles.mainLayoutGrid, isTablet && styles.mainLayoutGridTablet]}>
           {/* Left Main Details Column */}
-          <View style={styles.leftColumn}>
+          <View style={isTablet ? styles.columnStacked : styles.leftColumn}>
             {/* Hero Image Gallery */}
             <View style={styles.galleryContainer}>
               {isMosaic ? (
@@ -829,7 +832,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
             <View style={styles.overviewHeaderCard}>
               <View style={styles.titleCategoryRow}>
                 <View style={styles.categoryBadge}>
-                  <Text style={styles.categoryBadgeText}>{translatePropertyType(property.type, language)}</Text>
+                  <Text style={styles.categoryBadgeText}>{property.typeLabel}</Text>
                 </View>
                 {/* The Verified badge is on the gallery (galleryBadges), which
                     renders in every media branch including the no-photo
@@ -861,7 +864,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                   <Text style={styles.specLabel}>{t("propertyDetail.propertyType")}</Text>
                   <View style={styles.specValueRow}>
                     <Building2 color="#04cf92" size={16} />
-                    <Text style={styles.specText}>{translatePropertyType(property.type, language)}</Text>
+                    <Text style={styles.specText}>{property.typeLabel}</Text>
                   </View>
                 </View>
 
@@ -1021,7 +1024,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
           </View>
 
           {/* Right Sidebar Column (Sticky Seller Card & AI Rec) */}
-          <View style={styles.rightColumn}>
+          <View style={isTablet ? styles.columnStacked : styles.rightColumn}>
             {/* Seller Contact Card */}
             <View style={styles.sellerCard}>
               <View style={styles.sellerRow}>
@@ -1053,7 +1056,8 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                   ) : null}
                 </View>
                 <NoTranslateText style={styles.priceCalloutValue}>
-                  {property.priceCurrency} {property.price}{" "}
+                  {/* "Contact for price" has no currency: joining skips it, or the line starts with a space. */}
+                  {[property.priceCurrency, property.price].filter(Boolean).join(" ")}{" "}
                   <Text style={styles.priceCalloutPeriod}>{property.pricePeriod}</Text>
                 </NoTranslateText>
               </View>

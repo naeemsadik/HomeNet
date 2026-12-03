@@ -56,6 +56,11 @@ describe("MobileNav", () => {
     expect(tab(tree, "Home").props["aria-selected"]).toBe(false);
   });
 
+  // Insights is a page of its own: it lit the Search tab, as if the reader were searching.
+  it("does not mark Search as current on the Insights page", () => {
+    expect(tab(mount("market"), "Search").props["aria-selected"]).toBe(false);
+  });
+
   it("shows the signed-in person's photo on the Account tab", () => {
     signIn("https://cdn.example.com/rahim.jpg");
     const account = tab(mount("home"), "Account");

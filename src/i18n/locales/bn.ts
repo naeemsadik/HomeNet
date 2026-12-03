@@ -1912,7 +1912,6 @@ export const bn: TranslationSchema = {
       signInButton: "সাইন ইন বা অ্যাকাউন্ট খুলুন",
     },
     searchHomesSold: "বিক্রি হওয়া প্রপার্টির মূল্য খুঁজুন",
-    resultsCount: "{{count}}টি ফলাফল",
     listView: "তালিকা",
     mapView: "ম্যাপ",
     allBangladesh: "সমগ্র বাংলাদেশ",

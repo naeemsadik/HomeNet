@@ -170,6 +170,19 @@ describe("GoogleSignInButton (web)", () => {
     expect(t.rendered[0].text).toBe("signup_with");
   });
 
+  // Google's Bangla "sign up with Google" is about 320px: wider than the sign-in box on a small
+  // phone, so it ran off both edges. "Continue with Google" is short enough in both forms.
+  it.each(["signin", "signup"] as const)("uses Google's short wording in Bangla (%s)", async (mode) => {
+    const t = setup();
+    t.answerScript("load");
+    await t.switchLanguage("bn");
+
+    await t.mount({ mode, onCredential: () => undefined });
+    await t.settle();
+
+    expect(t.rendered[0].text).toBe("continue_with");
+  });
+
   it("hands the credential Google returns to the current form, and ignores an empty one", async () => {
     const t = setup();
     t.answerScript("load");

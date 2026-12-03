@@ -43,7 +43,10 @@ export function DrawerLanguageDropdown() {
           <Globe color={colorTokens.muted} size={18} strokeWidth={2} />
           <Text style={styles.triggerLabel}>{currentName}</Text>
         </View>
-        <ChevronDown color={colorTokens.muted} size={18} style={open ? styles.chevronOpen : undefined} />
+        {/* The View turns, not the icon: in the app a transform on the icon itself spins it out of sight. */}
+        <View style={open ? styles.chevronOpen : undefined}>
+          <ChevronDown color={colorTokens.muted} size={18} />
+        </View>
       </Pressable>
 
       {open ? (

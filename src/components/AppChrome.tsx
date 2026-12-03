@@ -774,7 +774,7 @@ export function MobileNav({ active }: { active?: ActivePage }) {
     authGated: boolean;
   }[] = [
     { translationKey: "nav.home", href: "/", icon: Home, selected: active === "home", authGated: false },
-    { translationKey: "nav.search", href: "/buy", icon: Search, selected: active === "buy" || active === "rent" || active === "holiday" || active === "sold" || active === "search" || active === "property" || active === "market" || active === "mess", authGated: false },
+    { translationKey: "nav.search", href: "/buy", icon: Search, selected: active === "buy" || active === "rent" || active === "holiday" || active === "sold" || active === "search" || active === "property" || active === "mess", authGated: false },
     { translationKey: "nav.post", href: "/property/create", icon: Plus, selected: active === "post", authGated: true },
     { translationKey: "nav.saved", href: "/saved", icon: Heart, selected: active === "saved", authGated: true },
     { translationKey: "nav.account", href: "/profile", icon: User, selected: active === "profile", authGated: true },
