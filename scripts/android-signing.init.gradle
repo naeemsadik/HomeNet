@@ -17,25 +17,25 @@ allprojects {
   afterEvaluate { project ->
     if (!project.plugins.hasPlugin('com.android.application')) return
 
-    def keystore = System.getenv('HOMENET_KEYSTORE')
-    def storePassword = System.getenv('HOMENET_KEYSTORE_PASSWORD')
-    def keyAlias = System.getenv('HOMENET_KEY_ALIAS')
-    def keyPassword = System.getenv('HOMENET_KEY_PASSWORD')
+    def keystorePath = System.getenv('HOMENET_KEYSTORE')
+    def keystorePass = System.getenv('HOMENET_KEYSTORE_PASSWORD')
+    def aliasName = System.getenv('HOMENET_KEY_ALIAS')
+    def keyPass = System.getenv('HOMENET_KEY_PASSWORD')
 
-    if (!keystore || !storePassword || !keyAlias || !keyPassword) {
+    if (!keystorePath || !keystorePass || !aliasName || !keyPass) {
       throw new GradleException('Release signing needs HOMENET_KEYSTORE, HOMENET_KEYSTORE_PASSWORD, HOMENET_KEY_ALIAS and HOMENET_KEY_PASSWORD.')
     }
-    if (!new File(keystore).isFile()) {
-      throw new GradleException("Keystore not found: ${keystore}")
+    if (!new File(keystorePath).isFile()) {
+      throw new GradleException("Keystore not found: ${keystorePath}")
     }
 
     project.android {
       signingConfigs {
-        create('homenetUpload') {
-          storeFile new File(keystore)
-          storePassword storePassword
-          keyAlias keyAlias
-          keyPassword keyPassword
+        create('homenetUpload') { cfg ->
+          cfg.storeFile = new File(keystorePath)
+          cfg.storePassword = keystorePass
+          cfg.keyAlias = aliasName
+          cfg.keyPassword = keyPass
         }
       }
       buildTypes {
