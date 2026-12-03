@@ -89,6 +89,16 @@ describe("the page chrome on a phone", () => {
     expect(flat(scroll.props.contentContainerStyle).paddingTop).toBe(layout.navHeightPhone + STATUS_BAR);
   });
 
+  // At the largest system font the Sign in label squeezed the brand name next to it to a speck.
+  it("caps how far a large system font can grow the guest's Sign in label", () => {
+    useAuthStore.setState({ user: null, hydrated: true });
+    const tree = mount();
+    const label = tree.root.find((n) => n.type === Text && n.props.children === "Sign in");
+    expect(label.props.numberOfLines).toBe(1);
+    expect(label.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.3);
+    act(() => useAuthStore.setState({ user: null, hydrated: false }));
+  });
+
   it("lists the web navbar's links, Holiday Stay included, in the hamburger menu", () => {
     const tree = mount();
     const menuButton = tree.root.find((n) => n.props.accessibilityLabel === "Open navigation menu" && typeof n.props.onPress === "function");
