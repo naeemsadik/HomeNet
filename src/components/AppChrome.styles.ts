@@ -966,9 +966,10 @@ export const styles = StyleSheet.create({
     backgroundColor: colorTokens.brandSurface,
   },
   mobileNavText: {
-    color: "#7B8983",
+    // 5.6:1 on the white bar. The old #7B8983 was 3.7:1, under the 4.5:1 text minimum.
+    color: colorTokens.muted,
     fontFamily: fonts.semiBold,
-    fontSize: 10,
+    fontSize: 11,
   },
   mobileNavTextActive: {
     color: colors.greenOnLight,
