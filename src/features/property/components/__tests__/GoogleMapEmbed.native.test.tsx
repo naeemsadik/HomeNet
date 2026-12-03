@@ -1,6 +1,6 @@
 import React from "react";
 import renderer, { act } from "react-test-renderer";
-import { Image } from "react-native";
+import { Image, StyleSheet, Text } from "react-native";
 import { WebView } from "react-native-webview";
 import { PropertyLocationSection } from "../PropertyLocationSection";
 import { allowEmbedNavigation, mapPage } from "../GoogleMapEmbed.native";
@@ -69,6 +69,22 @@ describe("the listing's location in the app", () => {
       );
     });
     expect(tree.root.findByType(WebView).props.nestedScrollEnabled).toBeFalsy();
+    act(() => tree.unmount());
+  });
+
+  // The address used to be laid over the map's corner, on top of Google's map-type button.
+  it("writes the address under the map, not on top of it", () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PropertyLocationSection title="Flat" address="26/1 Jafrabad" location="b" nearbyPlaces={[]} mapEmbedUrl={EMBED} mapExternalUrl={EMBED} />,
+      );
+    });
+    const address = tree.root.findAllByType(Text).find((node) => node.props.children === "26/1 Jafrabad")!;
+    expect(address).toBeDefined();
+    for (let node: renderer.ReactTestInstance | null = address; node; node = node.parent) {
+      expect((StyleSheet.flatten(node.props.style) as { position?: string } | undefined)?.position).not.toBe("absolute");
+    }
     act(() => tree.unmount());
   });
 

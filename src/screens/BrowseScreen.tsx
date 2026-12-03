@@ -843,32 +843,27 @@ export function BrowseScreen({
   const mobileContent = (
     <>
       {/* The page's heading on its own line (Rightmove's "Properties For Sale
-          in M6"), so the row under it has room for the count, sort and Map. */}
-      <LiveText accessibilityRole="header" aria-level={1} numberOfLines={2} style={styles.mobileHeading}>
+          in M6"). It carries the count, so the row under it is sort and Map only. */}
+      {/* Three lines: the count is only here, and in Bangla it comes after the place. */}
+      <LiveText accessibilityRole="header" aria-level={1} numberOfLines={3} style={styles.mobileHeading}>
         {resultsHeading}
       </LiveText>
 
       <View style={styles.mobileSubHeader}>
-        <LiveText numberOfLines={1} style={styles.mobileResultCount}>
-          {feedLoading ? "" : t("search.resultsCount", { count: formatLocalizedNumber(totalCount, language) })}
-        </LiveText>
-
-        <View style={styles.mobileSubHeaderRight}>
-          {view === "list" ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${t("search.sort.label")}: ${activeSortLabel}`}
-              onPress={() => setIsSortMenuOpen(true)}
-              style={[styles.mobileSortBtn, webPointer]}
-            >
-              <Text numberOfLines={1} style={styles.mobileSortBtnText}>
-                {activeSortLabel}
-              </Text>
-              <ChevronDown color={colorTokens.ink} size={16} strokeWidth={2.2} />
-            </Pressable>
-          ) : null}
-          {viewToggle}
-        </View>
+        {view === "list" ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t("search.sort.label")}: ${activeSortLabel}`}
+            onPress={() => setIsSortMenuOpen(true)}
+            style={[styles.mobileSortBtn, webPointer]}
+          >
+            <Text numberOfLines={1} style={styles.mobileSortBtnText}>
+              {activeSortLabel}
+            </Text>
+            <ChevronDown color={colorTokens.ink} size={16} strokeWidth={2.2} />
+          </Pressable>
+        ) : null}
+        <View style={styles.mobileSubHeaderEnd}>{viewToggle}</View>
       </View>
 
       {availabilityRow}
@@ -1068,11 +1063,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colorTokens.divider,
   },
-  mobileSubHeaderRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flexShrink: 1,
+  // The Map/List switch stays at the right edge, also on the map where there is no sort.
+  mobileSubHeaderEnd: {
+    marginLeft: "auto",
+    paddingLeft: 8,
   },
   mobileHeading: {
     color: colorTokens.ink,
@@ -1081,13 +1075,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     paddingTop: 10,
     paddingHorizontal: 4,
-  },
-  mobileResultCount: {
-    color: colorTokens.ink,
-    fontFamily: fonts.semiBold,
-    fontSize: 15,
-    flexShrink: 1,
-    marginRight: 8,
   },
   mobileViewLink: {
     flexDirection: "row",
