@@ -60,6 +60,10 @@ Write-Host "Using JDK: $javaVersion"
 if (-not $env:ANDROID_HOME -or -not (Test-Path "$env:ANDROID_HOME\platform-tools")) { Fail 'ANDROID_HOME is not set to the Android SDK.' }
 
 Push-Location $repo
+# The build sets production values; put this window's own settings back afterwards, or a dev
+# server started here next would talk to production.
+$savedEnv = @{}
+Get-ChildItem Env: | Where-Object { $_.Name -like 'EXPO_*' } | ForEach-Object { $savedEnv[$_.Name] = $_.Value }
 try {
   if (-not $AllowDirty) {
     $dirty = git status --porcelain | Where-Object { $_ -notmatch '^\?\? \.antigravity-tasks/' }
@@ -79,6 +83,11 @@ try {
   $eas = Get-Content -Raw (Join-Path $repo 'eas.json') | ConvertFrom-Json
   $prodEnv = $eas.build.production.env
   if (-not $prodEnv) { Fail 'eas.json has no build.production.env.' }
+  # Only eas.json decides what goes into the app. This PC's .env files and any EXPO_PUBLIC_*
+  # left in the window are for development: one of them turns on made-up demo listings.
+  Remove-Item Env:EXPO_PUBLIC_* -ErrorAction SilentlyContinue
+  $env:EXPO_NO_DOTENV = '1'
+  $env:EXPO_PUBLIC_MESS_FIXTURES = 'false'
   foreach ($p in $prodEnv.PSObject.Properties) {
     Set-Item -Path "Env:$($p.Name)" -Value $p.Value
     Write-Host "  $($p.Name) set"
@@ -91,8 +100,10 @@ try {
   if ((Test-Path $WorkDir) -and -not (Test-Path $marker)) { Fail "$WorkDir exists and is not a build copy made by this script. Pass -WorkDir with another path." }
   New-Item -ItemType Directory -Force $WorkDir | Out-Null
   Set-Content -Path $marker -Value 'made by scripts/build-android-local.ps1; safe to delete'
-  robocopy $repo $WorkDir /MIR /MT:16 /NFL /NDL /NJH /NJS /NP /R:1 /W:1 /XF '.homenet-build-copy' /XD (Join-Path $repo '.git') (Join-Path $repo 'android') (Join-Path $WorkDir 'android') (Join-Path $repo '.antigravity-tasks') '.cxx' '.expo' | Out-Null
+  robocopy $repo $WorkDir /MIR /MT:16 /NFL /NDL /NJH /NJS /NP /R:1 /W:1 /XF '.homenet-build-copy' '.env' '.env.*' /XD (Join-Path $repo '.git') (Join-Path $repo 'android') (Join-Path $WorkDir 'android') (Join-Path $repo '.antigravity-tasks') '.cxx' '.expo' | Out-Null
   if ($LASTEXITCODE -ge 8) { Fail 'Copying the project failed.' }
+  # /XF also protects files an earlier build already copied, so remove those here.
+  Get-ChildItem -LiteralPath $WorkDir -Force -File -Filter '.env*' | Remove-Item -Force
 
   # 4. Fresh native project ----------------------------------------------------
   Push-Location $WorkDir
@@ -137,6 +148,20 @@ try {
   if (-not $got -or $got -ne $want) { Fail "Signature does not match the upload key.`n  bundle: $got`n  key:    $want" }
   Write-Host "Signed with the upload key. SHA-256 $got" -ForegroundColor Green
 
+  Step 'Checking what is inside the bundle'
+  $js = Join-Path ([System.IO.Path]::GetTempPath()) 'homenet-release.bundle'
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $zip = [System.IO.Compression.ZipFile]::OpenRead($aab)
+  try {
+    $entry = $zip.GetEntry('base/assets/index.android.bundle')
+    if (-not $entry) { Fail 'The bundle has no JavaScript inside.' }
+    [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $js, $true)
+  } finally { $zip.Dispose() }
+  node (Join-Path $repo 'scripts\check-release-bundle.cjs') $js
+  $contentExit = $LASTEXITCODE
+  Remove-Item -LiteralPath $js -Force
+  if ($contentExit -ne 0) { Fail 'The bundle contains development settings. Do not upload it.' }
+
   New-Item -ItemType Directory -Force $OutDir | Out-Null
   $dest = Join-Path $OutDir "homenet-v$VersionCode-$commit.aab"
   Copy-Item $aab $dest -Force
@@ -144,5 +169,7 @@ try {
   Write-Host "`nDone: $dest ($size)" -ForegroundColor Green
   Write-Host "Upload this file to Play Console (the track you chose)."
 } finally {
+  Remove-Item Env:EXPO_* -ErrorAction SilentlyContinue
+  foreach ($name in $savedEnv.Keys) { Set-Item -Path "Env:$name" -Value $savedEnv[$name] }
   Pop-Location
 }
