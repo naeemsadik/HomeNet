@@ -80,6 +80,10 @@ export const styles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 33,
     letterSpacing: -0.6,
+    // A soft dark edge, not a glow: keeps the white letters crisp over bright windows.
+    textShadowColor: "rgba(6, 22, 18, 0.55)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   mobileSearchOverlap: {
     marginTop: -44,
