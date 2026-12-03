@@ -56,6 +56,33 @@ describe("small grey text on a phone result card", () => {
   });
 });
 
+// With a large system font, three equal columns cut "WhatsApp" off at the card's right edge on a
+// 360 dp phone.
+describe("the contact buttons on a phone result card", () => {
+  it("size each column by its label, keep it on one line and cap how far the font grows", () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<PropertyCard property={listing as never} />);
+    });
+    const labels = tree.root
+      .findAllByType(Text)
+      .filter((node) => ["Email", "Call", "WhatsApp"].includes(node.props.children));
+    expect(labels).toHaveLength(3);
+    for (const text of labels) {
+      expect(text.props.numberOfLines).toBe(1);
+      expect(text.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.3);
+      expect((StyleSheet.flatten(text.props.style) as { flexShrink: number }).flexShrink).toBe(1);
+
+      let button = text.parent!;
+      while (typeof button.props.style !== "function") button = button.parent!;
+      const style = StyleSheet.flatten(button.props.style({ pressed: false })) as Record<string, unknown>;
+      expect(style.flex).toBeUndefined();
+      expect(style).toMatchObject({ flexGrow: 1, flexShrink: 1, flexBasis: "auto" });
+    }
+    act(() => tree.unmount());
+  });
+});
+
 describe("the photo counter on a phone result card", () => {
   it("sits in the corner when there is no badge", () => {
     expect(counterTop(false)).toBe(10);
