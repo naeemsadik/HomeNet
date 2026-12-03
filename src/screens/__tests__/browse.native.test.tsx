@@ -1,7 +1,8 @@
 import React from "react";
 import renderer, { act, type ReactTestRenderer, type ReactTestInstance } from "react-test-renderer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
+import { Edit3 } from "@/components/icons";
 import { router } from "expo-router";
 import { BrowseScreen } from "@/screens/BrowseScreen";
 import { getProperties, getPropertiesInAreas } from "@/services/propertyApi";
@@ -151,6 +152,35 @@ describe("the browse screen on Android, on the Holiday stay tab", () => {
     const text = textOf((await mount()).root);
     expect(text).toContain("CARD The Villa [short_let]");
     expect(text).toContain("1");
+  });
+});
+
+describe("the results heading and the search card", () => {
+  // The phone showed "1 property to rent in Bangladesh" and, under it, "1 results".
+  it("gives the number of results once on a phone", async () => {
+    const text = textOf((await mount()).root);
+    expect(text).toMatch(/1 property/);
+    expect(text).not.toMatch(/1\s+results/);
+  });
+
+  // The heading is the only place with the count, and in Bangla the count comes after the place.
+  it("gives the phone heading room to reach the count", async () => {
+    const tree = await mount();
+    const heading = tree.root.find((node) => node.props.accessibilityRole === "header" && node.props.numberOfLines);
+    expect(heading.props.numberOfLines).toBeGreaterThanOrEqual(3);
+  });
+
+  // At 60% opacity the pencil, the only sign the heading can be edited, nearly vanished.
+  it("draws the edit pencil beside the heading at full strength", async () => {
+    // The search card is what /buy opens on, before anything is searched.
+    mockParams = {};
+    const tree = await mount("buy");
+    // Icons share one component type, so look inside the heading's own button.
+    const heading = tree.root.find(
+      (node) => typeof node.props.onPress === "function" && String(node.props.accessibilityLabel).includes("Click to edit location"),
+    );
+    const pencil = heading.findByType(Edit3);
+    expect((StyleSheet.flatten(pencil.props.style) as { opacity?: number }).opacity).toBeUndefined();
   });
 });
 

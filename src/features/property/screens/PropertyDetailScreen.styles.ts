@@ -86,6 +86,11 @@ export const styles = StyleSheet.create({
     flex: 1,
     gap: 20,
   },
+  // Stacked, a column takes its content's height. The flex ratios above are widths: stacked, a
+  // browser split the height by them and drew the owner's card over the map.
+  columnStacked: {
+    gap: 20,
+  },
   galleryContainer: {
     gap: 10,
   },
@@ -661,24 +666,17 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: fonts.semiBold,
   },
-  mapAddressPill: {
-    position: "absolute",
-    bottom: 12,
-    left: 12,
-    maxWidth: "85%",
+  mapAddress: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: 6,
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "rgba(11,26,23,0.1)",
+    marginTop: 8,
   },
-  mapAddressPillText: {
-    color: "#0B1A17",
-    fontSize: 12,
+  mapAddressText: {
+    flex: 1,
+    color: colorTokens.ink,
+    fontSize: 13,
+    lineHeight: 18,
     fontFamily: fonts.semiBold,
   },
   mapApproximate: {

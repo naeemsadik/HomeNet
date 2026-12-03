@@ -31,6 +31,31 @@ function counterTop(isVerified: boolean) {
   return top;
 }
 
+const luminance = (hex: string) =>
+  [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+    return sum + weight * (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  }, 0);
+
+describe("small grey text on a phone result card", () => {
+  // The old grey was about 2.9:1 on white, under the 4.5:1 minimum for small text.
+  it("is readable for the listing's age and for a card with no photo", () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PropertyCard property={{ ...listing, media: [], created_at: new Date().toISOString() } as never} />,
+      );
+    });
+    const small = tree.root.findAllByType(Text).filter((node) => /no photo|today|ago|added/i.test([node.props.children].flat().join("")));
+    expect(small.length).toBeGreaterThanOrEqual(2);
+    for (const node of small) {
+      const { color } = StyleSheet.flatten(node.props.style) as { color: string };
+      expect(1.05 / (luminance(color) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+    act(() => tree.unmount());
+  });
+});
+
 describe("the photo counter on a phone result card", () => {
   it("sits in the corner when there is no badge", () => {
     expect(counterTop(false)).toBe(10);
