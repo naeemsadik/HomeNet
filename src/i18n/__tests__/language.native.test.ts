@@ -1,5 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Localization from "expo-localization";
 import { restoreSavedLanguage, useLanguageStore } from "@/i18n";
+
+jest.mock("expo-localization", () => ({
+  getCalendars: jest.fn(() => [{ timeZone: null }]),
+  getLocales: jest.fn(() => [{ regionCode: null, languageTag: "en-US" }]),
+}));
 
 /**
  * On a phone there is no localStorage, so the language an owner picked used to
@@ -101,5 +107,44 @@ describe("the language on a first visit", () => {
     await restoreSavedLanguage();
     expect(useLanguageStore.getState().language).toBe("en");
     getItem.mockRestore();
+  });
+});
+
+describe("the language on a phone whose JavaScript engine hides the time zone", () => {
+  // Hermes on Android can answer "UTC" through Intl; the phone's own settings are the truth.
+  let spy: jest.SpyInstance | undefined;
+  beforeEach(() => {
+    spy = jest
+      .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+      .mockReturnValue({ timeZone: "UTC", locale: "en-US" } as Intl.ResolvedDateTimeFormatOptions);
+  });
+  afterEach(() => spy?.mockRestore());
+
+  it("is Bangla when the phone's time zone is Dhaka", async () => {
+    (Localization.getCalendars as jest.Mock).mockReturnValueOnce([{ timeZone: "Asia/Dhaka" }]);
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("bn");
+  });
+
+  it("is Bangla when the phone's region is Bangladesh", async () => {
+    (Localization.getLocales as jest.Mock).mockReturnValueOnce([{ regionCode: "BD", languageTag: "en-BD" }]);
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("bn");
+  });
+
+  it("stays English for a phone in India, even in Bengali", async () => {
+    (Localization.getCalendars as jest.Mock).mockReturnValueOnce([{ timeZone: "Asia/Kolkata" }]);
+    (Localization.getLocales as jest.Mock).mockReturnValueOnce([{ regionCode: "IN", languageTag: "bn-IN" }]);
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("en");
+  });
+
+  it("falls back to Intl when the OS module throws", async () => {
+    (Localization.getCalendars as jest.Mock).mockImplementationOnce(() => {
+      throw new Error("no module");
+    });
+    spy?.mockReturnValue({ timeZone: "Asia/Dhaka", locale: "en-US" } as Intl.ResolvedDateTimeFormatOptions);
+    await restoreSavedLanguage();
+    expect(useLanguageStore.getState().language).toBe("bn");
   });
 });

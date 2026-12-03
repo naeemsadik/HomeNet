@@ -822,7 +822,11 @@ export function MobileNav({ active }: { active?: ActivePage }) {
                   />
                 )}
               </View>
+              {/* One line, and capped growth: five labels share the width, and at the
+                  largest system font a Bangla word otherwise breaks mid-word. */}
               <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.3}
                 style={[
                   styles.mobileNavText,
                   selected && styles.mobileNavTextActive,
