@@ -107,7 +107,9 @@ export function HomeScreen() {
         resizeMode="cover"
       >
         <LinearGradient
-          colors={["rgba(6, 22, 18, 0.55)", "rgba(6, 22, 18, 0.18)", "rgba(6, 22, 18, 0.5)"]}
+          // The headline sits mid-photo, where the lit windows are brightest: the middle stop was
+          // 0.18, too thin to carry white type there (it read as grey on a phone).
+          colors={["rgba(6, 22, 18, 0.55)", "rgba(6, 22, 18, 0.40)", "rgba(6, 22, 18, 0.52)"]}
           locations={[0, 0.5, 1]}
           style={StyleSheet.absoluteFill}
         />

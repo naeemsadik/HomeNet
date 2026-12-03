@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getCalendars, getLocales } from "expo-localization";
 import { create } from "zustand";
 import { en } from "./locales/en";
 import { bn } from "./locales/bn";
@@ -56,6 +57,25 @@ function asLanguage(saved: string | null): SupportedLanguage | null {
 const BANGLADESH_TIME_ZONES = ["Asia/Dhaka", "Asia/Dacca"];
 
 /**
+ * What the phone's own settings say, read from the operating system. Hermes
+ * (the JavaScript engine in the app) can answer "UTC" for the time zone on
+ * Android, so Intl alone made a phone in Dhaka open in English. Returns null
+ * in a browser, or when the OS gave nothing usable, so the Intl check still runs.
+ */
+function detectFromPhoneSettings(): SupportedLanguage | null {
+  if (Platform.OS === "web") return null;
+  try {
+    const zone = getCalendars()[0]?.timeZone;
+    if (zone && BANGLADESH_TIME_ZONES.includes(zone)) return "bn";
+    const region = getLocales().some((l) => l.regionCode?.toUpperCase() === "BD" || /-BD$/i.test(l.languageTag));
+    if (region) return "bn";
+  } catch {
+    // module unavailable: fall through to Intl
+  }
+  return null;
+}
+
+/**
  * The language a first-time visitor should start in. Bangla when the device
  * says it is in Bangladesh: its time zone is Dhaka, or its region is BD (en-BD,
  * bn-BD). English for everyone else, including Bangla speakers elsewhere, such
@@ -67,6 +87,8 @@ const BANGLADESH_TIME_ZONES = ["Asia/Dhaka", "Asia/Dacca"];
  * saved: only a tap on the switch counts as the reader's choice.
  */
 export function detectRegionalLanguage(): SupportedLanguage {
+  const fromPhone = detectFromPhoneSettings();
+  if (fromPhone) return fromPhone;
   try {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (zone && BANGLADESH_TIME_ZONES.includes(zone)) return "bn";
