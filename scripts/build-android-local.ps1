@@ -20,7 +20,9 @@
        points at the production API exactly as an EAS build would
     4. regenerates android/ with expo prebuild --clean (never reuses a stale one)
     5. sets versionCode and signs with the upload key (not the debug key)
-    6. builds with Gradle from a short drive letter (Windows path-length limit)
+    6. builds with Gradle in a short, space-free copy of the project (C:\hb). The repo
+       path has a space and is long: Windows' 260-character limit and a CMake/Ninja bug
+       with spaces both break the native build there
     7. checks the bundle is signed with the upload key and copies it out
 
   The VersionCode must be higher than every code already on Play (any track).
@@ -29,7 +31,7 @@ param(
   [Parameter(Mandatory = $true)][int]$VersionCode,
   [string]$Keystore = $(if ($env:HOMENET_KEYSTORE) { $env:HOMENET_KEYSTORE } else { 'C:\Users\USER\.homenet-keys\homenet-upload.jks' }),
   [string]$OutDir = (Join-Path $env:USERPROFILE 'HomeNet-builds'),
-  [string]$DriveLetter = 'H',
+  [string]$WorkDir = 'C:\hb',
   [switch]$AllowDirty
 )
 
@@ -47,7 +49,14 @@ foreach ($name in 'HOMENET_KEYSTORE_PASSWORD', 'HOMENET_KEY_ALIAS', 'HOMENET_KEY
 }
 if (-not (Test-Path -LiteralPath $Keystore)) { Fail "Keystore not found: $Keystore" }
 $env:HOMENET_KEYSTORE = $Keystore
+# Gradle for this app needs JDK 17 to 21. Android Studio's bundled JDK is 25, which breaks the
+# native codegen and CMake steps, so prefer an installed JDK 21 over whatever JAVA_HOME says.
+$jdk21 = Get-ChildItem 'C:\Program Files\Eclipse Adoptium' -Directory -Filter 'jdk-21*' -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($jdk21) { $env:JAVA_HOME = $jdk21.FullName }
 if (-not $env:JAVA_HOME -or -not (Test-Path "$env:JAVA_HOME\bin\java.exe")) { Fail 'JAVA_HOME is not set to a JDK.' }
+$javaVersion = (cmd /c "`"$env:JAVA_HOME\bin\java.exe`" -version 2>&1" | Select-Object -First 1)
+if ($javaVersion -notmatch '"(17|18|19|20|21)[\."]') { Fail "Gradle needs JDK 17 to 21; JAVA_HOME gives: $javaVersion" }
+Write-Host "Using JDK: $javaVersion"
 if (-not $env:ANDROID_HOME -or -not (Test-Path "$env:ANDROID_HOME\platform-tools")) { Fail 'ANDROID_HOME is not set to the Android SDK.' }
 
 Push-Location $repo
@@ -76,41 +85,47 @@ try {
   }
   if ($env:EXPO_PUBLIC_API_BASE_URL -notmatch '^https://') { Fail 'EXPO_PUBLIC_API_BASE_URL is not an https address.' }
 
+  # 3b. Short, space-free work copy ---------------------------------------------
+  Step "Copying the project to $WorkDir (first copy is large and slow)"
+  $marker = Join-Path $WorkDir '.homenet-build-copy'
+  if ((Test-Path $WorkDir) -and -not (Test-Path $marker)) { Fail "$WorkDir exists and is not a build copy made by this script. Pass -WorkDir with another path." }
+  New-Item -ItemType Directory -Force $WorkDir | Out-Null
+  Set-Content -Path $marker -Value 'made by scripts/build-android-local.ps1; safe to delete'
+  robocopy $repo $WorkDir /MIR /MT:16 /NFL /NDL /NJH /NJS /NP /R:1 /W:1 /XF '.homenet-build-copy' /XD (Join-Path $repo '.git') (Join-Path $repo 'android') (Join-Path $WorkDir 'android') (Join-Path $repo '.antigravity-tasks') '.cxx' '.expo' | Out-Null
+  if ($LASTEXITCODE -ge 8) { Fail 'Copying the project failed.' }
+
   # 4. Fresh native project ----------------------------------------------------
-  Step 'expo prebuild --clean'
-  npx expo prebuild --platform android --clean --no-install
-  if ($LASTEXITCODE -ne 0) { Fail 'expo prebuild failed.' }
-
-  # 5. versionCode -------------------------------------------------------------
-  Step "Setting versionCode $VersionCode"
-  $gradleFile = Join-Path $repo 'android\app\build.gradle'
-  $text = Get-Content -Raw $gradleFile
-  $found = [regex]::Matches($text, '(?m)^(\s*)versionCode\s+\d+')
-  if ($found.Count -ne 1) { Fail "Expected one versionCode line in build.gradle, found $($found.Count)." }
-  $text = [regex]::Replace($text, '(?m)^(\s*)versionCode\s+\d+', "`$1versionCode $VersionCode")
-  [System.IO.File]::WriteAllText($gradleFile, $text)
-
-  # 6. Build from a short path -------------------------------------------------
-  Step 'Gradle bundleRelease (first run is slow)'
-  $drive = "${DriveLetter}:"
-  if (Test-Path "$drive\") { Fail "Drive $drive is already in use. Pass -DriveLetter with a free letter." }
-  # Map the PARENT folder, not the repo itself: Expo's autolinking looks for
-  # package.json by walking up from android/ and never checks a drive root, so a
-  # project sitting at H:\ is not found ("Couldn't find package.json up from H:\android").
-  $repoName = Split-Path $repo -Leaf
-  subst $drive (Split-Path $repo -Parent)
+  Push-Location $WorkDir
   try {
-    Push-Location "$drive\$repoName\android"
+    Step 'expo prebuild --clean'
+    npx expo prebuild --platform android --clean --no-install
+    if ($LASTEXITCODE -ne 0) { Fail 'expo prebuild failed.' }
+
+    # 5. versionCode -----------------------------------------------------------
+    Step "Setting versionCode $VersionCode"
+    $gradleFile = Join-Path $WorkDir 'android\app\build.gradle'
+    $text = Get-Content -Raw $gradleFile
+    $found = [regex]::Matches($text, '(?m)^(\s*)versionCode\s+\d+')
+    if ($found.Count -ne 1) { Fail "Expected one versionCode line in build.gradle, found $($found.Count)." }
+    $text = [regex]::Replace($text, '(?m)^(\s*)versionCode\s+\d+', "`$1versionCode $VersionCode")
+    [System.IO.File]::WriteAllText($gradleFile, $text)
+
+    # 6. Build -----------------------------------------------------------------
+    Step 'Gradle bundleRelease (first run is slow)'
+    Push-Location (Join-Path $WorkDir 'android')
     try {
-      $init = "$drive\$repoName\scripts\android-signing.init.gradle"
-      & ".\gradlew.bat" --init-script $init --no-daemon bundleRelease
-      if ($LASTEXITCODE -ne 0) { Fail 'Gradle build failed.' }
+      # Gradle writes warnings to stderr; under 'Stop' Windows PowerShell treats that as a failure.
+      $ErrorActionPreference = 'Continue'
+      & '.\gradlew.bat' --init-script (Join-Path $WorkDir 'scripts\android-signing.init.gradle') --no-daemon bundleRelease
+      $gradleExit = $LASTEXITCODE
+      $ErrorActionPreference = 'Stop'
+      if ($gradleExit -ne 0) { Fail 'Gradle build failed.' }
     } finally { Pop-Location }
-  } finally { subst $drive /d | Out-Null }
+  } finally { Pop-Location }
 
   # 7. Verify and copy out -----------------------------------------------------
   Step 'Verifying the signature'
-  $aab = Join-Path $repo 'android\app\build\outputs\bundle\release\app-release.aab'
+  $aab = Join-Path $WorkDir 'android\app\build\outputs\bundle\release\app-release.aab'
   if (-not (Test-Path $aab)) { Fail "Bundle not found at $aab" }
   $keytool = Join-Path $env:JAVA_HOME 'bin\keytool.exe'
   $signed = (& $keytool -printcert -jarfile $aab) -join "`n"
@@ -127,7 +142,7 @@ try {
   Copy-Item $aab $dest -Force
   $size = '{0:N1} MB' -f ((Get-Item $dest).Length / 1MB)
   Write-Host "`nDone: $dest ($size)" -ForegroundColor Green
-  Write-Host "Upload this file to Play Console, Internal testing."
+  Write-Host "Upload this file to Play Console (the track you chose)."
 } finally {
   Pop-Location
 }
