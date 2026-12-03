@@ -37,7 +37,7 @@ import { isHolidayStayType } from "@/features/property/utils/listingType";
 import { AdminListingActions } from "@/features/property/components/AdminListingActions";
 import { useSavedStore } from "@/stores/savedStore";
 import { listingCover, listingPhotos } from "@/features/property/utils/listingMedia";
-import { listingAddress, listingTypeName } from "@/features/property/utils/typeName";
+import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
 import { webImageProps } from "@/lib/webImageProps";
 
@@ -302,7 +302,7 @@ function PropertyCardComponent({
 
   if (isPhone) {
     // A readable kind ("Apartment Project"), not the stored code ("apartment_project").
-    const typeName = listingTypeName(property) ?? t("propertyCard.property");
+    const typeName = localizedListingTypeName(property, language) ?? t("propertyCard.property");
 
     return (
       <View

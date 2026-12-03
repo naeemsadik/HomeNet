@@ -32,7 +32,7 @@ import {
 import type { Property } from "@/features/property/types/property";
 import { contactPhone, listerDisplay, whatsappUrl } from "@/features/property/utils/lister";
 import { listingPhotos } from "@/features/property/utils/listingMedia";
-import { listingAddress, listingTypeName } from "@/features/property/utils/typeName";
+import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
 import { webImageProps } from "@/lib/webImageProps";
 
@@ -81,7 +81,7 @@ function ResultListingCardComponent({
   const size = property.area_size
     ? `${formatLocalizedNumber(property.area_size.toLocaleString("en-BD"), language)} ${translateAreaUnit(property.area_unit, language)}`
     : null;
-  const typeName = listingTypeName(property);
+  const typeName = localizedListingTypeName(property, language);
 
   const address = listingAddress(property) ?? t("propertyCard.locationUnavailable");
 
