@@ -816,7 +816,7 @@ export function MobileNav({ active }: { active?: ActivePage }) {
                   <UserAvatar name={user.full_name} size={26} uri={user.avatar_url} />
                 ) : (
                   <Icon
-                    color={selected ? colors.greenOnLight : "#7B8983"}
+                    color={selected ? colors.greenOnLight : colorTokens.muted}
                     size={20}
                     strokeWidth={selected ? 2.2 : 1.8}
                   />
@@ -851,8 +851,15 @@ export function AppChrome({
   compactFooter,
   formPage,
   floating,
+  scroll = true,
 }: {
   children: ReactNode;
+  /**
+   * False when the page brings its own virtualized list (a FlatList), which
+   * must not sit inside this ScrollView. Such a page supplies its own footer
+   * and starts below a custom top bar.
+   */
+  scroll?: boolean;
   active?: ActivePage;
   bleed?: ReactNode;
   fluid?: boolean;
@@ -907,7 +914,18 @@ export function AppChrome({
     setIsScrolled(top > 40);
   };
 
-  const scrollView = (
+  const scrollView = !scroll ? (
+    <View
+      style={{
+        flex: 1,
+        width: "100%",
+        // The pinned bar covers the top of the page, as it does over the ScrollView.
+        paddingTop: !bleed && !customTopBar ? barOffset + adminBarHeight : 0,
+      }}
+    >
+      {children}
+    </View>
+  ) : (
     <ScrollView
       onScroll={handleScroll}
       scrollEventThrottle={16}

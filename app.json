@@ -51,12 +51,41 @@
           "action": "VIEW",
           "autoVerify": true,
           "data": [
-            { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/property/" },
-            { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/buy" },
-            { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/rent" },
-            { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/guides" }
+            {
+              "scheme": "https",
+              "host": "www.homenetbd.com",
+              "pathPrefix": "/property/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.homenetbd.com",
+              "pathPrefix": "/buy/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.homenetbd.com",
+              "path": "/buy"
+            },
+            {
+              "scheme": "https",
+              "host": "www.homenetbd.com",
+              "pathPrefix": "/rent/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.homenetbd.com",
+              "path": "/rent"
+            },
+            {
+              "scheme": "https",
+              "host": "www.homenetbd.com",
+              "pathPrefix": "/guides"
+            }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "softwareKeyboardLayoutMode": "resize",

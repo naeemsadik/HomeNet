@@ -1,8 +1,9 @@
 // First, so production is silent before anything else can log.
 import "@/lib/productionConsole";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -23,6 +24,13 @@ import { fallbackTitleForPath } from "@/lib/seo";
 import { installDomGuard } from "@/lib/domGuard";
 import { installFieldFocus } from "@/lib/fieldFocus";
 
+// Keep the native splash up until the fonts and the saved sign-in are ready, so
+// the app opens on its first real screen instead of a blank one. The website has
+// no native splash, and its static HTML must not wait on anything.
+void SplashScreen.preventAutoHideAsync().catch(() => {});
+// A slow network must not hold the splash forever.
+const SPLASH_MAX_MS = 2000;
+
 // Before React renders: browser translation/extensions might rewrite text nodes.
 installDomGuard();
 // Text fields show focus on the box they draw, not as a square ring inside it.
@@ -30,8 +38,14 @@ installFieldFocus();
 
 export default function RootLayout() {
   // Latin subsets with font-display: swap on web; full files on native.
-  const [loaded] = useFonts(appFonts);
+  const [fontsLoaded, fontError] = useFonts(appFonts);
+  // A font that fails to load must not hold the app (or the native splash) forever.
+  const loaded = fontsLoaded || Boolean(fontError);
   const pathname = usePathname();
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const [splashTimedOut, setSplashTimedOut] = useState(false);
+  // The website renders as soon as fonts load; the app also waits for the saved sign-in.
+  const ready = Platform.OS === "web" ? loaded : loaded && (hydrated || splashTimedOut);
 
   // Tells app/+html.tsx's CSS the page is hydrated and laid out for this screen, so it can show
   // the pre-rendered page it hid on wider screens (see the comment there). Two frames: the first
@@ -73,7 +87,17 @@ export default function RootLayout() {
     };
   }, []);
 
-  if (!loaded) return null;
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const timer = setTimeout(() => setSplashTimedOut(true), SPLASH_MAX_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
     <QueryClientProvider client={queryClient}>

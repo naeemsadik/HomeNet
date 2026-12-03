@@ -1,5 +1,5 @@
 import { cdnImage } from "@/lib/cloudinaryImage";
-import { SafeRNImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/SafeImage";
 import { ChevronLeft, ChevronRight, X } from "@/components/icons";
 import { useRef, type RefObject } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -98,11 +98,11 @@ export function PropertyLightbox({
             </Pressable>
           ) : null}
 
-          <SafeRNImage
+          <SafeImage
             source={{ uri: cdnImage(images[activeIndex] || images[0], 1800) }}
             accessibilityLabel={`Photo ${activeIndex + 1} of ${images.length}`}
             style={styles.lightboxImage}
-            resizeMode="contain"
+            contentFit="contain"
           />
 
           {activeIndex < images.length - 1 ? (
@@ -134,7 +134,7 @@ export function PropertyLightbox({
                   webPointer,
                 ]}
               >
-                <SafeRNImage source={{ uri: cdnImage(img, 240) }} accessibilityLabel={`Photo ${idx + 1}`} style={styles.thumbnailImg} />
+                <SafeImage source={{ uri: cdnImage(img, 240) }} accessibilityLabel={`Photo ${idx + 1}`} style={styles.thumbnailImg} />
               </Pressable>
             ))}
           </ScrollView>

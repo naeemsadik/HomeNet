@@ -1,6 +1,6 @@
 import React from "react";
 import renderer, { act, type ReactTestRenderer, type ReactTestInstance } from "react-test-renderer";
-import { Image, Text } from "react-native";
+import { Image, StyleSheet, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { MobileNav } from "@/components/AppChrome";
 import { initialsOf } from "@/components/UserAvatar";
@@ -88,5 +88,22 @@ describe("initialsOf", () => {
       expect(text?.props.numberOfLines).toBe(1);
       expect(text?.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.3);
     }
+  });
+
+  it("draws the labels of tabs that are not current in a colour readable on the white bar", () => {
+    // The old grey (#7B8983) was 3.7:1 on white, under the 4.5:1 minimum for small text.
+    const luminance = (hex: string) => {
+      const channel = (i: number) => {
+        const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
+    };
+    const contrastOnWhite = (hex: string) => 1.05 / (luminance(hex) + 0.05);
+    const tree = mount("home");
+    const text = tab(tree, "Search").findAllByType(Text).find((t) => t.props.children === "Search");
+    const style = StyleSheet.flatten(text?.props.style) as { color: string; fontSize: number };
+    expect(contrastOnWhite(style.color)).toBeGreaterThanOrEqual(4.5);
+    expect(style.fontSize).toBeGreaterThanOrEqual(11);
   });
 });

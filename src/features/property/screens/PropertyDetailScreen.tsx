@@ -1,22 +1,22 @@
 import { SlowNetworkNotice } from "@/components/SlowNetworkNotice";
 import { callPhone } from "@/lib/phone";
-import { SafeRNImage } from "@/components/SafeImage";
+import { SafeImage } from "@/components/SafeImage";
 import { useSlowPending } from "@/hooks/useSlowPending";
 import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { safeGoBack, withReturnTo } from "@/lib/navigation";
 import Head from "expo-router/head";
 import { ArrowLeft, Bath, BedDouble, Building2, Calendar, Camera, Check, ChevronLeft, ChevronRight, Flag, Heart, MapPin, Maximize2, Phone, RotateCcw, Share2, ShieldCheck, TrendingUp, UserRound } from "@/components/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { openExternalUrl } from "@/lib/safeUrl";
 import {
   ActivityIndicator,
-  Image,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
+import { Image } from "expo-image";
 import { AppChrome } from "@/components/AppChrome";
 import { JsonLd } from "@/components/JsonLd";
 import { PageMeta } from "@/components/PageMeta";
@@ -311,7 +311,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         method: "whatsapp",
       });
     }
-    void Linking.openURL(url).catch(() => {
+    openExternalUrl(url, () => {
       notify(
         t("propertyDetail.whatsappUnavailableTitle"),
         t("propertyDetail.whatsappUnavailableBody", { phone: rawPhone }),
@@ -423,8 +423,14 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
     setThumbScrollX(newX);
   };
 
+  // Effects below call the latest handlers without re-running when they are re-created.
+  const photoActionsRef = useRef({ scrollThumbTo, handleNextPhoto, handlePrevPhoto });
   useEffect(() => {
-    scrollThumbTo(activeImageIndex);
+    photoActionsRef.current = { scrollThumbTo, handleNextPhoto, handlePrevPhoto };
+  });
+
+  useEffect(() => {
+    photoActionsRef.current.scrollThumbTo(activeImageIndex);
     if (lightboxVisible && lightboxThumbScrollRef.current) {
       const targetX = Math.max(0, activeImageIndex * 86 - 160);
       lightboxThumbScrollRef.current.scrollTo({ x: targetX, animated: true });
@@ -443,22 +449,22 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         if (e.key === "Escape") {
           setLightboxVisible(false);
         } else if (e.key === "ArrowLeft") {
-          handlePrevPhoto();
+          photoActionsRef.current.handlePrevPhoto();
         } else if (e.key === "ArrowRight") {
-          handleNextPhoto();
+          photoActionsRef.current.handleNextPhoto();
         }
       } else {
         if (e.key === "ArrowLeft") {
-          handlePrevPhoto();
+          photoActionsRef.current.handlePrevPhoto();
         } else if (e.key === "ArrowRight") {
-          handleNextPhoto();
+          photoActionsRef.current.handleNextPhoto();
         }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [lightboxVisible, property?.mediaImages.length]);
+  }, [lightboxVisible]);
 
   const mapLocationQuery = property
     ? property.latitude && property.longitude
@@ -624,7 +630,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                     accessibilityRole="button"
                     accessibilityLabel={t("propertyDetail.viewAllPhotos", { count: formatLocalizedNumber(totalPhotos, language) })}
                   >
-                    <SafeRNImage
+                    <SafeImage
                       source={{ uri: cdnImage(property.mediaImages[0], 1400) }}
                       accessibilityLabel={`${property.title}, photo 1`}
                       style={styles.mainImage}
@@ -644,7 +650,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                       accessibilityRole="button"
                       accessibilityLabel={`${property.title}, photo 2`}
                     >
-                      <SafeRNImage
+                      <SafeImage
                         source={{ uri: cdnImage(property.mediaImages[1], 700) }}
                         accessibilityLabel={`${property.title}, photo 2`}
                         style={styles.mosaicSideImage}
@@ -660,7 +666,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                       accessibilityRole="button"
                       accessibilityLabel={`${property.title}, photo 3`}
                     >
-                      <SafeRNImage
+                      <SafeImage
                         source={{ uri: cdnImage(property.mediaImages[2], 700) }}
                         accessibilityLabel={`${property.title}, photo 3`}
                         style={styles.mosaicSideImage}
@@ -697,7 +703,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                   accessibilityLabel={t("propertyDetail.viewAllPhotos", { count: formatLocalizedNumber(totalPhotos, language) })}
                 >
                   {property.mediaImages.length ? (
-                    <SafeRNImage
+                    <SafeImage
                       source={{ uri: cdnImage(property.mediaImages[activeImageIndex] || property.mediaImages[0], 1400) }}
                       accessibilityLabel={`${property.title}, photo ${activeImageIndex + 1}`}
                       style={styles.mainImage}
@@ -783,7 +789,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                             webPointer,
                           ]}
                         >
-                          <SafeRNImage
+                          <SafeImage
                             source={{ uri: cdnImage(img, 240) }}
                             accessibilityLabel={`${property.title}, photo ${idx + 1}`}
                             style={styles.thumbnailImg}
@@ -978,7 +984,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                     {property.similarProperties.map((sim) => (
                       <AppLink href={propertyPath(sim)} key={sim.id} style={styles.similarCard}>
                         {sim.imageUrl ? (
-                          <SafeRNImage
+                          <SafeImage
                             source={{ uri: cdnImage(sim.imageUrl, 480) }}
                             accessibilityLabel={sim.title}
                             style={styles.similarThumb}
