@@ -72,6 +72,9 @@ export interface PropertyCardProps {
   decorative?: boolean;
 }
 
+/** The phone card's contact labels: one line each, and only so much growth with a large system font. */
+const ACTION_LABEL = { numberOfLines: 1, maxFontSizeMultiplier: 1.3 } as const;
+
 function readSpecs(property: Property, lang: SupportedLanguage) {
   const amenities = (property.amenities ?? {}) as Record<string, unknown>;
   const num = (v: unknown) => {
@@ -499,7 +502,7 @@ function PropertyCardComponent({
               ]}
             >
               <Mail size={16} color={colorTokens.brandText} strokeWidth={2} />
-              <Text style={styles.actionBtnText}>{t("propertyDetail.inquire")}</Text>
+              <Text style={styles.actionBtnText} {...ACTION_LABEL}>{t("propertyDetail.inquire")}</Text>
             </Pressable>
 
             <View style={styles.actionDivider} />
@@ -515,7 +518,7 @@ function PropertyCardComponent({
               ]}
             >
               <Phone size={16} color={colorTokens.brandText} strokeWidth={2} />
-              <Text style={styles.actionBtnText}>{t("propertyDetail.call")}</Text>
+              <Text style={styles.actionBtnText} {...ACTION_LABEL}>{t("propertyDetail.call")}</Text>
             </Pressable>
 
             <View style={styles.actionDivider} />
@@ -531,7 +534,7 @@ function PropertyCardComponent({
               ]}
             >
               <MessageSquare size={16} color={colorTokens.brandText} strokeWidth={2} />
-              <Text style={styles.actionBtnText}>{t("propertyDetail.whatsapp")}</Text>
+              <Text style={styles.actionBtnText} {...ACTION_LABEL}>{t("propertyDetail.whatsapp")}</Text>
             </Pressable>
           </View>
           )}
@@ -1018,11 +1021,15 @@ const styles = StyleSheet.create({
     backgroundColor: colorTokens.surface,
   },
   actionBtn: {
-    flex: 1,
+    // Each column is as wide as its label needs: equal thirds cut "WhatsApp" off at a large font.
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: "auto",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
+    paddingHorizontal: 4,
     paddingVertical: 12,
     minHeight: layout.touchTarget,
   },
@@ -1030,6 +1037,7 @@ const styles = StyleSheet.create({
     color: colorTokens.brandText,
     fontFamily: fonts.semiBold,
     fontSize: 12.5,
+    flexShrink: 1,
   },
   actionDivider: {
     width: 1,
