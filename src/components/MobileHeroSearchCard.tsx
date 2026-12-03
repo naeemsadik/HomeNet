@@ -11,6 +11,7 @@ import {
 } from "@/components/icons";
 import { colorTokens, fonts, radius, webPointer, brandButtonState } from "@/theme";
 import { useTranslation } from "@/i18n";
+import { useWindowSize } from "@/hooks/useResponsive";
 import { AreaPicker, type AreaLocationSelection } from "./AreaPicker";
 import { AdvancedFiltersModal } from "./AdvancedFiltersModal";
 import { trackSearchFilter } from "@/lib/analytics";
@@ -30,12 +31,18 @@ import { MESS_ENABLED } from "@/lib/features";
 type MobileTab = "buy" | "rent" | "holiday";
 
 const SEARCH_TABS: MobileTab[] = ["buy", "rent", "holiday"];
+/** The tab labels grow with the phone's text size, but only this far: a four-column row has no room for more. */
+const TAB_MAX_FONT_SCALE = 1.2;
+/** Under this width a four-column row cannot fit "Holiday" at the usual size, so the labels step down one size. */
+const NARROW_TAB_WIDTH = 340;
 
 export function MobileHeroSearchCard() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const signedOut = useAuthStore(isSignedOut);
   const [activeTab, setActiveTab] = useState<MobileTab>("buy");
+  // The hydration-safe size: the pre-rendered website must render the same markup the phone first sees.
+  const narrowTabs = useWindowSize().width < NARROW_TAB_WIDTH;
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [customAreaName, setCustomAreaName] = useState<string | null>(null);
@@ -142,8 +149,9 @@ export function MobileHeroSearchCard() {
   return (
     <View style={styles.container}>
       <View style={styles.panel}>
-        {/* 1. Transaction type: underlined tabs. They wrap: scrolled sideways, the last
-            one was cut to "Share" on a narrow phone or with a large font. */}
+        {/* 1. Transaction type: underlined tabs. All four share ONE row in equal columns and
+            a long label wraps inside its own column. Wrapping the items themselves left
+            Shared living alone on a second row on 360 to 400 px phones and with a large font. */}
         <View style={styles.tabsRow}>
           <View style={styles.tabList} accessibilityRole="tablist">
             {SEARCH_TABS.map((tab) => {
@@ -164,7 +172,13 @@ export function MobileHeroSearchCard() {
                   onPress={() => handleTabChange(tab)}
                   style={({ pressed }) => [styles.tab, webPointer, pressed && styles.tabPressed]}
                 >
-                  <Text style={[styles.tabText, isSelected && styles.tabTextActive]}>{tabLabel}</Text>
+                  <Text
+                    numberOfLines={2}
+                    maxFontSizeMultiplier={TAB_MAX_FONT_SCALE}
+                    style={[styles.tabText, narrowTabs && styles.tabTextNarrow, isSelected && styles.tabTextActive]}
+                  >
+                    {tabLabel}
+                  </Text>
                   {isSelected ? <View style={styles.tabUnderline} /> : null}
                 </Pressable>
               );
@@ -178,7 +192,13 @@ export function MobileHeroSearchCard() {
               onPress={() => router.push("/mess" as never)}
               style={({ pressed }) => [styles.tab, webPointer, pressed && styles.tabPressed]}
             >
-              <Text style={styles.tabText}>{t("mess.tab")}</Text>
+              <Text
+                numberOfLines={2}
+                maxFontSizeMultiplier={TAB_MAX_FONT_SCALE}
+                style={[styles.tabText, narrowTabs && styles.tabTextNarrow]}
+              >
+                {t("mess.tab")}
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -388,38 +408,40 @@ const styles = StyleSheet.create({
       },
     }) ?? {}),
   },
+  // One row, never wrapping: four equal columns (the three tabs take three, Shared living one).
   tabsRow: {
     borderBottomWidth: 1,
     borderBottomColor: colorTokens.divider,
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     width: "100%",
     flexDirection: "row",
-    flexWrap: "wrap",
+    alignItems: "stretch",
     columnGap: 4,
   },
-  // Three of the four shares: each tab and the Shared living link take one, so gaps match.
   tabList: {
-    flexGrow: 3,
+    flex: 3,
     flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
+    alignItems: "stretch",
     columnGap: 4,
   },
   tab: {
-    flexGrow: 1,
+    flex: 1,
+    minWidth: 0,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 12,
+    paddingVertical: 10,
     paddingHorizontal: 4,
-    minWidth: 44,
   },
   tabPressed: { opacity: 0.7 },
   tabText: {
     fontFamily: fonts.semiBold,
-    fontSize: 16,
+    fontSize: 15,
+    lineHeight: 20,
     color: colorTokens.muted,
     textAlign: "center",
   },
+  tabTextNarrow: { fontSize: 13, lineHeight: 18 },
   tabTextActive: {
     fontFamily: fonts.bold,
     color: colorTokens.brandText,
