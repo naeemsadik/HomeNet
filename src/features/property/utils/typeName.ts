@@ -1,3 +1,4 @@
+import { translatePropertyType, type SupportedLanguage } from "@/i18n";
 import { displaySubtype } from "../constants/holidayStay";
 
 /** "apartment_project" -> "Apartment Project", "flat-house" -> "Flat House". */
@@ -18,6 +19,18 @@ export function listingTypeName(property: { subtype?: string | null; type?: stri
   if (property.subtype) return titleCase(displaySubtype(property.subtype));
   if (property.type) return titleCase(property.type);
   return null;
+}
+
+/**
+ * listingTypeName, in the reader's language: "Apartment" is shown as "অ্যাপার্টমেন্ট" in Bangla.
+ * A kind with no Bangla name yet ("Apartment Project") stays as it is.
+ */
+export function localizedListingTypeName(
+  property: { subtype?: string | null; type?: string | null },
+  language: SupportedLanguage,
+): string | null {
+  const name = listingTypeName(property);
+  return name ? translatePropertyType(name, language) : null;
 }
 
 /**
