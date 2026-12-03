@@ -78,4 +78,15 @@ describe("initialsOf", () => {
     expect(initialsOf("")).toBe("");
     expect(initialsOf(null)).toBe("");
   });
+
+  it("keeps every label on one line and caps how far the system font can grow it", () => {
+    // Five labels share the bar. At the largest system font a Bangla word broke mid-word
+    // ("সংরক্ষি" / "ত") because the labels grew without limit and could wrap.
+    const tree = mount("home");
+    for (const label of ["Home", "Search", "Post", "Saved", "Account"]) {
+      const text = tab(tree, label).findAllByType(Text).find((t) => t.props.children === label);
+      expect(text?.props.numberOfLines).toBe(1);
+      expect(text?.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.3);
+    }
+  });
 });
