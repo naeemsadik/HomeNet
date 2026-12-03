@@ -2,6 +2,7 @@ import { ScrollViewStyleReset } from "expo-router/html";
 import type { PropsWithChildren } from "react";
 import { FIELD_FOCUS_CSS, STYLE_ID as FIELD_FOCUS_STYLE_ID } from "@/lib/fieldFocus";
 import { GA_MEASUREMENT_ID, isValidMeasurementId } from "@/lib/ga";
+import { BENGALI_FONT_FACE_CSS } from "@/theme/bengaliFonts";
 
 export default function Root({ children }: PropsWithChildren) {
   return (
@@ -55,10 +56,12 @@ export default function Root({ children }: PropsWithChildren) {
             margin: 0;
             overflow-x: hidden;
             background: #f8faf9;
-            font-family: 'Inter_400Regular', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Inter_400Regular', 'NotoSansBengali_400', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
           }
+          /* Bengali at the five weights the font tokens use (src/theme/bengaliFonts.ts). */
+          ${BENGALI_FONT_FACE_CSS}
           * {
             box-sizing: border-box;
           }

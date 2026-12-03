@@ -816,7 +816,7 @@ export function MobileNav({ active }: { active?: ActivePage }) {
                   <UserAvatar name={user.full_name} size={26} uri={user.avatar_url} />
                 ) : (
                   <Icon
-                    color={selected ? colors.greenOnLight : "#7B8983"}
+                    color={selected ? colors.greenOnLight : colorTokens.muted}
                     size={20}
                     strokeWidth={selected ? 2.2 : 1.8}
                   />
