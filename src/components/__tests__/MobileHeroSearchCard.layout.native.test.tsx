@@ -17,7 +17,8 @@ const style = (node: renderer.ReactTestInstance) => {
 /**
  * Wrapping the four items put "Shared living" alone on a second row on a 360 to 400 px phone, or on
  * any phone with a larger system font: the row looked broken and left a gap above the search box.
- * The four now always share ONE row in equal columns, and a long label wraps inside its own column.
+ * The four now always share ONE row. Each column is as wide as its label needs (equal columns wrapped
+ * the Bangla "Shared living" at 360 px), and only a label of two or more words may shrink and wrap.
  */
 describe("the home tab row", () => {
   const render = () => {
@@ -28,7 +29,7 @@ describe("the home tab row", () => {
     return tree;
   };
 
-  it("never wraps: the three tabs and Shared living are four equal columns on one row", () => {
+  it("never wraps: the three tabs and Shared living stay on one row, sized by their labels", () => {
     const tree = render();
     const tabs = tree.root.findAll((n) => n.props.accessibilityRole === "tab" && !!n.props.onPress);
     const link = tree.root.find((n) => n.props.accessibilityRole === "link" && n.props.accessibilityLabel === "Shared living");
@@ -39,14 +40,17 @@ describe("the home tab row", () => {
     expect(style(row).flexDirection).toBe("row");
     expect(style(row).flexWrap).not.toBe("wrap");
     expect(style(tabList).flexWrap).not.toBe("wrap");
-    for (const tab of tabs) {
-      expect(style(tab).flex).toBe(1);
-      expect(style(tab).minWidth).toBe(0);
+    // Content-sized, not equal shares.
+    for (const item of [...tabs, link, tabList]) {
+      expect(style(item).flex).toBeUndefined();
+      expect(style(item).flexBasis).toBe("auto");
     }
-    expect(style(link).flex).toBe(1);
-    expect(style(link).minWidth).toBe(0);
-    // The three tabs' box takes three of the four shares.
-    expect(style(tabList).flex).toBe(3);
+    // A single word never shrinks (it would break); a label with a space may.
+    const shrinkOf = (label: string) => style([...tabs, link].find((n) => n.props.accessibilityLabel === label)!).flexShrink;
+    expect(shrinkOf("Buy")).toBe(0);
+    expect(shrinkOf("Rent")).toBe(0);
+    expect(shrinkOf("Holiday stay")).toBe(1);
+    expect(shrinkOf("Shared living")).toBe(1);
     act(() => tree.unmount());
   });
 

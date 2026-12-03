@@ -58,13 +58,12 @@ export function PropertyLocationSection({
 
       <View style={styles.mapCard}>
         <GoogleMapEmbed title={title} embedUrl={mapEmbedUrl} />
+      </View>
 
-        <View pointerEvents="none" style={styles.mapAddressPill}>
-          <MapPin color={colorTokens.brandText} size={14} />
-          <Text numberOfLines={1} style={styles.mapAddressPillText}>
-            {place}
-          </Text>
-        </View>
+      {/* Under the map, not on it: laid over it, it covered Google's own map-type button. */}
+      <View style={styles.mapAddress}>
+        <MapPin color={colorTokens.brandText} size={14} />
+        <Text style={styles.mapAddressText}>{place}</Text>
       </View>
 
       {approximate ? <Text style={styles.mapApproximate}>{t("propertyDetail.mapApproximate")}</Text> : null}

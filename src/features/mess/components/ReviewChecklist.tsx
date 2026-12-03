@@ -66,7 +66,9 @@ export function ReviewChecklist({ detail }: { detail: MessDetail }) {
                 ? t("mess.review.hidePassed")
                 : t("mess.review.showPassed", { count: formatLocalizedNumber(passed.length, language) })}
             </Text>
-            <ChevronDown size={16} color={colorTokens.brandText} style={showPassed ? styles.chevronOpen : undefined} />
+            <View style={showPassed ? styles.chevronOpen : undefined}>
+              <ChevronDown size={16} color={colorTokens.brandText} />
+            </View>
           </Pressable>
           {showPassed ? <View style={styles.list}>{passed.map(row)}</View> : null}
         </>

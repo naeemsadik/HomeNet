@@ -32,7 +32,7 @@ export function MarketScreen() {
   return (
     <AppChrome active="market">
       <View style={[styles.container, isPhone && styles.containerPhone]}>
-        <View style={styles.card}>
+        <View style={[styles.card, isPhone && styles.cardPhone]}>
           <View style={styles.iconWell}>
             <ChartNoAxesCombined color={colors.greenOnLight} size={26} />
           </View>
@@ -79,10 +79,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 40,
-    borderRadius: radius.xl,
+    borderRadius: radius.card,
     backgroundColor: colors.white,
     borderWidth: 1,
     borderColor: colors.line,
+  },
+  // 40 on each side left the inner cards little over half of a phone's width.
+  cardPhone: {
+    padding: 20,
   },
   iconWell: {
     width: 56,
@@ -124,7 +128,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 6,
     padding: 18,
-    borderRadius: radius.md,
+    borderRadius: radius.card,
     backgroundColor: colors.soft,
     borderWidth: 1,
     borderColor: colors.line,
@@ -147,7 +151,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     marginTop: 24,
     paddingHorizontal: 22,
-    borderRadius: radius.pill,
+    borderRadius: radius.lg,
     backgroundColor: colors.green,
   },
   ctaText: {

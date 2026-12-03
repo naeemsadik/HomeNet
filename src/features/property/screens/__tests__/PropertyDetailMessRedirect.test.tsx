@@ -106,6 +106,37 @@ describe("PropertyDetailScreen with a mess listing", () => {
   });
 });
 
+describe("PropertyDetailScreen wording", () => {
+  const texts = () => Array.from(container.querySelectorAll("div")).map((el) => el.textContent ?? "");
+
+  // The page printed the stored code ("apartment") while every card said "Apartment".
+  it("names the kind of property as a person writes it", async () => {
+    mockCurrent = detail("apartment");
+    await act(async () => root.render(<PropertyDetailScreen />));
+    expect(texts()).toContain("Apartment");
+    expect(texts()).not.toContain("apartment");
+  });
+
+  // Stacked on a phone, the two columns shared the page's height 1.8 : 1. The browser squeezed the
+  // first below its content and the owner's card was drawn over the map. (This window is narrow.)
+  it("lets each stacked column take its own height on a narrow screen", async () => {
+    mockCurrent = detail("apartment");
+    await act(async () => root.render(<PropertyDetailScreen />));
+    const grows = Array.from(container.querySelectorAll("div")).map((el) => window.getComputedStyle(el).flexGrow);
+    expect(grows.length).toBeGreaterThan(20);
+    expect(grows).not.toContain("1.8");
+  });
+
+  // "Contact for price" has no currency sign, and the empty sign left a space in front of it.
+  it("starts the price line with the words when there is no price", async () => {
+    mockCurrent = { ...detail("apartment"), price: 0 };
+    await act(async () => root.render(<PropertyDetailScreen />));
+    const priceLines = texts().filter((text) => text.trim() === "Contact for price");
+    expect(priceLines.length).toBeGreaterThan(0);
+    expect(priceLines.filter((text) => text.startsWith(" "))).toEqual([]);
+  });
+});
+
 describe("PropertyDetailScreen URLs", () => {
   const ID = "0b6f3c1e-1234-4abc-8def-0123456789ab";
   const READABLE = `/property/single-seat-in-a-4-person-mess-${ID}`;

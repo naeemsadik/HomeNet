@@ -116,7 +116,9 @@ export function SeatsToggle({ view, expanded, onToggle }: { view: ListingView; e
       style={({ pressed }) => [styles.toggle, webPointer, pressed && styles.pressed]}
     >
       <Text style={styles.toggleText}>{t("seller.seatsToggle", { count: formatLocalizedNumber(view.seat.seats.length, language) })}</Text>
-      <ChevronDown color={colorTokens.brandText} size={16} style={expanded ? styles.chevronOpen : undefined} />
+      <View style={expanded ? styles.chevronOpen : undefined}>
+        <ChevronDown color={colorTokens.brandText} size={16} />
+      </View>
     </Pressable>
   );
 }
