@@ -20,7 +20,7 @@ interface GoogleAccountsId {
       theme: "outline";
       size: "large";
       shape: "rectangular";
-      text: "signin_with" | "signup_with";
+      text: "signin_with" | "signup_with" | "continue_with";
       logo_alignment: "left";
       width: number;
       locale: string;
@@ -136,7 +136,9 @@ export function GoogleSignInButton({ mode, onCredential, disabled }: GoogleSignI
           theme: "outline",
           size: "large",
           shape: "rectangular",
-          text: mode === "signup" ? "signup_with" : "signin_with",
+          // Google's Bangla "sign up with Google" is wider than the form on a small phone and
+          // ran off the dialog; its "continue with" wording is short and right for both forms.
+          text: language === "bn" ? "continue_with" : mode === "signup" ? "signup_with" : "signin_with",
           logo_alignment: "left",
           width: Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, available))),
           // The page's language, not the browser's or the Google account's.

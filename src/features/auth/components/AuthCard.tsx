@@ -633,16 +633,18 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     textAlign: "center",
   },
+  // The row grows with its labels: the longer Bangla one takes two lines on a narrow phone.
   tabSwitcher: {
     flexDirection: "row",
-    alignItems: "center",
-    height: 48,
+    alignItems: "stretch",
+    minHeight: 48,
     borderBottomWidth: 1.2,
     borderBottomColor: colorTokens.border,
   },
   tabItem: {
     flex: 1,
-    height: "100%",
+    paddingVertical: 4,
+    paddingHorizontal: 8,
     alignItems: "center",
     justifyContent: "center",
     borderBottomWidth: 2,
@@ -657,6 +659,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "500",
     lineHeight: 20,
+    textAlign: "center",
   },
   tabTextActive: {
     color: colorTokens.brandText,
