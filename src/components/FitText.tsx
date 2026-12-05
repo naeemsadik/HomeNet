@@ -5,6 +5,22 @@ import { Platform, StyleSheet, Text, View, type LayoutChangeEvent, type TextProp
 const MEASURE_SIZE = 100;
 /** Kept back from the edge so a rounding difference never pushes the line to an ellipsis. */
 const SAFETY = 0.998;
+/** A browser reports layout widths in whole pixels, so the box can be this much narrower than said. */
+const WEB_ROUNDING = Platform.OS === "web" ? 0.5 : 0;
+/** Room above and below a web line, as a share of its size, for glyphs that leave the line box. */
+const WEB_GLYPH_ROOM = 0.2;
+
+/**
+ * A one-line Text clips at its box, and line heights here are sized for Latin letters: Bangla vowel
+ * signs and joined letters hang below them and were sliced off. The padding moves the clip edge
+ * out; the equal negative margin keeps the line and everything around it where they were. The app
+ * does not clip this way, so it is left alone.
+ */
+const glyphRoom = (size: number): TextStyle | null => {
+  if (Platform.OS !== "web") return null;
+  const room = Math.ceil(size * WEB_GLYPH_ROOM);
+  return { paddingVertical: room, marginVertical: -room };
+};
 
 /**
  * One line of text, sized so it runs exactly from its box's left edge to its
@@ -65,7 +81,8 @@ export function FitText({
   });
 
   // The size that would make the line exactly as wide as the box, once both widths are known.
-  const needed = boxWidth > 0 && textWidth > 0 ? ((MEASURE_SIZE * boxWidth) / textWidth) * SAFETY : null;
+  const needed =
+    boxWidth > 0 && textWidth > 0 ? ((MEASURE_SIZE * (boxWidth - WEB_ROUNDING)) / textWidth) * SAFETY : null;
   const tooLong = needed !== null && needed < minFontSize;
   const wraps = wrapWhenTooLong && tooLong;
   const hidden = hideWhenTooLong && tooLong;
@@ -87,7 +104,8 @@ export function FitText({
         {...(hidden
           ? { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const, "aria-hidden": true }
           : null)}
-        style={[style, scaled(fitted), styles.visible, hidden && styles.hidden]}
+        // No room for wrapped text: a two-line clamp would show the top of a third line in it.
+        style={[style, scaled(fitted), styles.visible, hidden ? styles.hidden : !wraps && glyphRoom(fitted)]}
       >
         {children}
       </Text>
