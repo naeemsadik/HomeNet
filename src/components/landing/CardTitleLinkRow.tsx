@@ -134,7 +134,7 @@ export const CardTitleLinkRow = memo(function CardTitleLinkRow({
 
   const contentRow = (
     <View style={[styles.row, !isStandalone && isFocused && styles.rowFocused]}>
-      <Text numberOfLines={1} style={[styles.title, titleStyle]}>
+      <Text numberOfLines={isStandalone ? 1 : 2} style={[styles.title, titleStyle]}>
         {title}
       </Text>
       <View style={[styles.arrowContainer, { transform: [{ translateX }] }]}>

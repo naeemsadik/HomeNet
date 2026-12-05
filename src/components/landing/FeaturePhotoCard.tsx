@@ -16,13 +16,18 @@ import { CardTitleLinkRow } from "./CardTitleLinkRow";
 
 export interface FeaturePhotoCardProps {
   item: PhotoFeatureItem;
+  /** Runs instead of following the link, for a card that has to do something first. */
+  onOpen?: () => void;
+  /** One column, where each card is as tall as its own text (the grid stretches them instead). */
+  stacked?: boolean;
 }
 
-export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: FeaturePhotoCardProps) {
+export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item, onOpen, stacked }: FeaturePhotoCardProps) {
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [isPressed, setIsPressed] = useState(false);
   const isPointerDownRef = useRef(false);
   const pointerTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -74,9 +79,11 @@ export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: Feature
 
   const handlePressIn = () => {
     isPointerDownRef.current = true;
+    setIsPressed(true);
   };
 
   const handlePressOut = () => {
+    setIsPressed(false);
     if (pointerTimeoutRef.current) {
       clearTimeout(pointerTimeoutRef.current);
     }
@@ -115,9 +122,21 @@ export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: Feature
   const title = t(item.titleKey);
   const description = t(item.descriptionKey);
   const badge = t(item.badgeKey);
+  const ownHeight = stacked && styles.ownHeight;
 
   return (
-    <Link asChild href={item.href}>
+    <Link
+      asChild
+      href={item.href}
+      onPress={
+        onOpen
+          ? (event) => {
+              event.preventDefault();
+              onOpen();
+            }
+          : undefined
+      }
+    >
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={title}
@@ -127,13 +146,15 @@ export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: Feature
         onHoverOut={handleHoverOut}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        style={StyleSheet.flatten([styles.pressable, webPointer])}
+        style={StyleSheet.flatten([styles.pressable, ownHeight, webPointer])}
       >
         <View
           style={[
             styles.card,
+            ownHeight,
             (isHovered || isFocused) && styles.cardHovered,
             isFocused && styles.cardFocused,
+            isPressed && styles.cardPressed,
           ]}
         >
           <View style={styles.imageContainer}>
@@ -151,7 +172,7 @@ export const FeaturePhotoCard = memo(function FeaturePhotoCard({ item }: Feature
             </View>
           </View>
 
-          <View style={styles.body}>
+          <View style={[styles.body, ownHeight]}>
             <View style={styles.content}>
               <CardTitleLinkRow
                 isInteractiveActive={isHovered || isFocused}
@@ -183,6 +204,11 @@ const styles = StyleSheet.create({
       },
     }),
   },
+  ownHeight: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: "auto",
+  },
   card: {
     backgroundColor: colorTokens.surface,
     borderRadius: radius.card,
@@ -200,6 +226,9 @@ const styles = StyleSheet.create({
         transitionTimingFunction: "ease-out",
       },
     }),
+  },
+  cardPressed: {
+    opacity: 0.92,
   },
   cardHovered: {
     borderColor: colorTokens.brandBorder,

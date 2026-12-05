@@ -1,9 +1,9 @@
-import { stockImage } from "@/lib/cloudinaryImage";
 import { memo } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { ChevronRight } from "@/components/icons";
+import { FeaturePhotoCard } from "@/components/landing/FeaturePhotoCard";
+import { PHOTO_FEATURE_CARDS } from "@/content/homeFeatureSections";
 import { LIST_PROPERTY_PATH, startListing } from "@/lib/startListing";
 import { usePropertyGuides } from "@/features/news/hooks/usePropertyGuides";
 import type { PropertyGuide } from "@/features/news/types/news";
@@ -12,112 +12,8 @@ import {
   getGuideCategoryLabel,
   getLocalizedGuideTitle,
 } from "@/features/news/utils/guideTranslators";
-import { useTranslation, type TranslationKey } from "@/i18n";
+import { useTranslation } from "@/i18n";
 import { colorTokens, fonts, radius, webPointer } from "@/theme";
-
-interface FeatureCard {
-  key: string;
-  image: string;
-  href: string;
-  /** Goes through sign-in first, like every other "List your property" button. */
-  startsListing?: boolean;
-  title: TranslationKey;
-  copy: TranslationKey;
-  cta: TranslationKey;
-}
-
-/**
- * What HomeNet offers beyond the search box, one card each with curated real estate photography.
- * Every card opens something that exists. Listing comes first.
- */
-const FEATURE_CARDS: FeatureCard[] = [
-  {
-    key: "list",
-    image:
-      "https://images.unsplash.com/photo-1582407947304-fd86f028f716?auto=format&fit=crop&w=800&q=80",
-    // The listing form (after sign-in), not the /sell marketing page.
-    href: LIST_PROPERTY_PATH,
-    startsListing: true,
-    title: "home.mobileCards.list.title",
-    copy: "home.mobileCards.list.copy",
-    cta: "home.mobileCards.list.cta",
-  },
-  {
-    key: "valuation",
-    image:
-      "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=800&q=80",
-    href: "/instant-valuation",
-    title: "home.mobileCards.valuation.title",
-    copy: "home.mobileCards.valuation.copy",
-    cta: "home.mobileCards.valuation.cta",
-  },
-  {
-    key: "ai",
-    image:
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80",
-    href: "/ai-finder",
-    title: "home.mobileCards.ai.title",
-    copy: "home.mobileCards.ai.copy",
-    cta: "home.mobileCards.ai.cta",
-  },
-  {
-    key: "holiday",
-    image:
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
-    href: "/rent?subtype=short-let",
-    title: "home.mobileCards.holiday.title",
-    copy: "home.mobileCards.holiday.copy",
-    cta: "home.mobileCards.holiday.cta",
-  },
-  {
-    key: "mortgage",
-    image:
-      "https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?auto=format&fit=crop&w=800&q=80",
-    href: "/mortgage-calculator",
-    title: "home.mobileCards.mortgage.title",
-    copy: "home.mobileCards.mortgage.copy",
-    cta: "home.mobileCards.mortgage.cta",
-  },
-  {
-    key: "verified",
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
-    href: "/buy?is_verified=true",
-    title: "home.mobileCards.verified.title",
-    copy: "home.mobileCards.verified.copy",
-    cta: "home.mobileCards.verified.cta",
-  },
-];
-
-const FeatureCardView = memo(function FeatureCardView({ card }: { card: FeatureCard }) {
-  const { t } = useTranslation();
-  const title = t(card.title);
-
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={title}
-      onPress={() => (card.startsListing ? startListing() : router.push(card.href as never))}
-      style={({ pressed }) => [styles.card, webPointer, pressed && { opacity: 0.92 }]}
-    >
-      <Image
-        source={{ uri: stockImage(card.image) }}
-        style={styles.cardBanner}
-        contentFit="cover"
-        accessibilityLabel={title}
-        accessibilityIgnoresInvertColors
-      />
-      <View style={styles.cardBody}>
-        <Text style={styles.cardTitle}>{title}</Text>
-        <Text style={styles.cardCopy}>{t(card.copy)}</Text>
-        <View style={styles.cardCta}>
-          <Text style={styles.cardCtaText}>{t(card.cta)}</Text>
-          <ChevronRight color={colorTokens.ink} size={16} strokeWidth={2.2} />
-        </View>
-      </View>
-    </Pressable>
-  );
-});
 
 const NewsCard = memo(function NewsCard({ guide }: { guide: PropertyGuide }) {
   const { t, language } = useTranslation();
@@ -174,14 +70,20 @@ function NewsStrip() {
 }
 
 /**
- * Everything the phone homepage shows below the search card: feature cards with curated photography,
- * and the guides strip.
+ * Everything the phone homepage shows below the search card: the same feature cards as the website,
+ * and the guides strip. The cards come from PHOTO_FEATURE_CARDS, so the two cannot drift apart.
  */
 export function MobileHomeSections() {
   return (
     <View style={styles.wrap}>
-      {FEATURE_CARDS.map((card) => (
-        <FeatureCardView card={card} key={card.key} />
+      {PHOTO_FEATURE_CARDS.map((item) => (
+        <FeaturePhotoCard
+          item={item}
+          key={item.id}
+          stacked
+          // The sign-in prompt comes first, like every other "List your property" button.
+          onOpen={item.href === LIST_PROPERTY_PATH ? startListing : undefined}
+        />
       ))}
       <NewsStrip />
     </View>
@@ -193,49 +95,6 @@ const styles = StyleSheet.create({
     width: "100%",
     gap: 16,
     marginTop: 4,
-  },
-  card: {
-    backgroundColor: colorTokens.surface,
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: colorTokens.divider,
-    overflow: "hidden",
-  },
-  cardBanner: {
-    width: "100%",
-    aspectRatio: 16 / 9,
-    borderTopLeftRadius: radius.card,
-    borderTopRightRadius: radius.card,
-    overflow: "hidden",
-    backgroundColor: colorTokens.surfaceSunken,
-  },
-  cardBody: {
-    padding: 16,
-    gap: 6,
-  },
-  cardTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 20,
-    lineHeight: 26,
-    color: colorTokens.ink,
-  },
-  cardCopy: {
-    fontFamily: fonts.regular,
-    fontSize: 14.5,
-    lineHeight: 21,
-    color: colorTokens.muted,
-  },
-  cardCta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 10,
-  },
-  cardCtaText: {
-    fontFamily: fonts.bold,
-    fontSize: 15,
-    color: colorTokens.ink,
-    textDecorationLine: "underline",
   },
   section: {
     marginTop: 8,
