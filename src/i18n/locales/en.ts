@@ -1492,36 +1492,6 @@ export const en = {
       },
     },
     mobileCards: {
-      valuation: {
-        title: "Instant valuation",
-        copy: "Find out what your property is worth in under a minute.",
-        cta: "Get a valuation",
-      },
-      list: {
-        title: "List your property",
-        copy: "List for free. Connect with verified buyers and renters with zero brokerage fees.",
-        cta: "List your property",
-      },
-      ai: {
-        title: "Search in plain words",
-        copy: "Describe what you want in Bangla or English and let AI find it.",
-        cta: "Try AI search",
-      },
-      holiday: {
-        title: "Holiday stays",
-        copy: "Browse serviced flats and holiday stays.",
-        cta: "Search holiday stays",
-      },
-      mortgage: {
-        title: "Mortgage calculator",
-        copy: "See the monthly payment on a home loan, or what you can afford.",
-        cta: "Open the calculator",
-      },
-      verified: {
-        title: "Verified listings",
-        copy: "See only the listings we have checked.",
-        cta: "Search verified listings",
-      },
       newsTitle: "Guides and market updates",
       newsSeeAll: "See all",
     },
