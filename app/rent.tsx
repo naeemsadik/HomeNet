@@ -1,5 +1,3 @@
-import { JsonLd } from "@/components/JsonLd";
-import { browsePageSchema } from "@/lib/schema";
 import { useState } from "react";
 import { PageMeta } from "@/components/PageMeta";
 import { useTranslation } from "@/i18n";
@@ -15,7 +13,6 @@ export default function RentRoute() {
         description={t("seo.rent.description")}
         robots={isZero ? "noindex, follow" : undefined}
       />
-      <JsonLd nodes={browsePageSchema({ path: "/rent", name: "Property to Rent", description: t("seo.rent.description") })} />
       {/* title="Property to Rent in Dhaka | HomeNet BD" */}
       <BrowseScreen mode="rent" onTotalChange={(total) => setIsZero(total === 0)} />
     </>

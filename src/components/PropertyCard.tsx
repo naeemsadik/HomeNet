@@ -70,8 +70,6 @@ export interface PropertyCardProps {
    * would send a request for an id that does not exist.
    */
   decorative?: boolean;
-  /** The first result: its photo is likely the LCP, so it loads eagerly at high priority. */
-  priority?: boolean;
 }
 
 /** The phone card's contact labels: one line each, and only so much growth with a large system font. */
@@ -105,7 +103,6 @@ function PropertyCardComponent({
   width,
   style,
   decorative = false,
-  priority = false,
 }: PropertyCardProps) {
   const { t, language } = useTranslation();
   const { isPhone } = useResponsive();
@@ -359,7 +356,7 @@ function PropertyCardComponent({
                         style={styles.fill}
                         contentFit="cover"
                         cachePolicy="memory-disk"
-                        {...webImageProps(idx === 0 && priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
+                        {...webImageProps({ loading: "lazy" })}
                       />
                     </View>
                   ))}
@@ -371,7 +368,7 @@ function PropertyCardComponent({
                   style={styles.fill}
                   contentFit="cover"
                   cachePolicy="memory-disk"
-                  {...webImageProps(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
+                  {...webImageProps({ loading: "lazy" })}
                 />
               ) : (
                 placeholder

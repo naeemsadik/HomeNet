@@ -21,8 +21,6 @@ export default function IndexRoute() {
           and answer engines look for the brand's entity data. */}
       <JsonLd nodes={[organizationSchema(), websiteSchema()]} />
       <Head>
-        {/* The hero comes from Unsplash, and only this page uses it. */}
-        <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="preload" as="image" fetchPriority="high" href={HERO_IMAGE_MOBILE_URL} media="(max-width: 600px)" />
         <link rel="preload" as="image" fetchPriority="high" href={HERO_IMAGE_URL} media="(min-width: 601px)" />
       </Head>

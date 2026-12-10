@@ -172,9 +172,7 @@ function exportedListings() {
       if (/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) return [];
       const detail = snapshotFromHtml(html);
       if (!detail?.id) return [];
-      // Only a listing the build saw as active. A snapshot with no status
-      // (half-written, or from an older API) is not proof it is public.
-      if (detail.status !== "active") return [];
+      if (detail.status !== undefined && detail.status !== "active") return [];
       return [{ id: name.slice(0, -".html".length), lastmod: isoDay(detail.updated_at || detail.created_at) }];
     });
 }

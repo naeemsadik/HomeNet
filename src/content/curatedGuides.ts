@@ -17,7 +17,6 @@ export const CURATED_PROPERTY_GUIDES: PropertyGuide[] = [
   {
     id: "guide-namzari-mutation",
     slug: "namzari-mutation-bangladesh-guide",
-    seoTitle: "Namzari (Mutation) in Bangladesh: Step by Step",
     category: "Legal",
     title: "Understanding Namzari (Mutation) in Bangladesh: Step-by-Step Guide",
     titleBn: "বাংলাদেশে ই-নামজারি (মিউটেশন) করার নিয়ম: ধাপভিত্তিক পূর্ণাঙ্গ নির্দেশিকা",
@@ -308,8 +307,6 @@ The modern survey. In Dhaka, it is commonly designated as **Dhaka City Survey**.
   {
     id: "guide-flat-registration-costs",
     slug: "dhaka-flat-registration-costs-breakdown",
-    seoTitle: "Dhaka Flat Registration Cost & Stamp Duty",
-    seoDescription: "What it costs to register a flat in Dhaka: stamp duty, registration fee, local government tax, and seller taxes under the Income Tax Act 2023.",
     category: "Buying",
     title: "Dhaka Flat Registration Costs & Stamp Duty Breakdown",
     titleBn: "ঢাকায় ফ্ল্যাট রেজিস্ট্রেশন খরচ, স্ট্যাম্প ডিউটি ও সরকারি ফি-র হিসাব",
@@ -415,7 +412,6 @@ The seller's transfer tax and the developer's tax are not in this total. If you 
   {
     id: "guide-katha-bigha-decimal",
     slug: "understanding-katha-bigha-decimal-sqft",
-    seoTitle: "Katha, Bigha, Decimal & Sqft Explained",
     category: "Buying",
     title: "Understanding Katha, Bigha, Decimal & Sqft in Bangladesh",
     titleBn: "কাঠা, বিঘা, শতাংশ ও স্কয়ারফুটের পরিমাপ ও রূপান্তরের হিসাব",
@@ -486,7 +482,6 @@ When buying an apartment advertised as "1,800 sqft":
   {
     id: "guide-apartment-inspection-checklist",
     slug: "dhaka-apartment-buyer-inspection-checklist",
-    seoTitle: "Dhaka Flat Inspection: 7 Things to Check",
     category: "Buying",
     title: "Pre-Purchase Checklist: 7 Things to Inspect in a Dhaka Apartment",
     titleBn: "ফ্ল্যাট কেনার আগে গুরুত্বপূর্ণ চেকলিস্ট: ঢাকায় ফ্ল্যাট পরিদর্শনের ৭টি বিষয়",
@@ -563,7 +558,6 @@ Before signing a deed or transferring a booking deposit for a Dhaka flat, run th
   {
     id: "guide-direct-listing-saves-broker-commission",
     slug: "direct-listing-saves-broker-commission-dhaka",
-    seoTitle: "Direct Listing: Save Broker Fees in Dhaka",
     category: "Selling",
     title: "How Direct Property Listing Saves Lakhs in Dhaka",
     titleBn: "সরাসরি প্রপার্টি লিস্টিংয়ে ঢাকায় কীভাবে লাখ লাখ টাকা ব্রোকার কমিশন বাঁচে",
@@ -623,8 +617,6 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
   {
     id: "guide-rent-advance-law",
     slug: "bangladesh-rent-advance-law-tenant-rights",
-    seoTitle: "Advance Rent Limits for Tenants in Bangladesh",
-    seoDescription: "The Premises Rent Control Act 1991 caps advance rent at one month and bars security deposits, yet three to six months is often demanded. Your rights.",
     category: "Renting",
     title: "How Much Advance Rent Can a Landlord Legally Demand in Bangladesh?",
     titleBn: "বাড়িভাড়ায় অগ্রিম কত মাস নেওয়া যায়? ভাড়াটিয়ার আইনি অধিকার",
@@ -796,8 +788,6 @@ Browse [flats to rent](/rent) and ask the owner about the advance before you vis
   {
     id: "guide-rent-checklist",
     slug: "dhaka-flat-rent-checklist-before-signing",
-    seoTitle: "Renting in Dhaka: Checks Before You Sign",
-    seoDescription: "Water pressure on the top floor, which lift runs in load-shedding, whose name the gas line is in, and what the agreement must say before you sign.",
     category: "Renting",
     title: "Renting a Flat in Dhaka: What to Check Before You Sign",
     titleBn: "ঢাকায় বাসা ভাড়া নেওয়ার আগে যে ১০টি বিষয় দেখে নেবেন",
@@ -978,8 +968,6 @@ Browse [flats to rent](/rent) and message the owner directly with the questions 
   {
     id: "guide-rajuk-verify",
     slug: "rajuk-approved-flat-how-to-verify",
-    seoTitle: "Is the Flat RAJUK-Approved? How to Check",
-    seoDescription: "An approval seal proves the design was approved, not that the building matches it. RAJUK has reported that most buildings deviate from their plans.",
     category: "Buying",
     title: "Is This Flat RAJUK-Approved? How to Check Before You Buy",
     titleBn: "ফ্ল্যাটটি কি রাজউক অনুমোদিত? কেনার আগে যেভাবে যাচাই করবেন",
@@ -1142,8 +1130,6 @@ See our [pre-purchase inspection checklist](/guides/dhaka-apartment-buyer-inspec
   {
     id: "guide-baina-nama",
     slug: "baina-nama-agreement-to-sell-bangladesh",
-    seoTitle: "Baina-nama: How It Protects Your Deposit",
-    seoDescription: "A baina-nama is the agreement to sell signed before the deed. Unregistered, it is far weaker than buyers assume, and the deposit is usually already paid.",
     category: "Legal",
     title: "What Is a Baina-nama? The Agreement That Protects Your Deposit",
     titleBn: "বায়না দলিল কী? যে চুক্তি আপনার অগ্রিম টাকা রক্ষা করে",
@@ -1328,8 +1314,6 @@ Browse [verified listings](/buy) where ownership documents have already been rev
   {
     id: "guide-heba-vs-safkabala",
     slug: "heba-gift-deed-vs-sale-deed-bangladesh",
-    seoTitle: "Heba vs Saf-Kabala: Which Deed Transfers Land?",
-    seoDescription: "Families often transfer property by heba to save on fees. It is valid only if three conditions are met, and only between relatives the law recognises.",
     category: "Legal",
     title: "Heba, Danpatra or Saf-Kabala: Which Deed Transfers Property?",
     titleBn: "হেবা, দানপত্র নাকি সাফ-কবলা: কোন দলিলে সম্পত্তি হস্তান্তর হয়?",
