@@ -44,6 +44,8 @@ export interface ResultListingCardProps {
   compact?: boolean;
   /** Highlighted while its pin is selected on the map. */
   highlighted?: boolean;
+  /** The first result: its main photo is likely the LCP, so it loads eagerly at high priority. */
+  priority?: boolean;
 }
 
 const MEDIA_HEIGHT = 268;
@@ -61,6 +63,7 @@ function ResultListingCardComponent({
   onSave,
   compact,
   highlighted,
+  priority = false,
 }: ResultListingCardProps) {
   const { t, language } = useTranslation();
 
@@ -139,14 +142,14 @@ function ResultListingCardComponent({
     void callPhone(ownerPhone);
   };
 
-  const photo = (uri: string, w: number, h: number, style: object, label: string) => (
+  const photo = (uri: string, w: number, h: number, style: object, label: string, main = false) => (
     <SafeImage
       source={{ uri: cdnImage(uri, w, h) }}
       accessibilityLabel={label}
       style={style}
       contentFit="cover"
       cachePolicy="memory-disk"
-      {...webImageProps({ loading: "lazy" })}
+      {...webImageProps(main && priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
     />
   );
 
@@ -165,19 +168,19 @@ function ResultListingCardComponent({
         </View>
       ) : pair ? (
         <View style={styles.collage}>
-          {photo(images[0], 600, MEDIA_HEIGHT * 2, styles.pairPhoto, property.title)}
+          {photo(images[0], 600, MEDIA_HEIGHT * 2, styles.pairPhoto, property.title, true)}
           {photo(images[1], 600, MEDIA_HEIGHT * 2, styles.pairPhoto, `${property.title} 2`)}
         </View>
       ) : collage ? (
         <View style={styles.collage}>
-          {photo(images[0], 900, MEDIA_HEIGHT * 2, styles.collageMain, property.title)}
+          {photo(images[0], 900, MEDIA_HEIGHT * 2, styles.collageMain, property.title, true)}
           <View style={styles.collageSide}>
             {photo(images[1], 420, MEDIA_HEIGHT, styles.collageThumb, `${property.title} 2`)}
             {photo(images[2], 420, MEDIA_HEIGHT, styles.collageThumb, `${property.title} 3`)}
           </View>
         </View>
       ) : (
-        photo(images[0], 900, MEDIA_HEIGHT * 2, styles.fill, property.title)
+        photo(images[0], 900, MEDIA_HEIGHT * 2, styles.fill, property.title, true)
       )}
 
       {images.length > 0 ? (

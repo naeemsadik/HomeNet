@@ -1,3 +1,4 @@
+import { PRICE_ON_REQUEST } from "@/i18n/dataTranslators";
 import { seoAreaBySlug, seoAreaForName } from "@/content/areas";
 import type { PropertyDetail } from "@/features/property/hooks/usePropertyDetail";
 import { SITE_URL } from "@/lib/seo";
@@ -97,6 +98,7 @@ export function listingSchema(detail: PropertyDetail): SchemaNode {
   const amenities = detail.amenities ?? {};
   const subjectType = listingSubjectType(detail.type, detail.subtype);
   const isRent = detail.listing_type === "rent";
+  const priceOnRequest = !(Number(detail.price) > PRICE_ON_REQUEST);
   const images = listingPhotos(detail.media);
   const city = detail.area?.city || "Dhaka";
 
@@ -145,11 +147,13 @@ export function listingSchema(detail: PropertyDetail): SchemaNode {
     offers: {
       "@type": "Offer",
       url,
-      price: detail.price,
+      // "Contact for price" is stored as 1. Saying ৳1 would be a false fact,
+      // so the Offer carries no price at all.
+      price: priceOnRequest ? undefined : detail.price,
       priceCurrency: detail.price_currency || "BDT",
       businessFunction: isRent ? "http://purl.org/goodrelations/v1#LeaseOut" : "http://purl.org/goodrelations/v1#Sell",
       availability: detail.status === "sold" ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
-      priceSpecification: isRent
+      priceSpecification: isRent && !priceOnRequest
         ? {
             "@type": "UnitPriceSpecification",
             price: detail.price,

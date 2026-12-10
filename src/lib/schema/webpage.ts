@@ -1,4 +1,6 @@
+import { SITE_URL } from "@/lib/seo";
 import { WEBSITE_ID } from "./brand";
+import { breadcrumbSchema } from "./breadcrumb";
 import type { SchemaNode } from "./types";
 
 export interface WebPageSchemaOptions {
@@ -29,4 +31,20 @@ export function webPageSchema(options: WebPageSchemaOptions): SchemaNode {
     },
     inLanguage: options.inLanguage ?? "en-BD",
   };
+}
+
+/**
+ * /buy, /rent and /mess: a CollectionPage under Home. No ItemList: the
+ * listings load after the page does, so the static HTML has none to name, and
+ * an empty or stale list would be worse than none.
+ */
+export function browsePageSchema({ path, name, description }: { path: string; name: string; description?: string }): SchemaNode[] {
+  const url = `${SITE_URL}${path}`;
+  return [
+    webPageSchema({ url, name, description }),
+    breadcrumbSchema([
+      { name: "Home", url: `${SITE_URL}/` },
+      { name, url },
+    ]),
+  ];
 }

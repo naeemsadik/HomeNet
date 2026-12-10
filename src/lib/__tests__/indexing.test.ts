@@ -110,6 +110,12 @@ describe("what Google is asked to index", () => {
         "noindex-1",
         `<html><head><meta name="robots" content="noindex, follow" /></head><script type="application/json" id="build-snapshot">${JSON.stringify({ id: "noindex-1", status: "active" })}</script></html>`,
       );
+      // A snapshot that does not say the listing is active (pending, draft, or a
+      // half-written record) must not be offered to Google.
+      prop(
+        "no-status-1",
+        `<html><script type="application/json" id="build-snapshot">${JSON.stringify({ id: "no-status-1", updated_at: "2026-11-05T00:00:00Z" })}</script></html>`,
+      );
       prop("no-id-1", `<html><script type="application/json" id="build-snapshot">${JSON.stringify({})}</script></html>`);
       prop("missing-snapshot", `<html><body>Loading...</body></html>`);
       prop("[id]", `<html><body>Shell</body></html>`);
@@ -128,7 +134,7 @@ describe("what Google is asked to index", () => {
     });
 
     it("excludes archived, noindex, shell, form, and missing-snapshot property pages", () => {
-      for (const excluded of ["archived-1", "noindex-1", "no-id-1", "missing-snapshot", "%5Bid%5D", "[id]", "create", "edit"]) {
+      for (const excluded of ["archived-1", "no-status-1", "noindex-1", "no-id-1", "missing-snapshot", "%5Bid%5D", "[id]", "create", "edit"]) {
         expect(sitemap).not.toContain(`/property/${excluded}`);
       }
     });
@@ -154,5 +160,69 @@ describe("what Google is asked to index", () => {
 
   it("does not use Expo's route loaders, which re-bundle the whole app for every page and failed the deploy", () => {
     expect(read("app.json")).not.toContain("unstable_useServerDataLoaders");
+  });
+});
+
+describe("a listing page during an API outage", () => {
+  it("does not mark the page noindex or drop its canonical when the API is down", () => {
+    const screen = readFileSync(join(__dirname, "../../features/property/screens/PropertyDetailScreen.tsx"), "utf8");
+    // The outage branch renders before the not-found branch and sets no PageMeta,
+    // so the listing's own exported title, canonical and robots stay in place.
+    const outage = screen.match(/if \(availability === "unavailable"\)[\s\S]*?\r?\n  }\r?\n/);
+    expect(outage).not.toBeNull();
+    expect(outage![0]).not.toMatch(/<PageMeta|noindex|noCanonical/);
+  });
+});
+
+describe("one canonical host", () => {
+  it("never links the bare apex domain: every site URL is https://www.homenetbd.com", () => {
+    let matches = "";
+    try {
+      matches = execFileSync(
+        "git",
+        ["grep", "-nE", "https?://homenetbd[.]com", "--", "src", "app", "scripts", "public", "vercel.json", "app.json", ":!*__tests__*"],
+        { cwd: ROOT, encoding: "utf8" },
+      );
+    } catch {
+      // git grep exits 1 when nothing matches: the result we want.
+    }
+    expect(matches).toBe("");
+  });
+});
+
+describe("social preview image", () => {
+  it("is 1200x630, the size Facebook, X, LinkedIn and WhatsApp crop to", () => {
+    const png = readFileSync(join(ROOT, "public/og-image.png"));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+});
+
+describe("largest contentful paint on browse pages", () => {
+  const card = readFileSync(join(ROOT, "src/components/PropertyCard.tsx"), "utf8");
+  const row = readFileSync(join(ROOT, "src/components/ResultListingCard.tsx"), "utf8");
+  const browse = readFileSync(join(ROOT, "src/screens/BrowseScreen.tsx"), "utf8");
+
+  it("loads the first result's photo eagerly at high priority, and only that one", () => {
+    // The first card's photo is usually the largest thing above the fold.
+    // Lazy-loading it makes the browser wait for layout before fetching it.
+    expect(browse).toMatch(/sortedResults\.map\(\(prop, index\)/);
+    expect(browse).toMatch(/priority=\{index === 0\}/);
+    for (const source of [card, row]) {
+      expect(source).toMatch(/priority \? \{ fetchPriority: "high", loading: "eager" \} : \{ loading: "lazy" \}/);
+    }
+  });
+});
+
+describe("connection hints", () => {
+  const html = readFileSync(join(ROOT, "app/+html.tsx"), "utf8");
+  const home = readFileSync(join(ROOT, "app/index.tsx"), "utf8");
+
+  it("preconnects every page to Cloudinary, which serves the listing photos", () => {
+    expect(html).toContain('<link rel="preconnect" href="https://res.cloudinary.com"');
+  });
+
+  it("preconnects to Unsplash only on the homepage, the one page whose hero comes from there", () => {
+    expect(html).not.toContain("images.unsplash.com");
+    expect(home).toContain('<link rel="preconnect" href="https://images.unsplash.com"');
   });
 });
