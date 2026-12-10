@@ -596,15 +596,16 @@ export function BrowseScreen({
   ) : results.length > 0 ? (
     <SectionErrorBoundary>
       <View style={styles.resultsList}>
-        {sortedResults.map((prop) => (
+        {sortedResults.map((prop, index) => (
           // One malformed listing hides itself instead of taking the list down.
           <ErrorBoundary fallback={null} key={prop.id}>
             {isMobile ? (
-              <PropertyCard onSave={handleToggleSaved} property={prop} saved={isSaved(prop.id)} />
+              <PropertyCard onSave={handleToggleSaved} priority={index === 0} property={prop} saved={isSaved(prop.id)} />
             ) : (
               <ResultListingCard
                 compact={width < 1000}
                 onSave={handleToggleSaved}
+                priority={index === 0}
                 property={prop}
                 saved={isSaved(prop.id)}
               />

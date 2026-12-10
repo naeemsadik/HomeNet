@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/JsonLd";
+import { browsePageSchema } from "@/lib/schema";
 import { useState } from "react";
 import { PageMeta } from "@/components/PageMeta";
 import { useTranslation } from "@/i18n";
@@ -13,6 +15,7 @@ export default function BuyRoute() {
         description={t("seo.buy.description")}
         robots={isZero ? "noindex, follow" : undefined}
       />
+      <JsonLd nodes={browsePageSchema({ path: "/buy", name: "Property for Sale", description: t("seo.buy.description") })} />
       {/* title="Property for Sale in Dhaka | HomeNet BD" */}
       <BrowseScreen mode="buy" onTotalChange={(total) => setIsZero(total === 0)} />
     </>

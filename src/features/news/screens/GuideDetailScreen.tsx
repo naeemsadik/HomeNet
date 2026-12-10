@@ -164,7 +164,8 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
             ? `${guide.seoTitle ?? guideTitle} | HomeNet BD`
             : "Property Guide | HomeNet BD"
         }
-        description={guideExcerpt || "Property advice, land verification procedures and Dhaka market updates."}
+        // The short search description is English; a Bengali reader keeps the Bengali excerpt.
+        description={(guide?.seoDescription && guideExcerpt === guide.excerpt ? guide.seoDescription : guideExcerpt) || "Property advice, land verification procedures and Dhaka market updates."}
         noindex={!isLoading && (isError || !guide) ? true : undefined}
       />
       {guide && !isRss ? (

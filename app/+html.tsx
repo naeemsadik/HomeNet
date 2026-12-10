@@ -23,7 +23,9 @@ export default function Root({ children }: PropsWithChildren) {
         {/* The homepage hero preload lives in app/index.tsx: every page shares
             this file, and on the others an unused preload logs a console
             warning. */}
-        <link rel="preconnect" href="https://images.unsplash.com" />
+        {/* Listing photos come from Cloudinary on nearly every page; opening the
+            connection early takes a round trip off the first photo. */}
+        <link rel="preconnect" href="https://res.cloudinary.com" />
         {/* GA4's loader, and nothing at all when EXPO_PUBLIC_GA_MEASUREMENT_ID
             is unset. `async` keeps it off the critical path. The gtag stub and
             the config call live in src/lib/ga.ts rather than in an inline
