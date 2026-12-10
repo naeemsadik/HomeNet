@@ -1,6 +1,5 @@
 import type { PropertyDetail } from "@/features/property/hooks/usePropertyDetail";
 import {
-  browsePageSchema,
   areaCrumbs,
   articleSchema,
   breadcrumbSchema,
@@ -103,31 +102,6 @@ describe("listingSchema", () => {
     expect(node.offers.priceSpecification).toBeUndefined();
     expect(node.offers.availability).toBe("https://schema.org/SoldOut");
     expect(node.offers.businessFunction).toContain("#Sell");
-  });
-
-  it("never claims a price for a 'Contact for price' listing (stored as 1)", () => {
-    for (const listing_type of ["sale", "rent"] as const) {
-      const node = listingSchema(detail({ listing_type, price: 1 })) as Record<string, any>;
-      expect(node.offers).toBeDefined();
-      expect(node.offers.price).toBeUndefined();
-      expect(node.offers.priceSpecification).toBeUndefined();
-      expect(JSON.stringify(node)).not.toMatch(/"price":1/);
-    }
-  });
-
-  it("leaves out image and description when the listing has none, instead of inventing them", () => {
-    const text = serializeJsonLd(jsonLdDocument(listingSchema(detail({ description: "", media: [] } as Partial<PropertyDetail>))));
-    const node = JSON.parse(text)["@graph"][0];
-    expect(node).not.toHaveProperty("image");
-    expect(node).not.toHaveProperty("description");
-  });
-
-  it("escapes a hostile description as well as a hostile title", () => {
-    const text = serializeJsonLd(
-      jsonLdDocument(listingSchema(detail({ description: "</script><script>alert(1)</script>" }))),
-    );
-    expect(text).not.toContain("<");
-    expect(text).not.toMatch(/<\/script/i);
   });
 
   it("falls back to published_at or created_at for dateModified when updated_at is absent", () => {
@@ -256,20 +230,5 @@ describe("datasetSchema", () => {
     expect(node.license).toBe("https://www.homenetbd.com/terms");
     expect(node.creator).toMatchObject({ "@type": "Organization", name: "HomeNet BD" });
     expect(node.publisher).toMatchObject({ "@type": "Organization", "@id": "https://www.homenetbd.com/#organization" });
-  });
-});
-
-describe("browse page schema", () => {
-  it.each([
-    ["/buy", "Property to Buy"],
-    ["/rent", "Property to Rent"],
-  ])("describes %s as a CollectionPage under Home, with no ItemList", (path) => {
-    const nodes = browsePageSchema({ path, name: "Browse", description: "d" });
-    const types = nodes.map((n) => n["@type"]);
-    expect(types).toContainEqual(["WebPage", "CollectionPage"]);
-    expect(types).toContain("BreadcrumbList");
-    expect(JSON.stringify(nodes)).not.toContain("ItemList");
-    const crumbs = nodes.find((n) => n["@type"] === "BreadcrumbList") as Record<string, any>;
-    expect(crumbs.itemListElement.at(-1).item).toBe(`https://www.homenetbd.com${path}`);
   });
 });

@@ -1,4 +1,3 @@
-import { detailAvailability } from "../utils/detailAvailability";
 import { SlowNetworkNotice } from "@/components/SlowNetworkNotice";
 import { callPhone } from "@/lib/phone";
 import { SafeRNImage } from "@/components/SafeImage";
@@ -485,25 +484,6 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
           <Text style={styles.requestError}>
             {waitingForNetwork && !messPage ? t("network.waitingForConnection") : t("propertyDetail.loading")}
           </Text>
-        </View>
-      </AppChrome>
-    );
-  }
-
-  const availability = detailAvailability({ hasProperty: Boolean(property), error });
-
-  if (availability === "unavailable") {
-    return (
-      <AppChrome active="property">
-        {/* The API could not answer, which says nothing about the listing. No
-            PageMeta here: the exported title, canonical and robots for this
-            listing stay as they are, so an outage cannot get it dropped. */}
-        <View style={styles.requestState}>
-          <Text style={styles.requestError}>{toApiError(error).message}</Text>
-          <Pressable onPress={() => void refetch()} style={styles.retryButton}>
-            <RotateCcw color={colorTokens.onBrand} size={16} />
-            <Text style={styles.retryText}>{t("propertyDetail.retry")}</Text>
-          </Pressable>
         </View>
       </AppChrome>
     );

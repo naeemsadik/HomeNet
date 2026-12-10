@@ -1,5 +1,3 @@
-import { JsonLd } from "@/components/JsonLd";
-import { browsePageSchema } from "@/lib/schema";
 import { PageMeta } from "@/components/PageMeta";
 import { MessBrowseScreen } from "@/features/mess/screens/MessBrowseScreen";
 import { useTranslation } from "@/i18n";
@@ -20,7 +18,6 @@ export default function MessRoute() {
         title={t("mess.meta.browseTitle")}
         description={t("mess.meta.browseDescription")}
       />
-      <JsonLd nodes={browsePageSchema({ path: "/mess", name: "Mess & Shared Living", description: t("mess.meta.browseDescription") })} />
       <MessBrowseScreen />
     </>
   );

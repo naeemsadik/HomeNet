@@ -7,7 +7,6 @@ import MessRoute from "../../../../app/mess";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mockPageMeta = jest.fn();
-jest.mock("@/components/JsonLd", () => ({ JsonLd: () => null }));
 jest.mock("@/components/PageMeta", () => ({
   PageMeta: (props: any) => {
     mockPageMeta(props);
@@ -65,7 +64,7 @@ describe("/mess route", () => {
 
     expect(mockPageMeta).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "Mess & Shared Living Near Your Campus | HomeNet BD",
+        title: "Shared living near your campus | HomeNet",
         description: expect.stringContaining("Find a seat in a mess or a shared room near your university in Dhaka"),
       }),
     );

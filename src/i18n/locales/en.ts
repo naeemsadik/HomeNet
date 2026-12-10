@@ -2293,7 +2293,7 @@ export const en = {
       contact: "This is a sample listing, so there is no real number to call.",
     },
     meta: {
-      browseTitle: "Mess & Shared Living Near Your Campus | HomeNet BD",
+      browseTitle: "Shared living near your campus | HomeNet",
       browseDescription: "Find a seat in a mess or a shared room near your university in Dhaka. See the all-in monthly cost, walking time to campus and house rules before you call.",
       detailTitle: "{{title}} | HomeNet",
       detailDescription: "{{title}}: all-in cost from {{price}} a month, with walking time to campus, roommates and house rules.",
@@ -3058,7 +3058,7 @@ export const en = {
       "Use these figures to compare areas. For a loan or a sale, a surveyor or an agent who visits the property may value it differently.",
   },
   propertyValuationGuide: {
-    metaTitle: "Property Valuation in Bangladesh | HomeNet BD",
+    metaTitle: "Property Valuation Bangladesh: Home Appraisal | HomeNet",
     metaDescription:
       "How a home appraisal works in Bangladesh: what raises or lowers a price, how the Mouza rate differs from market value, and what a bank surveyor checks.",
     eyebrow:
@@ -3812,7 +3812,7 @@ export const en = {
   },
   helpCenter: {
     metaTitle: "Help Center & FAQs | HomeNet BD",
-    metaDescription: "Answers on listing a property, searching, verification, saved homes and your account on HomeNet BD, and how to reach our support team.",
+    metaDescription: "Find answers to frequently asked questions about buying, renting, listing properties, and verification on HomeNet BD.",
     eyebrow: "SUPPORT & FAQS",
     title: "HomeNet Help Center",
     subtitle: "Everything you need to know about navigating Bangladesh's direct property marketplace.",
@@ -3896,7 +3896,7 @@ export const en = {
 
   sitemap: {
     metaTitle: "Site Map | HomeNet BD",
-    metaDescription: "Every page on HomeNet BD in one place: browse homes to buy or rent by area, read property guides, use our tools and find help and policies.",
+    metaDescription: "Complete directory of HomeNet BD property pages, area guides, resources, legal documentation, and company portals.",
     eyebrow: "PAGE DIRECTORY",
     title: "HomeNet BD Site Map",
     subtitle: "Easily navigate all property searches, area hubs, legal guides, and company resources.",
