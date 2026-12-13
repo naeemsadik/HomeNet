@@ -359,6 +359,7 @@ function PropertyCardComponent({
                         style={styles.fill}
                         contentFit="cover"
                         cachePolicy="memory-disk"
+                        priority={idx === 0 && priority ? "high" : "normal"}
                         {...webImageProps(idx === 0 && priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
                       />
                     </View>
@@ -371,6 +372,7 @@ function PropertyCardComponent({
                   style={styles.fill}
                   contentFit="cover"
                   cachePolicy="memory-disk"
+                  priority={priority ? "high" : "normal"}
                   {...webImageProps(priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
                 />
               ) : (
