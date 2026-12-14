@@ -210,6 +210,12 @@ describe("largest contentful paint on browse pages", () => {
     for (const source of [card, row]) {
       expect(source).toMatch(/priority \? \{ fetchPriority: "high", loading: "eager" \} : \{ loading: "lazy" \}/);
     }
+    // expo-image writes the browser's fetchpriority from its own `priority`
+    // prop ("normal" becomes "auto") and overrides a passed fetchPriority, so
+    // the card must also set priority="high".
+    expect(card).toMatch(/priority=\{idx === 0 && priority \? "high" : "normal"\}/);
+    expect(card).toMatch(/priority=\{priority \? "high" : "normal"\}/);
+    expect(row).toMatch(/priority=\{main && priority \? "high" : "normal"\}/);
   });
 });
 

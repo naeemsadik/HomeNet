@@ -500,7 +500,12 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
             listing stay as they are, so an outage cannot get it dropped. */}
         <View style={styles.requestState}>
           <Text style={styles.requestError}>{toApiError(error).message}</Text>
-          <Pressable onPress={() => void refetch()} style={styles.retryButton}>
+          <Pressable
+            accessibilityLabel={t("propertyDetail.retry")}
+            accessibilityRole="button"
+            onPress={() => void refetch()}
+            style={({ pressed }) => [styles.retryButton, webPointer, pressed && styles.pressed]}
+          >
             <RotateCcw color={colorTokens.onBrand} size={16} />
             <Text style={styles.retryText}>{t("propertyDetail.retry")}</Text>
           </Pressable>
@@ -518,7 +523,12 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         <PageMeta title="Listing not found | HomeNet BD" robots="noindex, follow" noCanonical />
         <View style={styles.requestState}>
           <Text style={styles.requestError}>{error ? toApiError(error).message : t("propertyDetail.notFound")}</Text>
-          <Pressable onPress={() => (error ? void refetch() : goBack())} style={styles.retryButton}>
+          <Pressable
+            accessibilityLabel={error ? t("propertyDetail.retry") : t("propertyDetail.goBack")}
+            accessibilityRole="button"
+            onPress={() => (error ? void refetch() : goBack())}
+            style={({ pressed }) => [styles.retryButton, webPointer, pressed && styles.pressed]}
+          >
             <RotateCcw color={colorTokens.onBrand} size={16} />
             <Text style={styles.retryText}>{error ? t("propertyDetail.retry") : t("propertyDetail.goBack")}</Text>
           </Pressable>

@@ -149,6 +149,7 @@ function ResultListingCardComponent({
       style={style}
       contentFit="cover"
       cachePolicy="memory-disk"
+      priority={main && priority ? "high" : "normal"}
       {...webImageProps(main && priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
     />
   );
