@@ -37,6 +37,12 @@ export interface PropertyGuide {
    * " | HomeNet BD" costs 13 of them. The on-page heading still uses `title`.
    */
   seoTitle?: string;
+  /**
+   * A shorter meta description, when the excerpt runs past the ~160
+   * characters a search result shows. The page and the guide cards still
+   * show `excerpt`.
+   */
+  seoDescription?: string;
   excerpt: string;
   /** Optional Bengali excerpt. */
   excerptBn?: string;

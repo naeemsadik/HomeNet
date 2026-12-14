@@ -11,6 +11,7 @@ import { AuthModal } from "@/components/AuthModal";
 import { ToastHost } from "@/components/ToastHost";
 import { NetworkBanner } from "@/components/NetworkBanner";
 import { installNetworkListeners } from "@/lib/network";
+import { useDocumentLanguage } from "@/hooks/useDocumentLanguage";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { trackPageView } from "@/lib/ga";
 import { setUnauthorizedHandler } from "@/services/apiClient";
@@ -32,6 +33,7 @@ export default function RootLayout() {
   // Latin subsets with font-display: swap on web; full files on native.
   const [loaded] = useFonts(appFonts);
   const pathname = usePathname();
+  useDocumentLanguage();
 
   // Tells app/+html.tsx's CSS the page is hydrated and laid out for this screen, so it can show
   // the pre-rendered page it hid on wider screens (see the comment there). Two frames: the first

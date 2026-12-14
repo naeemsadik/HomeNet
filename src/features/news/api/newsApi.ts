@@ -133,6 +133,7 @@ function normalizeGuide(raw: any): PropertyGuide {
     title,
     titleBn: raw.title_bn ?? raw.titleBn ?? undefined,
     seoTitle: raw.seo_title ?? raw.seoTitle ?? undefined,
+    seoDescription: raw.seo_description ?? raw.seoDescription ?? undefined,
     excerpt: raw.excerpt || "",
     excerptBn: raw.excerpt_bn ?? raw.excerptBn ?? undefined,
     readTime: raw.read_time || raw.readTime || "4 min read",
