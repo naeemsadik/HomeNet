@@ -15,17 +15,18 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View, type TextStyle } from "react-native";
+  View,
+  type TextStyle,
+} from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { openExternalUrl } from "@/lib/safeUrl";
 import { AppChrome } from "@/components/AppChrome";
-import { AppLink } from "@/components/ui";
 import { RelatedPropertyHubs } from "@/components/RelatedPropertyHubs";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
 import { colors, fonts, layout, radius, shadow, webPointer } from "@/theme";
 import { usePropertyGuides } from "../hooks/usePropertyGuides";
+import { GuideLink } from "../components/GuideLink";
 import { VideoGuideBadge } from "../components/VideoGuideBadge";
 import type { WebPressState } from "@/lib/pressState";
 import type { PropertyGuide } from "../types/news";
@@ -57,25 +58,20 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
   const image = useGuideImage(guide);
   const tags = getLocalizedGuideTags(guide, language);
 
-  const handlePress = useCallback(() => {
-    if (isRss) {
-      openExternalUrl(guide.sourceUrl || guide.href);
-      return;
-    }
-    router.push(guide.href as never);
-  }, [isRss, guide.sourceUrl, guide.href]);
-
   const sourceLabel = isRss
     ? guide.sourceName || t("guides.externalNews")
     : t("guides.homeNetGuide");
 
-  // An in-house guide is a page, so its card has to be a real <a href>:
-  // AppLink renders one, and the comment on AppLink explains what a
-  // <div role="link"> costs — Googlebot follows anchors only, so a card that
-  // merely calls router.push leaves the guide reachable through the sitemap
-  // and nothing else. An RSS card leaves the site, so it keeps the Pressable.
-  const body = (
-    <>
+  // Both kinds are real <a href> links through GuideLink, as on the home page:
+  // an in-house guide goes to its page, a news item to its source in a new tab.
+  // The comment on AppLink explains what a <div role="link"> costs in search.
+  return (
+    <GuideLink
+      accessibilityLabel={`${sourceLabel} - ${title}`}
+      guide={guide}
+      hoverStyle={styles.cardHovered}
+      style={styles.card}
+    >
       <View style={styles.cardThumb}>
         <Image
           source={{ uri: image.uri }}
@@ -129,35 +125,7 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
           </View>
         ) : null}
       </View>
-    </>
-  );
-
-  if (isRss) {
-    return (
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={`${sourceLabel} - ${title}`}
-        onPress={handlePress}
-        style={({ pressed, hovered }: WebPressState) => [
-          styles.card,
-          hovered && styles.cardHovered,
-          pressed && styles.cardPressed,
-          webPointer,
-        ]}
-      >
-        {body}
-      </Pressable>
-    );
-  }
-
-  return (
-    <AppLink
-      href={guide.href}
-      accessibilityLabel={`${sourceLabel} - ${title}`}
-      style={styles.card}
-    >
-      {body}
-    </AppLink>
+    </GuideLink>
   );
 });
 
@@ -547,9 +515,6 @@ const styles = StyleSheet.create({
   cardHovered: {
     borderColor: "rgba(11,26,23,0.22)",
     transform: [{ translateY: -2 }],
-  },
-  cardPressed: {
-    opacity: 0.92,
   },
   cardThumb: {
     width: "100%",

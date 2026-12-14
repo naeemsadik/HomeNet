@@ -6,19 +6,19 @@ import { PHOTO_FEATURE_CARDS } from "@/content/homeFeatureSections";
 import { LIST_PROPERTY_PATH, startListing } from "@/lib/startListing";
 import { AppLink } from "@/components/ui";
 import { GuideLink } from "@/features/news/components/GuideLink";
+import { useGuideImage } from "@/features/news/hooks/useGuideImage";
 import { usePropertyGuides } from "@/features/news/hooks/usePropertyGuides";
 import type { PropertyGuide } from "@/features/news/types/news";
-import { resolveGuideImage } from "@/features/news/utils/guideImageStrategy";
 import {
   getGuideCategoryLabel,
   getLocalizedGuideTitle,
 } from "@/features/news/utils/guideTranslators";
 import { useTranslation } from "@/i18n";
-import { colorTokens, fonts, radius } from "@/theme";
+import { colorTokens, fonts, layout, radius } from "@/theme";
 
 const NewsCard = memo(function NewsCard({ guide }: { guide: PropertyGuide }) {
   const { t, language } = useTranslation();
-  const uri = guide.imageUrl || resolveGuideImage(guide);
+  const image = useGuideImage(guide);
 
   return (
     <GuideLink
@@ -26,7 +26,13 @@ const NewsCard = memo(function NewsCard({ guide }: { guide: PropertyGuide }) {
       guide={guide}
       style={styles.newsCard}
     >
-      <Image source={{ uri }} style={styles.newsImage} contentFit="cover" accessibilityIgnoresInvertColors />
+      <Image
+        source={{ uri: image.uri }}
+        style={styles.newsImage}
+        contentFit="cover"
+        onError={image.onError}
+        accessibilityIgnoresInvertColors
+      />
       <View style={styles.newsBody}>
         <Text style={styles.newsCategory}>{getGuideCategoryLabel(guide.category, t)}</Text>
         <Text numberOfLines={3} style={styles.newsTitle}>
@@ -48,7 +54,7 @@ function NewsStrip() {
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>{t("home.mobileCards.newsTitle")}</Text>
-        <AppLink href="/guides">
+        <AppLink href="/guides" style={styles.sectionLinkTarget}>
           <Text style={styles.sectionLink}>{t("home.mobileCards.newsSeeAll")}</Text>
         </AppLink>
       </View>
@@ -111,6 +117,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 14.5,
     color: colorTokens.brandText,
+  },
+  // A thumb-sized target around the text. The negative margin gives back the
+  // extra height, so the header keeps its size and the title keeps its place.
+  sectionLinkTarget: {
+    minHeight: layout.touchTarget,
+    justifyContent: "center",
+    paddingLeft: 12,
+    marginVertical: -12,
   },
   newsRow: {
     gap: 12,

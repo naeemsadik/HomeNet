@@ -132,7 +132,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 24,
-    borderRadius: radius.lg,
+    // A card: radius.card like the cards around it (radius.lg is for buttons).
+    borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colorTokens.border,
     backgroundColor: colorTokens.surfaceSunken,
