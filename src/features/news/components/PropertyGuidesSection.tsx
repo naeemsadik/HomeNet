@@ -1,6 +1,6 @@
 import { pressedState } from "@/lib/a11yState";
 import { ArrowRight, BookOpen, ExternalLink } from "@/components/icons";
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import React, { memo, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -9,14 +9,16 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import { openExternalUrl } from "@/lib/safeUrl";
+import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
 import { colors, fonts, radius, webPointer } from "@/theme";
 import { usePropertyGuides } from "../hooks/usePropertyGuides";
+import { GuideLink } from "./GuideLink";
+import { VideoGuideBadge } from "./VideoGuideBadge";
+import type { WebPressState } from "@/lib/pressState";
 import type { PropertyGuide } from "../types/news";
-import { GUIDE_FALLBACK_IMAGE, resolveGuideImage } from "../utils/guideImageStrategy";
+import { useGuideImage } from "../hooks/useGuideImage";
 import {
   formatReadTime,
   getGuideCategoryLabel,
@@ -42,60 +44,31 @@ const GuideCard = memo(function GuideCard({ guide, featured }: { guide: Property
   const excerpt = getLocalizedGuideExcerpt(guide, language);
   const categoryLabel = getGuideCategoryLabel(guide.category, t);
   const readTimeLabel = formatReadTime(guide.readTime, t, language);
-
-  const resolvedUrl = useMemo(
-    () => guide.imageUrl || resolveGuideImage(guide),
-    [guide.imageUrl, guide.id, guide.slug, guide.category, guide.title, guide.sourceType],
-  );
-  const [hasError, setHasError] = useState(false);
-  const displayUri = hasError ? GUIDE_FALLBACK_IMAGE : resolvedUrl;
-  const imageSource = useMemo(() => ({ uri: displayUri }), [displayUri]);
-
-  useEffect(() => {
-    setHasError(false);
-  }, [resolvedUrl]);
-
-  const handleImageError = useCallback(() => {
-    setHasError(true);
-  }, []);
-
-  const handlePress = useCallback(() => {
-    if (isRss) {
-      openExternalUrl(guide.sourceUrl || guide.href);
-      return;
-    }
-    router.push(guide.href as never);
-  }, [isRss, guide.sourceUrl, guide.href]);
+  const image = useGuideImage(guide);
 
   const sourceLabel = isRss
     ? guide.sourceName || t("guides.externalNews")
     : t("guides.homeNetGuide");
 
   return (
-    <Pressable
-      accessibilityRole="link"
+    <GuideLink
       accessibilityLabel={t("guides.cardAria", {
         source: sourceLabel,
         category: categoryLabel,
         title,
       })}
-      onPress={handlePress}
-      style={({ pressed, hovered }: any) => [
-        styles.card,
-        featured && !isPhone && styles.cardFeatured,
-        hovered && styles.cardHovered,
-        webPointer,
-        pressed && styles.cardPressed,
-      ]}
+      guide={guide}
+      hoverStyle={styles.cardHovered}
+      style={[styles.card, featured && !isPhone && styles.cardFeatured]}
     >
       <View style={[styles.thumb, featured && !isPhone && styles.thumbFeatured]}>
         <Image
-          source={imageSource}
+          source={{ uri: image.uri }}
           style={styles.thumbImage}
           contentFit="cover"
           cachePolicy="memory-disk"
           transition={200}
-          onError={handleImageError}
+          onError={image.onError}
         />
       </View>
 
@@ -125,6 +98,8 @@ const GuideCard = memo(function GuideCard({ guide, featured }: { guide: Property
             <Text style={styles.categoryText}>{categoryLabel}</Text>
           </View>
 
+          {guide.video ? <VideoGuideBadge /> : null}
+
           <Text style={styles.readTime}>{readTimeLabel}</Text>
         </View>
 
@@ -141,7 +116,7 @@ const GuideCard = memo(function GuideCard({ guide, featured }: { guide: Property
           </Text>
         ) : null}
       </View>
-    </Pressable>
+    </GuideLink>
   );
 });
 
@@ -160,7 +135,7 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
     t("guides.plannedTopics.topic4"),
   ];
 
-  const allItems = data?.items ?? [];
+  const allItems = useMemo(() => data?.items ?? [], [data]);
 
   // Filter items client-side according to active category tab
   const filteredItems = useMemo(() => {
@@ -205,14 +180,10 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
         </View>
 
         {allItems.length > 0 ? (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push("/guides" as never)}
-            style={({ hovered }: any) => [styles.seeAll, hovered && { opacity: 0.7 }, webPointer]}
-          >
+          <AppLink href="/guides" hoverStyle={{ opacity: 0.7 }} style={styles.seeAll}>
             <Text style={styles.seeAllText}>{t("guides.seeAll")}</Text>
             <ArrowRight color={colors.greenOnLight} size={15} />
-          </Pressable>
+          </AppLink>
         ) : null}
       </View>
 
@@ -233,7 +204,7 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
             <Pressable
               key={tabObj.key}
               onPress={() => setActiveTab(tabObj.key)}
-              style={({ hovered }: any) => [
+              style={({ hovered }: WebPressState) => [
                 styles.tabChip,
                 isActive && styles.tabChipActive,
                 hovered && !isActive && styles.tabChipHovered,
@@ -287,7 +258,7 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
           </Text>
           <Pressable
             onPress={() => setActiveTab("All")}
-            style={({ hovered }: any) => [
+            style={({ hovered }: WebPressState) => [
               styles.resetTabBtn,
               hovered && { opacity: 0.8 },
               webPointer,
@@ -422,7 +393,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   cardHovered: { borderColor: "rgba(11,26,23,0.18)" },
-  cardPressed: { opacity: 0.92 },
 
   thumb: {
     width: 104,

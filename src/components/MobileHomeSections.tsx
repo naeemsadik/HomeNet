@@ -1,10 +1,11 @@
 import { memo } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import { FeaturePhotoCard } from "@/components/landing/FeaturePhotoCard";
 import { PHOTO_FEATURE_CARDS } from "@/content/homeFeatureSections";
 import { LIST_PROPERTY_PATH, startListing } from "@/lib/startListing";
+import { AppLink } from "@/components/ui";
+import { GuideLink } from "@/features/news/components/GuideLink";
 import { usePropertyGuides } from "@/features/news/hooks/usePropertyGuides";
 import type { PropertyGuide } from "@/features/news/types/news";
 import { resolveGuideImage } from "@/features/news/utils/guideImageStrategy";
@@ -13,18 +14,17 @@ import {
   getLocalizedGuideTitle,
 } from "@/features/news/utils/guideTranslators";
 import { useTranslation } from "@/i18n";
-import { colorTokens, fonts, radius, webPointer } from "@/theme";
+import { colorTokens, fonts, radius } from "@/theme";
 
 const NewsCard = memo(function NewsCard({ guide }: { guide: PropertyGuide }) {
   const { t, language } = useTranslation();
   const uri = guide.imageUrl || resolveGuideImage(guide);
 
   return (
-    <Pressable
-      accessibilityRole="link"
+    <GuideLink
       accessibilityLabel={getLocalizedGuideTitle(guide, language)}
-      onPress={() => router.push(guide.href as never)}
-      style={({ pressed }) => [styles.newsCard, webPointer, pressed && { opacity: 0.92 }]}
+      guide={guide}
+      style={styles.newsCard}
     >
       <Image source={{ uri }} style={styles.newsImage} contentFit="cover" accessibilityIgnoresInvertColors />
       <View style={styles.newsBody}>
@@ -33,7 +33,7 @@ const NewsCard = memo(function NewsCard({ guide }: { guide: PropertyGuide }) {
           {getLocalizedGuideTitle(guide, language)}
         </Text>
       </View>
-    </Pressable>
+    </GuideLink>
   );
 });
 
@@ -48,13 +48,9 @@ function NewsStrip() {
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>{t("home.mobileCards.newsTitle")}</Text>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => router.push("/guides" as never)}
-          style={webPointer}
-        >
+        <AppLink href="/guides">
           <Text style={styles.sectionLink}>{t("home.mobileCards.newsSeeAll")}</Text>
-        </Pressable>
+        </AppLink>
       </View>
       <ScrollView
         horizontal

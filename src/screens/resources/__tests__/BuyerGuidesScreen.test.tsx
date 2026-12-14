@@ -7,14 +7,13 @@ import {
   PHASES_DATA,
   DEEP_DIVE_GUIDES,
 } from "@/screens/resources/BuyerGuidesScreen";
-import { en } from "@/i18n";
+import { bn, en, useLanguageStore } from "@/i18n";
+import { AppLink } from "@/components/ui";
+import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
+import { BuyerVideoGuides } from "@/features/news/components/BuyerVideoGuides";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const mockPush = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
 
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 
@@ -79,7 +78,7 @@ describe("BuyerGuidesScreen", () => {
     expect(fullH2Text).toContain(en.buyerGuides.faqTitle);
   });
 
-  it("displays initial checklist state with 33% readiness score and low rating text", () => {
+  it("starts the checklist with nothing ticked: 0% and low rating text", () => {
     let tree: renderer.ReactTestRenderer;
     act(() => {
       tree = renderer.create(<BuyerGuidesScreen />);
@@ -87,7 +86,7 @@ describe("BuyerGuidesScreen", () => {
 
     const fullText = textOf(tree!.root);
     expect(fullText).toContain(en.buyerGuides.readinessScore);
-    expect(fullText).toMatch(/33\s*%/);
+    expect(fullText).toMatch(/\b0\s*%/);
     expect(fullText).toContain(en.buyerGuides.scoreLow);
 
     // Verify all 6 checklist items are displayed
@@ -112,13 +111,13 @@ describe("BuyerGuidesScreen", () => {
     );
     expect(checkboxes.length).toBe(6);
 
-    // Item 0 and 1 initially checked (true), 2 is unchecked (false)
-    expect(checkboxes[0].props["aria-checked"]).toBe(true);
-    expect(checkboxes[1].props["aria-checked"]).toBe(true);
-    expect(checkboxes[2].props["aria-checked"]).toBe(false);
+    // Nothing is ticked until the buyer ticks it.
+    for (const box of checkboxes) expect(box.props["aria-checked"]).toBe(false);
 
-    // Toggle item 2 to checked -> 3 of 6 -> 50%
+    // Toggle items 0, 1, 2 to checked -> 3 of 6 -> 50%
     act(() => {
+      checkboxes[0].props.onPress();
+      checkboxes[1].props.onPress();
       checkboxes[2].props.onPress();
     });
 
@@ -177,21 +176,56 @@ describe("BuyerGuidesScreen", () => {
     expect(fullText).toContain(en.buyerGuides.guide4Title);
     expect(fullText).toContain(en.buyerGuides.guide5Title);
 
-    const guideLinks = tree!.root.findAll(
-      (node) =>
-        node.type === Pressable && node.props.accessibilityRole === "link",
-    );
-    expect(guideLinks.length).toBe(5);
+    // Real links, not press handlers: Google follows only <a href>.
+    const hrefs = tree!.root.findAllByType(AppLink).map((link) => link.props.href);
+    for (const guide of DEEP_DIVE_GUIDES) expect(hrefs).toContain(guide.href);
+  });
 
-    act(() => {
-      guideLinks[0].props.onPress();
-    });
-    expect(mockPush).toHaveBeenCalledWith("/guides/how-to-verify-khatian-cs-sa-rs-bs");
+  describe("video guides for buyers", () => {
+    const guide = CURATED_PROPERTY_GUIDES.find((g) => g.slug === "7-things-to-verify-before-buying-land-bangladesh")!;
+    const mount = () => {
+      let tree!: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(<BuyerGuidesScreen />);
+      });
+      return tree;
+    };
+    afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
 
-    act(() => {
-      guideLinks[4].props.onPress();
+    it("shows the video placeholder, the credit and a link to the full guide", () => {
+      const tree = mount();
+      const text = textOf(tree.root);
+      expect(text).toContain(en.buyerGuides.videosTitle);
+      expect(text).toContain(guide.title);
+      expect(text).toContain(guide.excerpt);
+      expect(text).toContain("UkilBari");
+      expect(tree.root.findAll((n) => (n.type as unknown) === "iframe")).toHaveLength(0);
+      const hrefs = tree.root.findAllByType(AppLink).map((link) => link.props.href);
+      expect(hrefs).toContain(guide.href);
+      expect(hrefs).toContain(guide.video!.originalUrl);
     });
-    expect(mockPush).toHaveBeenCalledWith("/resources/stamp-duty-tax-guide");
+
+    it("reads in Bangla", () => {
+      act(() => useLanguageStore.getState().setLanguage("bn"));
+      const text = textOf(mount().root);
+      expect(text).toContain(bn.buyerGuides.videosTitle);
+      expect(text).toContain(guide.titleBn);
+      expect(text).toContain("উকিলবাড়ি");
+    });
+
+    it("leaves the section out when no buyer guide has a video", () => {
+      let tree!: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(<BuyerVideoGuides guides={[]} />);
+      });
+      expect(tree.toJSON()).toBeNull();
+    });
+  });
+
+  it("does not say an NEC proves there is no hidden claim", () => {
+    expect(en.buyerGuides.check4Desc).not.toMatch(/proving no hidden/i);
+    expect(en.buyerGuides.check4Desc).toMatch(/court/i);
+    expect(bn.buyerGuides.check4Desc).toContain("মামলা");
   });
 
   it("toggles FAQ accordion expansion when pressing questions", () => {

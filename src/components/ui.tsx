@@ -1,3 +1,4 @@
+import type { WebPressState } from "@/lib/pressState";
 import { Link, router, type Href } from "expo-router";
 import { ArrowRight, Check, ChevronDown, type LucideIcon } from "@/components/icons";
 import { useState, type ReactNode } from "react";
@@ -25,19 +26,29 @@ export function AppLink({
   href,
   children,
   style,
+  hoverStyle,
   accessibilityLabel,
   onPress,
 }: {
   href: string;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Added while a mouse is over the link. */
+  hoverStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   onPress?: () => void;
 }) {
+  const [hovered, setHovered] = useState(false);
+  const hover = hoverStyle
+    ? { onHoverIn: () => setHovered(true), onHoverOut: () => setHovered(false) }
+    : null;
+  const shown = hovered ? [style, hoverStyle] : style;
+
   const open = () => {
     onPress?.();
     if (href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("http")) {
-      void Linking.openURL(href);
+      // No app for it (a tablet without a dialer, say): nothing to open, nothing to crash.
+      void Linking.openURL(href).catch(() => undefined);
       return;
     }
     router.push(href as Href);
@@ -48,7 +59,8 @@ export function AppLink({
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="link"
       onPress={open}
-      style={({ pressed }) => [webPointer, style, pressed && styles.pressed]}
+      {...hover}
+      style={({ pressed }) => [webPointer, shown, pressed && styles.pressed]}
     >
       {children}
     </Pressable>
@@ -72,12 +84,13 @@ export function AppLink({
       <Link
         asChild
         href={href as Href}
-        style={StyleSheet.flatten([webPointer, style]) as TextStyle}
+        style={StyleSheet.flatten([webPointer, shown]) as TextStyle}
       >
         <Pressable
           accessibilityLabel={accessibilityLabel}
           accessibilityRole="link"
           onPress={onPress}
+          {...hover}
           // On the child: with asChild, Link's own target and rel do not reach the anchor.
           {...(outside ? { hrefAttrs: { target: "_blank", rel: "noopener noreferrer" } } : null)}
         >
@@ -144,7 +157,7 @@ export function AppButton({
       aria-disabled={isInert} aria-busy={loading}
       disabled={isInert}
       onPress={onPress}
-      style={({ pressed, hovered }: any) => [
+      style={({ pressed, hovered }: WebPressState) => [
         styles.button,
         variant === "primary" && styles.buttonPrimary,
         variant === "secondary" && styles.buttonSecondary,

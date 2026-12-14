@@ -34,6 +34,7 @@ Each area has a sale page at /buy/{area} and a rent page at /rent/{area}.
 
 ## Guides
 
+- [Seven things to verify before paying for land](https://www.homenetbd.com/guides/7-things-to-verify-before-buying-land-bangladesh)
 - [Namjari (mutation) in Bangladesh, step by step](https://www.homenetbd.com/guides/namzari-mutation-bangladesh-guide)
 - [Verifying a khatian (CS, SA, RS, BS) before buying](https://www.homenetbd.com/guides/how-to-verify-khatian-cs-sa-rs-bs)
 - [Dhaka flat registration costs and stamp duty](https://www.homenetbd.com/guides/dhaka-flat-registration-costs-breakdown)

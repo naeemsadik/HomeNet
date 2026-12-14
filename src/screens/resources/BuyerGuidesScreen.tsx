@@ -5,19 +5,18 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
+import { PhaseCard } from "./PhaseCard";
+import { AppLink } from "@/components/ui";
+import { BuyerVideoGuides } from "@/features/news/components/BuyerVideoGuides";
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowRight,
   Building2,
   Check,
   ChevronDown,
   CircleHelp,
-  Clock,
   FileCheck2,
-  FileText,
   LandPlot,
   ShieldCheck,
 } from "@/components/icons";
@@ -161,14 +160,10 @@ export const DEEP_DIVE_GUIDES: DeepDiveGuide[] = [
 
 export function BuyerGuidesScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const { isPhone, isTablet } = useResponsive();
 
   // Checklist state
-  const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({
-    0: true,
-    1: true,
-  });
+  const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
 
   // FAQ Accordion state
   const [expandedFaqs, setExpandedFaqs] = useState<Record<number, boolean>>({
@@ -378,6 +373,8 @@ export function BuyerGuidesScreen() {
           </View>
         </View>
 
+        <BuyerVideoGuides />
+
         {/* 4 Essential Phases of Buying Property */}
         <View style={styles.section}>
           <View style={styles.sectionHeaderWrap}>
@@ -395,44 +392,15 @@ export function BuyerGuidesScreen() {
 
           <View style={styles.phasesList}>
             {PHASES_DATA.map((phase) => (
-              <View
+              <PhaseCard
                 key={phase.id}
-                style={[styles.phaseCard, isPhone && styles.phaseCardPhone]}
-              >
-                <View style={styles.phaseTopRow}>
-                  <View style={styles.phaseTag}>
-                    <Text style={styles.phaseTagText}>{t(phase.tagKey)}</Text>
-                  </View>
-                  <View style={styles.phaseMetaChip}>
-                    <Clock color={colorTokens.muted} size={13} />
-                    <Text style={styles.phaseMetaChipText}>
-                      {t(phase.timeKey)}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text style={styles.phaseTitle}>{t(phase.titleKey)}</Text>
-                <Text style={styles.phaseDesc}>{t(phase.descKey)}</Text>
-
-                <View style={styles.phaseDocsRow}>
-                  <Text style={styles.phaseDocsLabel}>
-                    {t("buyerGuides.phaseDocsLabel")}
-                  </Text>
-                  <View style={styles.docsChip}>
-                    <FileText color={colorTokens.body} size={13} />
-                    <Text style={styles.docsChipText}>
-                      {t(phase.docsKey)}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.phaseWarningBox}>
-                  <AlertTriangle color={colorTokens.warningText} size={16} />
-                  <Text style={styles.phaseWarningText}>
-                    {t(phase.warningKey)}
-                  </Text>
-                </View>
-              </View>
+                body={t(phase.descKey)}
+                docs={t(phase.docsKey)}
+                duration={t(phase.timeKey)}
+                risk={t(phase.warningKey)}
+                step={t(phase.tagKey)}
+                title={t(phase.titleKey)}
+              />
             ))}
           </View>
         </View>
@@ -459,15 +427,10 @@ export function BuyerGuidesScreen() {
             ]}
           >
             {DEEP_DIVE_GUIDES.map((guide) => (
-              <Pressable
+              <AppLink
                 key={guide.id}
-                accessibilityRole="link"
-                onPress={() => router.push(guide.href as any)}
-                style={[
-                  styles.guideCard,
-                  webPointer,
-                  isPhone && styles.guideCardPhone,
-                ]}
+                href={guide.href}
+                style={[styles.guideCard, isPhone && styles.guideCardPhone]}
               >
                 <View style={styles.guideTopRow}>
                   <View style={styles.guideCategoryPill}>
@@ -480,7 +443,7 @@ export function BuyerGuidesScreen() {
 
                 <Text style={styles.guideTitle}>{t(guide.titleKey)}</Text>
                 <Text style={styles.guideDesc}>{t(guide.descKey)}</Text>
-              </Pressable>
+              </AppLink>
             ))}
           </View>
         </View>
@@ -812,112 +775,6 @@ const styles = StyleSheet.create({
   // ─── 4 Phases List ─────────────────────────────────────────────────────
   phasesList: {
     gap: 18,
-  },
-  phaseCard: {
-    backgroundColor: colorTokens.surface,
-    borderColor: colorTokens.border,
-    borderWidth: 1,
-    borderRadius: radius.card,
-    padding: 24,
-    ...shadow,
-  },
-  phaseCardPhone: {
-    padding: 18,
-  },
-  phaseTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
-  },
-  phaseTag: {
-    backgroundColor: colorTokens.brandSurface,
-    borderColor: colorTokens.brandBorder,
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  phaseTagText: {
-    fontFamily: fonts.semiBold,
-    fontSize: 12,
-    color: colorTokens.brandText,
-    letterSpacing: 0.5,
-  },
-  phaseMetaChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: colorTokens.surfaceSunken,
-    borderColor: colorTokens.border,
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  phaseMetaChipText: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colorTokens.muted,
-  },
-  phaseTitle: {
-    fontFamily: fonts.headingSemiBold,
-    fontSize: 18,
-    lineHeight: 24,
-    color: colorTokens.ink,
-    marginBottom: 8,
-  },
-  phaseDesc: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    lineHeight: 22,
-    color: colorTokens.body,
-    marginBottom: 16,
-  },
-  phaseDocsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 14,
-  },
-  phaseDocsLabel: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colorTokens.muted,
-  },
-  docsChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: colorTokens.surfaceSunken,
-    borderColor: colorTokens.divider,
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  docsChipText: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colorTokens.body,
-  },
-  phaseWarningBox: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 10,
-    backgroundColor: colorTokens.warningSurface,
-    borderColor: "rgba(180, 83, 9, 0.2)",
-    borderWidth: 1,
-    borderRadius: radius.sm,
-    padding: 12,
-  },
-  phaseWarningText: {
-    fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 18,
-    color: colorTokens.warningText,
-    flex: 1,
   },
   // ─── Deep Dive Guides Grid ─────────────────────────────────────────────
   guidesGrid: {
