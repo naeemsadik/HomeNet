@@ -8,13 +8,10 @@ import {
   SELLER_DEEP_DIVE_GUIDES,
 } from "@/screens/resources/SellerGuidesScreen";
 import { en } from "@/i18n";
+import { AppLink } from "@/components/ui";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const mockPush = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
 
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 
@@ -177,21 +174,9 @@ describe("SellerGuidesScreen", () => {
     expect(fullText).toContain(en.sellerGuides.guide4Title);
     expect(fullText).toContain(en.sellerGuides.guide5Title);
 
-    const guideLinks = tree!.root.findAll(
-      (node) =>
-        node.type === Pressable && node.props.accessibilityRole === "link",
-    );
-    expect(guideLinks.length).toBe(5);
-
-    act(() => {
-      guideLinks[0].props.onPress();
-    });
-    expect(mockPush).toHaveBeenCalledWith("/resources/property-valuation-guide");
-
-    act(() => {
-      guideLinks[2].props.onPress();
-    });
-    expect(mockPush).toHaveBeenCalledWith("/resources/stamp-duty-tax-guide");
+    // Real links, not press handlers: Google follows only <a href>.
+    const hrefs = tree!.root.findAllByType(AppLink).map((link) => link.props.href);
+    for (const guide of SELLER_DEEP_DIVE_GUIDES) expect(hrefs).toContain(guide.href);
   });
 
   it("toggles FAQ accordion expansion when pressing questions", () => {

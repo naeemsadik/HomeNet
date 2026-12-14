@@ -24,6 +24,24 @@ export interface GuideAuthor {
   avatarUrl?: string | null;
 }
 
+/**
+ * Another creator's video shown at the top of a guide, through the platform's
+ * own player. We never host the file. `parseGuideVideo` checks the addresses.
+ */
+export interface GuideVideoEmbed {
+  platform: "facebook" | "youtube";
+  /** The video's own page: the credit links here. */
+  originalUrl: string;
+  /** The platform's player page. Width and height are set when it is shown. */
+  embedUrl: string;
+  aspectRatio: "9:16" | "16:9";
+  creatorName: string;
+  creatorNameBn?: string;
+  creatorUrl?: string;
+  /** e.g. "0:21" */
+  durationLabel?: string;
+}
+
 export interface PropertyGuide {
   id: string;
   slug: string;
@@ -78,6 +96,8 @@ export interface PropertyGuide {
    * visible, so these two always come from this one list.
    */
   faq?: FaqEntry[];
+  /** Shown under the headline in place of the cover photo, until play a placeholder only. */
+  video?: GuideVideoEmbed;
 }
 
 export interface PropertyGuideList {

@@ -21,6 +21,10 @@ import {
 import { seoAreaBySlug } from "@/content/areas";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
 
+// Schema nodes are free-form JSON; these tests read whatever fields they check.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type LooseNode = Record<string, any>;
+
 const detail = (overrides: Partial<PropertyDetail> = {}): PropertyDetail => ({
   id: "abc-123",
   title: "3 bed flat, south facing",
@@ -70,7 +74,7 @@ describe("jsonLdDocument", () => {
 
 describe("websiteSchema", () => {
   it("offers a search box that the browse page reads", () => {
-    const action = websiteSchema().potentialAction as Record<string, any>;
+    const action = websiteSchema().potentialAction as LooseNode;
     expect(action.target.urlTemplate).toBe("https://www.homenetbd.com/buy?query={search_term_string}");
     expect(action["query-input"]).toBe("required name=search_term_string");
   });
@@ -78,7 +82,7 @@ describe("websiteSchema", () => {
 
 describe("listingSchema", () => {
   it("describes a rental flat with monthly BDT pricing, size and features", () => {
-    const node = listingSchema(detail()) as Record<string, any>;
+    const node = listingSchema(detail()) as LooseNode;
     expect(node["@type"]).toBe("RealEstateListing");
     expect(node.url).toBe("https://www.homenetbd.com/property/abc-123");
     expect(node.about["@type"]).toBe("Apartment");
@@ -87,7 +91,7 @@ describe("listingSchema", () => {
     expect(node.about.geo).toMatchObject({ latitude: 23.7925, longitude: 90.4078 });
     expect(node.offers).toMatchObject({ price: 85000, priceCurrency: "BDT" });
     expect(node.offers.priceSpecification.unitCode).toBe("MON");
-    const features = node.about.amenityFeature.map((f: any) => f.name);
+    const features = node.about.amenityFeature.map((f: LooseNode) => f.name);
     expect(features).toEqual(expect.arrayContaining(["lift", "generator", "Facing"]));
     expect(features).not.toContain("gym");
   });
@@ -99,7 +103,7 @@ describe("listingSchema", () => {
   });
 
   it("prices a sale once, without a monthly unit, and marks sold listings", () => {
-    const node = listingSchema(detail({ listing_type: "sale", status: "sold", price: 25000000 })) as Record<string, any>;
+    const node = listingSchema(detail({ listing_type: "sale", status: "sold", price: 25000000 })) as LooseNode;
     expect(node.offers.priceSpecification).toBeUndefined();
     expect(node.offers.availability).toBe("https://schema.org/SoldOut");
     expect(node.offers.businessFunction).toContain("#Sell");
@@ -107,7 +111,7 @@ describe("listingSchema", () => {
 
   it("never claims a price for a 'Contact for price' listing (stored as 1)", () => {
     for (const listing_type of ["sale", "rent"] as const) {
-      const node = listingSchema(detail({ listing_type, price: 1 })) as Record<string, any>;
+      const node = listingSchema(detail({ listing_type, price: 1 })) as LooseNode;
       expect(node.offers).toBeDefined();
       expect(node.offers.price).toBeUndefined();
       expect(node.offers.priceSpecification).toBeUndefined();
@@ -131,7 +135,7 @@ describe("listingSchema", () => {
   });
 
   it("falls back to published_at or created_at for dateModified when updated_at is absent", () => {
-    const node = listingSchema(detail({ updated_at: undefined, published_at: "2026-10-01T00:00:00Z" })) as Record<string, any>;
+    const node = listingSchema(detail({ updated_at: undefined, published_at: "2026-10-01T00:00:00Z" })) as LooseNode;
     expect(node.dateModified).toBe("2026-10-01T00:00:00Z");
   });
 
@@ -159,8 +163,8 @@ describe("breadcrumbs", () => {
   });
 
   it("number positions from 1", () => {
-    const node = breadcrumbSchema(areaCrumbs(seoAreaBySlug("banani")!, "buy")) as Record<string, any>;
-    expect(node.itemListElement.map((i: any) => [i.position, i.name])).toEqual([
+    const node = breadcrumbSchema(areaCrumbs(seoAreaBySlug("banani")!, "buy")) as LooseNode;
+    expect(node.itemListElement.map((i: LooseNode) => [i.position, i.name])).toEqual([
       [1, "Home"],
       [2, "Property for Sale"],
       [3, "Dhaka"],
@@ -171,17 +175,17 @@ describe("breadcrumbs", () => {
 
 describe("faqPageSchema", () => {
   it("turns entries into questions with accepted answers", () => {
-    const node = faqPageSchema(VALUATION_FAQ, "https://www.homenetbd.com/instant-valuation") as Record<string, any>;
+    const node = faqPageSchema(VALUATION_FAQ, "https://www.homenetbd.com/instant-valuation") as LooseNode;
     expect(node.mainEntity).toHaveLength(VALUATION_FAQ.length);
     expect(node.mainEntity[1].acceptedAnswer.text).toContain("720 square feet");
   });
 });
 
 describe("articleSchema", () => {
-  const guide = CURATED_PROPERTY_GUIDES[0];
+  const guide = CURATED_PROPERTY_GUIDES.find((g) => g.updatedAt)!;
 
   it("states the guide's headline, dates and publisher", () => {
-    const node = articleSchema(guide) as Record<string, any>;
+    const node = articleSchema(guide) as LooseNode;
     expect(node["@type"]).toBe("Article");
     expect(node.url).toBe(`https://www.homenetbd.com/guides/${guide.slug}`);
     expect(node.headline).toBe(guide.title);
@@ -214,7 +218,7 @@ describe("itemListSchema", () => {
         { id: "b2", title: "Office floor" },
       ],
       "https://www.homenetbd.com/rent/gulshan",
-    ) as Record<string, any>;
+    ) as LooseNode;
     expect(node["@type"]).toBe("ItemList");
     expect(node.numberOfItems).toBe(2);
     expect(node.itemListElement[1]).toEqual({
@@ -233,7 +237,7 @@ describe("webPageSchema", () => {
       name: "Flats for Sale in Gulshan",
       description: "Find verified flats in Gulshan directly from owners.",
       dateModified: "2026-11-20T12:00:00Z",
-    }) as Record<string, any>;
+    }) as LooseNode;
 
     expect(node["@type"]).toEqual(["WebPage", "CollectionPage"]);
     expect(node.url).toBe("https://www.homenetbd.com/buy/gulshan");
@@ -249,7 +253,7 @@ describe("datasetSchema", () => {
       url: "https://www.homenetbd.com/resources/property-price-index",
       name: "Dhaka Property Price Index",
       description: "Live average asking prices per square foot across Dhaka neighbourhoods.",
-    }) as Record<string, any>;
+    }) as LooseNode;
 
     expect(node["@type"]).toBe("Dataset");
     expect(node.url).toBe("https://www.homenetbd.com/resources/property-price-index");
@@ -269,7 +273,7 @@ describe("browse page schema", () => {
     expect(types).toContainEqual(["WebPage", "CollectionPage"]);
     expect(types).toContain("BreadcrumbList");
     expect(JSON.stringify(nodes)).not.toContain("ItemList");
-    const crumbs = nodes.find((n) => n["@type"] === "BreadcrumbList") as Record<string, any>;
+    const crumbs = nodes.find((n) => n["@type"] === "BreadcrumbList") as LooseNode;
     expect(crumbs.itemListElement.at(-1).item).toBe(`https://www.homenetbd.com${path}`);
   });
 });

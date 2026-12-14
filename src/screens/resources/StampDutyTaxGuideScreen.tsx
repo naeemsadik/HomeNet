@@ -30,7 +30,7 @@ export function stampDutyFaqEntries(t: (key: TranslationKey) => string): { quest
 
 export function StampDutyTaxGuideScreen() {
   const { t } = useTranslation();
-  const { isPhone, isTablet } = useResponsive();
+  const { isPhone } = useResponsive();
 
   const [expandedFaqs, setExpandedFaqs] = useState<Record<number, boolean>>({
     0: true,
@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   disclaimerCard: {
-    backgroundColor: colorTokens.warningSurface,
+    backgroundColor: colorTokens.surfaceSunken,
     borderColor: colorTokens.divider,
     borderWidth: 1,
     borderRadius: radius.card,
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
   disclaimerTitle: {
     fontFamily: fonts.semiBold,
     fontSize: 14,
-    color: colorTokens.warningText,
+    color: colorTokens.ink,
   },
   disclaimerText: {
     fontFamily: fonts.regular,

@@ -7,7 +7,7 @@ import {
   Search,
   X,
 } from "@/components/icons";
-import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
+import React, { memo, useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -16,19 +16,21 @@ import {
   Text,
   TextInput,
   View,
+  type TextStyle,
 } from "react-native";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { openExternalUrl } from "@/lib/safeUrl";
 import { AppChrome } from "@/components/AppChrome";
-import { AppLink } from "@/components/ui";
 import { RelatedPropertyHubs } from "@/components/RelatedPropertyHubs";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
-import { colors, fonts, radius, shadow, webPointer } from "@/theme";
+import { colors, fonts, layout, radius, shadow, webPointer } from "@/theme";
 import { usePropertyGuides } from "../hooks/usePropertyGuides";
+import { GuideLink } from "../components/GuideLink";
+import { VideoGuideBadge } from "../components/VideoGuideBadge";
+import type { WebPressState } from "@/lib/pressState";
 import type { PropertyGuide } from "../types/news";
-import { GUIDE_FALLBACK_IMAGE, resolveGuideImage } from "../utils/guideImageStrategy";
+import { useGuideImage } from "../hooks/useGuideImage";
 import {
   formatReadTime,
   getGuideCategoryLabel,
@@ -53,51 +55,31 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
   const excerpt = getLocalizedGuideExcerpt(guide, language);
   const categoryLabel = getGuideCategoryLabel(guide.category, t);
   const readTimeLabel = formatReadTime(guide.readTime, t, language);
+  const image = useGuideImage(guide);
   const tags = getLocalizedGuideTags(guide, language);
-
-  const resolvedUrl = useMemo(
-    () => guide.imageUrl || resolveGuideImage(guide),
-    [guide.imageUrl, guide.id, guide.slug, guide.category, guide.title, guide.sourceType],
-  );
-  const [imgUri, setImgUri] = useState(resolvedUrl);
-
-  useEffect(() => {
-    setImgUri(resolvedUrl);
-  }, [resolvedUrl]);
-
-  const handleImageError = useCallback(() => {
-    if (imgUri !== GUIDE_FALLBACK_IMAGE) {
-      setImgUri(GUIDE_FALLBACK_IMAGE);
-    }
-  }, [imgUri]);
-
-  const handlePress = useCallback(() => {
-    if (isRss) {
-      openExternalUrl(guide.sourceUrl || guide.href);
-      return;
-    }
-    router.push(guide.href as never);
-  }, [isRss, guide.sourceUrl, guide.href]);
 
   const sourceLabel = isRss
     ? guide.sourceName || t("guides.externalNews")
     : t("guides.homeNetGuide");
 
-  // An in-house guide is a page, so its card has to be a real <a href>:
-  // AppLink renders one, and the comment on AppLink explains what a
-  // <div role="link"> costs — Googlebot follows anchors only, so a card that
-  // merely calls router.push leaves the guide reachable through the sitemap
-  // and nothing else. An RSS card leaves the site, so it keeps the Pressable.
-  const body = (
-    <>
+  // Both kinds are real <a href> links through GuideLink, as on the home page:
+  // an in-house guide goes to its page, a news item to its source in a new tab.
+  // The comment on AppLink explains what a <div role="link"> costs in search.
+  return (
+    <GuideLink
+      accessibilityLabel={`${sourceLabel} - ${title}`}
+      guide={guide}
+      hoverStyle={styles.cardHovered}
+      style={styles.card}
+    >
       <View style={styles.cardThumb}>
         <Image
-          source={{ uri: imgUri }}
+          source={{ uri: image.uri }}
           style={styles.cardImage}
           contentFit="cover"
           cachePolicy="memory-disk"
           transition={200}
-          onError={handleImageError}
+          onError={image.onError}
         />
       </View>
 
@@ -120,6 +102,8 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
             <Text style={styles.categoryText}>{categoryLabel}</Text>
           </View>
 
+          {guide.video ? <VideoGuideBadge /> : null}
+
           <Text style={styles.readTimeText}>{readTimeLabel}</Text>
         </View>
 
@@ -141,35 +125,7 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
           </View>
         ) : null}
       </View>
-    </>
-  );
-
-  if (isRss) {
-    return (
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={`${sourceLabel} - ${title}`}
-        onPress={handlePress}
-        style={({ pressed, hovered }: any) => [
-          styles.card,
-          hovered && styles.cardHovered,
-          pressed && styles.cardPressed,
-          webPointer,
-        ]}
-      >
-        {body}
-      </Pressable>
-    );
-  }
-
-  return (
-    <AppLink
-      href={guide.href}
-      accessibilityLabel={`${sourceLabel} - ${title}`}
-      style={styles.card}
-    >
-      {body}
-    </AppLink>
+    </GuideLink>
   );
 });
 
@@ -180,7 +136,7 @@ export function GuidesArchiveScreen() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data, isLoading, isError, refetch } = usePropertyGuides({ limit: 50 });
-  const allGuides = data?.items ?? [];
+  const allGuides = useMemo(() => data?.items ?? [], [data]);
 
   const filteredGuides = useMemo(() => {
     let result = allGuides;
@@ -253,7 +209,7 @@ export function GuidesArchiveScreen() {
             accessibilityRole="button"
             accessibilityLabel={t("guides.archive.backToHomeAria")}
             onPress={() => router.push("/" as never)}
-            style={({ hovered }: any) => [
+            style={({ hovered }: WebPressState) => [
               styles.backLink,
               hovered && { opacity: 0.7 },
               webPointer,
@@ -287,6 +243,7 @@ export function GuidesArchiveScreen() {
               <Pressable
                 onPress={() => setSearchQuery("")}
                 style={[styles.clearBtn, webPointer]}
+                accessibilityRole="button"
                 accessibilityLabel={t("guides.archive.clearSearchAria")}
               >
                 <X color={colors.muted} size={16} />
@@ -309,7 +266,7 @@ export function GuidesArchiveScreen() {
                 <Pressable
                   key={tab}
                   onPress={() => setActiveTab(tab)}
-                  style={({ hovered }: any) => [
+                  style={({ hovered }: WebPressState) => [
                     styles.tabChip,
                     isActive && styles.tabChipActive,
                     hovered && !isActive && styles.tabChipHovered,
@@ -421,7 +378,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    marginBottom: 8,
+    minHeight: layout.touchTarget,
     alignSelf: "flex-start",
   },
   backLinkText: {
@@ -485,9 +442,14 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     color: colors.ink,
     outlineWidth: 0,
-  } as any,
+  } as TextStyle,
   clearBtn: {
-    padding: 6,
+    width: layout.touchTarget,
+    height: layout.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    // Keeps the cross where it was: the extra size goes over the bar's padding.
+    marginRight: -12,
   },
   tabRow: {
     flexDirection: "row",
@@ -495,8 +457,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   tabChip: {
+    minHeight: layout.touchTarget,
+    justifyContent: "center",
     paddingHorizontal: 16,
-    paddingVertical: 8,
     borderRadius: radius.pill,
     backgroundColor: colors.white,
     borderWidth: 1,
@@ -552,9 +515,6 @@ const styles = StyleSheet.create({
   cardHovered: {
     borderColor: "rgba(11,26,23,0.22)",
     transform: [{ translateY: -2 }],
-  },
-  cardPressed: {
-    opacity: 0.92,
   },
   cardThumb: {
     width: "100%",

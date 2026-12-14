@@ -15,6 +15,191 @@ import type { PropertyGuide } from "@/features/news/types/news";
  */
 export const CURATED_PROPERTY_GUIDES: PropertyGuide[] = [
   {
+    id: "guide-land-seven-checks",
+    slug: "7-things-to-verify-before-buying-land-bangladesh",
+    category: "Legal",
+    title: "Buying Land in Bangladesh? Check These 7 Things Before You Pay",
+    seoTitle: "7 Checks Before Buying Land in Bangladesh",
+    titleBn: "জমি কেনার টাকা দেওয়ার আগে এই ৭টি জিনিস দেখে নিন",
+    excerpt:
+      "Deed, khatian, namjari, khajna, mouza map, possession and NEC. See what each one tells you, where to check it, and when to walk away.",
+    excerptBn:
+      "দলিল, খতিয়ান, নামজারি, খাজনা, নকশা, দখল আর দায়মুক্তি সনদ। কোনটা কোথায় যাচাই করবেন, কী দেখলে আর এগোবেন না, সহজ করে লেখা।",
+    readTime: "5 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-14T06:00:00.000Z",
+    href: "/guides/7-things-to-verify-before-buying-land-bangladesh",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    video: {
+      platform: "facebook",
+      originalUrl: "https://www.facebook.com/reel/1820826665855432/",
+      embedUrl:
+        "https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1820826665855432%2F&show_text=false&width=267&t=0",
+      aspectRatio: "9:16",
+      creatorName: "UkilBari",
+      creatorNameBn: "উকিলবাড়ি",
+      creatorUrl: "https://ukilbari.com",
+      durationLabel: "0:21",
+    },
+    // "Buying" also lists it under the videos on /resources/buyer-guides.
+    tags: ["Buying", "Land", "Khatian", "Mutation", "Deed"],
+    tagsBn: ["জমি কেনা", "দলিল", "খতিয়ান", "নামজারি", "দখল"],
+    contentMarkdown: `
+A lot of land trouble starts when a buyer pays first and checks later. UkilBari's 21-second video above lists seven things to look at before you pay. Below, we explain what each one tells you and where to check it.
+
+Don't rely on any one paper. Lay all seven side by side and see if they describe the same plot and the same owner.
+
+## 1. Deed (দলিল, Dolil)
+
+This is the registered document that made the seller the owner. Ask to see the original. Then ask for the older deeds behind it, called বায়া দলিল, and follow the land from one owner to the next.
+
+- Get a certified copy from the Sub-Registry office and compare it with the seller's original.
+- Names, plot number, land area and boundaries should match in every deed.
+
+**Stop if** you are shown only photocopies, or a deed in the middle is missing and nobody can say why.
+
+## 2. Khatian (খতিয়ান)
+
+A khatian is the land record made during a government survey. You will hear four names: CS, SA, RS and BS, which many people in cities call the City Jorip. Read them oldest to newest and match the owners with the deeds.
+
+Look hardest at the latest one. [Section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) says a sale is void if the seller's name is not in the latest khatian. If the seller inherited the land, the name of the person they inherited from is also accepted.
+
+- Search the record at [dlrms.land.gov.bd](https://dlrms.land.gov.bd) or take a certified copy.
+- A khatian does not replace the deed. Our [khatian guide](/guides/how-to-verify-khatian-cs-sa-rs-bs) covers each survey.
+
+## 3. Mutation (নামজারি, Namjari)
+
+After land changes hands, mutation puts the new owner's name in the government record. The seller should have a mutation khatian in their own name, with the DCR receipt.
+
+- Check the case at [mutation.land.gov.bd](https://mutation.land.gov.bd) or at the AC Land office.
+- If the land is inherited, ask who the other heirs are and whether they have divided their shares.
+
+**Stop if** the mutation is still in someone else's name. The steps are in our [namjari guide](/guides/namzari-mutation-bangladesh-guide).
+
+## 4. Land tax (খাজনা, Khajna)
+
+Ask for the latest tax receipt, the দাখিলা. Check the owner's name and plot number on it, and see that no year is unpaid.
+
+- You can check at [ldtax.gov.bd](https://ldtax.gov.bd) or at the Union or Pourashava land office.
+- Paying tax does not make someone the owner, so don't accept a receipt as proof by itself.
+
+## 5. Mouza map (নকশা, Noksha)
+
+The papers may be fine and the land you were shown may still be a different plot. The mouza map settles that. It shows where each plot number (দাগ নম্বর) sits.
+
+- Take the map to the land with a surveyor (আমিন) you hired yourself.
+- Measure the plot. Check its edges and the road to it against the map and the deed.
+
+## 6. Possession (দখল, Dokhol)
+
+Go and see who is using the land. If someone else lives there, farms it or has fenced it, there may be a dispute that no paper mentions.
+
+- Visit more than once, and go at least once without the seller.
+- Talk to the neighbours and the tea stall nearby. Ask whose land it is and whether there has been any trouble over it.
+
+**Stop if** anyone else says the land is theirs, even if they have no papers in hand. Let a lawyer look into it first.
+
+## 7. Non-encumbrance certificate (দায়মুক্তি সনদ, NEC)
+
+You get this from the Sub-Registry office. It tells you whether a mortgage, sale or other deed was registered on the land during the years you searched.
+
+It **does not show court cases** or injunctions. It can also miss a bank loan where the owner only left the original deeds with the bank.
+
+- Ask a lawyer to search the local courts separately.
+- See the original deeds with your own eyes. If the seller can't show them, ask who has them.
+
+## Before you pay
+
+- Owner's name, plot number and land area should be the same in every paper.
+- Don't pay on someone's word. If you give a deposit, do it with a registered [baina-nama](/guides/baina-nama-agreement-to-sell-bangladesh) and pay through a bank.
+- Show the papers to a lawyer you chose, not one the seller suggests.
+
+---
+
+> **Please note:** This guide is for general information and is not legal advice. Land rules change and every plot has its own history, so talk to a land lawyer before you pay. The video is by [UkilBari](https://ukilbari.com) and plays from Facebook. HomeNet wrote the article.
+    `.trim(),
+    contentMarkdownBn: `
+আগে টাকা দিয়ে পরে কাগজ দেখতে গিয়ে অনেকেই জমি নিয়ে ঝামেলায় পড়েন। উকিলবাড়ির ২১ সেকেন্ডের ভিডিওটিতে সাতটি জিনিসের কথা বলা হয়েছে, যেগুলো টাকা দেওয়ার আগেই দেখে নেওয়া দরকার। কোনটা দেখে কী বুঝবেন আর কোথায় যাচাই করবেন, নিচে একে একে লিখেছি।
+
+একটা কাগজ ঠিক আছে দেখেই ভরসা করবেন না। সাতটাই পাশাপাশি রেখে মিলিয়ে দেখুন, সব জায়গায় একই জমি আর একই মালিকের কথা আছে কি না।
+
+## ১. দলিল
+
+যে রেজিস্ট্রি দলিলে বিক্রেতা জমির মালিক হয়েছেন, সেটার মূল কপি দেখতে চান। এরপর চান আগের দলিলগুলো, মানে বায়া দলিল। জমিটা কার কাছ থেকে কার কাছে এসেছে, তাতে পুরো হিসাবটা পাওয়া যায়।
+
+- সাব-রেজিস্ট্রি অফিস থেকে দলিলের সার্টিফায়েড কপি তুলে মূল দলিলের সঙ্গে মেলান।
+- নাম, দাগ নম্বর, জমির পরিমাণ আর চৌহদ্দি সব দলিলে এক হতে হবে।
+
+**থেমে যান, যদি** শুধু ফটোকপি দেখানো হয়, কিংবা মাঝের কোনো দলিল নেই আর কেউ তার কারণ বলতে পারে না।
+
+## ২. খতিয়ান
+
+সরকারি জরিপে জমির যে রেকর্ড তৈরি হয়, সেটাই খতিয়ান। সিএস, এসএ, আরএস আর বিএস, এই চারটা নাম শুনবেন। শহরে বিএসকে অনেকে সিটি জরিপ বলেন। পুরোনোটা থেকে শুরু করে নতুনটা পর্যন্ত দেখুন, আর দলিলের মালিকদের সঙ্গে নাম মেলান।
+
+সবচেয়ে ভালো করে দেখবেন সর্বশেষ খতিয়ানটা। [সম্পত্তি হস্তান্তর আইনের ৫৩সি ধারায়](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) বলা আছে, সর্বশেষ খতিয়ানে বিক্রেতার নাম না থাকলে সেই বিক্রি বাতিল। ওয়ারিশ সূত্রে পাওয়া জমি হলে, যাঁর কাছ থেকে পেয়েছেন তাঁর নাম থাকলেও চলবে।
+
+- [dlrms.land.gov.bd](https://dlrms.land.gov.bd) সাইটে খতিয়ান খুঁজে দেখুন, নয়তো সার্টিফায়েড কপি তুলুন।
+- খতিয়ান থাকলেই দলিলের কাজ হয়ে যায় না। কোন জরিপ কী, জানতে পড়ুন আমাদের [খতিয়ান গাইড](/guides/how-to-verify-khatian-cs-sa-rs-bs)।
+
+## ৩. নামজারি (মিউটেশন)
+
+জমি হাতবদল হলে সরকারি রেকর্ডে নতুন মালিকের নাম তুলতে হয়। এটাই নামজারি। বিক্রেতার কাছে নিজের নামের নামজারি খতিয়ান আর ডিসিআর থাকার কথা।
+
+- [mutation.land.gov.bd](https://mutation.land.gov.bd) সাইটে বা এসি ল্যান্ড অফিসে গিয়ে মিলিয়ে নিন।
+- জমি ওয়ারিশ সূত্রে পাওয়া হলে জিজ্ঞেস করুন, আর কে কে ওয়ারিশ আছেন, ভাগ-বণ্টন হয়েছে কি না।
+
+**থেমে যান, যদি** নামজারি এখনো অন্য কারও নামে থাকে। কীভাবে নামজারি হয়, তা আছে আমাদের [নামজারি গাইডে](/guides/namzari-mutation-bangladesh-guide)।
+
+## ৪. খাজনা ও দাখিলা
+
+শেষবার খাজনা দেওয়ার রসিদ, মানে দাখিলাটা দেখুন। মালিকের নাম আর দাগ নম্বর ঠিক আছে কি না, কোনো বছরের খাজনা বাকি আছে কি না মিলিয়ে নিন।
+
+- [ldtax.gov.bd](https://ldtax.gov.bd) সাইটে, কিংবা ইউনিয়ন বা পৌর ভূমি অফিসে খোঁজ নিতে পারেন।
+- খাজনা দিলেই কেউ জমির মালিক হয়ে যান না। তাই শুধু দাখিলা দেখে মালিকানা ধরে নেবেন না।
+
+## ৫. মৌজা নকশা
+
+কাগজপত্র সব ঠিক, অথচ আপনাকে দেখানো হয়েছে অন্য জমি, এমনও হয়। কোন দাগ নম্বরের জমি কোথায়, সেটা বোঝা যায় মৌজা নকশা দেখে।
+
+- নকশা হাতে নিয়ে জমিতে যান। আমিন ঠিক করবেন আপনি নিজে, বিক্রেতা নয়।
+- জমিটা মাপান। সীমানা আর ঢোকার রাস্তা নকশা ও দলিলের সঙ্গে মেলে কি না দেখুন।
+
+## ৬. সরেজমিন দখল
+
+জমিতে গিয়ে দেখুন এখন কে আছে। অন্য কেউ ঘর তুলে থাকলে, চাষ করলে বা বেড়া দিয়ে রাখলে বুঝবেন ঝামেলা থাকতে পারে, কাগজে তার কোনো উল্লেখ না-ও থাকতে পারে।
+
+- একবার গিয়ে শেষ করবেন না। অন্তত একবার বিক্রেতাকে না জানিয়ে যান।
+- পাশের বাড়ির লোক আর মোড়ের চায়ের দোকানে কথা বলুন। জমিটা কার, এ নিয়ে কখনো ঝামেলা হয়েছে কি না, জিজ্ঞেস করুন।
+
+**থেমে যান, যদি** অন্য কেউ জমিটা নিজের বলে দাবি করেন, হাতে কাগজ না থাকলেও। আগে আইনজীবীকে দিয়ে বিষয়টা দেখান।
+
+## ৭. দায়মুক্তি সনদ (NEC)
+
+এটা পাবেন সাব-রেজিস্ট্রি অফিসে। যে কয় বছরের তল্লাশি দেবেন, তার মধ্যে জমিটা বন্ধক দেওয়া, বিক্রি করা বা অন্য কোনো দলিল রেজিস্ট্রি হয়েছে কি না, সেটা জানা যায়।
+
+তবে এই সনদে **মামলা বা আদালতের নিষেধাজ্ঞার কথা থাকে না**। মালিক যদি শুধু মূল দলিল ব্যাংকে জমা রেখে লোন নিয়ে থাকেন, সেটাও ধরা না পড়তে পারে।
+
+- জমি নিয়ে মামলা আছে কি না, উকিল দিয়ে আদালতে আলাদা করে খোঁজ নিন।
+- মূল দলিল নিজের চোখে দেখুন। দেখাতে না পারলে জিজ্ঞেস করুন, দলিল এখন কার কাছে।
+
+## টাকা দেওয়ার আগে
+
+- মালিকের নাম, দাগ নম্বর আর জমির পরিমাণ সব কাগজে এক আছে কি না, আরেকবার মেলান।
+- মুখের কথায় টাকা দেবেন না। বায়না করলে [বায়নানামা](/guides/baina-nama-agreement-to-sell-bangladesh) রেজিস্ট্রি করে নিন, টাকা দিন ব্যাংকের মাধ্যমে।
+- কাগজ দেখান আপনার নিজের ঠিক করা উকিলকে। বিক্রেতার চেনা উকিলের কথায় ভরসা করবেন না।
+
+---
+
+> **জেনে রাখুন:** লেখাটা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। নিয়ম বদলায়, একেক জমির অবস্থাও একেক রকম। তাই টাকা দেওয়ার আগে জমিজমার কাজ বোঝেন এমন একজন আইনজীবীর সঙ্গে কথা বলুন। ভিডিওটি [উকিলবাড়ির](https://ukilbari.com), চলে ফেসবুক থেকে। লেখাটা হোমনেটের।
+    `.trim(),
+    author: {
+      name: "HomeNet Team",
+    },
+  },
+
+  {
     id: "guide-namzari-mutation",
     slug: "namzari-mutation-bangladesh-guide",
     seoTitle: "Namzari (Mutation) in Bangladesh: Step by Step",
