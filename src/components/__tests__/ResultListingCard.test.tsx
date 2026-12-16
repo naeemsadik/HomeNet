@@ -89,3 +89,26 @@ describe("ResultListingCard contact row", () => {
     await done();
   });
 });
+
+// Issue #269: the number took the name's place.
+describe("ResultListingCard lister lines", () => {
+  const card = (user: Record<string, unknown>, phone?: string[]) =>
+    ({ ...(listing([]) as unknown as Record<string, unknown>), user, phone }) as unknown as Property;
+  const lines = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll("div")).filter((el) => el.children.length === 0).map((el) => el.textContent);
+
+  it("names the lister first and prints the number under the name", async () => {
+    const { container, done } = await render(card({ full_name: "Arman", account_type: "individual" }, ["01758888333"]));
+    const text = lines(container);
+    expect(text).toContain("Arman");
+    expect(text.indexOf("Arman")).toBeLessThan(text.indexOf("01758888333"));
+    await done();
+  });
+
+  it("never calls a company without a number a direct owner", async () => {
+    const { container, done } = await render(card({ account_type: "company", company_name: "AB Holdings" }));
+    expect(lines(container).filter((t) => t === "AB Holdings")).toHaveLength(1);
+    expect(container.textContent).not.toMatch(/direct/i);
+    await done();
+  });
+});

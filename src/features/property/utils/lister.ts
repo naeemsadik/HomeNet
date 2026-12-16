@@ -32,6 +32,17 @@ export function listerDisplay(user: ListerUser | null | undefined, fallbackName:
   };
 }
 
+/** Up to two letters to stand in for a missing logo or photo. */
+export function listerInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
 /**
  * The number to ring: the one the owner put on the listing, else the one on
  * their account.

@@ -45,6 +45,7 @@ import {
   initialSubtype,
   validateSubtype,
 } from "../constants/propertyCategories";
+import { contactProblem } from "../utils/contact";
 import { coordinateProblem } from "../utils/coordinates";
 import {
   useCreateProperty,
@@ -374,19 +375,8 @@ export function PropertyCreateWizard() {
       if (!Number.isFinite(areaNum) || areaNum > 1_000_000) {
         return t("wizard.validation.areaMax");
       }
-      const cleanPhone = store.phone.trim();
-      const cleanWhatsapp = store.whatsappNumber.trim();
-      const phoneDigits = cleanPhone.replace(/\D/g, "");
-      const whatsappDigits = cleanWhatsapp.replace(/\D/g, "");
-      if (!phoneDigits && !whatsappDigits) {
-        return t("wizard.validation.contactRequired");
-      }
-      if (cleanPhone && (phoneDigits.length < 7 || phoneDigits.length > 15)) {
-        return t("wizard.validation.invalidContactNumber");
-      }
-      if (cleanWhatsapp && (whatsappDigits.length < 7 || whatsappDigits.length > 15)) {
-        return t("wizard.validation.invalidContactNumber");
-      }
+      const contact = contactProblem(store.phone, store.whatsappNumber);
+      if (contact) return t(`wizard.validation.${contact}`);
     }
     if (step === 2) {
       const addr = store.address.trim();

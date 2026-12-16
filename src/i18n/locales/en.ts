@@ -1597,7 +1597,7 @@ export const en = {
       imageSizeLimit: "Images must be under 10 MB.",
       videoSizeLimit: "Videos must be under 100 MB.",
       oneImageRequired: "Upload at least one property image.",
-      contactRequired: "Please provide at least a phone number or WhatsApp number so buyers can reach you.",
+      phoneRequired: "Please add a phone number so buyers can call you. A WhatsApp number alone is not enough.",
       invalidContactNumber: "Please provide a valid phone or WhatsApp number (7 to 15 digits).",
     },
     toast: {

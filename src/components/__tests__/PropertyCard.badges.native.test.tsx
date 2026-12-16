@@ -92,3 +92,36 @@ describe("the photo counter on a phone result card", () => {
     expect(counterTop(true)).toBeGreaterThanOrEqual(44);
   });
 });
+
+// Issue #269: a company's name and logo on the phone card.
+describe("who is advertising, on a phone result card", () => {
+  function texts(user: Record<string, unknown>) {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<PropertyCard property={{ ...listing, user } as never} />);
+    });
+    const all = tree.root.findAllByType(Text).map((node) => [node.props.children].flat().join(""));
+    const images = JSON.stringify(tree.toJSON());
+    act(() => tree.unmount());
+    return { all, images };
+  }
+
+  it("shows a company's name and logo, and does not call it the direct owner", () => {
+    const { all, images } = texts({ account_type: "company", company_name: "AB Holdings", company_logo_url: "https://example.com/logo.png" });
+    expect(all).toContain("AB Holdings");
+    expect(images).toContain("logo.png");
+    // The card is one link to a screen reader, so its label must name the company.
+    expect(images).toMatch(/"accessibilityLabel":"[^"]*AB Holdings/);
+    expect(all.join(" ")).not.toMatch(/direct/i);
+  });
+
+  it("falls back to initials when the company has no logo", () => {
+    expect(texts({ account_type: "company", company_name: "AB Holdings" }).all).toContain("AH");
+  });
+
+  it("adds no lister row for an individual", () => {
+    const { all } = texts({ account_type: "individual", full_name: "Arman" });
+    expect(all).not.toContain("Arman");
+    expect(all.join(" ")).toMatch(/direct/i);
+  });
+});
