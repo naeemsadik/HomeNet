@@ -30,7 +30,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { cdnImage } from "@/lib/cloudinaryImage";
 import { listingPath } from "@/lib/listingPath";
 import { isSafeLinkUrl, openExternalUrl } from "@/lib/safeUrl";
-import { whatsappUrl } from "@/features/property/utils/lister";
+import { listerDisplay, listerInitials, whatsappUrl } from "@/features/property/utils/lister";
 import { effectiveListingStatus, useTranslation, formatLocalizedPrice, isPriceOnRequest, formatLocalizedNumber, translateAreaUnit, type SupportedLanguage } from "@/i18n";
 import type { Property } from "@/features/property/types/property";
 import { isHolidayStayType } from "@/features/property/utils/listingType";
@@ -122,6 +122,7 @@ function PropertyCardComponent({
   const intentLabel = isHoliday ? t("propertyCard.holidayStay") : t(isRent ? "propertyCard.forRent" : "propertyCard.forSale");
   const price = formatLocalizedPrice(property.price, property.price_currency || "BDT", language);
   const specs = readSpecs(property, language);
+  const lister = listerDisplay(property.user, t("search.results.owner"));
   const isFeature = variant === "feature";
 
   const open = () => {
@@ -319,7 +320,7 @@ function PropertyCardComponent({
           {/* Main Card Tappable Area */}
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel={`${property.title}, ${intentLabel}, ${price}`}
+            accessibilityLabel={[property.title, intentLabel, price, lister.isCompany ? lister.name : null].filter(Boolean).join(", ")}
             onPress={open}
             style={({ pressed }) => [
               styles.mobileCardBodyPressable,
@@ -455,7 +456,21 @@ function PropertyCardComponent({
                 ) : null}
               </View>
 
-              {!property.is_verified ? (
+              {/* A company advertises under its name and logo; only a person can be the direct owner. */}
+              {lister.isCompany ? (
+                <View style={styles.mobileLister}>
+                  <View style={[styles.mobileListerAvatar, lister.logoUrl ? styles.mobileListerLogo : null]}>
+                    {lister.logoUrl ? (
+                      <SafeImage source={{ uri: lister.logoUrl }} style={styles.fill} contentFit="contain" />
+                    ) : (
+                      <Text style={styles.mobileListerInitials}>{listerInitials(lister.name)}</Text>
+                    )}
+                  </View>
+                  <Text numberOfLines={1} style={styles.mobileListerName}>
+                    {lister.name}
+                  </Text>
+                </View>
+              ) : !property.is_verified ? (
                 <Text style={styles.mobileOwnerText}>{t("propertyCard.directOwner")}</Text>
               ) : null}
 
@@ -1012,6 +1027,23 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     gap: 4,
   },
+  mobileLister: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  mobileListerAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.xs,
+    backgroundColor: colorTokens.ink,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  mobileListerLogo: {
+    backgroundColor: colorTokens.surface,
+    borderWidth: 1,
+    borderColor: colorTokens.divider,
+  },
+  mobileListerInitials: { color: colorTokens.onInk, fontFamily: fonts.bold, fontSize: 12 },
+  mobileListerName: { flexShrink: 1, color: colorTokens.ink, fontFamily: fonts.semiBold, fontSize: 13 },
   mobileRecencyText: {
     color: colorTokens.muted,
     fontFamily: fonts.medium,

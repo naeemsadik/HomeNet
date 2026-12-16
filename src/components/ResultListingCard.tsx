@@ -30,7 +30,7 @@ import {
   effectiveListingStatus,
 } from "@/i18n";
 import type { Property } from "@/features/property/types/property";
-import { contactPhone, listerDisplay, whatsappUrl } from "@/features/property/utils/lister";
+import { contactPhone, listerDisplay, listerInitials, whatsappUrl } from "@/features/property/utils/lister";
 import { listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
@@ -113,13 +113,16 @@ function ResultListingCardComponent({
   const whatsappLink = isMess
     ? null
     : whatsappUrl(property.whatsapp_number, t("search.results.whatsappMessage", { title: property.title }));
-  const initials = lister.name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const initials = listerInitials(lister.name);
+  // Under the name: the number to ring, else what the lister is. A company is
+  // never called the owner.
+  const ownerSub =
+    ownerPhone ??
+    (lister.isCompany
+      ? null
+      : property.is_verified
+      ? t("search.results.verifiedListing")
+      : t("search.results.directOwner"));
 
   const open = () => {
     if (property.id) router.push(listingPath(property) as never);
@@ -316,15 +319,13 @@ function ResultListingCardComponent({
               </View>
               <View style={styles.ownerText}>
                 <Text numberOfLines={1} style={styles.ownerName}>
-                  {ownerPhone ?? ownerName}
+                  {ownerName}
                 </Text>
-                <Text numberOfLines={1} style={styles.ownerSub}>
-                  {lister.isCompany
-                    ? ownerName
-                    : property.is_verified
-                    ? t("search.results.verifiedListing")
-                    : t("search.results.directOwner")}
-                </Text>
+                {ownerSub ? (
+                  <Text numberOfLines={1} style={styles.ownerSub}>
+                    {ownerSub}
+                  </Text>
+                ) : null}
               </View>
             </View>
 
