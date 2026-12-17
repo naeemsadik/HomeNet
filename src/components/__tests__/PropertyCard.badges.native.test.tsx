@@ -93,12 +93,12 @@ describe("the photo counter on a phone result card", () => {
   });
 });
 
-// Issue #269: a company's name and logo on the phone card.
+// Issue #269 + mobile lister parity: lister identity (avatar/initials, name, phone or role) on the phone card.
 describe("who is advertising, on a phone result card", () => {
-  function texts(user: Record<string, unknown>) {
+  function texts(user: Record<string, unknown>, extra: Record<string, unknown> = {}) {
     let tree!: renderer.ReactTestRenderer;
     act(() => {
-      tree = renderer.create(<PropertyCard property={{ ...listing, user } as never} />);
+      tree = renderer.create(<PropertyCard property={{ ...listing, user, ...extra } as never} />);
     });
     const all = tree.root.findAllByType(Text).map((node) => [node.props.children].flat().join(""));
     const images = JSON.stringify(tree.toJSON());
@@ -119,9 +119,41 @@ describe("who is advertising, on a phone result card", () => {
     expect(texts({ account_type: "company", company_name: "AB Holdings" }).all).toContain("AH");
   });
 
-  it("adds no lister row for an individual", () => {
-    const { all } = texts({ account_type: "individual", full_name: "Arman" });
-    expect(all).not.toContain("Arman");
-    expect(all.join(" ")).toMatch(/direct/i);
+  it("shows an individual lister's name, initials, and phone number (or direct-owner label)", () => {
+    const withPhone = texts({ account_type: "individual", full_name: "Arman" }, { phone: ["01716656258"] });
+    expect(withPhone.all).toContain("Arman");
+    expect(withPhone.all).toContain("A");
+    expect(withPhone.all).toContain("01716656258");
+
+    const withoutPhone = texts({ account_type: "individual", full_name: "Arman" });
+    expect(withoutPhone.all).toContain("Arman");
+    expect(withoutPhone.all.join(" ")).toMatch(/direct/i);
+  });
+
+  it("never prints the lister's phone number for a mess listing", () => {
+    const { all } = texts(
+      { account_type: "individual", full_name: "Arman" },
+      { subtype: "mess", phone: ["01716656258"] },
+    );
+    expect(all).toContain("Arman");
+    expect(all).not.toContain("01716656258");
+  });
+
+  it("hides the phone number on sold/rented listings and avoids Invalid Date or /mo on Contact for price", () => {
+    const { all } = texts(
+      { account_type: "company", company_name: "AB Holdings" },
+      {
+        listing_type: "rent",
+        price: 0,
+        status: "sold",
+        phone: ["01716656258"],
+        created_at: "not-a-date",
+      },
+    );
+    const joined = all.join(" ");
+    expect(all).toContain("AB Holdings");
+    expect(all).not.toContain("01716656258");
+    expect(joined).not.toMatch(/Invalid Date/i);
+    expect(joined).not.toMatch(/\/mo|\/month/i);
   });
 });
