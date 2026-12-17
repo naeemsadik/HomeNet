@@ -5,6 +5,10 @@ import { PropertyCard } from "@/components/PropertyCard";
 
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() } }));
+jest.mock("@/lib/safeUrl", () => ({
+  ...jest.requireActual("@/lib/safeUrl"),
+  openExternalUrl: jest.fn(),
+}));
 jest.mock("@/hooks/useResponsive", () => ({ useResponsive: () => ({ isPhone: true, width: 390, height: 844 }) }));
 
 const listing = {
@@ -155,5 +159,26 @@ describe("who is advertising, on a phone result card", () => {
     expect(all).not.toContain("01716656258");
     expect(joined).not.toMatch(/Invalid Date/i);
     expect(joined).not.toMatch(/\/mo|\/month/i);
+  });
+
+  it("greets a lister with no name as the seller on WhatsApp, not as 'the owner'", () => {
+    const { openExternalUrl } = jest.requireMock("@/lib/safeUrl") as { openExternalUrl: jest.Mock };
+    openExternalUrl.mockClear();
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <PropertyCard property={{ ...listing, user: { account_type: "individual" }, phone: ["01716656258"] } as never} />,
+      );
+    });
+    const label = tree.root
+      .findAllByType(Text)
+      .find((t) => /whatsapp/i.test([t.props.children].flat().join("")))!;
+    let button = label.parent!;
+    while (typeof button.props.onPress !== "function") button = button.parent!;
+    act(() => button.props.onPress());
+    const url = decodeURIComponent(String(openExternalUrl.mock.calls[0]?.[0]));
+    expect(url).toContain("Hello Seller,");
+    expect(url).not.toMatch(/Hello the owner/);
+    act(() => tree.unmount());
   });
 });

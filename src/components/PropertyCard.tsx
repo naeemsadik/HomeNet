@@ -300,9 +300,12 @@ function PropertyCardComponent({
       method: "whatsapp",
     });
     const defaultProp = language === "bn" ? "প্রোপার্টি" : "Property";
+    // "Hello the owner" reads wrong: greet a nameless lister as the seller.
+    const hasName = lister.isCompany || Boolean(property.user?.full_name?.trim());
+    const greetName = hasName ? lister.name : language === "bn" ? "মালিক" : "Seller";
     const greeting = language === "bn"
-      ? `আসসালামু আলাইকুম ${lister.name}, আমি HomeNet-এ আপনার প্রোপার্টি "${property.title || defaultProp}" সম্পর্কে আগ্রহী। এটি কি এখনো পাওয়া যাচ্ছে?`
-      : `Hello ${lister.name}, I am interested in your property "${property.title || defaultProp}" on HomeNet. Is it currently available?`;
+      ? `আসসালামু আলাইকুম ${greetName}, আমি HomeNet-এ আপনার প্রোপার্টি "${property.title || defaultProp}" সম্পর্কে আগ্রহী। এটি কি এখনো পাওয়া যাচ্ছে?`
+      : `Hello ${greetName}, I am interested in your property "${property.title || defaultProp}" on HomeNet. Is it currently available?`;
     // The shared builder adds Bangladesh's 88 to a local 01... number; wa.me needs it.
     const waUrl = whatsappUrl(whatsappNumber, greeting);
     if (waUrl && isSafeLinkUrl(waUrl)) {
