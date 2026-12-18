@@ -11,6 +11,8 @@ import { ErrorBanner, AuthButton } from "@/components/AuthFormFields";
 import { AreaPicker } from "@/components/AreaPicker";
 import { ToggleRow } from "@/components/ToggleRow";
 import { ImageUploader } from "./ImageUploader";
+import { VideoUploader, type FormVideo } from "./VideoUploader";
+import { MAX_PHOTOS } from "../utils/removedPhotos";
 import { HOLIDAY_STAY_LABEL } from "../constants/holidayStay";
 import {
   propertyFormSchema,
@@ -25,14 +27,14 @@ interface PropertyFormProps {
   initialData?: Partial<UpsertPropertyDto>;
   initialArea?: Area | null;
   initialImages?: { uri: string; file?: Blob | File }[];
-  onSubmit: (data: UpsertPropertyDto, images: { uri: string; file?: Blob | File }[]) => void;
+  /** Edit only: the listing's saved videos. */
+  initialVideos?: FormVideo[];
+  onSubmit: (data: UpsertPropertyDto, images: { uri: string; file?: Blob | File }[], videos: FormVideo[]) => void;
   onCancel?: () => void;
   loading?: boolean;
   error?: string | null;
   /** Edit only: saving takes this listing offline for review (it is live, or approved and held). */
   reviewNotice?: "offline" | "held" | null;
-  /** Edit only: keep the last photo (false when a video means the listing keeps media without it). */
-  keepLastPhoto?: boolean;
 }
 
 const STEPS = ["Details", "Location", "Features", "Images"] as const;
@@ -42,12 +44,12 @@ export function PropertyForm({
   initialData,
   initialArea = null,
   initialImages = [],
+  initialVideos = [],
   onSubmit,
   onCancel,
   loading = false,
   error = null,
   reviewNotice = null,
-  keepLastPhoto = true,
 }: PropertyFormProps) {
   const { t, language } = useTranslation();
   // "Contact for price" is stored as price 1; the box is then locked.
@@ -58,6 +60,7 @@ export function PropertyForm({
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [area, setArea] = useState<Area | null>(initialArea);
   const [images, setImages] = useState<{ uri: string; file?: Blob | File }[]>(initialImages);
+  const [videos, setVideos] = useState<FormVideo[]>(initialVideos);
 
   const { control, handleSubmit, trigger, setValue, formState: { errors } } = useForm<PropertyFormData>({
     resolver: zodResolver(propertyFormSchema) as Resolver<PropertyFormData>,
@@ -113,7 +116,7 @@ export function PropertyForm({
       ...goLivePatch(mode, goLiveOnApproval, initialGoLive),
     };
 
-    onSubmit(dto, images);
+    onSubmit(dto, images, videos);
   };
 
   // Said on the first step, so it is read before the work is done, and again before saving.
@@ -285,9 +288,18 @@ export function PropertyForm({
               images={images}
               onAdd={(newImgs) => setImages((prev) => [...prev, ...newImgs])}
               onRemove={(idx) => setImages((prev) => prev.filter((_, i) => i !== idx))}
-              maxImages={20}
-              keepLast={mode === "edit" && reviewNotice !== null && keepLastPhoto}
+              maxImages={MAX_PHOTOS}
+              // The API counts videos as media too, so a listing with one may lose its only photo.
+              keepLast={mode === "edit" && reviewNotice !== null && videos.length === 0}
             />
+            {mode === "edit" ? (
+              <VideoUploader
+                videos={videos}
+                onAdd={(video) => setVideos((prev) => [...prev, video])}
+                onRemove={(idx) => setVideos((prev) => prev.filter((_, i) => i !== idx))}
+                keepLast={reviewNotice !== null && images.length === 0}
+              />
+            ) : null}
             {mode === "edit" ? (
               <View style={styles.reviewBox}>
                 {offlineNotice}

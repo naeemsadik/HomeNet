@@ -42,6 +42,7 @@ import { styles } from "./PropertyDetailScreen.styles";
 import { AdminPropertyCommandDeck } from "../components/AdminPropertyCommandDeck";
 import { BookVisitModal } from "../components/BookVisitModal";
 import { ReportListingModal } from "../components/ReportListingModal";
+import { PropertyVideos } from "../components/PropertyVideos";
 import { PropertyLightbox } from "../components/PropertyLightbox";
 import { PropertyLocationSection, type NearbyPlace } from "../components/PropertyLocationSection";
 import { mapSearchQuery } from "../utils/mapQuery";
@@ -60,7 +61,7 @@ import {
   priceOnRequestLabel,
   translateAreaUnit,
 } from "@/i18n";
-import { listingCover, listingPhotos } from "@/features/property/utils/listingMedia";
+import { listingCover, listingPhotos, listingVideos } from "@/features/property/utils/listingMedia";
 import { webImageProps } from "@/lib/webImageProps";
 
 type AiValuation = {
@@ -223,7 +224,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
             : `${sim.price_currency || "৳"} ${typeof sim.price === "number" ? formatLocalizedNumber(sim.price.toLocaleString("en-BD"), language) : sim.price}`,
           specs: specParts.join(" · "),
           imageUrl: cdnImage(
-            listingCover(sim.media) || sim.media?.[0]?.url,
+            listingCover(sim.media),
             700,
             460,
           ),
@@ -938,6 +939,13 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                 ) : null}
               </View>
             </View>
+
+            {listingVideos(apiDetail?.media).length ? (
+              <View style={styles.sectionCard}>
+                <Text accessibilityRole="header" aria-level={2} style={styles.sectionHeading}>{t("listingMedia.videoHeading")}</Text>
+                <PropertyVideos active={isFocused} media={apiDetail?.media} title={property.title} />
+              </View>
+            ) : null}
 
             {/* AI Property Valuation Box */}
             {property.aiValuation ? (

@@ -9,7 +9,7 @@ import {
   Send,
 } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
-import { PRICE_ON_REQUEST, useTranslation } from "@/i18n";
+import { formatLocalizedNumber, PRICE_ON_REQUEST, useTranslation } from "@/i18n";
 import {
   ActivityIndicator,
   BackHandler,
@@ -83,7 +83,7 @@ class PartialUploadError extends Error {
 }
 
 export function PropertyCreateWizard() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { isPhone, isTablet, width } = useResponsive();
   const isNarrowPhone = isPhone && width <= 360;
   const store = usePropertyWizardStore();
@@ -462,7 +462,7 @@ export function PropertyCreateWizard() {
     const existingCount = store.media.filter((media) => media.mediaType === mediaType).length;
     const maxCount = mediaType === "image" ? 20 : 3;
     if (existingCount >= maxCount) {
-      setLocalError(t("wizard.validation.uploadLimit", { count: maxCount, type: mediaType === "image" ? "images" : "videos" }));
+      setLocalError(t(mediaType === "image" ? "wizard.media.limitReachedDesc" : "wizard.validation.videoLimit", { count: formatLocalizedNumber(maxCount, language) }));
       return;
     }
     // No permission request: the system photo picker needs none. On Android 11-12 the

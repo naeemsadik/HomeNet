@@ -3,6 +3,8 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Building2, Check, Clock, Eye, MessageSquare, RotateCcw, Trash2, UserRound } from "@/components/icons";
 import { cdnImage } from "@/lib/cloudinaryImage";
 import { colorTokens, fontTokens, radius, webPointer } from "@/theme";
+import { isListingPhoto } from "@/features/property/utils/listingMedia";
+import { PropertyAdminMedia } from "./PropertyAdminMedia";
 import { PropertyStatusBadge } from "./StatusBadge";
 import type { PropertyAdminItem } from "../types/admin";
 import { NoTranslateText } from "@/components/NoTranslateText";
@@ -36,7 +38,8 @@ export function PropertyAdminItemRow({
 }: PropertyAdminItemProps) {
   const { t, language } = useTranslation();
   const { isPhone } = useResponsive();
-  const thumbnail = item.media?.[0]?.thumbnail_url ?? item.media?.[0]?.url;
+  const cover = item.media?.find(isListingPhoto);
+  const thumbnail = cover?.thumbnail_url ?? cover?.url;
 
   const formattedDate = new Date(item.created_at).toLocaleDateString(
     language === "bn" ? "bn-BD" : "en-US",
@@ -109,6 +112,11 @@ export function PropertyAdminItemRow({
 
         {isPhone ? null : <View style={styles.statusWrap}>{statusBadge}</View>}
       </View>
+
+      {/* Mess listings have their own endpoints and page. */}
+      {isMessSubtype(item.subtype) ? null : (
+        <PropertyAdminMedia count={item._count?.media} id={item.id} title={item.title} />
+      )}
 
       <View style={styles.divider} />
 
@@ -313,12 +321,13 @@ const styles = StyleSheet.create({
   },
   actionsRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-end",
     justifyContent: "space-between",
     gap: 8,
-    flexWrap: "wrap",
   },
+  // Web views do not shrink by default: without this the last button ran past the card on a phone.
   actionGroup: {
+    flexShrink: 1,
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap",

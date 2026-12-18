@@ -111,7 +111,7 @@ function PropertyCardComponent({
   const { t, language } = useTranslation();
   const { isPhone } = useResponsive();
 
-  const original = listingCover(property.media) ?? property.media?.[0]?.url ?? null;
+  const original = listingCover(property.media);
 
   const location =
     [property.area?.name, property.area?.city].filter(Boolean).join(", ") ||
@@ -225,12 +225,7 @@ function PropertyCardComponent({
   );
 
   // ── Mobile Rightmove Alignment (< 768px / isPhone) ──────────────────────
-  const images = React.useMemo(() => {
-    const list = listingPhotos(property.media);
-    if (list.length > 0) return list;
-    if (original) return [original];
-    return [];
-  }, [property.media, original]);
+  const images = React.useMemo(() => listingPhotos(property.media), [property.media]);
 
   const [activeImageIndex, setActiveImageIndex] = React.useState(0);
   const [cardWidth, setCardWidth] = React.useState(0);
