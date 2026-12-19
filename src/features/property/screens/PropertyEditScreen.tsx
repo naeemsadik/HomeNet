@@ -9,7 +9,7 @@ import { useUpdateProperty } from "../hooks/usePropertyMutations";
 import type { Property } from "../types/property";
 import type { UpsertPropertyDto } from "@/types/api";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useTranslation } from "@/i18n";
+import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { colorTokens, fonts } from "@/theme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPropertyForViewer } from "../hooks/usePropertyDetail";
@@ -24,7 +24,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { showToast, useToastStore } from "@/lib/toast";
 
 export function PropertyEditScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { isPhone } = useResponsive();
   const user = useAuthStore((s) => s.user);
@@ -84,20 +84,21 @@ export function PropertyEditScreen() {
       const newFiles = [...images, ...formVideos].filter((item) => item.file && !item.uri.startsWith("http")).length;
       let sent = 0;
       try {
-      await applyPhotoEdits<{ id: string; url: string }, UploadInput>({
-        saved: [...photos, ...videos],
-        inForm: [...images, ...formVideos],
-        first: [...removalsToMakeRoom(photos, images, MAX_PHOTOS), ...removalsToMakeRoom(videos, formVideos, MAX_VIDEOS)],
-        upload: async (file) => {
-          showToast(t("wizard.validation.uploadProgress", { done: sent, total: newFiles }), { durationMs: 600_000 });
-          await once(file, () => uploadPropertyMedia(propertyId, file, videoFiles.has(file) ? "video" : "image"));
-          sent += 1;
-        },
-        remove: (item) => once(item.id, () => deletePropertyMedia(item.id).catch((error) => {
-          // Already gone: an earlier try worked but its answer was lost.
-          if (toApiError(error).status !== 404) throw error;
-        })),
-      });
+        await applyPhotoEdits<{ id: string; url: string }, UploadInput>({
+          saved: [...photos, ...videos],
+          inForm: [...images, ...formVideos],
+          first: [...removalsToMakeRoom(photos, images, MAX_PHOTOS), ...removalsToMakeRoom(videos, formVideos, MAX_VIDEOS)],
+          upload: async (file) => {
+            const progress = { done: formatLocalizedNumber(sent, language), total: formatLocalizedNumber(newFiles, language) };
+            showToast(t("wizard.validation.uploadProgress", progress), { durationMs: 600_000 });
+            await once(file, () => uploadPropertyMedia(propertyId, file, videoFiles.has(file) ? "video" : "image"));
+            sent += 1;
+          },
+          remove: (item) => once(item.id, () => deletePropertyMedia(item.id).catch((error) => {
+            // Already gone: an earlier try worked but its answer was lost.
+            if (toApiError(error).status !== 404) throw error;
+          })),
+        });
       } finally {
         if (newFiles) useToastStore.getState().dismiss();
       }

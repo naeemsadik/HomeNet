@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "@/stores/authStore";
 import { notify } from "@/lib/alert";
+import { useLanguageStore } from "@/i18n/useTranslation";
+import { useToastStore } from "@/lib/toast";
 import { ApiError } from "@/services/apiClient";
 import { deletePropertyMedia, uploadPropertyMedia } from "@/services/propertyApi";
 import { PropertyEditScreen } from "../PropertyEditScreen";
@@ -107,4 +109,27 @@ it("treats a file that is already gone as removed, so the save can finish", asyn
   remove.mockRejectedValue(new ApiError("Media not found", 404));
   await save([{ uri: PHOTO }], []);
   expect(notify).toHaveBeenLastCalledWith("Success", expect.anything(), expect.anything());
+});
+
+it("says how many files are up while a save uploads, and clears it even when one fails", async () => {
+  await openForm();
+  const shown: (string | undefined)[] = [];
+  upload.mockImplementation(async () => void shown.push(useToastStore.getState().toast?.message));
+  await save([{ uri: PHOTO }, pick("new.jpg")], [{ uri: VIDEO }, pick("new.mp4")]);
+  expect(shown).toEqual(["Uploading photos and videos: 0 of 2", "Uploading photos and videos: 1 of 2"]);
+  expect(useToastStore.getState().toast).toBeNull();
+
+  upload.mockRejectedValue(new Error("offline"));
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }, pick("other.mp4")]);
+  expect(useToastStore.getState().toast).toBeNull();
+});
+
+it("counts the files in Bangla digits when the app is in Bangla", async () => {
+  await act(async () => useLanguageStore.setState({ language: "bn", currentLanguage: "bn" }));
+  await openForm();
+  let shown: string | undefined;
+  upload.mockImplementation(async () => void (shown = useToastStore.getState().toast?.message));
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }, pick("new.mp4")]);
+  await act(async () => useLanguageStore.setState({ language: "en", currentLanguage: "en" }));
+  expect(shown).toBe("ছবি ও ভিডিও আপলোড হচ্ছে: ১টির মধ্যে ০টি");
 });

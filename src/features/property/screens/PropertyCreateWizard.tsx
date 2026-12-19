@@ -683,7 +683,7 @@ export function PropertyCreateWizard() {
             ) : null}
             {uploadProgress ? (
               <Text accessibilityLiveRegion="polite" style={styles.formHelperText}>
-                {t("wizard.validation.uploadProgress", { done: uploadProgress.done, total: uploadProgress.total })}
+                {t("wizard.validation.uploadProgress", { done: formatLocalizedNumber(uploadProgress.done, language), total: formatLocalizedNumber(uploadProgress.total, language) })}
               </Text>
             ) : null}
             {/* STEP 1: BASICS */}
