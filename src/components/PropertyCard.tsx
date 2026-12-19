@@ -21,16 +21,17 @@ import {
   LandPlot,
   Mail,
   MapPin,
-  MessageSquare,
+  Maximize2,
   Phone,
   ShieldCheck,
 } from "@/components/icons";
+import { WhatsAppIcon } from "@/features/property/components/WhatsAppIcon";
 import { colorTokens, fonts, layout, radius, webPointer } from "@/theme";
 import { useResponsive } from "@/hooks/useResponsive";
 import { cdnImage } from "@/lib/cloudinaryImage";
-import { listingPath } from "@/lib/listingPath";
+import { isMessSubtype, listingPath } from "@/lib/listingPath";
 import { isSafeLinkUrl, openExternalUrl } from "@/lib/safeUrl";
-import { listerDisplay, listerInitials, whatsappUrl } from "@/features/property/utils/lister";
+import { contactPhone, listerDisplay, listerInitials, whatsappUrl } from "@/features/property/utils/lister";
 import { effectiveListingStatus, useTranslation, formatLocalizedPrice, isPriceOnRequest, formatLocalizedNumber, translateAreaUnit, type SupportedLanguage } from "@/i18n";
 import type { Property } from "@/features/property/types/property";
 import { isHolidayStayType } from "@/features/property/utils/listingType";
@@ -110,7 +111,7 @@ function PropertyCardComponent({
   const { t, language } = useTranslation();
   const { isPhone } = useResponsive();
 
-  const original = listingCover(property.media) ?? property.media?.[0]?.url ?? null;
+  const original = listingCover(property.media);
 
   const location =
     [property.area?.name, property.area?.city].filter(Boolean).join(", ") ||
@@ -224,12 +225,7 @@ function PropertyCardComponent({
   );
 
   // ── Mobile Rightmove Alignment (< 768px / isPhone) ──────────────────────
-  const images = React.useMemo(() => {
-    const list = listingPhotos(property.media);
-    if (list.length > 0) return list;
-    if (original) return [original];
-    return [];
-  }, [property.media, original]);
+  const images = React.useMemo(() => listingPhotos(property.media), [property.media]);
 
   const [activeImageIndex, setActiveImageIndex] = React.useState(0);
   const [cardWidth, setCardWidth] = React.useState(0);
@@ -240,6 +236,7 @@ function PropertyCardComponent({
     const dateStr = property.updated_at || property.published_at || property.created_at;
     if (!dateStr) return null;
     const date = new Date(dateStr);
+    if (Number.isNaN(date.getTime())) return null;
     const now = new Date();
     const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
     if (diffDays <= 0) {
@@ -255,10 +252,24 @@ function PropertyCardComponent({
       : t("propertyCard.addedDate", { date: formatted });
   }, [property.updated_at, property.published_at, property.created_at, t, language]);
 
-  const sellerPhone =
-    property.user?.auth_identities?.find((id) => id.phone)?.phone ||
-    (property as any).seller?.phone ||
-    null;
+  // A mess lister's number is shown only after a signed-in, rate-limited reveal on
+  // the listing's own page (PRD D6), never on a search card.
+  const isMess = isMessSubtype(property.subtype);
+  const sellerPhone = isMess
+    ? null
+    : contactPhone(property) || (property as any).seller?.phone || null;
+  const whatsappNumber = isMess
+    ? null
+    : property.whatsapp_number?.trim() || sellerPhone;
+  // Under the lister's name: the number to ring (when the listing is still open),
+  // else what the lister is. A company is never called the direct owner.
+  const ownerSub =
+    (!isClosed ? sellerPhone : null) ??
+    (lister.isCompany
+      ? null
+      : property.is_verified
+      ? t("search.results.verifiedListing")
+      : t("search.results.directOwner"));
 
   const handleCall = (e?: any) => {
     e?.stopPropagation?.();
@@ -275,7 +286,7 @@ function PropertyCardComponent({
 
   const handleWhatsApp = (e?: any) => {
     e?.stopPropagation?.();
-    if (!sellerPhone) {
+    if (!whatsappNumber) {
       open();
       return;
     }
@@ -283,13 +294,15 @@ function PropertyCardComponent({
       propertyId: property.id,
       method: "whatsapp",
     });
-    const defaultSeller = language === "bn" ? "মালিক" : "Seller";
     const defaultProp = language === "bn" ? "প্রোপার্টি" : "Property";
+    // "Hello the owner" reads wrong: greet a nameless lister as the seller.
+    const hasName = lister.isCompany || Boolean(property.user?.full_name?.trim());
+    const greetName = hasName ? lister.name : language === "bn" ? "মালিক" : "Seller";
     const greeting = language === "bn"
-      ? `আসসালামু আলাইকুম ${property.user?.full_name || defaultSeller}, আমি HomeNet-এ আপনার প্রোপার্টি "${property.title || defaultProp}" সম্পর্কে আগ্রহী। এটি কি এখনো পাওয়া যাচ্ছে?`
-      : `Hello ${property.user?.full_name || defaultSeller}, I am interested in your property "${property.title || defaultProp}" on HomeNet. Is it currently available?`;
+      ? `আসসালামু আলাইকুম ${greetName}, আমি HomeNet-এ আপনার প্রোপার্টি "${property.title || defaultProp}" সম্পর্কে আগ্রহী। এটি কি এখনো পাওয়া যাচ্ছে?`
+      : `Hello ${greetName}, I am interested in your property "${property.title || defaultProp}" on HomeNet. Is it currently available?`;
     // The shared builder adds Bangladesh's 88 to a local 01... number; wa.me needs it.
-    const waUrl = whatsappUrl(sellerPhone, greeting);
+    const waUrl = whatsappUrl(whatsappNumber, greeting);
     if (waUrl && isSafeLinkUrl(waUrl)) {
       openExternalUrl(waUrl);
     } else {
@@ -320,7 +333,7 @@ function PropertyCardComponent({
           {/* Main Card Tappable Area */}
           <Pressable
             accessibilityRole="link"
-            accessibilityLabel={[property.title, intentLabel, price, lister.isCompany ? lister.name : null].filter(Boolean).join(", ")}
+            accessibilityLabel={[property.title, intentLabel, price, lister.name].filter(Boolean).join(", ")}
             onPress={open}
             style={({ pressed }) => [
               styles.mobileCardBodyPressable,
@@ -424,7 +437,7 @@ function PropertyCardComponent({
               ) : null}
               <Text style={[styles.priceBandPrice, property.is_verified && styles.priceBandPriceVerified]}>
                 {price}
-                {isRent ? (
+                {isRent && !isPriceOnRequest(property.price) ? (
                   <Text style={[styles.priceBandSuffix, property.is_verified && styles.priceBandSuffixVerified]}>
                     {t("propertyCard.perMonth")}
                   </Text>
@@ -454,29 +467,45 @@ function PropertyCardComponent({
                     <Text style={styles.mobileFactText}>{specs.baths}</Text>
                   </View>
                 ) : null}
+                {specs.area ? (
+                  <View style={styles.mobileFact}>
+                    <Maximize2 color={colorTokens.ink} size={14} strokeWidth={1.8} />
+                    <Text style={styles.mobileFactText}>{specs.area}</Text>
+                  </View>
+                ) : null}
               </View>
 
-              {/* A company advertises under its name and logo; only a person can be the direct owner. */}
-              {lister.isCompany ? (
-                <View style={styles.mobileLister}>
-                  <View style={[styles.mobileListerAvatar, lister.logoUrl ? styles.mobileListerLogo : null]}>
-                    {lister.logoUrl ? (
-                      <SafeImage source={{ uri: lister.logoUrl }} style={styles.fill} contentFit="contain" />
-                    ) : (
-                      <Text style={styles.mobileListerInitials}>{listerInitials(lister.name)}</Text>
-                    )}
-                  </View>
-                  <Text numberOfLines={1} style={styles.mobileListerName}>
-                    {lister.name}
-                  </Text>
-                </View>
-              ) : !property.is_verified ? (
-                <Text style={styles.mobileOwnerText}>{t("propertyCard.directOwner")}</Text>
-              ) : null}
-
               {recencyText ? (
-                <Text style={styles.mobileRecencyText}>{recencyText}</Text>
+                <Text numberOfLines={1} style={styles.mobileRecencyText}>
+                  {t("search.results.addedBy", { recency: recencyText, name: lister.name })}
+                </Text>
               ) : null}
+            </View>
+
+            {/* 4. Lister identity strip: avatar/logo, lister name, and phone or direct-owner label */}
+            <View style={styles.mobileListerStrip}>
+              <View style={[styles.mobileListerAvatar, lister.logoUrl ? styles.mobileListerLogo : null]}>
+                {lister.logoUrl ? (
+                  <SafeImage
+                    source={{ uri: lister.logoUrl }}
+                    accessibilityLabel={lister.name}
+                    style={styles.fill}
+                    contentFit="contain"
+                  />
+                ) : (
+                  <Text style={styles.mobileListerInitials}>{listerInitials(lister.name) || "H"}</Text>
+                )}
+              </View>
+              <View style={styles.mobileListerInfo}>
+                <Text numberOfLines={1} style={styles.mobileListerName}>
+                  {lister.name}
+                </Text>
+                {ownerSub ? (
+                  <Text numberOfLines={1} style={styles.mobileListerSub}>
+                    {ownerSub}
+                  </Text>
+                ) : null}
+              </View>
             </View>
           </Pressable>
 
@@ -553,7 +582,7 @@ function PropertyCardComponent({
                 pressed && { backgroundColor: colorTokens.surfaceSunken },
               ]}
             >
-              <MessageSquare size={16} color={colorTokens.brandText} strokeWidth={2} />
+              <WhatsAppIcon size={16} color={colorTokens.brandText} />
               <Text style={styles.actionBtnText} {...ACTION_LABEL}>{t("propertyDetail.whatsapp")}</Text>
             </Pressable>
           </View>
@@ -1010,44 +1039,68 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     lineHeight: 21,
   },
-  mobileFactsRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 2 },
+  mobileFactsRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 14, rowGap: 4, marginTop: 2 },
   mobileFact: { flexDirection: "row", alignItems: "center", gap: 5 },
   mobileFactText: { flexShrink: 1, color: colorTokens.ink, fontFamily: fonts.regular, fontSize: 14 },
-  mobileOwnerText: {
-    color: colorTokens.muted,
-    fontFamily: fonts.semiBold,
-    fontSize: 11,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
-    marginTop: 4,
-  },
   mobileBody: {
     paddingHorizontal: 14,
     paddingTop: 12,
-    paddingBottom: 14,
-    gap: 4,
+    paddingBottom: 11,
+    gap: 5,
   },
-  mobileLister: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
+  mobileListerStrip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderTopWidth: 1,
+    borderTopColor: colorTokens.divider,
+    backgroundColor: colorTokens.surface,
+  },
   mobileListerAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.xs,
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
     backgroundColor: colorTokens.ink,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
+    flexShrink: 0,
   },
   mobileListerLogo: {
     backgroundColor: colorTokens.surface,
     borderWidth: 1,
     borderColor: colorTokens.divider,
   },
-  mobileListerInitials: { color: colorTokens.onInk, fontFamily: fonts.bold, fontSize: 12 },
-  mobileListerName: { flexShrink: 1, color: colorTokens.ink, fontFamily: fonts.semiBold, fontSize: 13 },
-  mobileRecencyText: {
+  mobileListerInitials: {
+    color: colorTokens.onInk,
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    letterSpacing: 0.3,
+  },
+  mobileListerInfo: {
+    flex: 1,
+    minWidth: 0,
+    gap: 1,
+  },
+  mobileListerName: {
+    color: colorTokens.ink,
+    fontFamily: fonts.semiBold,
+    fontSize: 13.5,
+    lineHeight: 18,
+  },
+  mobileListerSub: {
     color: colorTokens.muted,
     fontFamily: fonts.medium,
-    fontSize: 11.5,
+    fontSize: 12.5,
+    lineHeight: 16,
+    fontVariant: ["tabular-nums"],
+  },
+  mobileRecencyText: {
+    color: colorTokens.brandText,
+    fontFamily: fonts.medium,
+    fontSize: 12,
     marginTop: 2,
   },
   actionFooter: {

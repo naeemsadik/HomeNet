@@ -65,3 +65,31 @@ export function stockImage(url: string | undefined | null): string | undefined {
   if (!url || Platform.OS === "web" || !url.includes("images.unsplash.com")) return url ?? undefined;
   return url.replace("auto=format", "fm=webp");
 }
+
+const VIDEO_UPLOAD = "/video/upload/";
+
+/** The stored video's address with `transform` applied and `ext` as its extension, or null when it is not on Cloudinary. */
+function cdnVideo(url: string, transform: string, ext: string): string | null {
+  if (!url.includes("res.cloudinary.com")) return null;
+  const [prefix, rest] = url.split(VIDEO_UPLOAD);
+  if (!rest) return null;
+  return `${prefix}${VIDEO_UPLOAD}${transform}/${rest.replace(/\.[a-z0-9]+$/i, "")}.${ext}`;
+}
+
+/**
+ * A still from the start of a video, for its poster. The API's `thumbnail_url` for a video keeps
+ * the .mp4 extension, so Cloudinary answers it with a small video and an <Image> shows nothing.
+ */
+export function videoPoster(url: string, w: number): string | undefined {
+  return cdnVideo(url, `so_0,w_${Math.round(w)},c_limit,q_auto,f_jpg`, "jpg") ?? undefined;
+}
+
+/**
+ * The addresses to try for a video, best first. An MP4 is played as stored. A MOV (what an iPhone
+ * records, usually HEVC) is refused by most browsers, so its H.264 copy goes first.
+ */
+export function videoSources(url: string): string[] {
+  const h264 = cdnVideo(url, "f_mp4,vc_h264,q_auto", "mp4");
+  if (!h264) return [url];
+  return /\.mp4$/i.test(url) ? [url, h264] : [h264, url];
+}

@@ -1,4 +1,4 @@
-import apiClient, { UPLOAD_TIMEOUT_MS } from "./apiClient";
+import apiClient, { UPLOAD_TIMEOUT_MS, VIDEO_UPLOAD_TIMEOUT_MS } from "./apiClient";
 import { appendUpload, type UploadInput } from "./upload";
 import { upsertPropertyDtoSchema } from "@/lib/schemas/property";
 import type {
@@ -204,7 +204,7 @@ export async function uploadPropertyMedia(
   // failed ones from the wizard's panel instead.
   const { data } = await apiClient.post<ApiResponse<PropertyMedia>>(`/v1/properties/${id}/media`, formData, {
     headers: { "Content-Type": undefined },
-    timeout: UPLOAD_TIMEOUT_MS,
+    timeout: mediaType === "video" ? VIDEO_UPLOAD_TIMEOUT_MS : UPLOAD_TIMEOUT_MS,
   });
   return data;
 }
