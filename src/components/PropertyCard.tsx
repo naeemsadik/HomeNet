@@ -582,7 +582,7 @@ function PropertyCardComponent({
                 pressed && { backgroundColor: colorTokens.surfaceSunken },
               ]}
             >
-              <WhatsAppIcon size={16} color="#25D366" />
+              <WhatsAppIcon size={16} color={colorTokens.brandText} />
               <Text style={styles.actionBtnText} {...ACTION_LABEL}>{t("propertyDetail.whatsapp")}</Text>
             </Pressable>
           </View>

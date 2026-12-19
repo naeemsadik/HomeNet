@@ -21,6 +21,7 @@ import { isListingPhoto, listingVideos } from "@/features/property/utils/listing
 import { applyPhotoEdits, MAX_PHOTOS, removalsToMakeRoom } from "@/features/property/utils/removedPhotos";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 import { useAuthStore } from "@/stores/authStore";
+import { showToast, useToastStore } from "@/lib/toast";
 
 export function PropertyEditScreen() {
   const { t } = useTranslation();
@@ -79,16 +80,27 @@ export function PropertyEditScreen() {
       // Together, so every new file is up before anything is removed: the API refuses to
       // remove a listing's last photo or video.
       const videoFiles = new Set<UploadInput | undefined>(formVideos.map((video) => video.file));
+      // Videos take minutes on a slow line: say which file is going up.
+      const newFiles = [...images, ...formVideos].filter((item) => item.file && !item.uri.startsWith("http")).length;
+      let sent = 0;
+      try {
       await applyPhotoEdits<{ id: string; url: string }, UploadInput>({
         saved: [...photos, ...videos],
         inForm: [...images, ...formVideos],
         first: [...removalsToMakeRoom(photos, images, MAX_PHOTOS), ...removalsToMakeRoom(videos, formVideos, MAX_VIDEOS)],
-        upload: (file) => once(file, () => uploadPropertyMedia(propertyId, file, videoFiles.has(file) ? "video" : "image")),
+        upload: async (file) => {
+          showToast(t("wizard.validation.uploadProgress", { done: sent, total: newFiles }), { durationMs: 600_000 });
+          await once(file, () => uploadPropertyMedia(propertyId, file, videoFiles.has(file) ? "video" : "image"));
+          sent += 1;
+        },
         remove: (item) => once(item.id, () => deletePropertyMedia(item.id).catch((error) => {
           // Already gone: an earlier try worked but its answer was lost.
           if (toApiError(error).status !== 404) throw error;
         })),
       });
+      } finally {
+        if (newFiles) useToastStore.getState().dismiss();
+      }
       // The photo requests skip the per-request refresh the hooks do; refresh once, now they are done.
       for (const queryKey of [["properties"], ["my-properties"], ["admin", "properties"], ["property", propertyId]]) {
         void queryClient.invalidateQueries({ queryKey });

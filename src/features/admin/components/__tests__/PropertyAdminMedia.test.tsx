@@ -50,6 +50,7 @@ const signIn = (permissions: string[], hydrated = true) =>
   } as never);
 
 beforeEach(() => {
+  mockFocused = true;
   jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
   jest.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
   read.mockReset();
