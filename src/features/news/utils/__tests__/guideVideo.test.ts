@@ -196,6 +196,12 @@ describe("the BDS survey video guide", () => {
     expect(guide.contentMarkdownBn).toContain("সেটেলমেন্ট");
   });
 
+  it("does not tell an heir that section 53C leaves them out: the predecessor's name must be there", () => {
+    expect(guide.contentMarkdown).toContain("the name of the person it was inherited from is also accepted");
+    expect(guide.contentMarkdown).not.toMatch(/unless the land came by inheritance/i);
+    expect(guide.contentMarkdownBn).toContain("যাঁর কাছ থেকে পেয়েছেন তাঁর নাম থাকলেও চলবে");
+  });
+
   it("links to the buyer land checklist, the seller guides and the guide list", () => {
     for (const body of [guide.contentMarkdown, guide.contentMarkdownBn]) {
       expect(body).toContain("/guides/7-things-to-verify-before-buying-land-bangladesh");

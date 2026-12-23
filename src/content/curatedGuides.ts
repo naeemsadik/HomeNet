@@ -325,7 +325,7 @@ After final publication, a clerical mistake or a fraudulent entry can still be r
 
 # Planning to sell?
 
-Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html), a sale is void if the seller's name is not in the latest khatian, unless the land came by inheritance. A correct BDS record now saves you a stalled sale later. The checks a buyer will run are in [7 things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh), and the rest of the selling steps are on [Seller Guides](/resources/seller-guides). More reading in [all guides](/guides).
+Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html), a sale is void if the seller's name is not in the latest khatian. If the land came by inheritance, the name of the person it was inherited from is also accepted. A correct BDS record now saves you a stalled sale later. The checks a buyer will run are in [7 things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh), and the rest of the selling steps are on [Seller Guides](/resources/seller-guides). More reading in [all guides](/guides).
 
 ---
 
@@ -388,7 +388,7 @@ Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd
 
 # শিগগির জমি বিক্রি করবেন?
 
-[সম্পত্তি হস্তান্তর আইনের ৫৩সি ধারায়](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) বলা আছে, সর্বশেষ খতিয়ানে বিক্রেতার নাম না থাকলে সেই বিক্রি বাতিল। ওয়ারিশ সূত্রে পাওয়া জমির বেলায় নিয়মটা আলাদা। তাই এখনই বিডিএস রেকর্ড ঠিক করিয়ে রাখলে পরে বিক্রি আটকে যাবে না। ক্রেতা কী কী দেখবেন, তা আছে [জমি কেনার আগে ৭টি যাচাই](/guides/7-things-to-verify-before-buying-land-bangladesh) লেখায়। বিক্রির বাকি ধাপ পাবেন [বিক্রেতার গাইডে](/resources/seller-guides)। আরও পড়ুন [সব গাইড](/guides) পাতায়।
+[সম্পত্তি হস্তান্তর আইনের ৫৩সি ধারায়](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) বলা আছে, সর্বশেষ খতিয়ানে বিক্রেতার নাম না থাকলে সেই বিক্রি বাতিল। ওয়ারিশ সূত্রে পাওয়া জমি হলে, যাঁর কাছ থেকে পেয়েছেন তাঁর নাম থাকলেও চলবে। তাই এখনই বিডিএস রেকর্ড ঠিক করিয়ে রাখলে পরে বিক্রি আটকে যাবে না। ক্রেতা কী কী দেখবেন, তা আছে [জমি কেনার আগে ৭টি যাচাই](/guides/7-things-to-verify-before-buying-land-bangladesh) লেখায়। বিক্রির বাকি ধাপ পাবেন [বিক্রেতার গাইডে](/resources/seller-guides)। আরও পড়ুন [সব গাইড](/guides) পাতায়।
 
 ---
 
