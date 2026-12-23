@@ -23,6 +23,8 @@ export const styles = StyleSheet.create({
     borderRadius: 4,
     flexDirection: "row",
     gap: 8,
+    justifyContent: "center",
+    minHeight: layout.touchTarget,
     paddingHorizontal: 18,
     paddingVertical: 11,
   },

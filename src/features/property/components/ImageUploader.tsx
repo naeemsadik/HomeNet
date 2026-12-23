@@ -1,13 +1,13 @@
 import React from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Image } from "expo-image";
-import { useTranslation } from "@/i18n";
+import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { notify } from "@/lib/alert";
 import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { showToast } from "@/lib/toast";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Trash2, Plus } from "@/components/icons";
-import { colorTokens, fonts } from "@/theme";
+import { colorTokens, fonts, layout, webPointer } from "@/theme";
 
 interface ImageUploaderProps {
   images: { uri: string; file?: Blob | File }[];
@@ -19,7 +19,7 @@ interface ImageUploaderProps {
 }
 
 export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLast = false }: ImageUploaderProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const lastIsLocked = keepLast && images.length <= 1;
 
   const handlePick = async () => {
@@ -75,7 +75,10 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{t("wizard.media.imagesLabel")}</Text>
-      <Text style={styles.hint}>{t("wizard.media.imagesCountHint", { max: maxImages, current: images.length })}</Text>
+      <Text style={styles.hint}>{t("wizard.media.imagesCountHint", {
+        max: formatLocalizedNumber(maxImages, language),
+        current: formatLocalizedNumber(images.length, language),
+      })}</Text>
       {lastIsLocked ? <Text style={styles.hint}>{t("wizard.media.keepOneHint")}</Text> : null}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scrollArea}>
@@ -86,12 +89,13 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
               {lastIsLocked ? null : (
                 <Pressable
                   onPress={() => onRemove(index)}
-                  hitSlop={8}
-                  style={styles.removeBtn}
+                  style={[styles.removeTarget, webPointer]}
                   accessibilityRole="button"
-                  accessibilityLabel={t("wizard.media.removeImageAria", { index: index + 1 })}
+                  accessibilityLabel={t("wizard.media.removeImageAria", { index: formatLocalizedNumber(index + 1, language) })}
                 >
-                  <Trash2 color={colorTokens.textInverse} size={14} />
+                  <View style={styles.removeBtn}>
+                    <Trash2 color={colorTokens.textInverse} size={14} />
+                  </View>
                 </Pressable>
               )}
             </View>
@@ -149,10 +153,17 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  removeBtn: {
+  // The badge stays small; the area that takes the tap is a full target (the web ignores hitSlop).
+  removeTarget: {
     position: "absolute",
-    top: 6,
-    right: 6,
+    top: 0,
+    right: 0,
+    width: layout.touchTarget,
+    height: layout.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  removeBtn: {
     width: 26,
     height: 26,
     borderRadius: 13,

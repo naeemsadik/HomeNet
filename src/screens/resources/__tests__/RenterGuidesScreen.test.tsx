@@ -7,14 +7,11 @@ import {
   RENTER_PHASES_DATA,
   RENTER_DEEP_DIVE_GUIDES,
 } from "@/screens/resources/RenterGuidesScreen";
-import { en } from "@/i18n";
+import { en, useLanguageStore } from "@/i18n";
+import { AppLink } from "@/components/ui";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const mockPush = jest.fn();
-jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
 
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 
@@ -177,21 +174,9 @@ describe("RenterGuidesScreen", () => {
     expect(fullText).toContain(en.renterGuides.guide4Title);
     expect(fullText).toContain(en.renterGuides.guide5Title);
 
-    const guideLinks = tree!.root.findAll(
-      (node) =>
-        node.type === Pressable && node.props.accessibilityRole === "link",
-    );
-    expect(guideLinks.length).toBe(5);
-
-    act(() => {
-      guideLinks[0].props.onPress();
-    });
-    expect(mockPush).toHaveBeenCalledWith("/resources/property-price-index");
-
-    act(() => {
-      guideLinks[1].props.onPress();
-    });
-    expect(mockPush).toHaveBeenCalledWith("/resources/stamp-duty-tax-guide");
+    // Real links, not press handlers: Google follows only <a href>.
+    const hrefs = tree!.root.findAllByType(AppLink).map((link) => link.props.href);
+    for (const guide of RENTER_DEEP_DIVE_GUIDES) expect(hrefs).toContain(guide.href);
   });
 
   it("toggles FAQ accordion expansion when pressing questions", () => {
@@ -232,3 +217,17 @@ describe("RenterGuidesScreen", () => {
   });
 });
 
+
+describe("RenterGuidesScreen readiness score in Bangla", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+  it("writes the percentage in Bangla digits", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<RenterGuidesScreen />);
+    });
+    const text = textOf(tree.root);
+    expect(text).toMatch(/[০-৯]+ ?%/);
+    expect(text).not.toMatch(/[0-9] ?%/);
+  });
+});

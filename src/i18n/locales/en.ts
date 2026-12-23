@@ -403,6 +403,24 @@ export const en = {
     resetAllFilters: "Reset all filters",
     resetFilters: "Reset filters",
   },
+  listingMedia: {
+    videoHeading: "Property video",
+    videoLabel: "Video {{index}} of {{total}}: {{title}}",
+    videoNumber: "Video {{index}}",
+    videoFailed: "This video could not be played.",
+    openVideo: "Open the video file",
+    removeVideoAria: "Remove video {{index}}",
+    review: "Photos and videos",
+    loading: "Loading photos and videos",
+    loadFailed: "Could not load the photos and videos.",
+    retry: "Try again",
+    none: "This listing has no photos or videos.",
+    photoLabel: "Photo {{index}}: {{title}}",
+    photoOne: "{{count}} photo",
+    photoMany: "{{count}} photos",
+    videoOne: "{{count}} video",
+    videoMany: "{{count}} videos",
+  },
   propertyDetail: {
     closedSoldBody: "This property has been sold. It is shown for price reference.",
     closedRentedBody: "This property has been let. It is shown for rent reference.",
@@ -1339,6 +1357,23 @@ export const en = {
     },
   },
   guides: {
+    video: {
+      badge: "Video guide",
+      facebook: "Facebook",
+      youtube: "YouTube",
+      playFacebook: "Tap to play Facebook Reel",
+      playYoutube: "Tap to play YouTube video",
+      loadsFrom: "This plays from {{platform}}, which may set its own cookies.",
+      playerTitle: "{{title}} (video by {{creator}})",
+      source: "Source: {{creator}} · {{platform}}",
+      watchOnFacebook: "Watch on Facebook",
+      watchOnYoutube: "Watch on YouTube",
+      creatorAria: "Visit {{creator}}'s website, opens in a new tab",
+      watchAria: "Watch {{creator}}'s original video on {{platform}}, opens in a new tab",
+      notLoading: "Press play again on the {{platform}} video. If nothing shows up, your browser may be blocking it. The link above still works.",
+      loading: "Loading the video",
+      failed: "The video could not load here. The link below opens the original.",
+    },
     eyebrow: "Property Guides & Market News",
     title: "Property advice & market updates",
     seeAll: "See all guides",
@@ -1574,13 +1609,13 @@ export const en = {
       addressLength: "Address cannot exceed 300 characters or contain invalid characters.",
       draftNeedsArea: "To save a draft, select an area first, or a nearby area if the autofill didn't find one.",
       uploadProgress: "Uploading photos and videos: {done} of {total}",
-      uploadLimit: "You can upload up to {{count}} {{type}}.",
+      videoLimit: "You can upload up to {{count}} videos.",
       imagesAllowed: "Images must be JPEG, PNG, or WebP.",
-      videosAllowed: "Videos must be MP4 or WebM.",
+      videosAllowed: "Videos must be MP4 or MOV.",
       imageSizeLimit: "Images must be under 10 MB.",
       videoSizeLimit: "Videos must be under 100 MB.",
       oneImageRequired: "Upload at least one property image.",
-      contactRequired: "Please provide at least a phone number or WhatsApp number so buyers can reach you.",
+      phoneRequired: "Please add a phone number so buyers can call you. A WhatsApp number alone is not enough.",
       invalidContactNumber: "Please provide a valid phone or WhatsApp number (7 to 15 digits).",
     },
     toast: {
@@ -1746,7 +1781,7 @@ export const en = {
       uploadHintImages: "JPEG, PNG, or WebP. Up to 20 images, 10 MB each.",
       videoLabel: "Property video (optional)",
       uploadVideo: "Upload a walkthrough video",
-      uploadHintVideos: "MP4 or WebM. Up to 3 videos, 100 MB each.",
+      uploadHintVideos: "MP4 or MOV. Up to 3 videos, 100 MB each.",
       virtualTourLabel: "Virtual tour URL (optional)",
       virtualTourPlaceholder: "https://example.com/virtual-tour",
       limitReachedTitle: "Limit reached",
@@ -1776,7 +1811,6 @@ export const en = {
       amenitiesCount: "{{count}} features selected",
       mediaLabel: "Media",
       photosCount: "{{count}} photos",
-      oneVideo: " · 1 video",
       bdtPrefix: "BDT ",
     },
     aiSheet: {
@@ -2293,7 +2327,7 @@ export const en = {
       contact: "This is a sample listing, so there is no real number to call.",
     },
     meta: {
-      browseTitle: "Shared living near your campus | HomeNet",
+      browseTitle: "Mess & Shared Living Near Your Campus | HomeNet BD",
       browseDescription: "Find a seat in a mess or a shared room near your university in Dhaka. See the all-in monthly cost, walking time to campus and house rules before you call.",
       detailTitle: "{{title}} | HomeNet",
       detailDescription: "{{title}}: all-in cost from {{price}} a month, with walking time to campus, roommates and house rules.",
@@ -3058,7 +3092,7 @@ export const en = {
       "Use these figures to compare areas. For a loan or a sale, a surveyor or an agent who visits the property may value it differently.",
   },
   propertyValuationGuide: {
-    metaTitle: "Property Valuation Bangladesh: Home Appraisal | HomeNet",
+    metaTitle: "Property Valuation in Bangladesh | HomeNet BD",
     metaDescription:
       "How a home appraisal works in Bangladesh: what raises or lowers a price, how the Mouza rate differs from market value, and what a bank surveyor checks.",
     eyebrow:
@@ -3178,6 +3212,10 @@ export const en = {
     noteBody:
       "For news on policy, interest rates or new projects, use official sources such as Bangladesh Bank, the National Board of Revenue and RAJUK.",
   },
+  phaseCard: {
+    docs: "Essential docs",
+    risk: "Watch out:",
+  },
   buyerGuides: {
     metaTitle: "Bangladesh Property Buyer's Guide 2026 | HomeNet BD",
     metaDescription:
@@ -3185,17 +3223,17 @@ export const en = {
     eyebrow: "Legal & Acquisition Due Diligence",
     headline: "Bangladesh Property Buyer's Guide",
     subheading:
-      "Step-by-step legal roadmap, statutory document checks, and contract safeguards to buy apartments and land with zero legal risk.",
+      "What to check before you buy a flat or land: the papers to ask for, where to verify them, and how to pay safely.",
     badgeDueDiligence: "Transfer of Property Act 1882 Aligned",
     badgeRegistry: "Sub-Registry & AC Land Verified",
     badgeRajuk: "RAJUK Building Code 2024",
     checklistTitle: "Interactive Buyer Due Diligence Checklist",
     checklistSubtitle:
-      "Tick each document and clearance verified. Track your legal safety score before signing contracts or transferring funds.",
-    readinessScore: "Buyer Legal Safety Score",
-    scoreLow: "High Risk: Missing Vital Records",
-    scoreMedium: "Moderate Clearance: Additional Verification Needed",
-    scoreHigh: "Legally Secure: Ready for Contract Execution",
+      "Tick each paper once you have checked it yourself. See what is left before you sign or send money.",
+    readinessScore: "Papers checked",
+    scoreLow: "Key papers still to check",
+    scoreMedium: "Some papers still to check",
+    scoreHigh: "All six checked. Ask your lawyer to review them before you sign.",
     check1Title: "Chain of Title (বায়া দলিল / Baya Deed)",
     check1Desc:
       "25–30 year unbroken chain of ownership deeds verifying rightful title passage.",
@@ -3207,7 +3245,7 @@ export const en = {
       "Current seller's name registered in Upazila/Circle AC Land records with valid DCR.",
     check4Title: "Non-Encumbrance Certificate (NEC)",
     check4Desc:
-      "Official search from Sub-Registry proving no hidden mortgage or bank lien on the property.",
+      "Sub-Registry search for mortgages, sales and other deeds registered on the property. Court cases need a separate search.",
     check5Title: "Sanctioned RAJUK / CDA Building Plan",
     check5Desc:
       "Architectural approval letter, setback compliance, and occupancy certificate for apartments.",
@@ -3216,40 +3254,43 @@ export const en = {
       "Paid-up Dakhila proving current fiscal year revenue clearance with the government.",
     phasesTitle: "The 4 Essential Phases of Buying Property in Bangladesh",
     phasesSubtitle:
-      "From title search to mutation, follow this chronological procedure to secure indisputable ownership.",
-    phaseDocsLabel: "Essential Docs:",
-    phase1Tag: "Phase 01",
+      "Follow these steps in order, from the title search to namjari. Don't skip any of them.",
+    phase1Tag: "Phase 1",
     phase1Title: "Legal Due Diligence & Title Search",
     phase1Desc:
       "Never make a financial deposit before reviewing certified deed copies. Check CS, SA, RS, and City/BS records at the District Collectorate and Sub-Registry. Ensure land is not declared Vested (অর্পিত), Waqf, or Abandoned property.",
     phase1Docs: "Baya Deed, Khatians, e-Namjari, NEC",
-    phase1Time: "10–15 Days",
+    phase1Time: "10–15 days",
     phase1Warning:
-      "Warning: A missing Baya Deed can invalidate your future title in civil courts.",
-    phase2Tag: "Phase 02",
+      "If the seller can't produce the baya deeds, stop there. A gap in the old deeds is where someone else's claim usually comes from.",
+    phase2Tag: "Phase 2",
     phase2Title: "Developer Sanctions & RAJUK Compliance",
     phase2Desc:
       "For apartments, inspect the registered Landowner-Developer Joint Venture Agreement and Irrevocable Power of Attorney. Confirm the developer is an active REHAB member and the built structure does not exceed sanctioned Floor Area Ratio (FAR).",
     phase2Docs: "RAJUK Sanction, Power of Attorney, REHAB Cert",
-    phase2Time: "5–7 Days",
+    phase2Time: "5–7 days",
     phase2Warning:
-      "Warning: Extra floors constructed beyond approved plans cannot be registered or mutated.",
-    phase3Tag: "Phase 03",
+      "Count the floors yourself. If the building is taller than its approved plan, don't book a flat on the extra floors. Registration and namjari can get stuck.",
+    phase3Tag: "Phase 3",
     phase3Title: "Registered Baina-Nama & Payment Safeguards",
     phase3Desc:
       "Execute a formal Agreement to Sell (বায়নানামা) on statutory non-judicial stamp and register it at the Sub-Registry within 30 days under Section 54A of the Transfer of Property Act. Pay token and installments strictly via Account Payee Cheques or Bank Pay Orders.",
     phase3Docs: "Registered Baina, Bank Pay Orders, Cheque Copies",
-    phase3Time: "1–3 Days",
+    phase3Time: "1–3 days",
     phase3Warning:
-      "Warning: Unregistered Baina-nama carries zero legal standing for specific performance suits.",
-    phase4Tag: "Phase 04",
+      "A signed baina that was never registered won't help you in court if the seller backs out. Register it before you pay the big instalment.",
+    phase4Tag: "Phase 4",
     phase4Title: "Deed Execution, Tax Clearance & Post-Purchase Mutation",
     phase4Desc:
       "Execute the final Saf-Kabala deed at the Sub-Registry. Pay Stamp Duty (1.5%), Registration Fee (1%), Local Govt Tax (2%), and AIT. Within 30 days of registration, apply for e-Namjari mutation in your name at the AC Land office.",
     phase4Docs: "Saf-Kabala Deed, Tax Receipts, New e-Namjari",
-    phase4Time: "1 Day (Registry) + 28 Days (Mutation)",
+    phase4Time: "1 day (registry) + 28 days (namjari)",
     phase4Warning:
-      "Warning: Purchase is legally incomplete until your name is recorded in the government mutation register.",
+      "Many buyers stop once the deed is registered. Until namjari is done, the land office still shows the old owner's name.",
+    videosTitle: "Video guides for buyers",
+    videosSubtitle: "Watch the short video first. Then read the full guide before you pay anyone.",
+    videosCta: "Read the full guide",
+    videosCtaAria: "Read the full guide: {{title}}",
     guidesTitle: "Curated Deep-Dive Guides & Tools",
     guidesSubtitle:
       "Master specific legal and financial steps with HomeNet's comprehensive guides.",
@@ -3291,7 +3332,7 @@ export const en = {
     faq3Q:
       "Why is checking 25 to 30 years of Baya Deeds (বায়া দলিল) necessary?",
     faq3A:
-      "In Bangladesh, real estate disputes often trace back to unresolved inheritance shares, unpartitioned joint family land (এওয়াজ/বাটোয়ারা), or unauthorized transfers made decades ago. A 25–30 year title search confirms that every previous owner had undisputed legal title.",
+      "In Bangladesh, real estate disputes often trace back to unresolved inheritance shares, unpartitioned joint family land (এওয়াজ/বাটোয়ারা), or unauthorized transfers made decades ago. Going back 25–30 years helps you spot a broken link before you pay. It cannot rule out every claim.",
     faq4Q:
       "How soon after property registration must I apply for mutation (নামজারি)?",
     faq4A:
@@ -3301,6 +3342,10 @@ export const en = {
       "This guide is intended for educational purposes and provides general workflow advice under Bangladesh property legislation. Real estate acquisitions involve complex legal, inheritance, and tax liabilities. HomeNet BD strongly advises engaging a qualified civil lawyer to conduct independent title and document searches prior to executing property transactions.",
   },
   sellerGuides: {
+    videosTitle: "Video guides for landowners and sellers",
+    videosSubtitle: "Watch the short video first. Then read the full guide for the steps and the rules behind them.",
+    videosCta: "Read the full guide",
+    videosCtaAria: "Read the full guide: {{title}}",
     metaTitle: "Bangladesh Property Seller's Guide 2026 | HomeNet BD",
     metaDescription:
       "Complete seller guide for Bangladesh property. Prepare e-Namjari, clear land taxes, calculate Section 53H AIT, and execute registered Saf-Kabala deeds safely.",
@@ -3339,39 +3384,38 @@ export const en = {
     phasesTitle: "The 4 Essential Phases of Selling Property in Bangladesh",
     phasesSubtitle:
       "From paperwork cleanup to registration day, follow this statutory roadmap for a dispute-free sale.",
-    phaseDocsLabel: "Essential Docs:",
-    phase1Tag: "Phase 01",
+    phase1Tag: "Phase 1",
     phase1Title: "Ownership Title Preparation & Legal Cleanliness",
     phase1Desc:
       "Before listing, assemble the original Saf-Kabala deed, 25-year Baya deeds, mutation Khatian with DCR, and current Khajna Dakhila. If inherited property, obtain an official Warishan Sanad and execute a registered partition deed to avoid future heir injunctions.",
     phase1Docs: "Saf-Kabala, Baya Deeds, Mutation Khatian, DCR, Khajna",
-    phase1Time: "15–30 Days",
+    phase1Time: "15–30 days",
     phase1Warning:
-      "Warning: Buyers cannot obtain bank home loans without seller's updated e-Namjari and clear DCR.",
-    phase2Tag: "Phase 02",
+      "Many buyers need a bank loan. If namjari and DCR aren't in your name, the bank will usually say no and you lose the buyer.",
+    phase2Tag: "Phase 2",
     phase2Title: "Property Valuation & Pricing Strategy",
     phase2Desc:
       "Understand the difference between the government minimum Mouza rate (used for Sub-Registry stamp duty calculations) and Fair Market Value. Price accurately by benchmarking against Dhaka micro-market rates, factoring road access width, floor position, and building age.",
     phase2Docs: "Mouza Rate Sheet, HomeNet Price Index, Building Age Log",
-    phase2Time: "3–7 Days",
+    phase2Time: "3–7 days",
     phase2Warning:
-      "Warning: Overpricing based on emotion causes listings to stagnate, while underpricing forfeits real capital appreciation.",
-    phase3Tag: "Phase 03",
+      "Set the price too high and the listing sits for months. Drop it too fast and you give away money. Check what nearby flats are asking before you decide.",
+    phase3Tag: "Phase 3",
     phase3Title: "Registered Baina-Nama & Financial Shielding",
     phase3Desc:
       "Execute an Agreement to Sell (বায়নানামা) on statutory non-judicial stamp and register it at the Sub-Registry within 30 days under Section 54A. Collect 10%–20% earnest money strictly via Account Payee Bank Pay Order with a defined 60–90 day timeline for deed completion.",
     phase3Docs: "Registered Baina, Account Payee Pay Order, Timeline Terms",
-    phase3Time: "2–5 Days",
+    phase3Time: "2–5 days",
     phase3Warning:
-      "Warning: Unregistered Baina-nama leaves sellers vulnerable to buyer cancellation and title clouding.",
-    phase4Tag: "Phase 04",
+      "Without a registered baina, a buyer can walk away after you've turned others down. Put the payment dates in writing and register it.",
+    phase4Tag: "Phase 4",
     phase4Title: "Tax Liabilities & Saf-Kabala Execution",
     phase4Desc:
       "Calculate your Section 53H Advance Income Tax (AIT / উৎসে কর) liability. Attend the Sub-Registry for biometric identification, verify remaining consideration via bank pay order, hand over original keys and deeds, and execute the final registered Saf-Kabala deed.",
     phase4Docs: "Bank Pay Orders, AIT Challan, Utility NOCs, Saf-Kabala",
-    phase4Time: "1 Day (Registry Day)",
+    phase4Time: "1 day (registry day)",
     phase4Warning:
-      "Warning: Never hand over physical vacant possession before confirming the buyer's balance pay order has cleared.",
+      "Don't hand over the keys on the strength of a pay order in someone's hand. Call the bank and wait until the money is in your account.",
     guidesTitle: "Curated Tools & Deep-Dive Seller Guides",
     guidesSubtitle:
       "Leverage HomeNet's valuation and regulatory toolsets to prepare your transaction.",
@@ -3457,39 +3501,38 @@ export const en = {
     phasesTitle: "The 4 Essential Pillars of Renting in Bangladesh",
     phasesSubtitle:
       "From neighborhood due diligence to deposit recovery, follow this statutory framework for a peaceful tenancy.",
-    phaseDocsLabel: "Essential Docs:",
-    phase1Tag: "Pillar 01",
+    phase1Tag: "Step 1",
     phase1Title: "Pre-Lease Due Diligence & Budgeting",
     phase1Desc:
       "Inspect the apartment in daylight for dampness, water pressure, and mobile network reception. Confirm whether the building uses prepaid gas cylinders or pipeline Titas, verify individual DESCO/DPDC meter separation, and calculate full monthly overheads including society service charges.",
     phase1Docs: "Building Rulebook, Recent Utility Bills, Sample Lease",
-    phase1Time: "3–7 Days",
+    phase1Time: "3–7 days",
     phase1Warning:
-      "Warning: Shared electricity sub-meters often lead to inflated tariff calculations and disputes.",
-    phase2Tag: "Pillar 02",
+      "Ask to see the electric meter. With a shared sub-meter, you can end up paying more than the DESCO or DPDC rate and arguing about it every month.",
+    phase2Tag: "Step 2",
     phase2Title: "Tenancy Agreement Clauses to Insist On",
     phase2Desc:
       "Execute the agreement on ৳300 non-judicial stamp paper. Insist on clear clauses covering notice periods (usually 1 or 2 months for both sides), structural repair obligations on the landlord, zero deductions for normal wear and tear, and mandatory written rent receipts under Section 13.",
     phase2Docs: "৳300 Non-Judicial Stamp Deed, NID Photocopies",
-    phase2Time: "1–3 Days",
+    phase2Time: "1–3 days",
     phase2Warning:
-      "Warning: Verbal rent agreements offer zero legal standing if a landlord attempts arbitrary eviction.",
-    phase3Tag: "Pillar 03",
+      "\"We've agreed, no need to write it down\" is fine until the landlord wants you out early. Get the rent, advance and notice period on paper.",
+    phase3Tag: "Step 3",
     phase3Title: "Move-In Formalities & DMP Police Verification",
     phase3Desc:
       "Fill out the Dhaka Metropolitan Police (DMP) Citizen Information Management System (CIMS) tenant profile with passport-sized photos, emergency contacts, and NID copies. Submit one copy to the local Thana and retain an acknowledged copy. Record baseline meter readings with photos.",
     phase3Docs: "DMP Tenant Form, Meter Baseline Photos, Key Handover Log",
-    phase3Time: "First 7 Days",
+    phase3Time: "First 7 days",
     phase3Warning:
-      "Warning: Failure to submit police verification violates DMP civic regulations and can lead to administrative scrutiny.",
-    phase4Tag: "Pillar 04",
+      "Fill in the form soon after you move in. Keep the copy the thana stamps, because you may be asked for it later.",
+    phase4Tag: "Step 4",
     phase4Title: "Dispute Handling & Deposit Recovery",
     phase4Desc:
       "Know your statutory rights under the Premises Rent Control Act 1991. Landlords cannot disconnect electricity, water, or gas during rent disputes. When vacating, provide written notice matching your agreement, settle final utility bills, and request full return of your refundable deposit.",
     phase4Docs: "Written Notice Copy, Final Utility Slips, Handover Receipt",
-    phase4Time: "30–60 Days Notice",
+    phase4Time: "30–60 days notice",
     phase4Warning:
-      "Warning: Section 18 criminalizes cutting off water or power; tenants can petition the Rent Controller for emergency relief.",
+      "A landlord can't cut your water or power to push you out. If it happens, take photos, note the date and go to the Rent Controller.",
     guidesTitle: "Curated Renter Tools & Neighborhood Benchmarks",
     guidesSubtitle:
       "Compare neighborhood rental rates, verify stamp rules, and find verified rentals across Dhaka.",
@@ -3812,7 +3855,7 @@ export const en = {
   },
   helpCenter: {
     metaTitle: "Help Center & FAQs | HomeNet BD",
-    metaDescription: "Find answers to frequently asked questions about buying, renting, listing properties, and verification on HomeNet BD.",
+    metaDescription: "Answers on listing a property, searching, verification, saved homes and your account on HomeNet BD, and how to reach our support team.",
     eyebrow: "SUPPORT & FAQS",
     title: "HomeNet Help Center",
     subtitle: "Everything you need to know about navigating Bangladesh's direct property marketplace.",
@@ -3896,7 +3939,7 @@ export const en = {
 
   sitemap: {
     metaTitle: "Site Map | HomeNet BD",
-    metaDescription: "Complete directory of HomeNet BD property pages, area guides, resources, legal documentation, and company portals.",
+    metaDescription: "Every page on HomeNet BD in one place: browse homes to buy or rent by area, read property guides, use our tools and find help and policies.",
     eyebrow: "PAGE DIRECTORY",
     title: "HomeNet BD Site Map",
     subtitle: "Easily navigate all property searches, area hubs, legal guides, and company resources.",

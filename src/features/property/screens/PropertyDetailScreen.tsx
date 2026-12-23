@@ -1,3 +1,4 @@
+import { detailAvailability } from "../utils/detailAvailability";
 import { SlowNetworkNotice } from "@/components/SlowNetworkNotice";
 import { callPhone } from "@/lib/phone";
 import { SafeImage } from "@/components/SafeImage";
@@ -41,6 +42,7 @@ import { styles } from "./PropertyDetailScreen.styles";
 import { AdminPropertyCommandDeck } from "../components/AdminPropertyCommandDeck";
 import { BookVisitModal } from "../components/BookVisitModal";
 import { ReportListingModal } from "../components/ReportListingModal";
+import { PropertyVideos } from "../components/PropertyVideos";
 import { PropertyLightbox } from "../components/PropertyLightbox";
 import { PropertyLocationSection, type NearbyPlace } from "../components/PropertyLocationSection";
 import { mapSearchQuery } from "../utils/mapQuery";
@@ -59,7 +61,7 @@ import {
   priceOnRequestLabel,
   translateAreaUnit,
 } from "@/i18n";
-import { listingCover, listingPhotos } from "@/features/property/utils/listingMedia";
+import { listingCover, listingPhotos, listingVideos } from "@/features/property/utils/listingMedia";
 import { webImageProps } from "@/lib/webImageProps";
 
 type AiValuation = {
@@ -222,7 +224,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
             : `${sim.price_currency || "৳"} ${typeof sim.price === "number" ? formatLocalizedNumber(sim.price.toLocaleString("en-BD"), language) : sim.price}`,
           specs: specParts.join(" · "),
           imageUrl: cdnImage(
-            listingCover(sim.media) || sim.media?.[0]?.url,
+            listingCover(sim.media),
             700,
             460,
           ),
@@ -495,6 +497,30 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
     );
   }
 
+  const availability = detailAvailability({ hasProperty: Boolean(property), error });
+
+  if (availability === "unavailable") {
+    return (
+      <AppChrome active="property">
+        {/* The API could not answer, which says nothing about the listing. No
+            PageMeta here: the exported title, canonical and robots for this
+            listing stay as they are, so an outage cannot get it dropped. */}
+        <View style={styles.requestState}>
+          <Text style={styles.requestError}>{toApiError(error).message}</Text>
+          <Pressable
+            accessibilityLabel={t("propertyDetail.retry")}
+            accessibilityRole="button"
+            onPress={() => void refetch()}
+            style={({ pressed }) => [styles.retryButton, webPointer, pressed && styles.pressed]}
+          >
+            <RotateCcw color={colorTokens.onBrand} size={16} />
+            <Text style={styles.retryText}>{t("propertyDetail.retry")}</Text>
+          </Pressable>
+        </View>
+      </AppChrome>
+    );
+  }
+
   if (!property) {
     return (
       <AppChrome active="property">
@@ -504,7 +530,12 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         <PageMeta title="Listing not found | HomeNet BD" robots="noindex, follow" noCanonical />
         <View style={styles.requestState}>
           <Text style={styles.requestError}>{error ? toApiError(error).message : t("propertyDetail.notFound")}</Text>
-          <Pressable onPress={() => (error ? void refetch() : goBack())} style={styles.retryButton}>
+          <Pressable
+            accessibilityLabel={error ? t("propertyDetail.retry") : t("propertyDetail.goBack")}
+            accessibilityRole="button"
+            onPress={() => (error ? void refetch() : goBack())}
+            style={({ pressed }) => [styles.retryButton, webPointer, pressed && styles.pressed]}
+          >
             <RotateCcw color={colorTokens.onBrand} size={16} />
             <Text style={styles.retryText}>{error ? t("propertyDetail.retry") : t("propertyDetail.goBack")}</Text>
           </Pressable>
@@ -914,6 +945,13 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
                 ) : null}
               </View>
             </View>
+
+            {listingVideos(apiDetail?.media).length ? (
+              <View style={styles.sectionCard}>
+                <Text accessibilityRole="header" aria-level={2} style={styles.sectionHeading}>{t("listingMedia.videoHeading")}</Text>
+                <PropertyVideos active={isFocused} media={apiDetail?.media} title={property.title} />
+              </View>
+            ) : null}
 
             {/* AI Property Valuation Box */}
             {property.aiValuation ? (

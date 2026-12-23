@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Clock, ExternalLink, Layers, Share2, ShieldCheck, User } from "@/components/icons";
-import React, { memo, useCallback, useMemo, useState } from "react";
+import React, { memo, useMemo } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -19,18 +19,22 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
 import { articleSchema, breadcrumbSchema, faqPageSchema, guideCrumbs } from "@/lib/schema";
 import { SITE_URL } from "@/lib/seo";
-import { colors, fonts, radius, shadow, webPointer } from "@/theme";
+import { colors, fonts, layout, radius, shadow, webPointer } from "@/theme";
 import { FaqSection } from "@/components/FaqSection";
+import { GuideLink } from "../components/GuideLink";
+import { GuideVideoEmbed } from "../components/GuideVideoEmbed";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
 import { usePropertyGuide, usePropertyGuides } from "../hooks/usePropertyGuides";
+import type { WebPressState } from "@/lib/pressState";
 import type { PropertyGuide } from "../types/news";
-import { GUIDE_FALLBACK_IMAGE, resolveGuideImage } from "../utils/guideImageStrategy";
+import { useGuideImage } from "../hooks/useGuideImage";
 import {
   formatGuideDate,
   formatReadTime,
   getGuideCategoryLabel,
   getLocalizedGuideContent,
   getLocalizedGuideExcerpt,
+  getLocalizedGuideFaq,
   getLocalizedGuideTags,
   getLocalizedGuideTitle,
 } from "../utils/guideTranslators";
@@ -46,48 +50,26 @@ const RelatedGuideMiniItem = memo(function RelatedGuideMiniItem({
   guide: PropertyGuide;
 }) {
   const { t, language } = useTranslation();
-  const isRss = guide.sourceType === "rss";
   const title = getLocalizedGuideTitle(guide, language);
   const categoryLabel = getGuideCategoryLabel(guide.category, t);
   const readTimeLabel = formatReadTime(guide.readTime, t, language);
-
-  const resolvedUrl = useMemo(
-    () => guide.imageUrl || resolveGuideImage(guide),
-    [guide],
-  );
-  // The address that failed to load, so a new guide starts from its own image again.
-  const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const imgUri = failedUrl === resolvedUrl ? GUIDE_FALLBACK_IMAGE : resolvedUrl;
-
-  const handlePress = useCallback(() => {
-    if (isRss && (guide.sourceUrl || guide.href)) {
-      // Same scheme check as every other external guide link (BUG-05).
-      openExternalUrl(guide.sourceUrl || guide.href);
-      return;
-    }
-    router.push(guide.href as never);
-  }, [isRss, guide.sourceUrl, guide.href]);
+  const image = useGuideImage(guide);
 
   return (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="link"
+    <GuideLink
       accessibilityLabel={title}
-      style={({ hovered, pressed }: any) => [
-        styles.relatedItem,
-        hovered && styles.relatedItemHovered,
-        pressed && { opacity: 0.85 },
-        webPointer,
-      ]}
+      guide={guide}
+      hoverStyle={styles.relatedItemHovered}
+      style={styles.relatedItem}
     >
       <View style={styles.relatedThumb}>
         <Image
-          source={{ uri: imgUri }}
+          source={{ uri: image.uri }}
           style={styles.relatedThumbImg}
           contentFit="cover"
           cachePolicy="memory-disk"
           transition={200}
-          onError={() => setFailedUrl(resolvedUrl)}
+          onError={image.onError}
         />
       </View>
       <View style={styles.relatedContent}>
@@ -100,7 +82,7 @@ const RelatedGuideMiniItem = memo(function RelatedGuideMiniItem({
           {title}
         </Text>
       </View>
-    </Pressable>
+    </GuideLink>
   );
 });
 
@@ -120,17 +102,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
   const categoryLabel = getGuideCategoryLabel(guide?.category, t);
   const readTimeLabel = formatReadTime(guide?.readTime, t, language);
 
-  // Resolve cover image with fallback state handling
-  const resolvedCoverUrl = useMemo(
-    () => guide?.imageUrl || resolveGuideImage(guide),
-    [guide],
-  );
-  const [failedCoverUrl, setFailedCoverUrl] = useState<string | null>(null);
-  const coverUri = failedCoverUrl === resolvedCoverUrl ? GUIDE_FALLBACK_IMAGE : resolvedCoverUrl;
-
-  const handleCoverError = useCallback(() => {
-    setFailedCoverUrl(resolvedCoverUrl);
-  }, [resolvedCoverUrl]);
+  const cover = useGuideImage(guide);
 
   // Filter out the active article from related items
   const relatedGuides = useMemo(() => {
@@ -157,7 +129,8 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
             ? `${guide.seoTitle ?? guideTitle} | HomeNet BD`
             : "Property Guide | HomeNet BD"
         }
-        description={guideExcerpt || "Property advice, land verification procedures and Dhaka market updates."}
+        // The short search description is English; a Bengali reader keeps the Bengali excerpt.
+        description={(guide?.seoDescription && guideExcerpt === guide.excerpt ? guide.seoDescription : guideExcerpt) || "Property advice, land verification procedures and Dhaka market updates."}
         noindex={!isLoading && (isError || !guide) ? true : undefined}
       />
       {guide && !isRss ? (
@@ -183,7 +156,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
             accessibilityRole="button"
             accessibilityLabel={t("guides.detail.backToGuidesAria")}
             onPress={() => router.push("/guides" as never)}
-            style={({ hovered }: any) => [
+            style={({ hovered }: WebPressState) => [
               styles.backBtn,
               hovered && { opacity: 0.7 },
               webPointer,
@@ -195,8 +168,9 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
 
           {Platform.OS === "web" && (
             <Pressable
+              accessibilityRole="button"
               onPress={handleShare}
-              style={({ hovered }: any) => [
+              style={({ hovered }: WebPressState) => [
                 styles.shareBtn,
                 hovered && { opacity: 0.7 },
                 webPointer,
@@ -204,7 +178,8 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
               accessibilityLabel={t("guides.detail.shareAria")}
             >
               <Share2 color={colors.muted} size={15} />
-              <Text style={styles.shareBtnText}>{t("guides.detail.share")}</Text>
+              {/* On a phone the two labels do not fit on one line, least of all in Bangla. */}
+              {isPhone ? null : <Text style={styles.shareBtnText}>{t("guides.detail.share")}</Text>}
             </Pressable>
           )}
         </View>
@@ -295,12 +270,12 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                     ]}
                   >
                     <Image
-                      source={{ uri: coverUri }}
+                      source={{ uri: cover.uri }}
                       style={styles.coverBannerImage}
                       contentFit="cover"
                       cachePolicy="memory-disk"
                       transition={200}
-                      onError={handleCoverError}
+                      onError={cover.onError}
                     />
                   </View>
 
@@ -323,7 +298,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                         source: guide.sourceName || t("guides.detail.source"),
                       })}
                       onPress={handleExternalRead}
-                      style={({ pressed, hovered }: any) => [
+                      style={({ pressed, hovered }: WebPressState) => [
                         styles.readExternalBtn,
                         hovered && styles.readExternalBtnHovered,
                         pressed && { opacity: 0.9 },
@@ -351,7 +326,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                     </View>
                     <Pressable
                       onPress={() => router.push("/buy" as never)}
-                      style={({ hovered }: any) => [
+                      style={({ hovered }: WebPressState) => [
                         styles.verifiedCtaBtn,
                         hovered && { opacity: 0.9 },
                         webPointer,
@@ -411,22 +386,27 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                     </View>
                   ) : null}
 
-                  {/* Contextual Cover Image Banner */}
-                  <View
-                    style={[
-                      styles.coverBannerWrap,
-                      isMobile && styles.coverBannerWrapMobile,
-                    ]}
-                  >
-                    <Image
-                      source={{ uri: coverUri }}
-                      style={styles.coverBannerImage}
-                      contentFit="cover"
-                      cachePolicy="memory-disk"
-                      transition={200}
-                      onError={handleCoverError}
-                    />
-                  </View>
+                  {/* A video guide opens with its video; the cover is only a
+                      stock photo, so it stays on the guide cards. */}
+                  {guide.video ? (
+                    <GuideVideoEmbed title={guideTitle} video={guide.video} />
+                  ) : (
+                    <View
+                      style={[
+                        styles.coverBannerWrap,
+                        isMobile && styles.coverBannerWrapMobile,
+                      ]}
+                    >
+                      <Image
+                        source={{ uri: cover.uri }}
+                        style={styles.coverBannerImage}
+                        contentFit="cover"
+                        cachePolicy="memory-disk"
+                        transition={200}
+                        onError={cover.onError}
+                      />
+                    </View>
+                  )}
 
                   <View style={styles.divider} />
 
@@ -441,7 +421,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                       from guide.faq, so the two cannot drift apart. */}
                   {!isRss && guide.faq?.length ? (
                     <View style={styles.markdownWrapper}>
-                      <FaqSection entries={guide.faq} title={t("faq.guideHeading")} />
+                      <FaqSection entries={getLocalizedGuideFaq(guide.faq, language)} title={t("faq.guideHeading")} />
                     </View>
                   ) : null}
 
@@ -470,7 +450,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                     <View style={styles.ctaButtonGroup}>
                       <Pressable
                         onPress={() => router.push("/buy" as never)}
-                        style={({ hovered }: any) => [
+                        style={({ hovered }: WebPressState) => [
                           styles.verifiedCtaBtn,
                           hovered && { opacity: 0.9 },
                           webPointer,
@@ -481,7 +461,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                       </Pressable>
                       <Pressable
                         onPress={() => router.push("/property/create" as never)}
-                        style={({ hovered }: any) => [
+                        style={({ hovered }: WebPressState) => [
                           styles.secondaryCtaBtn,
                           hovered && { opacity: 0.9 },
                           webPointer,
@@ -568,7 +548,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                 </Text>
                 <Pressable
                   onPress={() => router.push("/buy" as never)}
-                  style={({ hovered }: any) => [
+                  style={({ hovered }: WebPressState) => [
                     styles.actionBtn,
                     hovered && { opacity: 0.9 },
                     webPointer,
@@ -607,16 +587,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 20,
+    gap: 12,
+    marginBottom: 12,
     width: "100%",
   },
   backBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingVertical: 6,
+    flexShrink: 1,
+    minHeight: layout.touchTarget,
   },
   backBtnText: {
+    flexShrink: 1,
     color: colors.greenOnLight,
     fontFamily: fonts.semiBold,
     fontSize: 14,
@@ -624,9 +607,11 @@ const styles = StyleSheet.create({
   shareBtn: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 6,
+    minWidth: layout.touchTarget,
+    minHeight: layout.touchTarget,
     paddingHorizontal: 12,
-    paddingVertical: 6,
     borderRadius: radius.pill,
     backgroundColor: colors.white,
     borderWidth: 1,
@@ -659,14 +644,14 @@ const styles = StyleSheet.create({
     gap: 24,
     ...(Platform.OS === "web"
       ? {
-          position: "sticky" as any,
+          position: "sticky" as "relative",
           top: 96,
         }
       : {}),
   },
   sidebarColumnMobile: {
     width: "100%",
-    position: "relative" as any,
+    position: "relative",
     top: 0,
   },
 

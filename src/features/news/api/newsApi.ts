@@ -11,6 +11,7 @@ import type {
   PropertyGuideList,
 } from "../types/news";
 import { resolveGuideImage } from "../utils/guideImageStrategy";
+import { parseGuideVideo } from "../utils/guideVideo";
 
 /**
  * Normalizes category string to TitleCase GuideCategory enum.
@@ -30,6 +31,8 @@ function normalizeCategory(rawCat?: string | null): GuideCategory {
   return map[rawCat.toLowerCase()] || "Market";
 }
 
+// z.object drops any key it does not list: a field added to normalizeGuide has
+// to be added here too, or it never reaches a screen.
 const guideSchema = z.object({
   id: z.string().min(1),
   slug: z.string().min(1),
@@ -45,6 +48,8 @@ const guideSchema = z.object({
   ]),
   title: z.string().min(1),
   titleBn: z.string().optional(),
+  seoTitle: z.string().optional(),
+  seoDescription: z.string().optional(),
   excerpt: z.string(),
   excerptBn: z.string().optional(),
   readTime: z.string(),
@@ -66,6 +71,22 @@ const guideSchema = z.object({
       avatarUrl: z.string().nullable().optional(),
     })
     .nullable()
+    .optional(),
+  faq: z
+    .array(z.object({ question: z.string(), answer: z.string(), questionBn: z.string().optional(), answerBn: z.string().optional() }))
+    .optional(),
+  // parseGuideVideo has already checked the addresses.
+  video: z
+    .object({
+      platform: z.enum(["facebook", "youtube"]),
+      originalUrl: z.string(),
+      embedUrl: z.string(),
+      aspectRatio: z.enum(["9:16", "16:9"]),
+      creatorName: z.string().min(1),
+      creatorNameBn: z.string().optional(),
+      creatorUrl: z.string().optional(),
+      durationLabel: z.string().optional(),
+    })
     .optional(),
 }) satisfies z.ZodType<PropertyGuide>;
 
@@ -89,6 +110,8 @@ function safeHref(href: unknown): string | null {
 /**
  * Normalizes backend snake_case guide payload to the frontend PropertyGuide interface.
  */
+// The payload is untyped on purpose: parseGuide checks the result against guideSchema.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function normalizeGuide(raw: any): PropertyGuide {
   const sourceType = (raw.source_type || raw.sourceType || "internal") as "internal" | "rss";
   const id = String(raw.id);
@@ -115,7 +138,7 @@ function normalizeGuide(raw: any): PropertyGuide {
   const author = raw.author && (raw.author.name || raw.author.full_name)
     ? {
         name: raw.author.name || raw.author.full_name,
-        role: raw.author.role,
+        role: raw.author.role ?? undefined,
         avatarUrl: raw.author.avatar_url || raw.author.avatarUrl,
       }
     : raw.author_name
@@ -133,6 +156,7 @@ function normalizeGuide(raw: any): PropertyGuide {
     title,
     titleBn: raw.title_bn ?? raw.titleBn ?? undefined,
     seoTitle: raw.seo_title ?? raw.seoTitle ?? undefined,
+    seoDescription: raw.seo_description ?? raw.seoDescription ?? undefined,
     excerpt: raw.excerpt || "",
     excerptBn: raw.excerpt_bn ?? raw.excerptBn ?? undefined,
     readTime: raw.read_time || raw.readTime || "4 min read",
@@ -151,6 +175,7 @@ function normalizeGuide(raw: any): PropertyGuide {
     contentMarkdownBn: raw.content_markdown_bn ?? raw.contentMarkdownBn ?? null,
     author,
     faq: normalizeFaq(raw.faq),
+    video: parseGuideVideo(raw.video),
   };
 }
 
@@ -166,10 +191,17 @@ function normalizeFaq(raw: unknown): FaqEntry[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const entries = raw
     .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === "object")
-    .map((entry) => ({
-      question: typeof entry.question === "string" ? entry.question.trim() : "",
-      answer: typeof entry.answer === "string" ? entry.answer.trim() : "",
-    }))
+    .map((entry) => {
+      const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+      const questionBn = text(entry.questionBn ?? entry.question_bn);
+      const answerBn = text(entry.answerBn ?? entry.answer_bn);
+      // Bangla only as a pair, so a reader never gets a Bangla question with an English answer.
+      return {
+        question: text(entry.question),
+        answer: text(entry.answer),
+        ...(questionBn && answerBn ? { questionBn, answerBn } : {}),
+      };
+    })
     .filter((entry) => entry.question && entry.answer);
   return entries.length ? entries : undefined;
 }
@@ -232,6 +264,16 @@ function filterCuratedGuides(params: FetchPropertyGuidesParams): PropertyGuideLi
  */
 const GUIDES_API_ENABLED = false;
 
+/** A page of guides as the API would send it: every item is unchecked until parseGuide. */
+type RawGuideList = {
+  items?: unknown[];
+  total?: number;
+  page?: number;
+  limit?: number;
+  total_pages?: number;
+  totalPages?: number;
+};
+
 /**
  * Fetches the property guides and news feed.
  *
@@ -247,7 +289,7 @@ export async function fetchPropertyGuides(
   if (!GUIDES_API_ENABLED) return filterCuratedGuides(params);
 
   try {
-    const apiParams: Record<string, any> = {
+    const apiParams: Record<string, string | number> = {
       limit: params.limit || 10,
       page: params.page || 1,
     };
@@ -262,7 +304,7 @@ export async function fetchPropertyGuides(
       apiParams.search = params.search;
     }
 
-    const { data } = await apiClient.get<ApiResponse<any>>("/v1/guides", {
+    const { data } = await apiClient.get<ApiResponse<RawGuideList>>("/v1/guides", {
       params: apiParams,
       timeout: 5000,
     });
@@ -297,7 +339,7 @@ export async function fetchPropertyGuideBySlug(
 
   if (GUIDES_API_ENABLED) {
     try {
-      const { data } = await apiClient.get<ApiResponse<any>>(`/v1/guides/${slug}`, {
+      const { data } = await apiClient.get<ApiResponse<unknown>>(`/v1/guides/${slug}`, {
         timeout: 5000,
       });
 

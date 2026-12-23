@@ -107,6 +107,15 @@ function checkAndroidRelease(root = path.resolve(__dirname, "..")) {
   if (android.usesCleartextTraffic === true || options("expo-build-properties").android?.usesCleartextTraffic !== false) {
     fail("cleartext (http) traffic must be switched off: expo-build-properties android.usesCleartextTraffic = false");
   }
+  // Play Console flags a release whose code is under 25% obfuscated (R8 off); the deadline is Feb 2027.
+  const buildProps = options("expo-build-properties").android ?? {};
+  if (buildProps.enableProguardInReleaseBuilds !== true || buildProps.enableShrinkResourcesInReleaseBuilds !== true) {
+    fail("R8 must be on for release builds: expo-build-properties android.enableProguardInReleaseBuilds and enableShrinkResourcesInReleaseBuilds = true");
+  }
+  // Android 16 ignores a portrait lock on tablets and foldables; Play Console asks to remove it.
+  if (expo.orientation === "portrait" || expo.orientation === "landscape") {
+    fail("expo.orientation must be \"default\": a locked orientation is ignored on large screens from Android 16");
+  }
   const blocked = new Set(android.blockedPermissions ?? []);
   for (const permission of [
     "android.permission.READ_EXTERNAL_STORAGE",

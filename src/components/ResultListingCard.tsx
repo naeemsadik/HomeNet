@@ -30,7 +30,7 @@ import {
   effectiveListingStatus,
 } from "@/i18n";
 import type { Property } from "@/features/property/types/property";
-import { contactPhone, listerDisplay, whatsappUrl } from "@/features/property/utils/lister";
+import { contactPhone, listerDisplay, listerInitials, whatsappUrl } from "@/features/property/utils/lister";
 import { listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
@@ -44,6 +44,8 @@ export interface ResultListingCardProps {
   compact?: boolean;
   /** Highlighted while its pin is selected on the map. */
   highlighted?: boolean;
+  /** The first result: its main photo is likely the LCP, so it loads eagerly at high priority. */
+  priority?: boolean;
 }
 
 const MEDIA_HEIGHT = 268;
@@ -61,6 +63,7 @@ function ResultListingCardComponent({
   onSave,
   compact,
   highlighted,
+  priority = false,
 }: ResultListingCardProps) {
   const { t, language } = useTranslation();
 
@@ -112,13 +115,16 @@ function ResultListingCardComponent({
   const whatsappLink = isMess
     ? null
     : whatsappUrl(property.whatsapp_number, t("search.results.whatsappMessage", { title: property.title }));
-  const initials = lister.name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  const initials = listerInitials(lister.name);
+  // Under the name: the number to ring, else what the lister is. A company is
+  // never called the owner.
+  const ownerSub =
+    ownerPhone ??
+    (lister.isCompany
+      ? null
+      : property.is_verified
+      ? t("search.results.verifiedListing")
+      : t("search.results.directOwner"));
 
   const open = () => {
     if (property.id) router.push(listingPath(property) as never);
@@ -141,14 +147,15 @@ function ResultListingCardComponent({
     void callPhone(ownerPhone);
   };
 
-  const photo = (uri: string, w: number, h: number, style: object, label: string) => (
+  const photo = (uri: string, w: number, h: number, style: object, label: string, main = false) => (
     <SafeImage
       source={{ uri: cdnImage(uri, w, h) }}
       accessibilityLabel={label}
       style={style}
       contentFit="cover"
       cachePolicy="memory-disk"
-      {...webImageProps({ loading: "lazy" })}
+      priority={main && priority ? "high" : "normal"}
+      {...webImageProps(main && priority ? { fetchPriority: "high", loading: "eager" } : { loading: "lazy" })}
     />
   );
 
@@ -167,19 +174,19 @@ function ResultListingCardComponent({
         </View>
       ) : pair ? (
         <View style={styles.collage}>
-          {photo(images[0], 600, MEDIA_HEIGHT * 2, styles.pairPhoto, property.title)}
+          {photo(images[0], 600, MEDIA_HEIGHT * 2, styles.pairPhoto, property.title, true)}
           {photo(images[1], 600, MEDIA_HEIGHT * 2, styles.pairPhoto, `${property.title} 2`)}
         </View>
       ) : collage ? (
         <View style={styles.collage}>
-          {photo(images[0], 900, MEDIA_HEIGHT * 2, styles.collageMain, property.title)}
+          {photo(images[0], 900, MEDIA_HEIGHT * 2, styles.collageMain, property.title, true)}
           <View style={styles.collageSide}>
             {photo(images[1], 420, MEDIA_HEIGHT, styles.collageThumb, `${property.title} 2`)}
             {photo(images[2], 420, MEDIA_HEIGHT, styles.collageThumb, `${property.title} 3`)}
           </View>
         </View>
       ) : (
-        photo(images[0], 900, MEDIA_HEIGHT * 2, styles.fill, property.title)
+        photo(images[0], 900, MEDIA_HEIGHT * 2, styles.fill, property.title, true)
       )}
 
       {images.length > 0 ? (
@@ -314,15 +321,13 @@ function ResultListingCardComponent({
               </View>
               <View style={styles.ownerText}>
                 <Text numberOfLines={1} style={styles.ownerName}>
-                  {ownerPhone ?? ownerName}
+                  {ownerName}
                 </Text>
-                <Text numberOfLines={1} style={styles.ownerSub}>
-                  {lister.isCompany
-                    ? ownerName
-                    : property.is_verified
-                    ? t("search.results.verifiedListing")
-                    : t("search.results.directOwner")}
-                </Text>
+                {ownerSub ? (
+                  <Text numberOfLines={1} style={styles.ownerSub}>
+                    {ownerSub}
+                  </Text>
+                ) : null}
               </View>
             </View>
 

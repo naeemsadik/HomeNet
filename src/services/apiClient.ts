@@ -120,6 +120,9 @@ export function isOfflineError(error: unknown): boolean {
 /** Media uploads get far longer than other requests: a phone photo on 3G needs it. */
 export const UPLOAD_TIMEOUT_MS = 90_000;
 
+/** A video may be 100 MB, which takes about nine minutes at 1.5 Mbps. */
+export const VIDEO_UPLOAD_TIMEOUT_MS = 600_000;
+
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   // Fail at once rather than wait out a timeout, and say why. The flag can be stale
   // (a missed online event), so ask the device once before refusing.

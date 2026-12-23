@@ -12,6 +12,7 @@ import { AuthModal } from "@/components/AuthModal";
 import { ToastHost } from "@/components/ToastHost";
 import { NetworkBanner } from "@/components/NetworkBanner";
 import { installNetworkListeners } from "@/lib/network";
+import { useDocumentLanguage } from "@/hooks/useDocumentLanguage";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { trackPageView } from "@/lib/ga";
 import { setUnauthorizedHandler } from "@/services/apiClient";
@@ -46,6 +47,7 @@ export default function RootLayout() {
   const [splashTimedOut, setSplashTimedOut] = useState(false);
   // The website renders as soon as fonts load; the app also waits for the saved sign-in.
   const ready = Platform.OS === "web" ? loaded : loaded && (hydrated || splashTimedOut);
+  useDocumentLanguage();
 
   // Tells app/+html.tsx's CSS the page is hydrated and laid out for this screen, so it can show
   // the pre-rendered page it hid on wider screens (see the comment there). Two frames: the first

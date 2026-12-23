@@ -71,6 +71,21 @@ describe("the Android release preflight", () => {
     expect(problems.join("\n")).toMatch(/cleartext/);
   });
 
+  it("fails when R8 is switched off for release builds", () => {
+    const problems = problemsFor(({ app }) => {
+      const plugin = app.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-build-properties");
+      plugin[1].android.enableProguardInReleaseBuilds = false;
+    });
+    expect(problems.join("\n")).toMatch(/R8/);
+  });
+
+  it("fails when the orientation is locked", () => {
+    const problems = problemsFor(({ app }) => {
+      app.expo.orientation = "portrait";
+    });
+    expect(problems.join("\n")).toMatch(/orientation/);
+  });
+
   it("fails when backup is left on", () => {
     const problems = problemsFor(({ app }) => {
       app.expo.android.allowBackup = true;

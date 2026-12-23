@@ -9,7 +9,7 @@ import {
   Send,
 } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
-import { PRICE_ON_REQUEST, useTranslation } from "@/i18n";
+import { formatLocalizedNumber, PRICE_ON_REQUEST, useTranslation } from "@/i18n";
 import {
   ActivityIndicator,
   BackHandler,
@@ -40,6 +40,7 @@ import {
   initialSubtype,
   validateSubtype,
 } from "../constants/propertyCategories";
+import { contactProblem } from "../utils/contact";
 import { coordinateProblem } from "../utils/coordinates";
 import {
   useCreateProperty,
@@ -77,7 +78,7 @@ class PartialUploadError extends Error {
 }
 
 export function PropertyCreateWizard() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { isPhone, width } = useResponsive();
   const isNarrowPhone = isPhone && width <= 360;
   const store = usePropertyWizardStore();
@@ -360,19 +361,8 @@ export function PropertyCreateWizard() {
       if (!Number.isFinite(areaNum) || areaNum > 1_000_000) {
         return t("wizard.validation.areaMax");
       }
-      const cleanPhone = store.phone.trim();
-      const cleanWhatsapp = store.whatsappNumber.trim();
-      const phoneDigits = cleanPhone.replace(/\D/g, "");
-      const whatsappDigits = cleanWhatsapp.replace(/\D/g, "");
-      if (!phoneDigits && !whatsappDigits) {
-        return t("wizard.validation.contactRequired");
-      }
-      if (cleanPhone && (phoneDigits.length < 7 || phoneDigits.length > 15)) {
-        return t("wizard.validation.invalidContactNumber");
-      }
-      if (cleanWhatsapp && (whatsappDigits.length < 7 || whatsappDigits.length > 15)) {
-        return t("wizard.validation.invalidContactNumber");
-      }
+      const contact = contactProblem(store.phone, store.whatsappNumber);
+      if (contact) return t(`wizard.validation.${contact}`);
     }
     if (step === 2) {
       const addr = store.address.trim();
@@ -458,7 +448,7 @@ export function PropertyCreateWizard() {
     const existingCount = store.media.filter((media) => media.mediaType === mediaType).length;
     const maxCount = mediaType === "image" ? 20 : 3;
     if (existingCount >= maxCount) {
-      setLocalError(t("wizard.validation.uploadLimit", { count: maxCount, type: mediaType === "image" ? "images" : "videos" }));
+      setLocalError(t(mediaType === "image" ? "wizard.media.limitReachedDesc" : "wizard.validation.videoLimit", { count: formatLocalizedNumber(maxCount, language) }));
       return;
     }
     // No permission request: the system photo picker needs none. On Android 11-12 the
@@ -668,7 +658,7 @@ export function PropertyCreateWizard() {
             ) : null}
             {uploadProgress ? (
               <Text accessibilityLiveRegion="polite" style={styles.formHelperText}>
-                {t("wizard.validation.uploadProgress", { done: uploadProgress.done, total: uploadProgress.total })}
+                {t("wizard.validation.uploadProgress", { done: formatLocalizedNumber(uploadProgress.done, language), total: formatLocalizedNumber(uploadProgress.total, language) })}
               </Text>
             ) : null}
             {/* STEP 1: BASICS */}

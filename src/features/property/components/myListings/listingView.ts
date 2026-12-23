@@ -123,7 +123,7 @@ function toView(row: MyListingRow, t: T, language: SupportedLanguage): ListingVi
   }
 
   const p = row.property;
-  const cover = listingCover(p.media) || p.media?.[0]?.url;
+  const cover = listingCover(p.media);
   return {
     ...common,
     href: listingPath(p),

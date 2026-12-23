@@ -45,6 +45,16 @@ const samplePendingItem: PropertyAdminItem = ({
 } as unknown) as PropertyAdminItem;
 
 describe("PropertyAdminItemRow", () => {
+  it("lets the action buttons wrap inside the card instead of running past its edge", async () => {
+    const noop = jest.fn();
+    await act(async () => root.render(
+      <PropertyAdminItemRow item={samplePendingItem} onApprove={noop} onDelete={noop} onReject={noop} onView={noop} />,
+    ));
+    const group = container.querySelector('[aria-label*="ctivate"]')!.parentElement!;
+    expect(getComputedStyle(group).flexShrink).toBe("1");
+    expect(getComputedStyle(group.parentElement!).flexWrap).not.toBe("wrap");
+  });
+
   it("renders pending listing with Activate, Move to draft, Request Changes, View, and Delete", async () => {
     const onApprove = jest.fn();
     const onReject = jest.fn();
