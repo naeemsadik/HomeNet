@@ -95,6 +95,43 @@ it("never deletes a file it just uploaded when a failed save is tried again", as
   expect(remove).not.toHaveBeenCalled();
 });
 
+it("removes a file that a failed save uploaded, once the owner takes it out of the form", async () => {
+  await openForm();
+  const photo = pick("new.jpg");
+  upload
+    .mockResolvedValueOnce({ data: { id: "i2", media_type: "image", url: "https://x/new.jpg", display_order: 2 } })
+    .mockRejectedValueOnce(new ApiError("Too large", 413));
+  await save([{ uri: PHOTO }, photo], [{ uri: VIDEO }, pick("new.mp4")]);
+  expect(remove).not.toHaveBeenCalled();
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }]);
+  expect(remove.mock.calls).toEqual([["i2"]]);
+  expect(upload).toHaveBeenCalledTimes(2);
+});
+
+it("does not send a video again when the API stored it but its answer was lost", async () => {
+  await openForm();
+  const video = pick("new.mp4");
+  upload.mockRejectedValueOnce(new ApiError("Gateway Timeout", 504));
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }, video]);
+  mockMedia = [...SAVED, { id: "v2", media_type: "video", url: "https://x/new.mp4", display_order: 2 }];
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }, video]);
+  expect(upload).toHaveBeenCalledTimes(1);
+  expect(remove).not.toHaveBeenCalled();
+  // Taken out afterwards, that stored copy goes too.
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }]);
+  expect(remove.mock.calls).toEqual([["v2"]]);
+});
+
+it("sends a video again when the API did not store it", async () => {
+  await openForm();
+  const video = pick("new.mp4");
+  upload.mockRejectedValueOnce(new ApiError("Gateway Timeout", 504));
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }, video]);
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }, video]);
+  expect(upload).toHaveBeenCalledTimes(2);
+  expect(remove).not.toHaveBeenCalled();
+});
+
 it("makes room first when a video is swapped at the limit of three", async () => {
   const three = [1, 2, 3].map((n) => ({ id: `v${n}`, media_type: "video", url: `https://x/${n}.mp4`, display_order: n }));
   await openForm([...three, SAVED[1]]);
@@ -114,7 +151,7 @@ it("treats a file that is already gone as removed, so the save can finish", asyn
 it("says how many files are up while a save uploads, and clears it even when one fails", async () => {
   await openForm();
   const shown: (string | undefined)[] = [];
-  upload.mockImplementation(async () => void shown.push(useToastStore.getState().toast?.message));
+  upload.mockImplementation(async () => ({ data: void shown.push(useToastStore.getState().toast?.message) }));
   await save([{ uri: PHOTO }, pick("new.jpg")], [{ uri: VIDEO }, pick("new.mp4")]);
   expect(shown).toEqual(["Uploading photos and videos: 0 of 2", "Uploading photos and videos: 1 of 2"]);
   expect(useToastStore.getState().toast).toBeNull();
@@ -128,7 +165,7 @@ it("counts the files in Bangla digits when the app is in Bangla", async () => {
   await act(async () => useLanguageStore.setState({ language: "bn", currentLanguage: "bn" }));
   await openForm();
   let shown: string | undefined;
-  upload.mockImplementation(async () => void (shown = useToastStore.getState().toast?.message));
+  upload.mockImplementation(async () => ({ data: void (shown = useToastStore.getState().toast?.message) }));
   await save([{ uri: PHOTO }], [{ uri: VIDEO }, pick("new.mp4")]);
   await act(async () => useLanguageStore.setState({ language: "en", currentLanguage: "en" }));
   expect(shown).toBe("ছবি ও ভিডিও আপলোড হচ্ছে: ১টির মধ্যে ০টি");

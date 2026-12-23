@@ -13,15 +13,24 @@ import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { colorTokens, fonts } from "@/theme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPropertyForViewer } from "../hooks/usePropertyDetail";
-import { toApiError } from "@/services/apiClient";
+import { isOfflineError, toApiError } from "@/services/apiClient";
 import { deletePropertyMedia, uploadPropertyMedia } from "@/services/propertyApi";
 import type { UploadInput } from "@/services/upload";
 import { MAX_VIDEOS, type FormVideo } from "../components/VideoUploader";
-import { isListingPhoto, listingVideos } from "@/features/property/utils/listingMedia";
+import { isListingPhoto, isListingVideo, listingVideos } from "@/features/property/utils/listingMedia";
 import { applyPhotoEdits, MAX_PHOTOS, removalsToMakeRoom } from "@/features/property/utils/removedPhotos";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 import { useAuthStore } from "@/stores/authStore";
 import { showToast, useToastStore } from "@/lib/toast";
+
+type StoredMedia = NonNullable<Property["media"]>[number];
+
+/** No answer, or a gateway's 5xx: the API may have stored the file all the same. */
+function mayBeStored(error: unknown): boolean {
+  if (isOfflineError(error)) return false;
+  const { status } = toApiError(error);
+  return status === null || status === 408 || status >= 500;
+}
 
 export function PropertyEditScreen() {
   const { t, language } = useTranslation();
@@ -51,12 +60,25 @@ export function PropertyEditScreen() {
   }
   const photos = (opened?.media ?? []).filter(isListingPhoto);
   const videos = listingVideos(opened?.media);
-  // What this form has already sent or removed, so saving again after a failure does not repeat it.
-  const done = useRef(new Set<unknown>());
-  const once = async (key: unknown, send: () => Promise<unknown>) => {
-    if (done.current.has(key)) return;
-    await send();
-    done.current.add(key);
+  // What this form has already sent and removed, so saving again after a failure does not repeat
+  // it. Each sent file keeps its stored copy: `opened` does not have it, and the owner may still
+  // take the file out of the form.
+  const sent = useRef(new Map<UploadInput, StoredMedia | null>());
+  const unanswered = useRef(new Map<UploadInput, "image" | "video">());
+  const removed = useRef(new Set<string>());
+
+  /** Finds the stored copies of files whose upload got no answer, so they are not sent twice. */
+  const matchUnanswered = async (propertyId: string) => {
+    if (!unanswered.current.size) return;
+    const { media } = await fetchPropertyForViewer(propertyId, { ownFirst: true });
+    const known = new Set([...(opened?.media ?? []), ...sent.current.values()].map((item) => item?.id));
+    for (const [file, type] of [...unanswered.current]) {
+      const stored = media?.find((item) => !known.has(item.id) && isListingVideo(item) === (type === "video"));
+      if (!stored) continue;
+      known.add(stored.id);
+      sent.current.set(file, stored);
+      unanswered.current.delete(file);
+    }
   };
   const isOwner = Boolean(user && propertyData && user.id === propertyData.user_id);
   // A save sends a live listing, or one approved and held for its owner, back to review.
@@ -82,22 +104,42 @@ export function PropertyEditScreen() {
       const videoFiles = new Set<UploadInput | undefined>(formVideos.map((video) => video.file));
       // Videos take minutes on a slow line: say which file is going up.
       const newFiles = [...images, ...formVideos].filter((item) => item.file && !item.uri.startsWith("http")).length;
-      let sent = 0;
+      let uploaded = 0;
+      await matchUnanswered(propertyId);
+      // Sent by an earlier, failed save and since taken out of the form: these go too.
+      const inForm = new Set<UploadInput | undefined>([...images, ...formVideos].map((item) => item.file));
+      const takenOut = [...sent.current].flatMap(([file, stored]) => (stored && !inForm.has(file) ? [stored] : []));
+      const savedPhotos = [...photos, ...takenOut.filter(isListingPhoto)];
+      const savedVideos = [...videos, ...listingVideos(takenOut)];
       try {
         await applyPhotoEdits<{ id: string; url: string }, UploadInput>({
-          saved: [...photos, ...videos],
+          saved: [...savedPhotos, ...savedVideos],
           inForm: [...images, ...formVideos],
-          first: [...removalsToMakeRoom(photos, images, MAX_PHOTOS), ...removalsToMakeRoom(videos, formVideos, MAX_VIDEOS)],
+          first: [...removalsToMakeRoom(savedPhotos, images, MAX_PHOTOS), ...removalsToMakeRoom(savedVideos, formVideos, MAX_VIDEOS)],
           upload: async (file) => {
-            const progress = { done: formatLocalizedNumber(sent, language), total: formatLocalizedNumber(newFiles, language) };
+            const progress = { done: formatLocalizedNumber(uploaded, language), total: formatLocalizedNumber(newFiles, language) };
             showToast(t("wizard.validation.uploadProgress", progress), { durationMs: 600_000 });
-            await once(file, () => uploadPropertyMedia(propertyId, file, videoFiles.has(file) ? "video" : "image"));
-            sent += 1;
+            if (!sent.current.has(file)) {
+              const type = videoFiles.has(file) ? "video" : "image";
+              try {
+                const { data } = await uploadPropertyMedia(propertyId, file, type);
+                sent.current.set(file, data ?? null);
+                unanswered.current.delete(file);
+              } catch (error) {
+                if (mayBeStored(error)) unanswered.current.set(file, type);
+                throw error;
+              }
+            }
+            uploaded += 1;
           },
-          remove: (item) => once(item.id, () => deletePropertyMedia(item.id).catch((error) => {
-            // Already gone: an earlier try worked but its answer was lost.
-            if (toApiError(error).status !== 404) throw error;
-          })),
+          remove: async (item) => {
+            if (removed.current.has(item.id)) return;
+            await deletePropertyMedia(item.id).catch((error) => {
+              // Already gone: an earlier try worked but its answer was lost.
+              if (toApiError(error).status !== 404) throw error;
+            });
+            removed.current.add(item.id);
+          },
         });
       } finally {
         if (newFiles) useToastStore.getState().dismiss();
