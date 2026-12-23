@@ -72,7 +72,9 @@ const guideSchema = z.object({
     })
     .nullable()
     .optional(),
-  faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
+  faq: z
+    .array(z.object({ question: z.string(), answer: z.string(), questionBn: z.string().optional(), answerBn: z.string().optional() }))
+    .optional(),
   // parseGuideVideo has already checked the addresses.
   video: z
     .object({
@@ -189,10 +191,17 @@ function normalizeFaq(raw: unknown): FaqEntry[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const entries = raw
     .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === "object")
-    .map((entry) => ({
-      question: typeof entry.question === "string" ? entry.question.trim() : "",
-      answer: typeof entry.answer === "string" ? entry.answer.trim() : "",
-    }))
+    .map((entry) => {
+      const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+      const questionBn = text(entry.questionBn ?? entry.question_bn);
+      const answerBn = text(entry.answerBn ?? entry.answer_bn);
+      // Bangla only as a pair, so a reader never gets a Bangla question with an English answer.
+      return {
+        question: text(entry.question),
+        answer: text(entry.answer),
+        ...(questionBn && answerBn ? { questionBn, answerBn } : {}),
+      };
+    })
     .filter((entry) => entry.question && entry.answer);
   return entries.length ? entries : undefined;
 }

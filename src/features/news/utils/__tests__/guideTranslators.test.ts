@@ -185,3 +185,30 @@ describe("guideTranslators", () => {
     });
   });
 });
+
+describe("getLocalizedGuideFaq", () => {
+  const { getLocalizedGuideFaq } = jest.requireActual("../guideTranslators") as typeof import("../guideTranslators");
+  const { CURATED_PROPERTY_GUIDES } = jest.requireActual("@/content/curatedGuides") as typeof import("@/content/curatedGuides");
+  const entries = [
+    { question: "Q1", answer: "A1", questionBn: "প্র১", answerBn: "উ১" },
+    { question: "Q2", answer: "A2" },
+  ];
+
+  it("shows the Bangla question and answer to a Bangla reader, English otherwise", () => {
+    expect(getLocalizedGuideFaq(entries, "bn")[0]).toEqual({ question: "প্র১", answer: "উ১" });
+    expect(getLocalizedGuideFaq(entries, "en")[0]).toEqual({ question: "Q1", answer: "A1" });
+  });
+
+  it("falls back to English when a Bangla pair is missing", () => {
+    expect(getLocalizedGuideFaq(entries, "bn")[1]).toEqual({ question: "Q2", answer: "A2" });
+  });
+
+  it("has Bangla for every curated guide question, and no em dashes in either language", () => {
+    const all = CURATED_PROPERTY_GUIDES.flatMap((g) => (g.faq ?? []).map((f) => ({ slug: g.slug, ...f })));
+    expect(all.length).toBeGreaterThan(0);
+    for (const f of all) {
+      expect({ slug: f.slug, q: f.question, hasBn: Boolean(f.questionBn && f.answerBn) }).toEqual({ slug: f.slug, q: f.question, hasBn: true });
+      expect(`${f.question} ${f.answer} ${f.questionBn} ${f.answerBn}`).not.toMatch(/—|নিশ্চিত করতে হবে|পরিশেষে|সর্বোপরি/);
+    }
+  });
+});

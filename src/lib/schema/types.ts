@@ -25,4 +25,7 @@ export interface BreadcrumbCrumb {
 export interface FaqEntry {
   question: string;
   answer: string;
+  /** Shown to Bangla readers. The FAQPage markup stays in English, like the exported page. */
+  questionBn?: string;
+  answerBn?: string;
 }

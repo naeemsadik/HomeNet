@@ -20,6 +20,7 @@ import {
   ShieldCheck,
 } from "@/components/icons";
 import { useResponsive } from "@/hooks/useResponsive";
+import { formatLocalizedNumber } from "@/i18n/dataTranslators";
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { colorTokens, fonts, layout, radius, shadow, webPointer } from "@/theme";
 
@@ -158,7 +159,7 @@ export const RENTER_DEEP_DIVE_GUIDES: RenterDeepDiveGuide[] = [
 ];
 
 export function RenterGuidesScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { isPhone, isTablet } = useResponsive();
 
   // Checklist state
@@ -307,7 +308,7 @@ export function RenterGuidesScreen() {
                 <Text style={styles.progressLabel}>
                   {t("renterGuides.readinessScore")}:{" "}
                   <Text style={styles.progressPercentText}>
-                    {readinessPercent}%
+                    {formatLocalizedNumber(readinessPercent, language)}%
                   </Text>
                 </Text>
                 <Text

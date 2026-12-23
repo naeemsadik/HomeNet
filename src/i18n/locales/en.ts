@@ -3342,6 +3342,10 @@ export const en = {
       "This guide is intended for educational purposes and provides general workflow advice under Bangladesh property legislation. Real estate acquisitions involve complex legal, inheritance, and tax liabilities. HomeNet BD strongly advises engaging a qualified civil lawyer to conduct independent title and document searches prior to executing property transactions.",
   },
   sellerGuides: {
+    videosTitle: "Video guides for landowners and sellers",
+    videosSubtitle: "Watch the short video first. Then read the full guide for the steps and the rules behind them.",
+    videosCta: "Read the full guide",
+    videosCtaAria: "Read the full guide: {{title}}",
     metaTitle: "Bangladesh Property Seller's Guide 2026 | HomeNet BD",
     metaDescription:
       "Complete seller guide for Bangladesh property. Prepare e-Namjari, clear land taxes, calculate Section 53H AIT, and execute registered Saf-Kabala deeds safely.",

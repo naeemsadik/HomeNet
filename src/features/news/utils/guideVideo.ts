@@ -93,13 +93,22 @@ export function parseGuideVideo(raw: unknown): GuideVideoEmbed | undefined {
   };
 }
 
+type PlayableGuide = PropertyGuide & { video: GuideVideoEmbed };
+
 /**
- * Guides with a playable video that are meant for buyers: filed under Buying, or
- * tagged "Buying" when their own category is another one (a legal guide, say).
+ * Guides with a playable video for one reader: filed under that category, or
+ * tagged with it when their own category is another one (a legal guide, say).
  */
-export function buyerVideoGuides(guides: PropertyGuide[]): (PropertyGuide & { video: GuideVideoEmbed })[] {
-  return guides.filter((guide): guide is PropertyGuide & { video: GuideVideoEmbed } => {
-    const forBuyers = guide.category === "Buying" || guide.tags?.some((tag) => tag.toLowerCase() === "buying");
-    return Boolean(forBuyers && guide.video && playerUrl(guide.video, 360));
+export function videoGuidesFor(guides: PropertyGuide[], audience: "Buying" | "Selling"): PlayableGuide[] {
+  const tag = audience.toLowerCase();
+  return guides.filter((guide): guide is PlayableGuide => {
+    const forThem = guide.category === audience || guide.tags?.some((t) => t.toLowerCase() === tag);
+    return Boolean(forThem && guide.video && playerUrl(guide.video, 360));
   });
 }
+
+/** Video guides for /resources/buyer-guides. */
+export const buyerVideoGuides = (guides: PropertyGuide[]) => videoGuidesFor(guides, "Buying");
+
+/** Video guides for landowners and sellers, on /resources/seller-guides. */
+export const sellerVideoGuides = (guides: PropertyGuide[]) => videoGuidesFor(guides, "Selling");

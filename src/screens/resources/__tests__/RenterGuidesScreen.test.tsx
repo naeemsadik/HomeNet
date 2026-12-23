@@ -7,7 +7,7 @@ import {
   RENTER_PHASES_DATA,
   RENTER_DEEP_DIVE_GUIDES,
 } from "@/screens/resources/RenterGuidesScreen";
-import { en } from "@/i18n";
+import { en, useLanguageStore } from "@/i18n";
 import { AppLink } from "@/components/ui";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -217,3 +217,17 @@ describe("RenterGuidesScreen", () => {
   });
 });
 
+
+describe("RenterGuidesScreen readiness score in Bangla", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+  it("writes the percentage in Bangla digits", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<RenterGuidesScreen />);
+    });
+    const text = textOf(tree.root);
+    expect(text).toMatch(/[০-৯]+ ?%/);
+    expect(text).not.toMatch(/[0-9] ?%/);
+  });
+});

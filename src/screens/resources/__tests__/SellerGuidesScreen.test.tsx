@@ -7,7 +7,8 @@ import {
   SELLER_PHASES_DATA,
   SELLER_DEEP_DIVE_GUIDES,
 } from "@/screens/resources/SellerGuidesScreen";
-import { en } from "@/i18n";
+import { bn, en, useLanguageStore } from "@/i18n";
+import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
 import { AppLink } from "@/components/ui";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -217,3 +218,49 @@ describe("SellerGuidesScreen", () => {
   });
 });
 
+describe("SellerGuidesScreen video guides for landowners", () => {
+  const guide = CURATED_PROPERTY_GUIDES.find((g) => g.slug === "bds-survey-bangladesh-land-record-checklist")!;
+  const mount = () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<SellerGuidesScreen />);
+    });
+    return tree;
+  };
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+
+  it("shows the BDS guide's title, summary, credit and a link to the full guide, without loading the player", () => {
+    const tree = mount();
+    const text = textOf(tree.root);
+    expect(text).toContain(en.sellerGuides.videosTitle);
+    expect(text).toContain(guide.title);
+    expect(text).toContain(guide.excerpt);
+    expect(tree.root.findAll((n) => (n.type as unknown) === "iframe")).toHaveLength(0);
+    const hrefs = tree.root.findAllByType(AppLink).map((link) => link.props.href);
+    expect(hrefs).toContain(guide.href);
+    expect(hrefs).toContain(guide.video!.originalUrl);
+    expect(tree.root.findAll((n) => n.props.testID === "seller-video-guides")).not.toHaveLength(0);
+  });
+
+  it("reads in Bangla", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    const text = textOf(mount().root);
+    expect(text).toContain(bn.sellerGuides.videosTitle);
+    expect(text).toContain(guide.titleBn);
+    expect(text).toContain("আমিনুল ইসলাম জুয়েল");
+  });
+});
+
+describe("SellerGuidesScreen readiness score in Bangla", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+  it("writes the percentage in Bangla digits", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<SellerGuidesScreen />);
+    });
+    const text = textOf(tree.root);
+    expect(text).toMatch(/[০-৯]+ ?%/);
+    expect(text).not.toMatch(/[0-9] ?%/);
+  });
+});

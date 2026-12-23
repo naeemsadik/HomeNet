@@ -61,3 +61,30 @@ describe("parseGuide", () => {
     expect(guide?.href).toBe("https://www.tbsnews.net/economy/some-report");
   });
 });
+
+describe("guide FAQ in Bangla", () => {
+  const { parseGuide, curatedGuideBySlug } = jest.requireActual("../newsApi") as typeof import("../newsApi");
+
+  it("keeps the Bangla question and answer, in camelCase or the API's snake_case", () => {
+    const guide = parseGuide({
+      id: "g1",
+      slug: "g1",
+      title: "T",
+      category: "Legal",
+      faq: [
+        { question: "Q", answer: "A", questionBn: "প্র", answerBn: "উ" },
+        { question: "Q2", answer: "A2", question_bn: "প্র২", answer_bn: "উ২" },
+      ],
+    });
+    expect(guide?.faq).toEqual([
+      { question: "Q", answer: "A", questionBn: "প্র", answerBn: "উ" },
+      { question: "Q2", answer: "A2", questionBn: "প্র২", answerBn: "উ২" },
+    ]);
+  });
+
+  it("serves the curated BDS guide with its Bangla FAQ", () => {
+    const faq = curatedGuideBySlug("bds-survey-bangladesh-land-record-checklist")?.faq ?? [];
+    expect(faq.length).toBe(4);
+    expect(faq.every((f) => f.questionBn && f.answerBn)).toBe(true);
+  });
+});

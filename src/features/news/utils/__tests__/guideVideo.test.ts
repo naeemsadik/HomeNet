@@ -2,7 +2,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { parseGuide } from "@/features/news/api/newsApi";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
-import { buyerVideoGuides, parseGuideVideo, playerUrl } from "../guideVideo";
+import { buyerVideoGuides, parseGuideVideo, playerUrl, sellerVideoGuides } from "../guideVideo";
 
 const REEL = "https://www.facebook.com/reel/1820826665855432/";
 const video = {
@@ -138,6 +138,81 @@ describe("the land verification video guide", () => {
   it("reads like a person wrote it: no em dashes, stock phrases or emoji", () => {
     const copy = [guide?.title, guide?.titleBn, guide?.excerpt, guide?.excerptBn, guide?.contentMarkdown, guide?.contentMarkdownBn].join("\n");
     expect(copy).not.toMatch(/—|furthermore|crucial|navigat|ensure|পরিশেষে|অত্যন্ত গুরুত্বপূর্ণ|নিশ্চিত করতে|\p{Extended_Pictographic}/iu);
+  });
+});
+
+describe("video guides for sellers and landowners", () => {
+  it("finds guides filed under Selling or tagged Selling, with a playable video", () => {
+    const base = CURATED_PROPERTY_GUIDES[0];
+    const selling = { ...base, slug: "a", category: "Selling" as const, tags: [], video };
+    const tagged = { ...base, slug: "b", category: "Legal" as const, tags: ["Selling"], video };
+    const buying = { ...base, slug: "c", category: "Buying" as const, tags: [], video };
+    const noVideo = { ...base, slug: "d", category: "Selling" as const, video: undefined };
+    expect(sellerVideoGuides([selling, tagged, buying, noVideo]).map((g) => g.slug)).toEqual(["a", "b"]);
+  });
+
+  it("lists the BDS survey guide, second in the guide list", () => {
+    expect(CURATED_PROPERTY_GUIDES[1].slug).toBe("bds-survey-bangladesh-land-record-checklist");
+    expect(sellerVideoGuides(CURATED_PROPERTY_GUIDES).map((g) => g.slug)).toContain("bds-survey-bangladesh-land-record-checklist");
+    expect(buyerVideoGuides(CURATED_PROPERTY_GUIDES).map((g) => g.slug)).not.toContain("bds-survey-bangladesh-land-record-checklist");
+  });
+});
+
+describe("the BDS survey video guide", () => {
+  const guide = CURATED_PROPERTY_GUIDES.find((g) => g.slug === "bds-survey-bangladesh-land-record-checklist")!;
+
+  it("plays the reel and credits the creator Facebook names", () => {
+    expect(guide.href).toBe("/guides/bds-survey-bangladesh-land-record-checklist");
+    expect(guide.video).toMatchObject({
+      originalUrl: "https://www.facebook.com/reel/2676877299401146/",
+      aspectRatio: "9:16",
+      creatorNameBn: "আমিনুল ইসলাম জুয়েল",
+      creatorUrl: "https://www.facebook.com/aminul.jewel.9",
+      durationLabel: "0:56",
+    });
+    expect(parseGuideVideo(guide.video)).toEqual(guide.video);
+    expect(playerUrl(guide.video!, 360)).toContain("https://www.facebook.com/plugins/video.php");
+  });
+
+  it("keeps the search title and description inside what a result shows", () => {
+    expect(guide.seoTitle!.length + " | HomeNet BD".length).toBeLessThanOrEqual(60);
+    expect(guide.seoDescription!.length).toBeGreaterThanOrEqual(135);
+    expect(guide.seoDescription!.length).toBeLessThanOrEqual(155);
+  });
+
+  it("covers all eight steps in both languages", () => {
+    const count = (text?: string | null) => (text?.match(/^## [1-8১-৮]\. /gm) ?? []).length;
+    expect(count(guide.contentMarkdown)).toBe(8);
+    expect(count(guide.contentMarkdownBn)).toBe(8);
+  });
+
+  it("cites the objection and appeal rules and sends readers to the settlement office", () => {
+    expect(guide.contentMarkdown).toMatch(/rule 30/i);
+    expect(guide.contentMarkdown).toMatch(/rule 31/i);
+    expect(guide.contentMarkdownBn).toContain("৩০ বিধি");
+    expect(guide.contentMarkdownBn).toContain("৩১ বিধি");
+    expect(guide.contentMarkdown).toMatch(/not legal advice/i);
+    expect(guide.contentMarkdownBn).toContain("আইনি পরামর্শ নয়");
+    expect(guide.contentMarkdownBn).toContain("সেটেলমেন্ট");
+  });
+
+  it("does not tell an heir that section 53C leaves them out: the predecessor's name must be there", () => {
+    expect(guide.contentMarkdown).toContain("the name of the person it was inherited from is also accepted");
+    expect(guide.contentMarkdown).not.toMatch(/unless the land came by inheritance/i);
+    expect(guide.contentMarkdownBn).toContain("যাঁর কাছ থেকে পেয়েছেন তাঁর নাম থাকলেও চলবে");
+  });
+
+  it("links to the buyer land checklist, the seller guides and the guide list", () => {
+    for (const body of [guide.contentMarkdown, guide.contentMarkdownBn]) {
+      expect(body).toContain("/guides/7-things-to-verify-before-buying-land-bangladesh");
+      expect(body).toContain("/resources/seller-guides");
+      expect(body).toContain("](/guides)");
+    }
+  });
+
+  it("reads like a person wrote it: no em dashes, stock phrases or emoji", () => {
+    const copy = [guide.title, guide.titleBn, guide.excerpt, guide.excerptBn, guide.contentMarkdown, guide.contentMarkdownBn].join("\n");
+    expect(copy).not.toMatch(/—|furthermore|crucial|navigat|ensure|seamless|imperative|today's era|পরিশেষে|অত্যন্ত গুরুত্বপূর্ণ|নিশ্চিত করতে হবে|সর্বোপরি|\p{Extended_Pictographic}/iu);
   });
 });
 

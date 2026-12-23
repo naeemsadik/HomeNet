@@ -10,7 +10,7 @@ import {
 import { bn, en, useLanguageStore } from "@/i18n";
 import { AppLink } from "@/components/ui";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
-import { BuyerVideoGuides } from "@/features/news/components/BuyerVideoGuides";
+import { BuyerVideoGuides } from "@/features/news/components/ResourceVideoGuides";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -263,5 +263,19 @@ describe("BuyerGuidesScreen", () => {
 
     fullText = textOf(tree!.root);
     expect(fullText).not.toContain(en.buyerGuides.faq1A);
+  });
+});
+
+describe("BuyerGuidesScreen readiness score in Bangla", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+  it("writes the percentage in Bangla digits", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<BuyerGuidesScreen />);
+    });
+    const text = textOf(tree.root);
+    expect(text).toMatch(/[০-৯]+ ?%/);
+    expect(text).not.toMatch(/[0-9] ?%/);
   });
 });
