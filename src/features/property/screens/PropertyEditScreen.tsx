@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { safeGoBack } from "@/lib/navigation";
 import { View, StyleSheet, ActivityIndicator, Text } from "react-native";
 import { confirmAction, notify } from "@/lib/alert";
@@ -6,21 +6,34 @@ import { useLocalSearchParams } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
 import { PropertyForm } from "../components/PropertyForm";
 import { useUpdateProperty } from "../hooks/usePropertyMutations";
+import type { Property } from "../types/property";
 import type { UpsertPropertyDto } from "@/types/api";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useTranslation } from "@/i18n";
+import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { colorTokens, fonts } from "@/theme";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPropertyForViewer } from "../hooks/usePropertyDetail";
-import { toApiError } from "@/services/apiClient";
+import { isOfflineError, toApiError } from "@/services/apiClient";
 import { deletePropertyMedia, uploadPropertyMedia } from "@/services/propertyApi";
-import { isListingPhoto } from "@/features/property/utils/listingMedia";
-import { applyPhotoEdits } from "@/features/property/utils/removedPhotos";
+import type { UploadInput } from "@/services/upload";
+import { MAX_VIDEOS, type FormVideo } from "../components/VideoUploader";
+import { isListingPhoto, isListingVideo, listingVideos } from "@/features/property/utils/listingMedia";
+import { applyPhotoEdits, MAX_PHOTOS, removalsToMakeRoom } from "@/features/property/utils/removedPhotos";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 import { useAuthStore } from "@/stores/authStore";
+import { showToast, useToastStore } from "@/lib/toast";
+
+type StoredMedia = NonNullable<Property["media"]>[number];
+
+/** No answer, or a gateway's 5xx: the API may have stored the file all the same. */
+function mayBeStored(error: unknown): boolean {
+  if (isOfflineError(error)) return false;
+  const { status } = toApiError(error);
+  return status === null || status === 408 || status >= 500;
+}
 
 export function PropertyEditScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { isPhone } = useResponsive();
   const user = useAuthStore((s) => s.user);
@@ -38,14 +51,40 @@ export function PropertyEditScreen() {
     enabled: !!id,
   });
 
-  const photos = (propertyData?.media ?? []).filter(isListingPhoto);
-  // The API counts videos as media too, so a listing with a video may lose its only photo.
-  const hasOtherMedia = (propertyData?.media ?? []).length > photos.length;
+  // The media the form was opened with. The listing is read again while the form is open (after
+  // a save, or on reconnecting); judged against that newer list, a file this form has just
+  // uploaded looked like one its owner had taken out, and a second save deleted it.
+  const [opened, setOpened] = useState<{ id: string; media: NonNullable<Property["media"]> } | null>(null);
+  if (propertyData && opened?.id !== propertyData.id) {
+    setOpened({ id: propertyData.id, media: propertyData.media ?? [] });
+  }
+  const photos = (opened?.media ?? []).filter(isListingPhoto);
+  const videos = listingVideos(opened?.media);
+  // What this form has already sent and removed, so saving again after a failure does not repeat
+  // it. Each sent file keeps its stored copy: `opened` does not have it, and the owner may still
+  // take the file out of the form.
+  const sent = useRef(new Map<UploadInput, StoredMedia | null>());
+  const unanswered = useRef(new Map<UploadInput, "image" | "video">());
+  const removed = useRef(new Set<string>());
+
+  /** Finds the stored copies of files whose upload got no answer, so they are not sent twice. */
+  const matchUnanswered = async (propertyId: string) => {
+    if (!unanswered.current.size) return;
+    const { media } = await fetchPropertyForViewer(propertyId, { ownFirst: true });
+    const known = new Set([...(opened?.media ?? []), ...sent.current.values()].map((item) => item?.id));
+    for (const [file, type] of [...unanswered.current]) {
+      const stored = media?.find((item) => !known.has(item.id) && isListingVideo(item) === (type === "video"));
+      if (!stored) continue;
+      known.add(stored.id);
+      sent.current.set(file, stored);
+      unanswered.current.delete(file);
+    }
+  };
   const isOwner = Boolean(user && propertyData && user.id === propertyData.user_id);
   // A save sends a live listing, or one approved and held for its owner, back to review.
   const reviewNotice = propertyData?.status === "active" ? "offline" : propertyData?.ready_to_publish ? "held" : null;
 
-  const handleSubmit = async (dto: UpsertPropertyDto, images: { uri: string; file?: Blob | File }[]) => {
+  const handleSubmit = async (dto: UpsertPropertyDto, images: { uri: string; file?: Blob | File }[], formVideos: FormVideo[]) => {
     if (!id || !isOwner || saving) return;
     if (reviewNotice) {
       const confirmed = await confirmAction(
@@ -60,12 +99,51 @@ export function PropertyEditScreen() {
       const result = await updateProperty.mutateAsync({ id, dto });
       const propertyId = result.data?.id ?? id;
 
-      await applyPhotoEdits({
-        saved: photos,
-        inForm: images,
-        upload: (file) => uploadPropertyMedia(propertyId, file, "image"),
-        remove: (photo) => deletePropertyMedia(photo.id),
-      });
+      // Together, so every new file is up before anything is removed: the API refuses to
+      // remove a listing's last photo or video.
+      const videoFiles = new Set<UploadInput | undefined>(formVideos.map((video) => video.file));
+      // Videos take minutes on a slow line: say which file is going up.
+      const newFiles = [...images, ...formVideos].filter((item) => item.file && !item.uri.startsWith("http")).length;
+      let uploaded = 0;
+      await matchUnanswered(propertyId);
+      // Sent by an earlier, failed save and since taken out of the form: these go too.
+      const inForm = new Set<UploadInput | undefined>([...images, ...formVideos].map((item) => item.file));
+      const takenOut = [...sent.current].flatMap(([file, stored]) => (stored && !inForm.has(file) ? [stored] : []));
+      const savedPhotos = [...photos, ...takenOut.filter(isListingPhoto)];
+      const savedVideos = [...videos, ...listingVideos(takenOut)];
+      try {
+        await applyPhotoEdits<{ id: string; url: string }, UploadInput>({
+          saved: [...savedPhotos, ...savedVideos],
+          inForm: [...images, ...formVideos],
+          first: [...removalsToMakeRoom(savedPhotos, images, MAX_PHOTOS), ...removalsToMakeRoom(savedVideos, formVideos, MAX_VIDEOS)],
+          upload: async (file) => {
+            const progress = { done: formatLocalizedNumber(uploaded, language), total: formatLocalizedNumber(newFiles, language) };
+            showToast(t("wizard.validation.uploadProgress", progress), { durationMs: 600_000 });
+            if (!sent.current.has(file)) {
+              const type = videoFiles.has(file) ? "video" : "image";
+              try {
+                const { data } = await uploadPropertyMedia(propertyId, file, type);
+                sent.current.set(file, data ?? null);
+                unanswered.current.delete(file);
+              } catch (error) {
+                if (mayBeStored(error)) unanswered.current.set(file, type);
+                throw error;
+              }
+            }
+            uploaded += 1;
+          },
+          remove: async (item) => {
+            if (removed.current.has(item.id)) return;
+            await deletePropertyMedia(item.id).catch((error) => {
+              // Already gone: an earlier try worked but its answer was lost.
+              if (toApiError(error).status !== 404) throw error;
+            });
+            removed.current.add(item.id);
+          },
+        });
+      } finally {
+        if (newFiles) useToastStore.getState().dismiss();
+      }
       // The photo requests skip the per-request refresh the hooks do; refresh once, now they are done.
       for (const queryKey of [["properties"], ["my-properties"], ["admin", "properties"], ["property", propertyId]]) {
         void queryClient.invalidateQueries({ queryKey });
@@ -131,22 +209,21 @@ export function PropertyEditScreen() {
   };
 
   // The edit form shows every photo the listing has (see listingMedia.ts).
-  const initialImages = (propertyData.media ?? [])
-    .filter(isListingPhoto)
-    .map((m) => ({ uri: m.url }));
+  const initialImages = photos.map((m) => ({ uri: m.url }));
 
   return (
     <AppChrome formPage active="sell">
       <View style={[styles.container, isPhone && styles.containerPhone]}>
         <PropertyForm
+          key={propertyData.id}
           mode="edit"
           initialData={initialData}
           initialArea={propertyData.area ?? null}
           initialImages={initialImages}
+          initialVideos={videos.map((video) => ({ uri: video.url }))}
           onSubmit={handleSubmit}
           onCancel={() => safeGoBack({ fallback: "/my-properties" })}
           reviewNotice={reviewNotice}
-          keepLastPhoto={!hasOtherMedia}
           loading={saving}
           error={updateProperty.error ? toApiError(updateProperty.error).message : null}
         />

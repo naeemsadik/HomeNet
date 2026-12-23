@@ -1,8 +1,7 @@
 import { AlertCircle, Camera, Trash2, Video } from "@/components/icons";
-import { ActivityIndicator, Image, Pressable, Text, TextInput, View } from "react-native";
-import { useTranslation } from "@/i18n";
-import { colorTokens, fonts, radius, webPointer } from "@/theme";
-import { StyleSheet } from "react-native";
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { formatLocalizedNumber, useTranslation } from "@/i18n";
+import { colorTokens, fonts, layout, radius, webPointer } from "@/theme";
 import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
 import { styles } from "../../screens/PropertyCreateWizard.styles";
 
@@ -14,7 +13,7 @@ type WizardMediaStepProps = {
 
 /** Step 4: photos and video. */
 export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: WizardMediaStepProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const store = usePropertyWizardStore();
 
   return (
@@ -35,7 +34,12 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
                 <Text style={styles.coverBadgeText}>{t("wizard.media.coverBadge")}</Text>
               </View>
             ) : null}
-            <Pressable onPress={() => void onDeleteMedia(media.id)} style={styles.removeMediaButton}>
+            <Pressable
+              accessibilityLabel={t("wizard.media.removeImageAria", { index: formatLocalizedNumber(idx + 1, language) })}
+              accessibilityRole="button"
+              onPress={() => void onDeleteMedia(media.id)}
+              style={[styles.removeMediaButton, webPointer]}
+            >
               <Trash2 color="#FFFFFF" size={14} />
             </Pressable>
           </View>
@@ -57,19 +61,25 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
       <Text style={styles.uploadHint}>{t("wizard.media.uploadHintImages")}</Text>
 
       <View style={{ marginTop: 16 }}>
-        <Text style={styles.formLabel}>{t("wizard.media.videoLabel")}</Text>
-        {store.media.filter((media) => media.mediaType === "video").map((media) => (
-          <View key={media.id} style={styles.uploadedVideoRow}>
+        <Text style={[styles.formLabel, videoStyles.label]}>{t("wizard.media.videoLabel")}</Text>
+        {store.media.filter((media) => media.mediaType === "video").map((media, idx) => (
+          <View key={media.id} style={[styles.uploadedVideoRow, videoStyles.row]}>
             <Video color="#04cf92" size={20} />
             <Text numberOfLines={1} selectable style={styles.uploadedVideoText}>{media.name || t("wizard.media.videoLabel")}</Text>
             {media.failed ? <Text style={failedStyles.inlineText}>{t("wizard.upload.failedBadge")}</Text> : null}
-            <Pressable onPress={() => void onDeleteMedia(media.id)}>
+            <Pressable
+              accessibilityLabel={t("listingMedia.removeVideoAria", { index: formatLocalizedNumber(idx + 1, language) })}
+              accessibilityRole="button"
+              onPress={() => void onDeleteMedia(media.id)}
+              style={[videoStyles.remove, webPointer]}
+            >
               <Trash2 color="#D4183D" size={17} />
             </Pressable>
           </View>
         ))}
         <Pressable
           disabled={isUploading}
+          accessibilityRole="button"
           onPress={() => void onPickMedia("video")}
           style={styles.videoDropzone}
         >
@@ -94,6 +104,12 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
     </View>
   );
 }
+
+const videoStyles = StyleSheet.create({
+  label: { marginBottom: 8 },
+  row: { paddingVertical: 0, paddingRight: 0 },
+  remove: { width: layout.touchTarget, height: layout.touchTarget, alignItems: "center", justifyContent: "center" },
+});
 
 const failedStyles = StyleSheet.create({
   card: { borderWidth: 1.5, borderColor: colorTokens.errorText },

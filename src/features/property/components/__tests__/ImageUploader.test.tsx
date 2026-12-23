@@ -1,6 +1,7 @@
 import React, { act } from "react";
 // @ts-expect-error -- @types/react-dom is not in dependencies, Jest loads react-dom
 import { createRoot } from "react-dom/client";
+import { useLanguageStore } from "@/i18n";
 import { ImageUploader } from "../ImageUploader";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -23,6 +24,25 @@ function render(props: Partial<React.ComponentProps<typeof ImageUploader>> & { c
   });
   return { container, unmount: () => act(() => root.unmount()) };
 }
+
+describe("ImageUploader on a phone", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+
+  it("gives the remove button a finger-sized target", () => {
+    const { container, unmount } = render({ count: 1 });
+    const style = getComputedStyle(removeButtons(container)[0]);
+    expect([style.width, style.height]).toEqual(["44px", "44px"]);
+    unmount();
+  });
+
+  it("counts in Bangla digits when the page is in Bangla", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    const { container, unmount } = render({ count: 4 });
+    expect(container.textContent).toContain("(৪/১০)");
+    expect(container.querySelector('[aria-label^="১ নম্বর"]')).not.toBeNull();
+    unmount();
+  });
+});
 
 describe("ImageUploader keepLast", () => {
   it("hides the remove button of the only photo and says why", () => {

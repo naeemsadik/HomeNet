@@ -142,9 +142,7 @@ export function PropertyResultsMap({
   };
 
   const originalPhoto =
-    listingCover(selectedProperty?.media) ??
-    selectedProperty?.media?.[0]?.url ??
-    null;
+    listingCover(selectedProperty?.media);
 
   return (
     <View style={[styles.container, style]}>
@@ -285,7 +283,7 @@ function CarouselCard({
 }) {
   const { t, language } = useTranslation();
   const photo =
-    listingCover(property.media) ?? property.media?.[0]?.url ?? null;
+    listingCover(property.media);
   const price = formatLocalizedPrice(property.price, property.price_currency || "BDT", language);
   const beds = Number(property.bedrooms ?? (property.amenities as Record<string, unknown> | null)?.bedrooms);
   const type = property.subtype || property.type;

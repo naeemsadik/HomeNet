@@ -1,6 +1,6 @@
 import { CheckCircle2 } from "@/components/icons";
 import { Text, View } from "react-native";
-import { priceOnRequestLabel, useTranslation } from "@/i18n";
+import { formatLocalizedNumber, priceOnRequestLabel, useTranslation } from "@/i18n";
 import { subtypeLabel, type PropertyTypeConfig } from "../../constants/propertyCategories";
 import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
 import { styles } from "../../screens/PropertyCreateWizard.styles";
@@ -9,6 +9,7 @@ import { styles } from "../../screens/PropertyCreateWizard.styles";
 export function WizardReviewStep({ activeTypeConfig }: { activeTypeConfig: PropertyTypeConfig }) {
   const { t, language } = useTranslation();
   const store = usePropertyWizardStore();
+  const videoCount = store.media.filter((m) => m.mediaType === "video").length;
 
   return (
     <View style={styles.stepFormBody}>
@@ -95,7 +96,7 @@ export function WizardReviewStep({ activeTypeConfig }: { activeTypeConfig: Prope
           <Text style={styles.reviewCardLabel}>{t("wizard.review.mediaLabel")}</Text>
           <Text style={styles.reviewCardValue}>
             {t("wizard.review.photosCount", { count: store.media.filter((m) => m.mediaType === "image").length })}
-            {store.media.some((m) => m.mediaType === "video") ? t("wizard.review.oneVideo") : ""}
+            {videoCount ? ` · ${t(videoCount === 1 ? "listingMedia.videoOne" : "listingMedia.videoMany", { count: formatLocalizedNumber(videoCount, language) })}` : ""}
           </Text>
         </View>
       </View>
