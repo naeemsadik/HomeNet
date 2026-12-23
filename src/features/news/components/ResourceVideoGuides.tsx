@@ -7,30 +7,43 @@ import { useTranslation } from "@/i18n";
 import { colorTokens, fonts, layout, radius } from "@/theme";
 import type { PropertyGuide } from "../types/news";
 import { getLocalizedGuideExcerpt, getLocalizedGuideTitle } from "../utils/guideTranslators";
-import { buyerVideoGuides } from "../utils/guideVideo";
+import { buyerVideoGuides, sellerVideoGuides } from "../utils/guideVideo";
 import { GuideVideoEmbed } from "./GuideVideoEmbed";
 
+const AUDIENCES = {
+  buyers: { pick: buyerVideoGuides, keys: "buyerGuides", testID: "buyer-video-guides" },
+  sellers: { pick: sellerVideoGuides, keys: "sellerGuides", testID: "seller-video-guides" },
+} as const;
+
 /**
- * The buyer guides that have a video, on /resources/buyer-guides. Each shows its
- * video and a short intro only: the article lives at /guides/<slug>, the one
- * address for it, so this page never competes with it in search.
+ * The guides with a video for one reader, on that reader's resources page.
+ * Each shows its video and a short intro only: the article lives at
+ * /guides/<slug>, the one address for it, so this page never competes with it
+ * in search.
  */
-export function BuyerVideoGuides({ guides = CURATED_PROPERTY_GUIDES }: { guides?: PropertyGuide[] }) {
+export function ResourceVideoGuides({
+  audience,
+  guides = CURATED_PROPERTY_GUIDES,
+}: {
+  audience: keyof typeof AUDIENCES;
+  guides?: PropertyGuide[];
+}) {
   const { t, language } = useTranslation();
   const { isPhone, isTablet } = useResponsive();
-  const items = buyerVideoGuides(guides);
+  const { pick, keys, testID } = AUDIENCES[audience];
+  const items = pick(guides);
   if (!items.length) return null;
 
   const bn = language === "bn";
   const stacked = isPhone || isTablet;
 
   return (
-    <View style={styles.section} testID="buyer-video-guides">
+    <View style={styles.section} testID={testID}>
       <View style={styles.header}>
         <Text accessibilityRole="header" aria-level={2} style={[styles.heading, isPhone && styles.headingPhone, bn && styles.headingBn]}>
-          {t("buyerGuides.videosTitle")}
+          {t(`${keys}.videosTitle`)}
         </Text>
-        <Text style={[styles.subtitle, bn && styles.subtitleBn]}>{t("buyerGuides.videosSubtitle")}</Text>
+        <Text style={[styles.subtitle, bn && styles.subtitleBn]}>{t(`${keys}.videosSubtitle`)}</Text>
       </View>
 
       {items.map((guide) => {
@@ -46,11 +59,11 @@ export function BuyerVideoGuides({ guides = CURATED_PROPERTY_GUIDES }: { guides?
         const embed = <GuideVideoEmbed title={title} video={guide.video} />;
         const cta = (
           <AppLink
-            accessibilityLabel={t("buyerGuides.videosCtaAria", { title })}
+            accessibilityLabel={t(`${keys}.videosCtaAria`, { title })}
             href={guide.href}
             style={[styles.cta, isPhone && styles.ctaPhone]}
           >
-            <Text style={[styles.ctaText, bn && styles.ctaTextBn]}>{t("buyerGuides.videosCta")}</Text>
+            <Text style={[styles.ctaText, bn && styles.ctaTextBn]}>{t(`${keys}.videosCta`)}</Text>
             <ArrowRight color={colorTokens.onBrand} size={17} strokeWidth={2.2} />
           </AppLink>
         );
@@ -74,6 +87,12 @@ export function BuyerVideoGuides({ guides = CURATED_PROPERTY_GUIDES }: { guides?
     </View>
   );
 }
+
+/** The video guides for buyers, on /resources/buyer-guides. */
+export const BuyerVideoGuides = ({ guides }: { guides?: PropertyGuide[] }) => <ResourceVideoGuides audience="buyers" guides={guides} />;
+
+/** The video guides for landowners and sellers, on /resources/seller-guides. */
+export const SellerVideoGuides = ({ guides }: { guides?: PropertyGuide[] }) => <ResourceVideoGuides audience="sellers" guides={guides} />;
 
 const styles = StyleSheet.create({
   section: { marginBottom: 44, gap: 20 },

@@ -8,6 +8,7 @@ import {
 import { AppChrome } from "@/components/AppChrome";
 import { AppLink } from "@/components/ui";
 import { PhaseCard } from "./PhaseCard";
+import { SellerVideoGuides } from "@/features/news/components/ResourceVideoGuides";
 import {
   AlertCircle,
   ArrowRight,
@@ -374,6 +375,8 @@ export function SellerGuidesScreen() {
             </View>
           </View>
         </View>
+
+        <SellerVideoGuides />
 
         {/* 4 Essential Phases of Selling Property */}
         <View style={styles.section}>

@@ -85,6 +85,7 @@ export function SitemapScreen() {
         { label: "Dhaka Flat Registration Costs", href: "/guides/dhaka-flat-registration-costs-breakdown" },
         { label: "How to Verify a RAJUK-Approved Flat", href: "/guides/rajuk-approved-flat-how-to-verify" },
         { label: "7 Things to Verify Before Buying Land", href: "/guides/7-things-to-verify-before-buying-land-bangladesh" },
+        { label: "BDS Survey Checklist for Landowners", href: "/guides/bds-survey-bangladesh-land-record-checklist" },
         { label: "How to Verify Khatian", href: "/guides/how-to-verify-khatian-cs-sa-rs-bs" },
       ],
     },

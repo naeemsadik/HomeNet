@@ -10,7 +10,7 @@ import {
 import { bn, en, useLanguageStore } from "@/i18n";
 import { AppLink } from "@/components/ui";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
-import { BuyerVideoGuides } from "@/features/news/components/BuyerVideoGuides";
+import { BuyerVideoGuides } from "@/features/news/components/ResourceVideoGuides";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

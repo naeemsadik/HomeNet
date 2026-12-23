@@ -8,7 +8,7 @@ import {
 import { AppChrome } from "@/components/AppChrome";
 import { PhaseCard } from "./PhaseCard";
 import { AppLink } from "@/components/ui";
-import { BuyerVideoGuides } from "@/features/news/components/BuyerVideoGuides";
+import { BuyerVideoGuides } from "@/features/news/components/ResourceVideoGuides";
 import {
   AlertCircle,
   ArrowRight,

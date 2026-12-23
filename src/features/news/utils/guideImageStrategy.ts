@@ -71,6 +71,12 @@ const SPECIFIC_GUIDE_EDITORIAL_IMAGES: Record<string, string> = {
   "7-things-to-verify-before-buying-land-bangladesh":
     "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
 
+  // BDS survey checklist -> the same open land, the plots being surveyed
+  "guide-bds-survey-checklist":
+    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
+  "bds-survey-bangladesh-land-record-checklist":
+    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
+
   // Katha / Bigha / Decimal Guide -> Real open land/plot parcel photography
   "guide-katha-bigha-decimal":
     "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",

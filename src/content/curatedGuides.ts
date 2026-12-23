@@ -200,6 +200,194 @@ It **does not show court cases** or injunctions. It can also miss a bank loan wh
   },
 
   {
+    id: "guide-bds-survey-checklist",
+    slug: "bds-survey-bangladesh-land-record-checklist",
+    category: "Legal",
+    title: "BDS Survey Warning for Landowners: 8 Steps to Keep Your Land Record Right",
+    seoTitle: "BDS Survey Checklist for Bangladesh Landowners",
+    seoDescription:
+      "BDS jorip is re-recording your land. Gather CS, SA, RS and BS khatians, mark the boundary, check the draft khatian and file a rule 30 objection in time.",
+    titleBn: "বিডিএস জরিপ সতর্কবার্তা: জমির রেকর্ড ঠিক রাখতে ৮টি কাজ",
+    excerpt:
+      "The Bangladesh Digital Survey is writing a new khatian for your land. Get your papers in order, check the draft against your deeds, and object within the 30 days if it is wrong.",
+    excerptBn:
+      "বিডিএস জরিপে আপনার জমির নতুন খতিয়ান তৈরি হচ্ছে। কাগজপত্র গুছিয়ে রাখুন, খসড়া খতিয়ান দলিলের সঙ্গে মিলিয়ে দেখুন, ভুল পেলে ৩০ দিনের মধ্যে আপত্তি দিন।",
+    readTime: "6 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-24T06:00:00.000Z",
+    href: "/guides/bds-survey-bangladesh-land-record-checklist",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    video: {
+      platform: "facebook",
+      originalUrl: "https://www.facebook.com/reel/2676877299401146/",
+      embedUrl:
+        "https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F2676877299401146%2F&show_text=false&width=267&t=0",
+      aspectRatio: "9:16",
+      // The name and page Facebook's own player shows for this reel.
+      creatorName: "Aminul Islam Jewel",
+      creatorNameBn: "আমিনুল ইসলাম জুয়েল",
+      creatorUrl: "https://www.facebook.com/aminul.jewel.9",
+      durationLabel: "0:56",
+    },
+    // "Selling" lists it under the videos on /resources/seller-guides.
+    tags: ["Selling", "Land", "BDS Survey", "Khatian", "Objection"],
+    tagsBn: ["জমি বিক্রি", "বিডিএস জরিপ", "খতিয়ান", "আপত্তি", "জমির রেকর্ড"],
+    faq: [
+      {
+        question: "How long do I have to object to a draft BDS khatian?",
+        answer:
+          "After attestation, DLRS keeps the draft map and record open for public inspection for 30 days. Objections are filed in that window under rule 30 of the Tenancy Rules, 1955. Dates differ by mouza, so go by the notice from your survey camp or settlement office.",
+      },
+      {
+        question: "Who hears an appeal against a BDS objection decision?",
+        answer:
+          "The Settlement Officer, under rule 31 of the Tenancy Rules, 1955. You file it on the set form with a certified copy of the objection order.",
+      },
+      {
+        question: "Do I have to pay for the field porcha?",
+        answer:
+          "No. DLRS hands out the field porcha free at the bujharat and attestation stages. Pay survey fees only against a DCR receipt.",
+      },
+      {
+        question: "Can a BDS khatian be corrected after final publication?",
+        answer:
+          "A clerical mistake or a fraudulent entry can still be raised with the Zonal Settlement Officer. A dispute over who owns the land can go to the Land Survey Tribunal. Talk to a land lawyer before you file anything.",
+      },
+    ],
+    contentMarkdown: `
+The video above lists eight things to do while the BDS survey runs in your area. Below we go through them one by one, with the rule each one rests on. If you plan to sell, it matters even more: a buyer's lawyer will look for your name in the latest khatian before anything else.
+
+# What is the BDS survey?
+
+BDS stands for Bangladesh Digital Survey. The Department of Land Records and Surveys (DLRS) is measuring each mouza again and writing a new khatian and map for it. Once that record is final, it is the one everyone goes by. A mistake is far easier to fix while the survey is still open than after it ends.
+
+The survey moves in stages: public notice, measurement (kistwar), writing up owners (khanapuri), handing out the field porcha (bujharat), attestation (tasdik), draft publication, objections, appeals and final publication. Each step below belongs to one of them.
+
+# What should you do before the survey team comes?
+
+## 1. Have you collected every khatian: CS, SA, RS and BS?
+
+Pull out the record from each survey that covered your land. In cities the BS is often called the City jorip. Lay them out from oldest to newest and follow the owner's name down to you. Our [khatian guide](/guides/how-to-verify-khatian-cs-sa-rs-bs) explains what each one is. If one is missing, look it up on [dlrms.land.gov.bd](https://dlrms.land.gov.bd) or apply for a certified copy.
+
+## 2. Do you have the original deed, and the bia deeds behind it?
+
+The amin writes down owners from the records, the deeds and who holds the land. Keep your own registered deed and the earlier deeds (bia dolil) that show how the land came down to the person who sold it to you. Photocopies are fine for checking at home. Take the originals when an officer asks to see them.
+
+## 3. Are your namjari khatian and land tax dakhila up to date?
+
+The namjari (mutation) khatian shows the government record has already moved to your name. The dakhila is the receipt for land development tax. If either is old or missing, fix that first. See our [namjari guide](/guides/namzari-mutation-bangladesh-guide) and [ldtax.gov.bd](https://ldtax.gov.bd).
+
+## 4. Do the dag number and land area match in every paper?
+
+Put the khatians, deeds and namjari side by side and compare the dag number and the area. One wrong digit in a dag number can put your land on someone else's record. Write every mismatch on a sheet of paper. You will want to show it to the amin.
+
+## 5. Have you marked the boundary on the land?
+
+DLRS asks owners to mark their ail and boundaries before measurement starts. Put boundary posts wherever the line is not obvious. If a neighbour disagrees about the line, try to settle it before the team arrives, because the map is drawn from what they see on the ground.
+
+# What should you do while the team is on your land?
+
+## 6. Will you be there for the field survey with the right information?
+
+Be there yourself, or send someone who knows the land and has the papers. During khanapuri the team writes down the owner's name, share and area. At bujharat you get a field porcha, free of charge. Read every line of it. If something is wrong, fill in the dispute form and hand it to the amin there and then. The halka officer hears it.
+
+Pay only fees that come with a DCR receipt. DLRS says any payment outside a DCR is not allowed.
+
+# What happens when the draft BDS khatian comes out?
+
+## 7. Have you checked the draft BDS khatian?
+
+After attestation, the map and record stay open for public inspection for 30 days. This is the draft publication, or DP. Khatians get new numbers at this stage, so take your porcha to the DP camp, get your DP number and read the entry slowly: names, shares, dag numbers, area and land class.
+
+## 8. If something is wrong, have you filed an objection in time?
+
+Within those 30 days you can file an objection under rule 30 of the Tenancy Rules, 1955, on the set form with a court fee. The DLRS page mentions a 10 taka court fee, but ask the camp for the current amount before you file. Say exactly what is wrong and attach copies of your papers. The objection officer gives notice to both sides, hears them, and corrects the record if you are right.
+
+If you disagree with that decision, you can appeal to the Settlement Officer under rule 31, with a certified copy of the objection order. After the appeals, the record goes to final publication under rule 33.
+
+# What if you missed the window?
+
+After final publication, a clerical mistake or a fraudulent entry can still be raised with the Zonal Settlement Officer. A dispute over who owns the land is another matter and can go to the Land Survey Tribunal. Talk to a land lawyer before you do anything.
+
+# Planning to sell?
+
+Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html), a sale is void if the seller's name is not in the latest khatian, unless the land came by inheritance. A correct BDS record now saves you a stalled sale later. The checks a buyer will run are in [7 things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh), and the rest of the selling steps are on [Seller Guides](/resources/seller-guides). More reading in [all guides](/guides).
+
+---
+
+> **Please note:** This guide is for general information and is not legal advice. Survey dates and camps differ from one mouza to the next, so ask your Upazila or Zonal Settlement Office, or the AC Land office, for your mouza's schedule. If the land is in dispute, talk to a land lawyer. The video is by [Aminul Islam Jewel (আমিনুল ইসলাম জুয়েল)](https://www.facebook.com/aminul.jewel.9) and plays from Facebook. HomeNet wrote the article. Steps and rules from [DLRS: what landowners should do during a survey](https://dlrs.gov.bd/pages/static-pages/6922dc9c933eb65569e11412).
+    `.trim(),
+    contentMarkdownBn: `
+ভিডিওটিতে বিডিএস জরিপ চলার সময় জমির মালিকদের আটটা কাজের কথা বলা হয়েছে। নিচে একে একে লিখেছি, সঙ্গে প্রতিটার পেছনের নিয়মটাও। জমি বিক্রির কথা ভাবলে এটা আরও জরুরি, কারণ ক্রেতার উকিল সবার আগে দেখবেন সর্বশেষ খতিয়ানে আপনার নাম আছে কি না।
+
+# বিডিএস জরিপ কী?
+
+বিডিএস মানে বাংলাদেশ ডিজিটাল সার্ভে। ভূমি রেকর্ড ও জরিপ অধিদপ্তর (ডিএলআরএস) প্রতিটা মৌজা নতুন করে মেপে নতুন খতিয়ান আর নকশা তৈরি করছে। রেকর্ড চূড়ান্ত হয়ে গেলে সবাই সেটাই মানবে। জরিপ চলার সময় ভুল ঠিক করানো সহজ, শেষ হয়ে গেলে অনেক কঠিন।
+
+জরিপ হয় ধাপে ধাপে: বিজ্ঞপ্তি, কিস্তোয়ার (মাপজোখ), খানাপুরী, বুঝারত, তসদিক, খসড়া প্রকাশনা, আপত্তি, আপিল আর চূড়ান্ত প্রকাশনা। নিচের প্রতিটা কাজ এর কোনো একটা ধাপের সঙ্গে মেলে।
+
+# জরিপ দল আসার আগে কী করবেন?
+
+## ১. সিএস, এসএ, আরএস আর বিএস, সব খতিয়ান কি হাতে আছে?
+
+আপনার জমি যে যে জরিপে এসেছে, প্রতিটার খতিয়ান বের করুন। শহরে বিএসকে অনেকে সিটি জরিপ বলেন। পুরোনোটা থেকে নতুনটা পর্যন্ত সাজিয়ে মালিকের নাম ধরে ধরে আপনার নাম পর্যন্ত আসুন। কোনটা কী, তা আছে আমাদের [খতিয়ান গাইডে](/guides/how-to-verify-khatian-cs-sa-rs-bs)। কোনোটা না পেলে [dlrms.land.gov.bd](https://dlrms.land.gov.bd) সাইটে খুঁজুন, নয়তো সার্টিফায়েড কপির আবেদন করুন।
+
+## ২. মূল দলিল আর বায়া দলিল কি মিলিয়ে দেখেছেন?
+
+আমিন মালিকের নাম লেখেন রেকর্ড, দলিল আর দখল দেখে। নিজের রেজিস্ট্রি দলিলের পাশাপাশি আগের দলিলগুলোও রাখুন, মানে বায়া দলিল, যাতে বোঝা যায় জমিটা কার হাত ঘুরে আপনার কাছে এসেছে। বাসায় মেলানোর জন্য ফটোকপি চলে। কর্মকর্তা দেখতে চাইলে মূল কপি নিয়ে যান।
+
+## ৩. নামজারি খতিয়ান আর খাজনার দাখিলা কি হালনাগাদ?
+
+নামজারি খতিয়ান দেখায়, সরকারি রেকর্ডে জমি আপনার নামে উঠেছে। দাখিলা হলো ভূমি উন্নয়ন কর দেওয়ার রসিদ। কোনোটা পুরোনো হলে বা হারিয়ে গেলে আগে সেটা ঠিক করুন। দেখুন আমাদের [নামজারি গাইড](/guides/namzari-mutation-bangladesh-guide) আর [ldtax.gov.bd](https://ldtax.gov.bd)।
+
+## ৪. দাগ নম্বর আর জমির পরিমাণ কি সব কাগজে এক?
+
+খতিয়ান, দলিল আর নামজারি পাশাপাশি রেখে দাগ নম্বর আর পরিমাণ মেলান। দাগ নম্বরে একটা অঙ্ক ভুল হলেই আপনার জমি অন্যের রেকর্ডে চলে যেতে পারে। যেখানে যেখানে অমিল পাবেন, একটা কাগজে টুকে রাখুন। আমিনকে দেখাতে কাজে লাগবে।
+
+## ৫. জমির সীমানা কি চিহ্নিত করেছেন?
+
+মাপজোখ শুরুর আগেই ডিএলআরএস মালিকদের আইল আর সীমানা চিহ্নিত করে রাখতে বলে। যেখানে সীমানা বোঝা যায় না, সেখানে সীমানা খুঁটি পুঁতে দিন। পাশের জমির মালিকের সঙ্গে সীমানা নিয়ে মতভেদ থাকলে দল আসার আগেই মিটিয়ে নেওয়ার চেষ্টা করুন, কারণ নকশা আঁকা হয় মাঠে যা দেখা যায় তা দেখে।
+
+# মাঠ জরিপের সময় কী করবেন?
+
+## ৬. মাঠ জরিপে কি নিজে থেকে সঠিক তথ্য দিচ্ছেন?
+
+নিজে থাকুন। না পারলে এমন কাউকে পাঠান, যিনি জমিটা চেনেন আর কাগজপত্র সঙ্গে রাখেন। খানাপুরীতে মালিকের নাম, অংশ আর পরিমাণ লেখা হয়। বুঝারতে আপনাকে মাঠ পর্চা দেওয়া হবে, বিনা পয়সায়। প্রতিটা লাইন পড়ুন। ভুল থাকলে নির্দিষ্ট ডিসপুট ফরম পূরণ করে তখনই আমিনের কাছে জমা দিন। হল্কা অফিসার শুনানি করে নিষ্পত্তি করবেন।
+
+ফি দেবেন শুধু ডিসিআর রসিদ নিয়ে। ডিএলআরএস নিজেই বলছে, ডিসিআর ছাড়া কোনো লেনদেন চলবে না।
+
+# খসড়া বিডিএস খতিয়ান বের হলে কী করবেন?
+
+## ৭. খসড়া বিডিএস খতিয়ান কি যাচাই করেছেন?
+
+তসদিকের পর নকশা আর রেকর্ড ৩০ দিন সবার দেখার জন্য খোলা থাকে। এটাই খসড়া প্রকাশনা, সংক্ষেপে ডিপি। এ সময় খতিয়ানের নম্বর বদলে যায়, তাই পর্চা নিয়ে ডিপি ক্যাম্পে গিয়ে নতুন ডিপি নম্বরটা জেনে নিন। তারপর ধীরেসুস্থে পড়ুন: নাম, অংশ, দাগ নম্বর, পরিমাণ আর জমির শ্রেণি।
+
+## ৮. ভুল থাকলে কি নির্ধারিত সময়ের মধ্যে আপত্তি দাখিল করেছেন?
+
+ওই ৩০ দিনের মধ্যে প্রজাস্বত্ব বিধিমালা ১৯৫৫-এর ৩০ বিধিতে আপত্তি দাখিল করা যায়, নির্দিষ্ট ফরমে, কোর্ট ফি লাগিয়ে। ডিএলআরএসের পাতায় ১০ টাকার কোর্ট ফির কথা আছে, তবে জমা দেওয়ার আগে ক্যাম্পে চলতি ফি জেনে নিন। কী ভুল হয়েছে স্পষ্ট করে লিখুন, সঙ্গে কাগজের কপি দিন। আপত্তি অফিসার দুই পক্ষকে নোটিশ দিয়ে শুনানি করবেন, আপনার দাবি ঠিক হলে রেকর্ড সংশোধন করবেন।
+
+সেই রায় মানতে না পারলে আপত্তি মামলার রায়ের নকল তুলে ৩১ বিধিতে সেটেলমেন্ট অফিসারের কাছে আপিল করতে পারেন। আপিলের পর ৩৩ বিধিতে রেকর্ডের চূড়ান্ত প্রকাশনা হয়।
+
+# সময় পেরিয়ে গেলে কী হবে?
+
+চূড়ান্ত প্রকাশনার পরও করণিক ভুল বা প্রতারণামূলক এন্ট্রি ধরা পড়লে জোনাল সেটেলমেন্ট অফিসারের কাছে আবেদন করা যায়। কিন্তু জমির মালিকানা নিয়ে বিরোধ হলে সেটা যেতে পারে ভূমি জরিপ ট্রাইব্যুনালে। কিছু করার আগে জমিজমার কাজ বোঝেন এমন একজন আইনজীবীর সঙ্গে কথা বলুন।
+
+# শিগগির জমি বিক্রি করবেন?
+
+[সম্পত্তি হস্তান্তর আইনের ৫৩সি ধারায়](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) বলা আছে, সর্বশেষ খতিয়ানে বিক্রেতার নাম না থাকলে সেই বিক্রি বাতিল। ওয়ারিশ সূত্রে পাওয়া জমির বেলায় নিয়মটা আলাদা। তাই এখনই বিডিএস রেকর্ড ঠিক করিয়ে রাখলে পরে বিক্রি আটকে যাবে না। ক্রেতা কী কী দেখবেন, তা আছে [জমি কেনার আগে ৭টি যাচাই](/guides/7-things-to-verify-before-buying-land-bangladesh) লেখায়। বিক্রির বাকি ধাপ পাবেন [বিক্রেতার গাইডে](/resources/seller-guides)। আরও পড়ুন [সব গাইড](/guides) পাতায়।
+
+---
+
+> **জেনে রাখুন:** লেখাটা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। একেক মৌজায় জরিপের তারিখ আর ক্যাম্প একেক রকম, তাই আপনার মৌজার সময়সূচি উপজেলা বা জোনাল সেটেলমেন্ট অফিস, কিংবা এসি ল্যান্ড অফিস থেকে জেনে নিন। জমি নিয়ে বিরোধ থাকলে জমিজমার আইনজীবীর সঙ্গে কথা বলুন। ভিডিওটি [আমিনুল ইসলাম জুয়েলের](https://www.facebook.com/aminul.jewel.9), চলে ফেসবুক থেকে। লেখাটা হোমনেটের। ধাপ আর বিধিগুলো নেওয়া [ডিএলআরএসের "জরিপকালে ভূমি মালিকের করণীয়"](https://dlrs.gov.bd/pages/static-pages/6922dc9c933eb65569e11412) পাতা থেকে।
+    `.trim(),
+    author: {
+      name: "HomeNet Team",
+    },
+  },
+
+  {
     id: "guide-namzari-mutation",
     slug: "namzari-mutation-bangladesh-guide",
     seoTitle: "Namzari (Mutation) in Bangladesh: Step by Step",
