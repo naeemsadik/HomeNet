@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from "@/components/icons";
 import { useResponsive } from "@/hooks/useResponsive";
+import { formatLocalizedNumber } from "@/i18n/dataTranslators";
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { colorTokens, fonts, layout, radius, shadow, webPointer } from "@/theme";
 
@@ -159,7 +160,7 @@ export const DEEP_DIVE_GUIDES: DeepDiveGuide[] = [
 ];
 
 export function BuyerGuidesScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { isPhone, isTablet } = useResponsive();
 
   // Checklist state
@@ -305,7 +306,7 @@ export function BuyerGuidesScreen() {
                 <Text style={styles.progressLabel}>
                   {t("buyerGuides.readinessScore")}:{" "}
                   <Text style={styles.progressPercentText}>
-                    {readinessPercent}%
+                    {formatLocalizedNumber(readinessPercent, language)}%
                   </Text>
                 </Text>
                 <Text

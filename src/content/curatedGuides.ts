@@ -239,21 +239,33 @@ It **does not show court cases** or injunctions. It can also miss a bank loan wh
         question: "How long do I have to object to a draft BDS khatian?",
         answer:
           "After attestation, DLRS keeps the draft map and record open for public inspection for 30 days. Objections are filed in that window under rule 30 of the Tenancy Rules, 1955. Dates differ by mouza, so go by the notice from your survey camp or settlement office.",
+        questionBn: "খসড়া বিডিএস খতিয়ানে আপত্তি দেওয়ার সময় কত দিন?",
+        answerBn:
+          "তসদিকের পর ডিএলআরএস খসড়া নকশা আর রেকর্ড ৩০ দিন সবার দেখার জন্য খোলা রাখে। আপত্তি দিতে হয় এই সময়ের মধ্যেই, প্রজাস্বত্ব বিধিমালা ১৯৫৫-এর ৩০ বিধিতে। একেক মৌজায় তারিখ একেক রকম, তাই জরিপ ক্যাম্প বা সেটেলমেন্ট অফিসের বিজ্ঞপ্তি দেখে নিন।",
       },
       {
         question: "Who hears an appeal against a BDS objection decision?",
         answer:
           "The Settlement Officer, under rule 31 of the Tenancy Rules, 1955. You file it on the set form with a certified copy of the objection order.",
+        questionBn: "আপত্তির রায়ের বিরুদ্ধে আপিল কে শোনেন?",
+        answerBn:
+          "সেটেলমেন্ট অফিসার, প্রজাস্বত্ব বিধিমালা ১৯৫৫-এর ৩১ বিধিতে। নির্দিষ্ট ফরমে, আপত্তি মামলার রায়ের সার্টিফায়েড নকলসহ আপিল দাখিল করতে হয়।",
       },
       {
         question: "Do I have to pay for the field porcha?",
         answer:
           "No. DLRS hands out the field porcha free at the bujharat and attestation stages. Pay survey fees only against a DCR receipt.",
+        questionBn: "মাঠ পর্চার জন্য কি টাকা দিতে হয়?",
+        answerBn:
+          "না। বুঝারত আর তসদিকের সময় ডিএলআরএস মাঠ পর্চা বিনা পয়সায় দেয়। জরিপের কোনো ফি দিলে ডিসিআর রসিদ নিয়ে দিন।",
       },
       {
         question: "Can a BDS khatian be corrected after final publication?",
         answer:
           "A clerical mistake or a fraudulent entry can still be raised with the Zonal Settlement Officer. A dispute over who owns the land can go to the Land Survey Tribunal. Talk to a land lawyer before you file anything.",
+        questionBn: "চূড়ান্ত প্রকাশনার পর কি বিডিএস খতিয়ান সংশোধন করা যায়?",
+        answerBn:
+          "করণিক ভুল বা প্রতারণামূলক এন্ট্রি হলে জোনাল সেটেলমেন্ট অফিসারের কাছে আবেদন করা যায়। জমির মালিকানা নিয়ে বিরোধ হলে সেটা যেতে পারে ভূমি জরিপ ট্রাইব্যুনালে। কিছু দাখিলের আগে জমিজমার আইনজীবীর সঙ্গে কথা বলুন।",
       },
     ],
     contentMarkdown: `
@@ -544,21 +556,33 @@ Download your QR-code verified **E-Namzari Khatian** and **Duplicate Carbon Rece
         question: "What is the difference between CS, SA, RS and BS khatian?",
         answer:
           "They are records from different land surveys, and the same plot can appear in each of them: CS (সিএস, Cadastral Survey), SA (এসএ, State Acquisition survey), RS (আরএস, Revisional Survey) and BS (বিএস), also called the City survey in urban areas. CS records come from the first cycle of district surveys, which began in 1888-89. A newer Bangladesh Digital Survey (BDS) was piloted in Patuakhali in 2022 and launched officially in August 2023. The article above explains where each one fits. When you buy, follow the ownership through these records and the registered deeds together.",
+        questionBn: "সিএস, এসএ, আরএস আর বিএস খতিয়ানে পার্থক্য কী?",
+        answerBn:
+          "এগুলো আলাদা আলাদা জরিপের রেকর্ড, একই দাগ প্রতিটাতেই থাকতে পারে: সিএস (ক্যাডাস্ট্রাল সার্ভে), এসএ (স্টেট অ্যাকুইজিশন জরিপ), আরএস (রিভিশনাল সার্ভে) আর বিএস, শহরে যাকে সিটি জরিপও বলে। সিএস রেকর্ড এসেছে জেলাভিত্তিক প্রথম জরিপ থেকে, যা শুরু হয় ১৮৮৮-৮৯ সালে। নতুন বাংলাদেশ ডিজিটাল সার্ভে (বিডিএস) ২০২২ সালে পটুয়াখালীতে পরীক্ষামূলকভাবে শুরু হয়, আনুষ্ঠানিকভাবে চালু হয় ২০২৩ সালের আগস্টে। কোনটা কোথায় বসে, ওপরের লেখায় আছে। জমি কেনার সময় এই রেকর্ডগুলো আর রেজিস্ট্রি দলিল একসঙ্গে ধরে মালিকানা মিলিয়ে দেখুন।",
       },
       {
         question: "Does a khatian prove that I own the land?",
         answer:
           "No. The High Court Division has held that a record of rights such as a khatian is not a document of title, though it can be evidence of possession. Ownership is traced through the chain of registered deeds (রেজিস্ট্রিকৃত দলিল), and নামজারি (mutation) records a change of owner. Check the deeds and the khatian together, never one alone.",
+        questionBn: "খতিয়ান কি জমির মালিকানার প্রমাণ?",
+        answerBn:
+          "না। হাইকোর্ট বিভাগ বলেছে, খতিয়ানের মতো স্বত্বের রেকর্ড মালিকানার দলিল নয়, তবে দখলের প্রমাণ হিসেবে কাজে লাগতে পারে। মালিকানা বোঝা যায় রেজিস্ট্রি দলিলের ধারাবাহিকতা দেখে, আর মালিক বদলের হিসাব রাখে নামজারি। দলিল আর খতিয়ান সবসময় একসঙ্গে দেখুন, শুধু একটা দেখে নয়।",
       },
       {
         question: "How do I check a khatian online in Bangladesh?",
         answer:
           "Open the land records service at dlrms.land.gov.bd, also linked from land.gov.bd under ভূমি রেকর্ড ও ম্যাপ. Choose সার্ভে খতিয়ান or নামজারি খতিয়ান, pick the division, district, upazila and mouza, and search by khatian number, or use অধিকতর অনুসন্ধান to search by দাগ নম্বর or owner name. In November 2026 the site lists an online copy with a QR code, and a certified copy, at Tk 120 each. Be careful with copies other people hand you: a public warning reported in January 2026 said fraud groups were making fake khatians, DCR slips and land tax receipts with copied QR codes, and to check QR codes only with the official ভূমি app.",
+        questionBn: "অনলাইনে খতিয়ান কীভাবে দেখব?",
+        answerBn:
+          "dlrms.land.gov.bd সাইটে যান, land.gov.bd-এর \"ভূমি রেকর্ড ও ম্যাপ\" অংশ থেকেও লিংক পাবেন। সার্ভে খতিয়ান বা নামজারি খতিয়ান বেছে নিন, বিভাগ, জেলা, উপজেলা আর মৌজা দিন, তারপর খতিয়ান নম্বর দিয়ে খুঁজুন। দাগ নম্বর বা মালিকের নাম দিয়ে খুঁজতে \"অধিকতর অনুসন্ধান\" ব্যবহার করুন। ২০২৬ সালের নভেম্বরে সাইটে কিউআর কোডসহ অনলাইন কপি আর সার্টিফায়েড কপি, দুটোরই দাম ছিল ১২০ টাকা করে। অন্যের দেওয়া কপিতে সাবধান থাকুন: ২০২৬ সালের জানুয়ারির এক সতর্কবার্তায় বলা হয়েছিল, প্রতারক চক্র নকল কিউআর কোড বসিয়ে ভুয়া খতিয়ান, ডিসিআর আর খাজনার রসিদ বানাচ্ছে। কিউআর কোড যাচাই করুন শুধু সরকারি ভূমি অ্যাপ দিয়ে।",
       },
       {
         question: "What should I check besides the khatian before buying?",
         answer:
           "Check the chain of registered deeds, that নামজারি (mutation) is in the seller's name with its DCR receipt, and that land development tax (খাজনা) receipts are up to date. Then confirm with the Sub-registry and AC Land office that the property is not খাস government land or vested property and carries no bank lien or court injunction.",
+        questionBn: "কেনার আগে খতিয়ান ছাড়া আর কী দেখব?",
+        answerBn:
+          "রেজিস্ট্রি দলিলের ধারাবাহিকতা দেখুন। নামজারি বিক্রেতার নামে আছে কি না, সঙ্গে ডিসিআর রসিদ আছে কি না, আর ভূমি উন্নয়ন কর (খাজনা) হালনাগাদ কি না, মিলিয়ে নিন। তারপর সাব-রেজিস্ট্রি অফিস আর এসি ল্যান্ড অফিসে খোঁজ নিন, জমিটা খাস বা অর্পিত সম্পত্তি কি না, আর কোনো ব্যাংক দায় বা আদালতের নিষেধাজ্ঞা আছে কি না।",
       },
     ],
     titleBn: "জমি বা ফ্ল্যাট কেনার আগে খতিয়ান (সিএস, এসএ, আরএস, বিএস) যাচাই করার উপায়",
@@ -2025,26 +2049,41 @@ configuration, using comparable HomeNet listings. No sign-up, no broker.
         question: "Which is cheaper, Gulshan or Banani?",
         answer:
           "Banani is generally cheaper than Gulshan per square foot for a comparable flat, for both sale and rent. What you give up is quiet: Banani is more commercial and its main roads carry heavier traffic. Current asking prices for both are on HomeNet's Gulshan and Banani area pages.",
+        questionBn: "গুলশান না বনানী, কোনটায় খরচ কম?",
+        answerBn:
+          "একই ধরনের ফ্ল্যাটে প্রতি বর্গফুটে বনানী সাধারণত গুলশানের চেয়ে সস্তা, কেনা আর ভাড়া দুই ক্ষেত্রেই। বদলে নিরিবিলি ভাবটা কম পাবেন: বনানীতে দোকানপাট বেশি, বড় রাস্তাগুলোতে যানজটও বেশি। দুই এলাকার এখনকার দাম পাবেন হোমনেটের গুলশান আর বনানী এলাকার পাতায়।",
       },
       {
         question: "Is Bashundhara R/A better value than Gulshan or Banani?",
         answer:
-          "For floor area per taka, yes — Bashundhara R/A generally gives you the most space of the three. The trade-off is distance from the diplomatic and corporate centre, and a commute that runs through a few congested main entrances.",
+          "For floor area per taka, yes. Bashundhara R/A generally gives you the most space of the three. The trade-off is distance from the diplomatic and corporate centre, and a commute that runs through a few congested main entrances.",
+        questionBn: "টাকার হিসাবে বসুন্ধরা কি গুলশান বা বনানীর চেয়ে ভালো?",
+        answerBn:
+          "প্রতি টাকায় জায়গার হিসাবে হ্যাঁ, তিনটার মধ্যে বসুন্ধরা আবাসিক এলাকায় সাধারণত সবচেয়ে বেশি জায়গা পাবেন। বিনিময়ে দূতাবাস আর অফিসপাড়া থেকে দূরত্ব বাড়ে, আর যাতায়াত করতে হয় কয়েকটা ভিড়ের প্রবেশপথ দিয়ে।",
       },
       {
         question: "Which area is best for families in Dhaka?",
         answer:
           "Bashundhara R/A is usually the strongest of the three for families on space alone: wider roads, easier parking and larger flats for the same money. Gulshan suits families whose children attend international schools nearby, and Banani sits between the two on both price and space.",
+        questionBn: "ঢাকায় পরিবার নিয়ে থাকার জন্য কোন এলাকা ভালো?",
+        answerBn:
+          "শুধু জায়গার কথা ধরলে তিনটার মধ্যে বসুন্ধরা আবাসিক এলাকা সাধারণত এগিয়ে: রাস্তা চওড়া, গাড়ি রাখা সহজ, একই টাকায় ফ্ল্যাটও বড়। সন্তান কাছের ইন্টারন্যাশনাল স্কুলে পড়লে গুলশান সুবিধার। দাম আর জায়গা, দুই দিক থেকেই বনানী মাঝামাঝি।",
       },
       {
         question: "Is Gulshan 1 or Gulshan 2 better?",
         answer:
           "Gulshan 2 is quieter and more expensive; Gulshan 1 is busier and better connected. Gulshan 2 holds most of the diplomatic missions and newer high-specification buildings, while Gulshan 1 sits closer to Mohakhali and the commercial strip.",
+        questionBn: "গুলশান ১ না গুলশান ২, কোনটা ভালো?",
+        answerBn:
+          "গুলশান ২ বেশি নিরিবিলি, দামও বেশি। গুলশান ১ ব্যস্ত, তবে যাতায়াতে সুবিধা বেশি। বেশির ভাগ দূতাবাস আর নতুন উঁচুমানের ভবন গুলশান ২-এ, আর গুলশান ১ মহাখালী আর বাণিজ্যিক এলাকার কাছে।",
       },
       {
         question: "Do I need a broker to buy or rent in these areas?",
         answer:
           "No. Every listing on HomeNet is posted by the owner or someone acting for them, and your message goes straight to that person with no commission to HomeNet. In Dhaka a broker typically takes a fee from both sides of a deal, so going direct removes that cost.",
+        questionBn: "এসব এলাকায় কিনতে বা ভাড়া নিতে কি দালাল লাগবে?",
+        answerBn:
+          "না। হোমনেটের প্রতিটা লিস্টিং দেন মালিক নিজে বা তাঁর হয়ে কেউ, আর আপনার মেসেজ সরাসরি তাঁর কাছেই যায়। হোমনেট কোনো কমিশন নেয় না। ঢাকায় দালাল সাধারণত দুই পক্ষের কাছ থেকেই টাকা নেন, সরাসরি কথা বললে সেই খরচটা থাকে না।",
       },
     ],
   },
@@ -2184,27 +2223,42 @@ advance on a verbal agreement.
       {
         question: "Is it cheaper to buy or rent an apartment in Dhaka?",
         answer:
-          "Buying generally only beats renting if you stay about five years or more. It carries a large one-off cost — roughly 4.5% to 6.5% of the deed value in statutory charges alone, plus legal fees — and below that holding period renting is usually cheaper. How long you will stay decides it; almost nothing else does.",
+          "Buying generally only beats renting if you stay about five years or more. It carries a large one-off cost: roughly 4.5% to 6.5% of the deed value in statutory charges alone, plus legal fees. Below that holding period renting is usually cheaper. How long you will stay decides it; almost nothing else does.",
+        questionBn: "ঢাকায় ফ্ল্যাট কেনা সস্তা, না ভাড়া?",
+        answerBn:
+          "মোটামুটি পাঁচ বছর বা তার বেশি থাকলে তবেই কেনা সাধারণত ভাড়ার চেয়ে লাভজনক হয়। কিনতে একবারে বড় খরচ আছে, শুধু সরকারি ফি-ই দলিল মূল্যের প্রায় ৪.৫% থেকে ৬.৫%, সঙ্গে আইনজীবীর খরচ। এর চেয়ে কম সময় থাকলে ভাড়াই সাধারণত সস্তা। কত দিন থাকবেন, সিদ্ধান্তটা আসলে সেটাই ঠিক করে দেয়।",
       },
       {
         question: "What are the registration costs when buying a flat in Dhaka?",
         answer:
           "A buyer in a Dhaka city corporation area pays stamp duty at 1.5% of the deed value, a registration fee that Sub-registry charters list at 1% to 2%, and local government tax reported at 2%. Together that commonly comes to roughly 4.5% to 6.5%, before deed-writing charges. Rates change with each Finance Act, so confirm them at your Sub-registry.",
+        questionBn: "ঢাকায় ফ্ল্যাট কিনতে রেজিস্ট্রেশন খরচ কত?",
+        answerBn:
+          "ঢাকার সিটি করপোরেশন এলাকায় ক্রেতা স্ট্যাম্প শুল্ক দেন দলিল মূল্যের ১.৫%। সাব-রেজিস্ট্রি অফিসের তালিকায় রেজিস্ট্রেশন ফি ১% থেকে ২%, আর স্থানীয় সরকার কর ২% বলে জানা যায়। সব মিলিয়ে সাধারণত প্রায় ৪.৫% থেকে ৬.৫%, দলিল লেখার খরচ আলাদা। প্রতি অর্থ আইনে হার বদলায়, তাই আপনার সাব-রেজিস্ট্রি অফিসে জেনে নিন।",
       },
       {
         question: "How much advance rent can a landlord legally demand in Bangladesh?",
         answer:
           "Under the Premises Rent Control Act 1991 a landlord may not take more than one month's rent in advance without the prior written permission of the Rent Controller, and security deposits are barred outright. Three to six months is routinely demanded in Dhaka, but that practice has no basis in the Act.",
+        questionBn: "বাড়িওয়ালা আইনত কত মাসের অগ্রিম ভাড়া চাইতে পারেন?",
+        answerBn:
+          "বাড়িভাড়া নিয়ন্ত্রণ আইন ১৯৯১ অনুযায়ী ভাড়া নিয়ন্ত্রকের আগাম লিখিত অনুমতি ছাড়া বাড়িওয়ালা এক মাসের বেশি অগ্রিম ভাড়া নিতে পারেন না, আর জামানত নেওয়া পুরোপুরি নিষেধ। ঢাকায় তিন থেকে ছয় মাসের অগ্রিম চাওয়া খুব চলে, কিন্তু আইনে এর কোনো ভিত্তি নেই।",
       },
       {
         question: "Is registering the deed enough to own a flat in Bangladesh?",
         answer:
           "No. Until the record is mutated into your name through Namzari, the government revenue record still shows the previous owner. Without it you cannot pay land development tax in your own name or secure a mortgage, and the previous owner may still appear as owner on old records.",
+        questionBn: "দলিল রেজিস্ট্রি করলেই কি ফ্ল্যাটের মালিক হওয়া যায়?",
+        answerBn:
+          "না। নামজারি করে রেকর্ড আপনার নামে না তোলা পর্যন্ত সরকারি রাজস্ব রেকর্ডে আগের মালিকের নামই থাকে। নামজারি ছাড়া নিজের নামে ভূমি উন্নয়ন কর দিতে পারবেন না, বন্ধকি ঋণও পাবেন না, আর পুরোনো রেকর্ডে আগের মালিকই মালিক হিসেবে থেকে যেতে পারেন।",
       },
       {
         question: "How do I estimate what a flat is worth before deciding?",
         answer:
           "Use HomeNet's free instant valuation, which estimates both sale value and monthly rent from the area, size, configuration and comparable listings. It needs no sign-up and involves no broker, and it gives you the two figures you need to compare buying against renting.",
+        questionBn: "সিদ্ধান্ত নেওয়ার আগে ফ্ল্যাটের দাম কীভাবে আন্দাজ করব?",
+        answerBn:
+          "হোমনেটের ফ্রি ইনস্ট্যান্ট ভ্যালুয়েশন ব্যবহার করুন। এলাকা, আয়তন, ঘরের বিন্যাস আর আশপাশের লিস্টিং দেখে এটা বিক্রয়মূল্য আর মাসিক ভাড়া দুটোই হিসাব করে দেয়। সাইন আপ লাগে না, দালালও লাগে না, আর কেনা বনাম ভাড়ার তুলনায় যে দুটো সংখ্যা দরকার, দুটোই পেয়ে যান।",
       },
     ],
   },
@@ -2355,26 +2409,41 @@ commit. Not sure what the property is worth? Run a free
         question: "How much commission does a property broker charge in Bangladesh?",
         answer:
           "Broker fees in Bangladesh are set by custom and negotiation rather than by statute, and a broker commonly takes a fee from both sides of a deal. Because there is no regulated scale, agree the amount and who pays it in writing before any viewing.",
+        questionBn: "প্রপার্টি দালাল কত কমিশন নেন?",
+        answerBn:
+          "বাংলাদেশে দালালের ফি আইনে ঠিক করা নেই, চলে প্রথা আর দরদাম মেনে। অনেক সময় দালাল দুই পক্ষের কাছ থেকেই টাকা নেন। নির্ধারিত কোনো হার নেই বলে বাসা বা জমি দেখার আগেই কত টাকা আর কে দেবেন, লিখিতভাবে ঠিক করে নিন।",
       },
       {
         question: "Can I buy or rent property in Bangladesh without a broker?",
         answer:
-          "Yes. On HomeNet every listing is posted by the owner or someone acting for them, and your message goes straight to that person with no commission charged. You still need to do the legal checks — title, chain of deeds and RAJUK approval — which are yours whether or not a broker is involved.",
+          "Yes. On HomeNet every listing is posted by the owner or someone acting for them, and your message goes straight to that person with no commission charged. You still need to do the legal checks (title, chain of deeds and RAJUK approval), which are yours whether or not a broker is involved.",
+        questionBn: "দালাল ছাড়া কি বাড়ি কেনা বা ভাড়া নেওয়া যায়?",
+        answerBn:
+          "হ্যাঁ। হোমনেটে প্রতিটা লিস্টিং দেন মালিক নিজে বা তাঁর হয়ে কেউ, আপনার মেসেজ সরাসরি তাঁর কাছে যায়, কোনো কমিশন লাগে না। তবে আইনি যাচাই, মানে মালিকানা, দলিলের ধারাবাহিকতা আর রাজউক অনুমোদন দেখা, আপনাকেই করতে হবে, দালাল থাকুক বা না থাকুক।",
       },
       {
         question: "Does a broker verify that a property's title is clean?",
         answer:
           "No. Introducing a property is not verifying it. Tracing the khatian and chain of deeds, confirming RAJUK approval and checking the approved floor count remain the buyer's responsibility, normally through a lawyer, however the property was found.",
+        questionBn: "দালাল কি মালিকানা ঠিক আছে কি না যাচাই করে দেন?",
+        answerBn:
+          "না। প্রপার্টি দেখিয়ে দেওয়া আর যাচাই করা এক জিনিস নয়। খতিয়ান আর দলিলের ধারাবাহিকতা মেলানো, রাজউক অনুমোদন আর অনুমোদিত তলার সংখ্যা দেখা ক্রেতার দায়িত্ব, সাধারণত আইনজীবীর মাধ্যমে। প্রপার্টি যেভাবেই খুঁজে পান, এটা বদলায় না।",
       },
       {
         question: "What does HomeNet's Verified badge actually mean?",
         answer:
-          "It means the listing passed four checks before publication: owner submission with photos, an automated completeness check on price, dimensions, coordinates and photo count, a verification review, and then publication. It confirms the listing is real and complete — it is not a check on legal title, which no marketplace can provide.",
+          "It means the listing passed four checks before publication: owner submission with photos, an automated completeness check on price, dimensions, coordinates and photo count, a verification review, and then publication. It confirms the listing is real and complete. It is not a check on legal title, which no marketplace can provide.",
+        questionBn: "হোমনেটের ভেরিফায়েড ব্যাজ আসলে কী বোঝায়?",
+        answerBn:
+          "প্রকাশের আগে লিস্টিংটা চারটা ধাপ পার হয়েছে: মালিক ছবিসহ জমা দিয়েছেন, দাম, মাপ, লোকেশন আর ছবির সংখ্যা স্বয়ংক্রিয়ভাবে যাচাই হয়েছে, একটা ভেরিফিকেশন রিভিউ হয়েছে, তারপর প্রকাশ। এতে বোঝা যায় লিস্টিং আসল আর সম্পূর্ণ। এটা আইনি মালিকানার যাচাই নয়, কোনো মার্কেটপ্লেসই সেটা দিতে পারে না।",
       },
       {
         question: "Is it safe to pay an advance directly to an owner?",
         answer:
           "Only against a written agreement. An advance paid towards a future sale should be covered by a baina nama (agreement to sell), and advance rent should be documented with the amount and refund terms in writing. A verbal arrangement is where most disputes start, broker or no broker.",
+        questionBn: "মালিককে সরাসরি অগ্রিম দেওয়া কি নিরাপদ?",
+        answerBn:
+          "শুধু লিখিত চুক্তি থাকলে। ভবিষ্যৎ বিক্রির জন্য অগ্রিম দিলে বায়নানামা করে নিন। অগ্রিম ভাড়া দিলে টাকার পরিমাণ আর ফেরতের শর্ত লিখে রাখুন। মুখের কথায় লেনদেন থেকেই বেশির ভাগ ঝামেলা শুরু হয়, দালাল থাকুক বা না থাকুক।",
       },
     ],
   },

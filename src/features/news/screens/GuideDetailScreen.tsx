@@ -34,6 +34,7 @@ import {
   getGuideCategoryLabel,
   getLocalizedGuideContent,
   getLocalizedGuideExcerpt,
+  getLocalizedGuideFaq,
   getLocalizedGuideTags,
   getLocalizedGuideTitle,
 } from "../utils/guideTranslators";
@@ -420,7 +421,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                       from guide.faq, so the two cannot drift apart. */}
                   {!isRss && guide.faq?.length ? (
                     <View style={styles.markdownWrapper}>
-                      <FaqSection entries={guide.faq} title={t("faq.guideHeading")} />
+                      <FaqSection entries={getLocalizedGuideFaq(guide.faq, language)} title={t("faq.guideHeading")} />
                     </View>
                   ) : null}
 

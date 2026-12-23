@@ -1,6 +1,16 @@
 import type { SupportedLanguage } from "@/i18n";
 import { formatLocalizedNumber } from "@/i18n/dataTranslators";
+import type { FaqEntry } from "@/lib/schema";
 import type { PropertyGuide } from "../types/news";
+
+/** The FAQ in the reader's language, pair by pair, English where a Bangla pair is missing. */
+export function getLocalizedGuideFaq(entries: FaqEntry[], lang: SupportedLanguage): FaqEntry[] {
+  return entries.map((e) =>
+    lang === "bn" && e.questionBn && e.answerBn
+      ? { question: e.questionBn, answer: e.answerBn }
+      : { question: e.question, answer: e.answer },
+  );
+}
 
 /**
  * Resolves the localized guide title based on the active language.

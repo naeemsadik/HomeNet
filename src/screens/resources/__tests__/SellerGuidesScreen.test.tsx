@@ -250,3 +250,17 @@ describe("SellerGuidesScreen video guides for landowners", () => {
     expect(text).toContain("আমিনুল ইসলাম জুয়েল");
   });
 });
+
+describe("SellerGuidesScreen readiness score in Bangla", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+  it("writes the percentage in Bangla digits", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<SellerGuidesScreen />);
+    });
+    const text = textOf(tree.root);
+    expect(text).toMatch(/[০-৯]+ ?%/);
+    expect(text).not.toMatch(/[0-9] ?%/);
+  });
+});
