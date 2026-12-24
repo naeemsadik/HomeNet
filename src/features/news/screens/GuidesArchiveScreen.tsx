@@ -1,4 +1,3 @@
-import { pressedState } from "@/lib/a11yState";
 import {
   ArrowLeft,
   BookOpen,
@@ -27,6 +26,7 @@ import { useTranslation } from "@/i18n";
 import { colors, fonts, layout, radius, shadow, webPointer } from "@/theme";
 import { usePropertyGuides } from "../hooks/usePropertyGuides";
 import { GuideLink } from "../components/GuideLink";
+import { GuideTabBar } from "../components/GuideTabBar";
 import { VideoGuideBadge } from "../components/VideoGuideBadge";
 import type { WebPressState } from "@/lib/pressState";
 import type { PropertyGuide } from "../types/news";
@@ -38,14 +38,7 @@ import {
   getLocalizedGuideTags,
   getLocalizedGuideTitle,
 } from "../utils/guideTranslators";
-
-type ArchiveTab = "All" | "Market News" | "Legal & Docs" | "Buyer & Seller";
-const ARCHIVE_TABS: ArchiveTab[] = [
-  "All",
-  "Market News",
-  "Legal & Docs",
-  "Buyer & Seller",
-];
+import { guidesInTab, type GuideTab } from "../utils/guideTabs";
 
 const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: PropertyGuide }) {
   const { t, language } = useTranslation();
@@ -132,36 +125,14 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
 export function GuidesArchiveScreen() {
   const { t } = useTranslation();
   const { isPhone, isTablet, width } = useResponsive();
-  const [activeTab, setActiveTab] = useState<ArchiveTab>("All");
+  const [activeTab, setActiveTab] = useState<GuideTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, isLoading, isError, refetch } = usePropertyGuides({ limit: 50 });
+  const { data, isLoading, isError, refetch } = usePropertyGuides({ limit: 200 });
   const allGuides = useMemo(() => data?.items ?? [], [data]);
 
   const filteredGuides = useMemo(() => {
-    let result = allGuides;
-
-    // Filter by category tab
-    if (activeTab === "Market News") {
-      result = result.filter(
-        (g) =>
-          g.category === "Market" ||
-          g.category === "Developments" ||
-          g.category === "Investment" ||
-          g.sourceType === "rss",
-      );
-    } else if (activeTab === "Legal & Docs") {
-      result = result.filter(
-        (g) => g.category === "Legal" || g.category === "Ownership",
-      );
-    } else if (activeTab === "Buyer & Seller") {
-      result = result.filter(
-        (g) =>
-          g.category === "Buying" ||
-          g.category === "Selling" ||
-          g.category === "Renting",
-      );
-    }
+    let result = guidesInTab(allGuides, activeTab);
 
     // Filter by search query
     if (searchQuery.trim()) {
@@ -251,43 +222,7 @@ export function GuidesArchiveScreen() {
             ) : null}
           </View>
 
-          <View style={styles.tabRow}>
-            {ARCHIVE_TABS.map((tab) => {
-              const isActive = activeTab === tab;
-              const tabLabel =
-                tab === "All"
-                  ? t("guides.tabs.all")
-                  : tab === "Market News"
-                  ? t("guides.tabs.marketNews")
-                  : tab === "Legal & Docs"
-                  ? t("guides.tabs.legalDocs")
-                  : t("guides.tabs.buyerSeller");
-              return (
-                <Pressable
-                  key={tab}
-                  onPress={() => setActiveTab(tab)}
-                  style={({ hovered }: WebPressState) => [
-                    styles.tabChip,
-                    isActive && styles.tabChipActive,
-                    hovered && !isActive && styles.tabChipHovered,
-                    webPointer,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("guides.archive.filterByTabAria", { tab: tabLabel })}
-                  {...pressedState(isActive)}
-                >
-                  <Text
-                    style={[
-                      styles.tabChipText,
-                      isActive && styles.tabChipTextActive,
-                    ]}
-                  >
-                    {tabLabel}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <GuideTabBar active={activeTab} onChange={setActiveTab} />
         </View>
 
         {/* Content State Handling */}
@@ -324,7 +259,7 @@ export function GuidesArchiveScreen() {
             <Pressable
               onPress={() => {
                 setSearchQuery("");
-                setActiveTab("All");
+                setActiveTab("all");
               }}
               style={[styles.resetBtn, webPointer]}
             >
@@ -450,37 +385,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     // Keeps the cross where it was: the extra size goes over the bar's padding.
     marginRight: -12,
-  },
-  tabRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  tabChip: {
-    minHeight: layout.touchTarget,
-    justifyContent: "center",
-    paddingHorizontal: 16,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  tabChipActive: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
-  },
-  tabChipHovered: {
-    borderColor: "rgba(11,26,23,0.24)",
-    backgroundColor: colors.soft,
-  },
-  tabChipText: {
-    color: colors.muted,
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-  },
-  tabChipTextActive: {
-    color: colors.white,
-    fontFamily: fonts.bold,
   },
 
   /* FlatList Grid Layout */

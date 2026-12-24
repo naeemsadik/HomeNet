@@ -5,8 +5,8 @@ export default function GuidesArchiveRoute() {
   return (
     <>
       <PageMeta
-        title="Guides & Real Estate News | HomeNet BD"
-        description="Comprehensive guides for buying, renting, selling, and registering property in Bangladesh, alongside Dhaka real estate market news."
+        title="Property Laws, Guides & News | HomeNet BD"
+        description="Bangladesh property laws and guides in simple words: rent, buying, land records, tax and the new laws of 2026, in English and Bangla, with sources."
       />
       <GuidesArchiveScreen />
     </>

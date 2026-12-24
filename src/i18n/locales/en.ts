@@ -91,6 +91,10 @@ export const en = {
     orCall: "or call",
     callSeller: "Call {{sellerName}}",
   },
+  liveVisitors: {
+    one: "{{count}} person is on HomeNet now",
+    other: "{{count}} people are on HomeNet now",
+  },
   footer: {
     downloadHeading: "Download the Homenet app",
     downloadSub: "Browse verified listings and contact owners directly, on Android.",
@@ -1407,14 +1411,17 @@ export const en = {
       failed: "The video could not load here. The link below opens the original.",
     },
     eyebrow: "Property Guides & Market News",
-    title: "Property advice & market updates",
-    seeAll: "See all guides",
+    title: "Property laws, guides & news",
+    intro: "Rent, buying, land records, tax and new laws in Bangladesh, in simple words. We did not make these rules. We gathered them in one place and link to every source.",
+    seeAllCount: "See all {{count}} guides",
     minRead: "{{time}} min read",
     tabs: {
       all: "All",
       marketNews: "Market News & Updates",
       legalDocs: "Legal & Documentation",
-      buyerSeller: "Buying & Selling Advice",
+      buyerSeller: "Buying & Selling",
+      renting: "Renting",
+      tax: "Tax & Fees",
     },
     categories: {
       all: "All Guides",
@@ -1436,7 +1443,7 @@ export const en = {
     emptyTitle: "Guides are on the way",
     emptyCopy: "Practical, Bangladesh-specific advice for buying, renting, selling and registering property, written by the HomeNet team.",
     emptyFilteredTitle: "No articles in this category yet",
-    emptyFilteredCopy: "We are actively preparing new market reports and guides for this section.",
+    emptyFilteredCopy: "Try another tab, or open all guides.",
     showAllBtn: "Show all guides & news",
     cardAria: "{{source}} - {{category}}: {{title}}",
     externalNews: "External News",
@@ -1480,7 +1487,6 @@ export const en = {
       publishedOn: "Published on {{date}}",
       lastReviewed: "Last reviewed",
       source: "Source",
-      homeNetResearch: "HomeNet Research",
       externalNews: "External News",
       relatedInsights: "Related Guides",
       guidanceTitle: "Need Property Guidance?",
@@ -1488,12 +1494,37 @@ export const en = {
       exploreListings: "Explore Listings",
       backToGuidesAria: "Back to Guides",
     },
+    credits: {
+      noticeTitle: "About this information",
+      noticeWithSources: "HomeNet did not create these rules. We gathered this information from the sources listed below and explained it in simple words to help you. Credit belongs to the original sources.",
+      noticeGeneral: "This is general, practical guidance that we put together in one place to help you. HomeNet does not make any law or government rule mentioned here.",
+      readInBangla: "এই গাইডটি বাংলায় পড়ুন",
+      readInBanglaAria: "Read this guide in Bangla",
+      textFailed: "The rest of this guide could not load.",
+      sourcesTitle: "Sources",
+      sourcesIntro: "These are the pages this guide is based on. For articles, we explain the useful points in our own words. Please read the original for the full story.",
+      sourcesBelow: "Listed in the guide",
+      homeNetTeam: "HomeNet Team",
+      byAuthor: "{{author}}, {{publisher}}",
+      official: "Official source",
+      article: "Article",
+      openAria: "{{title}}, {{publisher}}, opens in a new tab",
+      lastChecked: "Sources last checked on {{date}}",
+      cautionTitle: "Before you decide",
+      cautionChecked: "Laws, fees and government rules can change. We last checked this guide on {{date}}.",
+      cautionChange: "Laws, fees and government rules can change.",
+      cautionConfirm: "Before you act, confirm the latest position with {{office}}.",
+      cautionAdvice: "This is general information, not legal advice. Every case is different, so speak to a qualified property lawyer or another relevant expert before you sign or pay.",
+      generalOffice: "the government office that handles it. For land matters, start with the Ministry of Land portal",
+      officeLink: "Open {{site}}",
+      officeAria: "Open {{site}} in a new tab",
+    },
     archive: {
       home: "Home",
       backToHomeAria: "Back to Home",
       eyebrow: "HomeNet Knowledge Hub",
       title: "Bangladesh Property Guides & News",
-      subtitle: "Practical advice for buyers, sellers, and landlords in Bangladesh, from Namzari and Khatian verification to latest Dhaka market updates.",
+      subtitle: "Rent rules, land records, buying and selling, tax and the new laws of 2026, explained in simple words in English and Bangla. HomeNet did not make these rules. Each guide names its sources, so you can check them yourself.",
       searchPlaceholder: "Search guides...",
       clearSearchAria: "Clear search",
       loading: "Loading guides and market news...",
@@ -1504,7 +1535,6 @@ export const en = {
       emptyWithQuery: "No articles matched \"{{query}}\". Try a different search term or category.",
       emptyNoQuery: "No articles are available in this category yet.",
       clearFilters: "Clear filters",
-      filterByTabAria: "Filter by {{tab}}",
     },
   },
   home: {
@@ -1559,8 +1589,6 @@ export const en = {
       },
     },
     mobileCards: {
-      newsTitle: "Guides and market updates",
-      newsSeeAll: "See all",
     },
     heroHeadline: "Find Your Dream With Trust",
     subcopy: "Bangladesh's trusted property marketplace",
@@ -3218,15 +3246,15 @@ export const en = {
   },
   propertyNewsTrends: {
     metaTitle:
-      "Property News & Trends | HomeNet BD",
+      "Property News & New Laws | HomeNet BD",
     metaDescription:
-      "HomeNet does not publish property news yet. See the price index, the valuation guide and the registration guide instead.",
+      "New property laws, rent rules and tax changes in Bangladesh, explained in simple words with links to the sources, plus our Dhaka price index and guides.",
     eyebrow:
       "News & Trends",
     headline:
-      "Property news and trends",
+      "Property news and new laws",
     subheading:
-      "We do not publish news or market commentary yet. Rather than fill this page with stories we cannot stand behind, we point you to the pages that hold real information.",
+      "What changed in property law, rent rules and tax in Bangladesh. We did not make these rules. We read the sources, explain them in simple words and link to each one.",
     dataTitle:
       "What we can show you today",
     dataBody:
@@ -3247,6 +3275,9 @@ export const en = {
       "Looking for news?",
     noteBody:
       "For news on policy, interest rates or new projects, use official sources such as Bangladesh Bank, the National Board of Revenue and RAJUK.",
+    lawsTitle: "New laws and rule changes",
+    lawsBody: "Each one is explained in simple words, with a link to the law or the original report.",
+    lawsAll: "See all guides and news",
   },
   phaseCard: {
     docs: "Essential docs",

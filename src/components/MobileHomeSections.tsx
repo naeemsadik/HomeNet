@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { FeaturePhotoCard } from "@/components/landing/FeaturePhotoCard";
@@ -6,6 +6,7 @@ import { PHOTO_FEATURE_CARDS } from "@/content/homeFeatureSections";
 import { LIST_PROPERTY_PATH, startListing } from "@/lib/startListing";
 import { AppLink } from "@/components/ui";
 import { GuideLink } from "@/features/news/components/GuideLink";
+import { GuideTabBar } from "@/features/news/components/GuideTabBar";
 import { useGuideImage } from "@/features/news/hooks/useGuideImage";
 import { usePropertyGuides } from "@/features/news/hooks/usePropertyGuides";
 import type { PropertyGuide } from "@/features/news/types/news";
@@ -13,7 +14,9 @@ import {
   getGuideCategoryLabel,
   getLocalizedGuideTitle,
 } from "@/features/news/utils/guideTranslators";
+import { guidesInTab, type GuideTab } from "@/features/news/utils/guideTabs";
 import { useTranslation } from "@/i18n";
+import { formatLocalizedNumber } from "@/i18n/dataTranslators";
 import { colorTokens, fonts, layout, radius } from "@/theme";
 
 const NewsCard = memo(function NewsCard({ guide }: { guide: PropertyGuide }) {
@@ -43,22 +46,26 @@ const NewsCard = memo(function NewsCard({ guide }: { guide: PropertyGuide }) {
   );
 });
 
-/** Latest guides and market updates: a short swipe row, with the full list one tap away. */
+/** How many cards the swipe row holds. The rest are one tap away on /guides. */
+const STRIP_CARDS = 8;
+
+/** Guides and new laws by subject: a short swipe row, with the full list one tap away. */
 function NewsStrip() {
-  const { t } = useTranslation();
-  const { data } = usePropertyGuides(3);
-  const guides = data?.items ?? [];
-  if (guides.length === 0) return null;
+  const { t, language } = useTranslation();
+  const [tab, setTab] = useState<GuideTab>("all");
+  const { data } = usePropertyGuides(200);
+  const all = data?.items ?? [];
+  if (all.length === 0) return null;
+  const guides = guidesInTab(all, tab).slice(0, STRIP_CARDS);
 
   return (
     <View style={styles.section}>
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>{t("home.mobileCards.newsTitle")}</Text>
-        <AppLink href="/guides" style={styles.sectionLinkTarget}>
-          <Text style={styles.sectionLink}>{t("home.mobileCards.newsSeeAll")}</Text>
-        </AppLink>
-      </View>
+      <Text style={styles.sectionTitle}>{t("guides.title")}</Text>
+      <Text style={styles.intro}>{t("guides.intro")}</Text>
+      <GuideTabBar active={tab} onChange={setTab} swipe />
       <ScrollView
+        // A new subject starts from its first card.
+        key={tab}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.newsRow}
@@ -67,6 +74,9 @@ function NewsStrip() {
           <NewsCard guide={guide} key={guide.id} />
         ))}
       </ScrollView>
+      <AppLink href="/guides" style={styles.sectionLinkTarget}>
+        <Text style={styles.sectionLink}>{t("guides.seeAllCount", { count: formatLocalizedNumber(all.length, language) })}</Text>
+      </AppLink>
     </View>
   );
 }
@@ -102,30 +112,19 @@ const styles = StyleSheet.create({
     marginTop: 8,
     gap: 12,
   },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    justifyContent: "space-between",
-  },
   sectionTitle: {
     fontFamily: fonts.bold,
     fontSize: 20,
     color: colorTokens.ink,
     flexShrink: 1,
   },
+  intro: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: colorTokens.muted },
   sectionLink: {
     fontFamily: fonts.bold,
     fontSize: 14.5,
     color: colorTokens.brandText,
   },
-  // A thumb-sized target around the text. The negative margin gives back the
-  // extra height, so the header keeps its size and the title keeps its place.
-  sectionLinkTarget: {
-    minHeight: layout.touchTarget,
-    justifyContent: "center",
-    paddingLeft: 12,
-    marginVertical: -12,
-  },
+  sectionLinkTarget: { minHeight: layout.touchTarget, justifyContent: "center", alignSelf: "flex-start" },
   newsRow: {
     gap: 12,
     paddingRight: 4,

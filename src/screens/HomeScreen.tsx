@@ -15,6 +15,7 @@ import { FitText } from "@/components/FitText";
 import { NoTranslateText } from "@/components/NoTranslateText";
 import { HomeFeatureSections } from "@/components/landing/HomeFeatureSections";
 import { HomeNetExplainerSection } from "@/components/landing/HomeNetExplainerSection";
+import { LiveVisitors } from "@/features/presence/LiveVisitors";
 import { PropertyGuidesSection } from "@/features/news/components/PropertyGuidesSection";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
@@ -211,6 +212,7 @@ export function HomeScreen() {
           <MobileHeroSearchCard />
         </View>
       ) : null}
+      <LiveVisitors style={isMobile ? styles.liveVisitorsMobile : styles.liveVisitors} />
 
       {isMobile ? (
         <MobileHomeSections />

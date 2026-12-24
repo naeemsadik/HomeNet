@@ -21,11 +21,13 @@ import { articleSchema, breadcrumbSchema, faqPageSchema, guideCrumbs } from "@/l
 import { SITE_URL } from "@/lib/seo";
 import { colors, fonts, layout, radius, shadow, webPointer } from "@/theme";
 import { FaqSection } from "@/components/FaqSection";
+import { GuideCaution, GuideNotice, GuideSources } from "../components/GuideCredits";
 import { GuideLink } from "../components/GuideLink";
 import { GuideVideoEmbed } from "../components/GuideVideoEmbed";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
 import { usePropertyGuide, usePropertyGuides } from "../hooks/usePropertyGuides";
 import type { WebPressState } from "@/lib/pressState";
+import type { LoadedGuideBody } from "@/content/lawGuides/load";
 import type { PropertyGuide } from "../types/news";
 import { useGuideImage } from "../hooks/useGuideImage";
 import {
@@ -41,7 +43,15 @@ import {
 
 interface GuideDetailScreenProps {
   slug: string;
+  /** The article text the build put in this page, if this is the page the visitor landed on. */
+  snapshot?: LoadedGuideBody;
 }
+
+/** Above the number of guides we have, so the related ones are found wherever they sit in the list. */
+const ALL_GUIDES = 200;
+
+/** Read out and hyphenated as Bangla on a page that is otherwise English. */
+const BANGLA_TEXT = Platform.OS === "web" ? ({ lang: "bn" } as object) : {};
 
 /** Related guide mini card for editorial sidebar */
 const RelatedGuideMiniItem = memo(function RelatedGuideMiniItem({
@@ -86,13 +96,13 @@ const RelatedGuideMiniItem = memo(function RelatedGuideMiniItem({
   );
 });
 
-export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
-  const { t, language } = useTranslation();
+export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
+  const { t, language, setLanguage } = useTranslation();
   const { isPhone, isWide, width } = useResponsive();
   const isMobile = isPhone || width < 900;
 
-  const { data: guide, isLoading, isError } = usePropertyGuide(slug);
-  const { data: allGuidesData } = usePropertyGuides({ limit: 6 });
+  const { data: guide, isLoading, isError, refetch } = usePropertyGuide(slug, snapshot);
+  const { data: allGuidesData } = usePropertyGuides({ limit: ALL_GUIDES });
 
   const isRss = guide?.sourceType === "rss";
   const guideTitle = getLocalizedGuideTitle(guide, language);
@@ -104,11 +114,13 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
 
   const cover = useGuideImage(guide);
 
-  // Filter out the active article from related items
+  // The guides this one names, then others on the same subject.
   const relatedGuides = useMemo(() => {
-    const items = allGuidesData?.items ?? [];
-    return items.filter((item) => item.slug !== slug && item.id !== guide?.id).slice(0, 3);
-  }, [allGuidesData, slug, guide?.id]);
+    const others = (allGuidesData?.items ?? []).filter((item) => item.slug !== slug && item.id !== guide?.id);
+    const chosen = (guide?.related ?? []).flatMap((next) => others.find((item) => item.slug === next) ?? []);
+    const sameSubject = others.filter((item) => item.category === guide?.category && !chosen.includes(item));
+    return [...chosen, ...sameSubject, ...others.filter((item) => !chosen.includes(item) && !sameSubject.includes(item))].slice(0, 4);
+  }, [allGuidesData, slug, guide?.id, guide?.related, guide?.category]);
 
   const handleExternalRead = () => {
     openExternalUrl(guide?.sourceUrl || guide?.href);
@@ -131,7 +143,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
         }
         // The short search description is English; a Bengali reader keeps the Bengali excerpt.
         description={(guide?.seoDescription && guideExcerpt === guide.excerpt ? guide.seoDescription : guideExcerpt) || "Property advice, land verification procedures and Dhaka market updates."}
-        noindex={!isLoading && (isError || !guide) ? true : undefined}
+        noindex={!isLoading && !guide ? true : undefined}
       />
       {guide && !isRss ? (
         <JsonLd
@@ -190,7 +202,7 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
             <ActivityIndicator color={colors.green} size="large" />
             <Text style={styles.stateText}>{t("guides.detail.loading")}</Text>
           </View>
-        ) : isError || !guide ? (
+        ) : !guide ? (
           <View style={styles.notFoundPanel}>
             <BookOpen color={colors.muted} size={32} />
             <Text style={styles.notFoundTitle}>{t("guides.detail.notFoundTitle")}</Text>
@@ -386,6 +398,25 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                     </View>
                   ) : null}
 
+                  <GuideNotice guide={guide} />
+
+                  {/* The page is served in English, so a Bangla reader who
+                      searched in Bangla sees at once that it is here in Bangla. */}
+                  {language === "en" && guide.titleBn && guide.excerptBn ? (
+                    <View style={styles.banglaBox}>
+                      <Text {...BANGLA_TEXT} style={styles.banglaTitle}>{guide.titleBn}</Text>
+                      <Text {...BANGLA_TEXT} style={styles.banglaCopy}>{guide.excerptBn}</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t("guides.credits.readInBanglaAria")}
+                        onPress={() => setLanguage("bn")}
+                        style={({ hovered }: WebPressState) => [styles.banglaBtn, hovered && { opacity: 0.7 }, webPointer]}
+                      >
+                        <Text {...BANGLA_TEXT} style={styles.banglaBtnText}>{t("guides.credits.readInBangla")}</Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+
                   {/* A video guide opens with its video; the cover is only a
                       stock photo, so it stays on the guide cards. */}
                   {guide.video ? (
@@ -415,6 +446,18 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                     <MarkdownRenderer
                       content={guideContent}
                     />
+                    {guide.contentMarkdown ? null : isError ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => void refetch()}
+                        style={[styles.retryRow, webPointer]}
+                      >
+                        <Text style={styles.stateText}>{t("guides.credits.textFailed")}</Text>
+                        <Text style={styles.backBtnText}>{t("guides.archive.retry")}</Text>
+                      </Pressable>
+                    ) : (
+                      <ActivityIndicator color={colors.green} style={styles.textLoading} />
+                    )}
                   </View>
 
                   {/* The questions behind the FAQPage markup above. Both come
@@ -424,6 +467,9 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                       <FaqSection entries={getLocalizedGuideFaq(guide.faq, language)} title={t("faq.guideHeading")} />
                     </View>
                   ) : null}
+
+                  <GuideSources guide={guide} />
+                  <GuideCaution guide={guide} />
 
                   {/* Tags Footer */}
                   {guideTags && guideTags.length > 0 ? (
@@ -516,7 +562,11 @@ export function GuideDetailScreen({ slug }: GuideDetailScreenProps) {
                   <View style={styles.factRow}>
                     <Text style={styles.factLabel}>{t("guides.detail.source")}</Text>
                     <Text style={styles.factValue}>
-                      {isRss ? guide.sourceName || t("guides.detail.externalNews") : t("guides.detail.homeNetResearch")}
+                      {isRss
+                        ? guide.sourceName || t("guides.detail.externalNews")
+                        : guide.sources?.length
+                          ? t("guides.credits.sourcesBelow")
+                          : t("guides.credits.homeNetTeam")}
                     </Text>
                   </View>
                 </View>
@@ -777,6 +827,21 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
+
+  banglaBox: {
+    gap: 6,
+    padding: 16,
+    marginTop: 8,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  banglaTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 16, lineHeight: 25 },
+  banglaCopy: { color: colors.muted, fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 23 },
+  banglaBtn: { minHeight: layout.touchTarget, justifyContent: "center", alignSelf: "flex-start" },
+  banglaBtnText: { color: colors.greenOnLight, fontFamily: fonts.bold, fontSize: 14.5, textDecorationLine: "underline" },
+  retryRow: { minHeight: layout.touchTarget, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 },
+  textLoading: { marginVertical: 24 },
 
   divider: {
     width: "100%",
