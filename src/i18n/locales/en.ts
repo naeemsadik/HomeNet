@@ -1211,7 +1211,7 @@ export const en = {
     title: "Instant Property Valuation",
     landing: {
       title: "Find out what your property is worth",
-      subtitle: "A free estimate in a minute, built from your area first, then the things Bangladeshi buyers and tenants pay for: road access, floor and facing, papers, gas, lift and parking.",
+      subtitle: "A free estimate in a minute, built from your area first, then the things Bangladeshi buyers and tenants pay for: size, road access, floor and facing, and papers.",
       areaLabel: "Where is your property?",
       areaPlaceholder: "Choose an area, for example Gulshan or Mirpur",
       areaHelper: "The area sets most of the price, so we start there.",
@@ -1223,7 +1223,7 @@ export const en = {
       factorRoad: "Road access and waterlogging",
       factorFloor: "Floor, facing and condition",
       factorPapers: "RAJUK approval and mutation",
-      factorUtilities: "Gas, lift, generator and parking",
+      factorUtilities: "A lake or park view",
       howTitle: "How does it work?",
       step1: "Choose your area",
       step2: "Tell us about the property",
@@ -1310,14 +1310,42 @@ export const en = {
         waterNever: "No",
         waterSometimes: "Yes, sometimes",
         noteTitle: "How this estimate is made",
-        noteBody: "It starts from asking prices for your area on listing sites, where there are enough of them, and adjusts them for what you tell us here. It is a guide, not a formal valuation.",
+        noteBody: "It starts from asking prices for your area on listing sites, where there are enough of them, and adjusts them for what you tell us. Most flats listed already have a lift, a generator, parking and CCTV, so the area price includes them and ticking them adds nothing; we use them to fill in your listing. It is a guide, not a formal valuation.",
         calculate: "See my estimate",
       },
+    },
+    area: {
+      title: "Why {{area}} costs what it does",
+      price: "The middle asking price for a flat for sale here is {{median}} per sqft, from {{count}} listings. Half of them ask between {{low}} and {{high}}.",
+      aboveTypical: "That is {{pct}}% above the typical area we have prices for ({{typical}}).",
+      belowTypical: "That is {{pct}}% below the typical area we have prices for ({{typical}}).",
+      aboutTypical: "That is close to the typical area we have prices for ({{typical}}).",
+      rank: "Dearest first, it is number {{position}} of the {{of}} areas we have prices for.",
+      nearbyTitle: "What is near it",
+      km: "{{km}} km",
+      nearbyNote: "The closest of each kind, in a straight line from the middle of the area, so the road is longer. The asking prices already include what is nearby, so nothing is added for it. Map data © OpenStreetMap contributors.",
+      kind: { metro: "Metro", rail: "Railway", hospital: "Hospital", university: "University", shopping: "Shopping", park: "Park or lake" },
+    },
+    driver: {
+      lake: "Lake or park view",
+      south: "South facing",
+      north: "North facing",
+      higherFloor: "Higher floor",
+      groundFloor: "Ground floor",
+      livedIn: "Previously lived in",
+      mainRoad: "On a main road (40 ft or wider)",
+      narrowLane: "Narrow lane (under 20 ft)",
+      papers: "Papers not confirmed",
+      water: "Waterlogging in the monsoon",
+      bigger: "Bigger than most flats listed here",
+      smaller: "Smaller than most flats listed here",
     },
     reason: {
       listingsSale: "Based on {{count}} asking prices for {{area}} flats on listing sites ({{date}}), adjusted for your property's details.",
       listingsRent: "Based on {{count}} asking rents for {{area}} flats on listing sites ({{date}}), adjusted for your property's details.",
       oneSite: "Most of them come from one site.",
+      fewListings: "That is only a few, so treat it as a rough guide.",
+      land: "Based on asking prices for {{count}} plots in {{area}} on listing sites ({{date}}). Plots differ a lot by road, sector and papers, so treat it as a rough guide.",
       yieldRentEstimated: "The rent shown for the yield is an estimate.",
       yieldSaleEstimated: "The sale price used for the yield is an estimate.",
       apartmentsOnly: "Our listing prices cover apartments only, so for this kind of property in {{area}} treat it as a rough guide.",
@@ -1337,6 +1365,10 @@ export const en = {
       high: "High",
       confidence: { high: "High confidence", medium: "Medium confidence", low: "Rough guide" },
       disclaimer: "An estimate from asking prices on listing sites. It is not a formal valuation or a sale record.",
+      perKatha: "Price per katha",
+      noLandTitle: "No plot prices for {{area}} yet",
+      noLandBody: "We have too few plot listings in {{area}} to estimate a price. Plot prices do not follow flat prices, so a guess would mislead you.",
+      noLandRentBody: "We estimate what a plot sells for, not what it rents for. Choose a sale estimate instead.",
       perSqftSale: "Price per sqft",
       perSqftRent: "Rent per sqft per month",
       vsArea: "{{area}} typical: {{avg}}",
@@ -3055,7 +3087,7 @@ export const en = {
     subheading:
       "Asking prices per square foot, worked out from {{count}} apartment listings on {{sites}} property sites, collected in {{date}}.",
     areasTitle:
-      "Areas with sufficient real data",
+      "Areas with enough listings",
     areasSubtitle:
       "The middle asking price in each area, collected in {{date}}. These are asking prices, not what flats sold for.",
     perSqft:
@@ -3063,9 +3095,13 @@ export const en = {
     rateA11y:
       "Middle asking price {{rate}} per square foot",
     range:
-      "Middle half of actual properties: {{low}} to {{high}}",
+      "Half of the listings ask {{low}} to {{high}}",
     basedOn:
-      "Based on {{count}} actual listings",
+      "Based on {{count}} listings",
+    nearby:
+      "Near: {{places}}",
+    mapCredit:
+      "Distances are straight lines from the middle of the area. Map data © OpenStreetMap contributors.",
     oneSite:
       "Most of these listings come from one site.",
     none:

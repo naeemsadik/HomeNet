@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { router } from "expo-router";
 import { usePropertyWizardStore } from "@/features/property/stores/propertyWizardStore";
 import { toApiError } from "@/services/apiClient";
-import { getInstantValuation } from "../services/valuationService";
+import { getInstantValuation, NoLandPricesError } from "../services/valuationService";
 import type {
   PropertyCondition,
   LegalPapers,
@@ -93,6 +93,8 @@ export interface InstantValuationStoreState {
   currentStep: ValuationStep;
   isLoading: boolean;
   error: string | null;
+  /** The estimate stopped because there are no plot prices to go on, which a retry cannot change. */
+  noLandPrices: boolean;
   result: ValuationResponseData | null;
 
   // Actions
@@ -113,6 +115,7 @@ export const useInstantValuationStore = create<InstantValuationStoreState>((set,
   currentStep: 1,
   isLoading: false,
   error: null,
+  noLandPrices: false,
   result: null,
 
   setFormField: (key, value) => {
@@ -167,12 +170,13 @@ export const useInstantValuationStore = create<InstantValuationStoreState>((set,
       currentStep: 1,
       result: null,
       error: null,
+      noLandPrices: false,
     }));
   },
 
   executeValuation: async () => {
     const { form } = get();
-    set({ isLoading: true, error: null, currentStep: 4 });
+    set({ isLoading: true, error: null, noLandPrices: false, currentStep: 4 });
 
     const numericSize = parseFloat(form.sizeInput);
     if (!Number.isFinite(numericSize) || numericSize <= 0) {
@@ -210,6 +214,7 @@ export const useInstantValuationStore = create<InstantValuationStoreState>((set,
     } catch (err: unknown) {
       set({
         error: toApiError(err).message,
+        noLandPrices: err instanceof NoLandPricesError,
         isLoading: false,
       });
     }
@@ -282,6 +287,7 @@ export const useInstantValuationStore = create<InstantValuationStoreState>((set,
       currentStep: 1,
       isLoading: false,
       error: null,
+      noLandPrices: false,
       result: null,
     });
   },

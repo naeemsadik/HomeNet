@@ -20,6 +20,7 @@ export interface AreaPriceRow {
 export interface AreaPriceIndex {
   /** When the listings were collected, as written in the file (YYYY-MM-DD). */
   asOf: string;
+  /** Flats for sale behind this page. */
   listingsKept: number;
   siteCount: number;
   published: AreaPriceRow[];
@@ -32,14 +33,13 @@ interface SaleStats {
   median: number;
   p25: number;
   p75: number;
+  bySource?: Record<string, number>;
   largestSourceShare?: number;
   status: "ok" | "thin" | "insufficient";
 }
 
 interface BenchmarkFile {
   asOf: string;
-  sources: { name: string; listingsRead: number }[];
-  totals: { kept: number };
   areas: Record<string, { sale?: SaleStats }>;
 }
 
@@ -67,13 +67,16 @@ export function getAreaPriceIndex(data: BenchmarkFile = areaBenchmarkData as unk
     }
   }
 
+  const sales = Object.values(data.areas).flatMap((area) => (area.sale ? [area.sale] : []));
+
   published.sort((a, b) => b.median - a.median);
   building.sort((a, b) => b.listings - a.listings || a.key.localeCompare(b.key));
 
   return {
     asOf: data.asOf,
-    listingsKept: data.totals.kept,
-    siteCount: data.sources.length,
+    // Flats for sale only: the file also counts rents and plots, which this page does not show.
+    listingsKept: sales.reduce((sum, sale) => sum + sale.n, 0),
+    siteCount: new Set(sales.flatMap((sale) => Object.keys(sale.bySource ?? {}))).size,
     published,
     building,
   };

@@ -5,6 +5,7 @@ import { isMessSubtype } from "@/lib/listingPath";
 import areaBenchmarkData from "../data/areaBenchmarks.json";
 import { translate } from "@/i18n";
 import { confidenceReasonText } from "../utils/confidenceText";
+import { canonicalArea } from "../pipeline/areaKey";
 import type { Property, PropertyFilters } from "@/features/property/types/property";
 import type { PropertyType } from "@/types/api";
 import type {
@@ -105,6 +106,8 @@ const DEFAULT_BENCHMARK: AreaBenchmark = {
 // PRICES FROM LISTINGS
 // ============================================================================
 
+type RatePurpose = "sale" | "rent" | "land";
+
 /**
  * What areaBenchmarks.json holds for one area and purpose. The file is built
  * offline from listing sites (see pipeline/benchmarkPipeline.ts) and holds only
@@ -117,29 +120,42 @@ interface ListingRate {
   p75: number;
   /** The biggest single site's share of n, 0 to 1. */
   largestSourceShare: number;
+  /** The middle size of those listings, which the median price goes with. */
+  medianSizeSqft: number | null;
+  /** Fewer than 15 listings: good enough to price from, not to be sure of. */
+  few: boolean;
 }
 
 interface BenchmarkFile {
   asOf: string;
-  areas: Record<string, Partial<Record<"sale" | "rent", ListingRate & { status: "ok" | "thin" | "insufficient" }>>>;
+  areas: Record<
+    string,
+    Partial<Record<RatePurpose, Omit<ListingRate, "few"> & { status: "ok" | "thin" | "insufficient" }>>
+  >;
+  /** The middle of the area medians, for an area with no sample of its own. */
+  typical?: { sale?: number; rent?: number };
+  /** How the sale price per sqft moves with size inside an area (see sizeEffect in the pipeline). */
+  saleSizeEffect?: number;
 }
 
 const BENCHMARK_DATA = areaBenchmarkData as unknown as BenchmarkFile;
 
 /**
- * An area's price from listings, only when there are enough of them (status
- * "ok"). A thin sample is not used: a figure from a handful of asking prices
- * is worse than saying we only have a rough rate.
+ * An area's price from listings: 5 or more of them. A thin sample (5 to 14) is used
+ * and marked as a rough guide, because it beats the built-in rate: on listings held
+ * back from the sample, the usual miss was about half as big (see data/README.md).
  */
-function listingRate(areaKey: string, purpose: "sale" | "rent"): ListingRate | null {
+function listingRate(areaKey: string, purpose: RatePurpose): ListingRate | null {
   const stats = BENCHMARK_DATA.areas[areaKey]?.[purpose];
-  if (!stats || stats.status !== "ok") return null;
+  if (!stats || stats.status === "insufficient") return null;
   return {
     n: stats.n,
     median: stats.median,
     p25: stats.p25,
     p75: stats.p75,
     largestSourceShare: stats.largestSourceShare ?? 0,
+    medianSizeSqft: stats.medianSizeSqft ?? null,
+    few: stats.status === "thin",
   };
 }
 
@@ -167,18 +183,38 @@ export function hasAreaBenchmark(areaName: string): boolean {
   return normalizeAreaKey(areaName) !== "default";
 }
 
+/**
+ * The area's key when we have any price for it, else "default". It reads the name the
+ * same way the price data was sorted, so "Baridhara DOHS" is not priced as Baridhara.
+ */
 function normalizeAreaKey(areaName: string): string {
-  const clean = areaName.toLowerCase().replace(/[^a-z0-9]/g, "");
-  for (const key of Object.keys(DHAKA_AREA_BENCHMARKS)) {
-    if (clean.includes(key)) return key;
+  const key = canonicalArea(areaName);
+  if (!key) return "default";
+  const priced = key in DHAKA_AREA_BENCHMARKS || (["sale", "rent", "land"] as const).some((p) => listingRate(key, p));
+  return priced ? key : "default";
+}
+
+/** Beyond this (in log terms, about 1.8 times) a size difference stops counting. The pipeline uses the same limit. */
+const MAX_LOG_SIZE_GAP = 0.6;
+
+/** How far a flat's size moves its price per sqft from the area's middle one: 0.05 is 5% more. */
+function sizeAdjustment(rate: ListingRate | null, sizeSqft: number): number {
+  const effect = BENCHMARK_DATA.saleSizeEffect ?? 0;
+  if (!rate?.medianSizeSqft || !(sizeSqft > 0) || effect === 0) return 0;
+  const gap = clamp(Math.log(sizeSqft / rate.medianSizeSqft), -MAX_LOG_SIZE_GAP, MAX_LOG_SIZE_GAP);
+  return Math.exp(effect * gap) - 1;
+}
+
+/**
+ * Thrown when there is nothing honest to say. Land in an area without plot listings is the
+ * one case: a plot's price does not follow from flat prices (a Gulshan katha asks several
+ * times what the flats there would suggest), so there is no rough guide to fall back on.
+ */
+export class NoLandPricesError extends Error {
+  constructor(areaName: string) {
+    super(translate("en", "valuation.result.noLandBody", { area: areaName }));
+    this.name = "NoLandPricesError";
   }
-  // An area with no built-in rate can still be priced from listings, once there are enough.
-  for (const key of Object.keys(BENCHMARK_DATA.areas)) {
-    if (clean.includes(key.replace(/[^a-z0-9]/g, "")) && (listingRate(key, "sale") || listingRate(key, "rent"))) {
-      return key;
-    }
-  }
-  return "default";
 }
 
 // ============================================================================
@@ -213,19 +249,45 @@ export function formatMonthlyRent(amount: number): string {
 // REALISTIC DHAKA PRICING ENGINE (MOCK IMPLEMENTATION)
 // ============================================================================
 
+type DriverName =
+  | "lake"
+  | "south"
+  | "north"
+  | "higherFloor"
+  | "groundFloor"
+  | "livedIn"
+  | "mainRoad"
+  | "narrowLane"
+  | "papers"
+  | "water"
+  | "bigger"
+  | "smaller";
+
+const driverName = (name: DriverName) => translate("en", `valuation.driver.${name}`);
+
 export function calculateDhakaValuation(
   payload: ValuationRequestPayload
 ): ValuationResponseData {
   const areaKey = normalizeAreaKey(payload.areaName);
-  const baseBenchmark = DHAKA_AREA_BENCHMARKS[areaKey] || DEFAULT_BENCHMARK;
+  const isLand = payload.propertyType === "land";
+  const landListings = isLand ? listingRate(areaKey, "land") : null;
+  // Plots are priced to buy. We have no plot rents, and none can be worked out.
+  if (isLand && (!landListings || payload.purpose === "rent")) throw new NoLandPricesError(payload.areaName);
+  // Convert size if katha was selected (1 katha = 720 sqft)
+  const effectiveSqft = payload.sizeUnit === "katha" ? payload.sizeSqft * 720 : payload.sizeSqft;
+  const baseBenchmark = DHAKA_AREA_BENCHMARKS[areaKey] || {
+    ...DEFAULT_BENCHMARK,
+    salePerSqft: BENCHMARK_DATA.typical?.sale ?? DEFAULT_BENCHMARK.salePerSqft,
+    rentPerSqft: BENCHMARK_DATA.typical?.rent ?? DEFAULT_BENCHMARK.rentPerSqft,
+  };
   // The listings are apartments, so they speak for an apartment and for nothing else.
   const isApartment = payload.propertyType === "apartment";
-  // Where there are enough listings, their median replaces the built-in rate.
+  // Where there are listings, their median replaces the built-in rate.
   const saleListings = listingRate(areaKey, "sale");
   const rentListings = listingRate(areaKey, "rent");
   const benchmark: AreaBenchmark = {
     ...baseBenchmark,
-    salePerSqft: saleListings?.median ?? baseBenchmark.salePerSqft,
+    salePerSqft: landListings?.median ?? saleListings?.median ?? baseBenchmark.salePerSqft,
     rentPerSqft: rentListings?.median ?? baseBenchmark.rentPerSqft,
   };
 
@@ -233,16 +295,15 @@ export function calculateDhakaValuation(
   let propertyTypeMultiplier = 1.0;
   if (payload.propertyType === "commercial") propertyTypeMultiplier = 1.35;
   else if (payload.propertyType === "house") propertyTypeMultiplier = 1.25;
-  else if (payload.propertyType === "land") propertyTypeMultiplier = 0.95;
 
   const baseRatePerSqft = benchmark.salePerSqft * propertyTypeMultiplier;
 
-  // 2. Floor Adjustment
-  // In Dhaka, 4th to 8th floors command a sweet-spot premium (less dust/mosquitoes, reliable lift).
-  // Ground floor has privacy and security discounts.
+  // 2. Floor, facing and age are kept to a few percent. On about 300 flats whose adverts state them, none moved the
+  // asking price by more than the noise, and the larger figures used before made the estimate worse (README.md).
+  // None of the building's features apply to a plot, even if they were filled in before the type was changed.
   let floorAdjustmentPct = 0;
   // Without a floor there is nothing to adjust: assuming one would add or take off a few percent unseen.
-  const floorGiven = payload.floorLevel !== undefined && String(payload.floorLevel).trim() !== "";
+  const floorGiven = !isLand && payload.floorLevel !== undefined && String(payload.floorLevel).trim() !== "";
   const numericFloor = !floorGiven
     ? NaN
     : typeof payload.floorLevel === "number"
@@ -252,80 +313,31 @@ export function calculateDhakaValuation(
   if (Number.isNaN(numericFloor)) {
     floorAdjustmentPct = 0;
   } else if (numericFloor === 1 || numericFloor === 0) {
-    floorAdjustmentPct = -0.06;
-  } else if (numericFloor >= 4 && numericFloor <= 8) {
-    floorAdjustmentPct = 0.04;
-  } else if (numericFloor > 8 && numericFloor <= 14) {
-    floorAdjustmentPct = 0.03;
-  } else if (numericFloor > 14) {
-    floorAdjustmentPct = 0.01;
+    floorAdjustmentPct = -0.03;
+  } else if (numericFloor >= 4) {
+    floorAdjustmentPct = 0.02;
   }
 
   // 3. Facing Adjustment
-  // South-facing in Dhaka is universally desired for refreshing cross-breeze and winter sunlight.
   let facingAdjustmentPct = 0;
-  if (payload.facing === "south") facingAdjustmentPct = 0.06;
-  else if (payload.facing === "east") facingAdjustmentPct = 0.02;
-  else if (payload.facing === "north") facingAdjustmentPct = -0.02;
-  else if (payload.facing === "west") facingAdjustmentPct = -0.01;
+  const facing = isLand ? undefined : payload.facing;
+  if (facing === "south") facingAdjustmentPct = 0.02;
+  else if (facing === "north") facingAdjustmentPct = -0.02;
 
-  // 4. Dhaka Amenities Impact
+  // 4. Amenities
+  // Lift, generator, parking and CCTV add nothing: more than four in five flats listed have them, so the
+  // area's middle price already includes them, and flats with them ask no more than that price. Adding a
+  // percentage for each, as this did, counted them twice. Only a view, which most flats do not have, adds.
   let amenitiesAdjustmentPct = 0;
   const valueDrivers: ValueDriverImpact[] = [];
+  const amenities: Partial<ValuationRequestPayload["amenities"]> = isLand ? {} : payload.amenities;
 
-  if (payload.amenities.lift) {
-    amenitiesAdjustmentPct += 0.07;
-    valueDrivers.push({
-      id: "vd-lift",
-      name: "High-Speed Lift / Elevator",
-      deltaBdtPerSqft: Math.round(baseRatePerSqft * 0.07),
-      formattedDelta: `+BDT ${Math.round(baseRatePerSqft * 0.07).toLocaleString("en-IN")}/sqft`,
-      description: "Essential for upper floors in Dhaka residential buildings.",
-      category: "amenity",
-    });
-  }
-
-  if (payload.amenities.generator) {
-    amenitiesAdjustmentPct += 0.05;
-    valueDrivers.push({
-      id: "vd-gen",
-      name: "Full Standby Generator",
-      deltaBdtPerSqft: Math.round(baseRatePerSqft * 0.05),
-      formattedDelta: `+BDT ${Math.round(baseRatePerSqft * 0.05).toLocaleString("en-IN")}/sqft`,
-      description: "Protects against load-shedding and powers pumps/lifts.",
-      category: "amenity",
-    });
-  }
-
-  if (payload.amenities.parking) {
-    amenitiesAdjustmentPct += 0.06;
-    valueDrivers.push({
-      id: "vd-parking",
-      name: "Dedicated Car Parking",
-      deltaBdtPerSqft: Math.round(baseRatePerSqft * 0.06),
-      formattedDelta: `+BDT ${Math.round(baseRatePerSqft * 0.06).toLocaleString("en-IN")}/sqft`,
-      description: "Severe parking scarcity in Dhaka makes dedicated slots high value.",
-      category: "amenity",
-    });
-  }
-
-  if (payload.amenities.gas) {
-    amenitiesAdjustmentPct += 0.04;
-    valueDrivers.push({
-      id: "vd-gas",
-      name: "Titas / Reticulated LPG Gas",
-      deltaBdtPerSqft: Math.round(baseRatePerSqft * 0.04),
-      formattedDelta: `+BDT ${Math.round(baseRatePerSqft * 0.04).toLocaleString("en-IN")}/sqft`,
-      description: "Uninterrupted cooking fuel connection adds strong buyer appeal.",
-      category: "amenity",
-    });
-  }
-
-  if (payload.amenities.lakeParkView) {
+  if (amenities.lakeParkView) {
     amenitiesAdjustmentPct += 0.06;
     valueDrivers.push({
       id: "vd-lake",
-      name: "Lake / Open Green Park View",
+      name: driverName("lake"),
+      nameKey: "valuation.driver.lake",
       deltaBdtPerSqft: Math.round(baseRatePerSqft * 0.06),
       formattedDelta: `+BDT ${Math.round(baseRatePerSqft * 0.06).toLocaleString("en-IN")}/sqft`,
       description: "Premium scenic view in densely built metropolitan Dhaka.",
@@ -333,87 +345,61 @@ export function calculateDhakaValuation(
     });
   }
 
-  if (payload.amenities.cctv) {
-    amenitiesAdjustmentPct += 0.02;
-  }
-  if (payload.amenities.rooftop) {
-    amenitiesAdjustmentPct += 0.02;
-  }
-
-  // Add facing driver if south
-  if (payload.facing === "south") {
-    valueDrivers.unshift({
-      id: "vd-facing",
-      name: "South-Facing Cross Breeze",
-      deltaBdtPerSqft: Math.round(baseRatePerSqft * 0.06),
-      formattedDelta: `+BDT ${Math.round(baseRatePerSqft * 0.06).toLocaleString("en-IN")}/sqft`,
-      description: "Optimal airflow and natural daylight throughout the year.",
-      category: "facing",
-    });
-  }
-
   // 5. Age / Condition Adjustment
   let conditionAdjustmentPct = 0;
-  if (payload.propertyAge === "brand_new") {
-    conditionAdjustmentPct = 0.05;
-  } else if (payload.propertyAge === "under_construction") {
-    conditionAdjustmentPct = -0.06;
-  } else if (payload.propertyAge === "resale") {
-    conditionAdjustmentPct = -0.05;
-  }
+  const propertyAge = isLand ? undefined : payload.propertyAge;
+  if (propertyAge === "resale") conditionAdjustmentPct = -0.03;
 
   // 6. The site: road access, papers and monsoon waterlogging. After the area, these move a Dhaka
   // price the most: buyers and banks discount a narrow lane, unclear papers and standing water.
   let siteAdjustmentPct = 0;
-  const siteDriver = (id: string, name: string, pct: number, description: string, category: ValueDriverImpact["category"]) => {
+  const siteDriver = (id: string, name: DriverName, pct: number, description: string, category: ValueDriverImpact["category"]) => {
     const delta = Math.round(baseRatePerSqft * pct);
     valueDrivers.push({
       id,
-      name,
+      name: driverName(name),
+      nameKey: `valuation.driver.${name}`,
       deltaBdtPerSqft: delta,
       formattedDelta: `${delta >= 0 ? "+" : "-"}BDT ${Math.abs(delta).toLocaleString("en-IN")}/sqft`,
       description,
       category,
     });
   };
-  // The floor and the age move the price too, so they are listed with the other drivers.
-  if (floorAdjustmentPct !== 0) {
+  // Inside one area a bigger flat asks more per sqft than a small one. Measured, unlike the other adjustments.
+  const sizeAdjustmentPct = isApartment ? sizeAdjustment(saleListings, effectiveSqft) : 0;
+  if (Math.abs(sizeAdjustmentPct) >= 0.01) {
     siteDriver(
-      "vd-floor",
-      floorAdjustmentPct > 0 ? "Higher floor" : "Ground floor",
-      floorAdjustmentPct,
+      "vd-size",
+      sizeAdjustmentPct > 0 ? "bigger" : "smaller",
+      sizeAdjustmentPct,
       "",
-      "floor",
+      "size",
     );
   }
+  if (floorAdjustmentPct !== 0) {
+    siteDriver("vd-floor", floorAdjustmentPct > 0 ? "higherFloor" : "groundFloor", floorAdjustmentPct, "", "floor");
+  }
+  if (facingAdjustmentPct !== 0) {
+    siteDriver("vd-facing", facingAdjustmentPct > 0 ? "south" : "north", facingAdjustmentPct, "", "facing");
+  }
   if (conditionAdjustmentPct !== 0) {
-    siteDriver(
-      "vd-condition",
-      payload.propertyAge === "brand_new"
-        ? "Newly built"
-        : payload.propertyAge === "under_construction"
-          ? "Still under construction"
-          : "Previously lived in",
-      conditionAdjustmentPct,
-      "",
-      "condition",
-    );
+    siteDriver("vd-condition", "livedIn", conditionAdjustmentPct, "", "condition");
   }
   const road = payload.roadAccess ?? "wide_road";
   if (road === "main_road") {
     siteAdjustmentPct += 0.08;
-    siteDriver("vd-road", "On a main road (40 ft or wider)", 0.08, "Easy car access and frontage, which buyers and shops pay for.", "access");
+    siteDriver("vd-road", "mainRoad", 0.08, "Easy car access and frontage, which buyers and shops pay for.", "access");
   } else if (road === "narrow_lane") {
     siteAdjustmentPct -= 0.1;
-    siteDriver("vd-road", "Narrow lane (under 20 ft)", -0.1, "Hard for cars, ambulances and fire service to reach; buyers discount it.", "access");
+    siteDriver("vd-road", "narrowLane", -0.1, "Hard for cars, ambulances and fire service to reach; buyers discount it.", "access");
   }
   if ((payload.legalPapers ?? "complete") === "unsure") {
     siteAdjustmentPct -= 0.06;
-    siteDriver("vd-papers", "Papers not confirmed", -0.06, "Banks lend less and buyers ask a discount until RAJUK approval and mutation are confirmed.", "legal");
+    siteDriver("vd-papers", "papers", -0.06, "Banks lend less and buyers ask a discount until RAJUK approval and mutation are confirmed.", "legal");
   }
   if ((payload.waterlogging ?? "never") === "sometimes") {
     siteAdjustmentPct -= 0.07;
-    siteDriver("vd-water", "Waterlogging in the monsoon", -0.07, "Standing water on the road or in the building lowers what buyers and tenants pay.", "location");
+    siteDriver("vd-water", "water", -0.07, "Standing water on the road or in the building lowers what buyers and tenants pay.", "location");
   }
 
   // 7. Net Rate per Sqft Calculation
@@ -423,24 +409,24 @@ export function calculateDhakaValuation(
     facingAdjustmentPct +
     amenitiesAdjustmentPct +
     conditionAdjustmentPct +
+    sizeAdjustmentPct +
     siteAdjustmentPct;
 
   const calculatedRatePerSqft = Math.round(baseRatePerSqft * totalMultiplier);
 
-  // Convert size if katha was selected (1 katha = 720 sqft)
-  const effectiveSqft =
-    payload.sizeUnit === "katha" ? payload.sizeSqft * 720 : payload.sizeSqft;
-
   const estimatedValue = Math.round(calculatedRatePerSqft * effectiveSqft);
 
-  const spread = estimateSpread(isApartment ? saleListings : null);
+  // Plots in one area differ many times over, so their range is the full middle half, however wide.
+  const spread = landListings
+    ? { low: landListings.p25 / landListings.median, high: landListings.p75 / landListings.median }
+    : estimateSpread(isApartment ? saleListings : null);
   const lowEstimate = Math.round(estimatedValue * spread.low);
   const highEstimate = Math.round(estimatedValue * spread.high);
 
   // Estimated Monthly Rent & Gross Yield
   // Typical Dhaka gross yield ranges between 4.2% - 5.6%
   const annualRentalRate = benchmark.rentPerSqft * 12 * (1 + amenitiesAdjustmentPct * 0.5);
-  const estimatedAnnualRent = annualRentalRate * effectiveSqft;
+  const estimatedAnnualRent = isLand ? 0 : annualRentalRate * effectiveSqft;
   const estimatedMonthlyRent = Math.round(estimatedAnnualRent / 12);
   const rentSpread = estimateSpread(isApartment ? rentListings : null);
   const lowMonthlyRent = Math.round(estimatedMonthlyRent * rentSpread.low);
@@ -463,14 +449,16 @@ export function calculateDhakaValuation(
   // price can be medium or high, and only for an apartment, which is all the listings cover. An
   // area we only have a built-in rate for, or none, is a rough guide. Asking prices are not sale records.
   const knownArea = areaKey !== "default";
-  const primary = payload.purpose === "rent" ? rentListings : saleListings;
+  const primary = isLand ? landListings : payload.purpose === "rent" ? rentListings : saleListings;
   const otherRate = payload.purpose === "rent" ? saleListings : rentListings;
-  const basis = isApartment ? primary : null;
+  const basis = isApartment || isLand ? primary : null;
   // One site deciding most of the figure, or a rent whose yield rests on an estimated sale price,
   // keeps it from being high.
   const mostlyOneSite = Boolean(basis && basis.largestSourceShare > MAX_SINGLE_SOURCE_SHARE);
   const capped = mostlyOneSite || (payload.purpose === "rent" && !saleListings);
-  const confidenceScore: ValuationResponseData["confidenceScore"] = !basis
+  // Plots differ from each other far more than flats do (the road, the sector, the papers), so a
+  // plot is never more than a rough guide.
+  const confidenceScore: ValuationResponseData["confidenceScore"] = !basis || basis.few || isLand
     ? "low"
     : !capped
       ? "high"
@@ -478,11 +466,12 @@ export function calculateDhakaValuation(
   const confidencePct = confidenceScore === "high" ? 85 : confidenceScore === "medium" ? 70 : 50;
   const confidenceBasis: ConfidenceBasis = basis
     ? {
-        kind: "listings",
+        kind: isLand ? "land" : "listings",
         listings: basis.n,
         asOf: BENCHMARK_DATA.asOf,
+        fewListings: basis.few,
         mostlyOneSite,
-        estimatedYieldInput: otherRate ? undefined : payload.purpose === "rent" ? "sale" : "rent",
+        estimatedYieldInput: isLand || (otherRate && !otherRate.few) ? undefined : payload.purpose === "rent" ? "sale" : "rent",
       }
     : primary
       ? { kind: "apartmentsOnly" }
@@ -502,6 +491,7 @@ export function calculateDhakaValuation(
     amenitiesAdjustmentPct: Number((amenitiesAdjustmentPct * 100).toFixed(1)),
     conditionAdjustmentPct: Number((conditionAdjustmentPct * 100).toFixed(1)),
     siteAdjustmentPct: Number((siteAdjustmentPct * 100).toFixed(1)),
+    sizeAdjustmentPct: Number((sizeAdjustmentPct * 100).toFixed(1)),
     calculatedRatePerSqft,
   };
 
