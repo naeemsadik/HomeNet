@@ -210,15 +210,65 @@ describe("listing a billboard with an older draft in the form", () => {
     await act(async () => root.render(<PropertyCreateWizard />));
   };
 
+  /** Types a flat, presses Save, and leaves the form with the flat still in it. */
+  const saveFlat = async () => {
+    mockCreate.mockResolvedValueOnce({ data: { id: "flat1" } });
+    await act(async () => root.render(<PropertyCreateWizard />));
+    await act(async () => { store().setBasics(flat); store().setCurrentStep(3); });
+    await press("Save");
+    expect(store().propertyId).toBe("flat1");
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    mockCreate.mockClear();
+  };
+
   it("leaves a flat already saved on the server alone", async () => {
-    store().setBasics(flat);
-    store().setPropertyId("flat1");
+    await saveFlat();
     await openLink();
     expect(store()).toMatchObject({ propertyId: null, title: "", type: "commercial", subtype: "billboard", listingType: "rent" });
     await act(async () => { store().setLocation({ areaId: "a1" }); store().setCurrentStep(3); });
     await press("Save");
     expect(mockUpdate).not.toHaveBeenCalled();
     expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ subtype: "billboard" }));
+  });
+
+  it("keeps edits a saved flat has not sent yet, as a flat, until the owner starts fresh", async () => {
+    await saveFlat();
+    store().setDetails({ price: "30000" });
+    await openLink();
+    expect(store()).toMatchObject({ propertyId: "flat1", price: "30000", type: "residential", subtype: "apartment" });
+    expect(text()).toContain("Picked up where you left off");
+    await press("Start fresh");
+    expect(store()).toMatchObject({ propertyId: null, price: "", type: "commercial", subtype: "billboard", listingType: "rent" });
+  });
+
+  it("keeps what was typed while the flat was still being saved", async () => {
+    let answer = (_: unknown) => {};
+    mockCreate.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    await act(async () => root.render(<PropertyCreateWizard />));
+    await act(async () => { store().setBasics(flat); store().setCurrentStep(3); });
+    await press("Save");
+    await act(async () => store().setDetails({ price: "30000" }));
+    await act(async () => answer({ data: { id: "flat1" } }));
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await openLink();
+    expect(store()).toMatchObject({ propertyId: "flat1", price: "30000", type: "residential" });
+  });
+
+  it("keeps a saved flat whose photo has not been uploaded", async () => {
+    await saveFlat();
+    store().addMedia({ id: "l1", url: "u", displayOrder: 0, mediaType: "image", file: new Blob(["x"]) });
+    await openLink();
+    expect(store().propertyId).toBe("flat1");
+    expect(store().media).toHaveLength(1);
+  });
+
+  it("keeps a saved flat from an app version that did not record what was sent", async () => {
+    store().setBasics(flat);
+    store().setPropertyId("flat1");
+    await openLink();
+    expect(store()).toMatchObject({ propertyId: "flat1", title: "Flat in Mirpur", type: "residential" });
   });
 
   it("goes on with a billboard draft, rather than making a second one", async () => {

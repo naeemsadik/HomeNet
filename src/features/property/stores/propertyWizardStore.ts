@@ -66,6 +66,8 @@ export interface WizardState {
 
   // Meta & Navigation
   propertyId: string | null;
+  /** The typed fields as the server last took them, to tell a saved listing from one with edits since. */
+  savedFields: string | null;
   currentStep: 1 | 2 | 3 | 4 | 5;
   isSubmitting: boolean;
   /** Who the saved draft belongs to, so another account on this device never sees it. */
@@ -91,6 +93,8 @@ export interface WizardState {
   setVirtualTourUrl: (url: string) => void;
   setContact: (data: Partial<Pick<WizardState, "phone" | "whatsappNumber">>) => void;
   setPropertyId: (id: string | null) => void;
+  /** Records that the server took these fields: what was sent, not what has been typed since. */
+  markSaved: (id: string, sent: DraftFields) => void;
   setCurrentStep: (step: 1 | 2 | 3 | 4 | 5) => void;
   setIsSubmitting: (v: boolean) => void;
   /** Marks a local file whose upload failed, or clears the mark. */
@@ -136,6 +140,7 @@ const initialState = {
   whatsappNumber: "",
 
   propertyId: null as string | null,
+  savedFields: null as string | null,
   currentStep: 1 as 1 | 2 | 3 | 4 | 5,
   isSubmitting: false,
   ownerId: null as string | null,
@@ -149,6 +154,20 @@ const DRAFT_FIELDS = [
   "district", "areaId", "address", "locationLat", "locationLng", "phone", "whatsappNumber",
   "virtualTourUrl", "media", "amenities", "priceOnRequest", "type", "subtype", "listingType", "areaUnit", "billboard",
 ] as const;
+
+type DraftFields = Pick<WizardState, (typeof DRAFT_FIELDS)[number]>;
+
+/** Photos are left out: they are sent on their own, after the fields. */
+const fieldsKey = (state: DraftFields) =>
+  JSON.stringify(DRAFT_FIELDS.filter((key) => key !== "media").map((key) => state[key]));
+
+/**
+ * Whether the form holds something the server does not have. A draft from an app
+ * version that did not record what it sent counts as edited: nothing says it is safe to drop.
+ */
+export function hasUnsavedEdits(state: DraftFields & Pick<WizardState, "savedFields">): boolean {
+  return state.savedFields !== fieldsKey(state) || state.media.some((item) => item.file);
+}
 
 /** Whether the form holds anything the seller would be sorry to lose. */
 export function hasWizardContent(state: Pick<WizardState, "title" | "description" | "price" | "address" | "areaId" | "media" | "phone" | "areaSize">): boolean {
@@ -239,6 +258,8 @@ export const usePropertyWizardStore = create<WizardState>()(
   setContact: (data) => set(data),
 
   setPropertyId: (id) => set({ propertyId: id }),
+
+  markSaved: (id, sent) => set({ propertyId: id, savedFields: fieldsKey(sent) }),
 
   setCurrentStep: (step) => set({ currentStep: step }),
 

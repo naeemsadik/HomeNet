@@ -54,7 +54,7 @@ import {
   useUpdateProperty,
   useUploadMedia,
 } from "../hooks/usePropertyMutations";
-import { hasWizardContent, usePropertyWizardStore } from "../stores/propertyWizardStore";
+import { hasUnsavedEdits, hasWizardContent, usePropertyWizardStore } from "../stores/propertyWizardStore";
 import { findTimedOutCreate } from "../utils/duplicateGuard";
 import { DraftRestoredNotice, UploadIssuePanel } from "../components/wizard/WizardNotices";
 import { BILLBOARD_SUBTYPE, billboardListingFields, billboardProblem, isBillboardForm } from "@/features/billboard/billboard";
@@ -119,8 +119,17 @@ export function PropertyCreateWizard() {
     const subtype = params.listing_type === "short_let" ? "short-let" : initialSubtype(cfg, params.subtype);
     const wizard = usePropertyWizardStore.getState();
     if (isBillboardForm({ type: typeKey, subtype }) && !isBillboardForm(wizard)) {
-      // Another kind of listing, already saved on the server: it stays as it is, in My Listings.
-      if (wizard.propertyId) wizard.reset();
+      if (wizard.propertyId) {
+        // Another kind of listing, already on the server. With edits not sent yet it stays in the
+        // form, and stays what it is: made a billboard here, the next save would overwrite it.
+        // "Start fresh" on the notice applies the link.
+        if (hasUnsavedEdits(wizard)) {
+          usePropertyWizardStore.setState({ restoredDraft: true });
+          return;
+        }
+        // All of it is in My Listings already.
+        wizard.reset();
+      }
       // Typed but never saved: kept, with the offer to start fresh.
       else if (hasWizardContent(wizard)) usePropertyWizardStore.setState({ restoredDraft: true });
     }
@@ -315,7 +324,7 @@ export function PropertyCreateWizard() {
     createAttemptRef.current = null;
     const propertyId = result.data?.id ?? existingId;
     if (!propertyId) throw new Error("The API did not return a property ID.");
-    store.setPropertyId(propertyId);
+    store.markSaved(propertyId, store);
     return propertyId;
   };
 
