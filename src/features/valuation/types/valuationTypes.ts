@@ -5,6 +5,8 @@
  * estate market (pricing dynamics, units in sqft/katha, BDT crore/lakh representations).
  */
 
+import type { TranslationKey } from "@/i18n";
+
 export type ValuationPurpose = "sale" | "rent";
 
 export type ValuationPropertyType =
@@ -88,11 +90,13 @@ export interface ComparableProperty {
  * either language. confidenceReason is the same thing in English.
  */
 export interface ConfidenceBasis {
-  kind: "listings" | "apartmentsOnly" | "builtInRate" | "noData";
-  /** kind "listings": how many asking prices (or rents) the area's figure rests on. */
+  kind: "listings" | "apartmentsOnly" | "builtInRate" | "noData" | "land";
+  /** kind "listings" or "land": how many asking prices (or rents) the area's figure rests on. */
   listings?: number;
-  /** kind "listings": the date the listings were collected, YYYY-MM-DD. */
+  /** kind "listings" or "land": the date the listings were collected, YYYY-MM-DD. */
   asOf?: string;
+  /** Fewer than 15 listings: used, but only as a rough guide. */
+  fewListings?: boolean;
   /** One site supplied most of those listings. */
   mostlyOneSite?: boolean;
   /** The other figure on the page (the rent for a sale, the sale price for a rent) is an estimate, not from listings. */
@@ -109,11 +113,13 @@ export interface AreaMarketMetric {
 
 export interface ValueDriverImpact {
   id: string;
+  /** In English. Show nameKey instead when there is one. */
   name: string;
+  nameKey?: TranslationKey;
   deltaBdtPerSqft: number;
   formattedDelta: string;
   description: string;
-  category: "location" | "facing" | "amenity" | "floor" | "condition" | "access" | "legal";
+  category: "location" | "size" | "facing" | "amenity" | "floor" | "condition" | "access" | "legal";
 }
 
 export interface PriceBreakdownFactors {
@@ -124,6 +130,8 @@ export interface PriceBreakdownFactors {
   conditionAdjustmentPct: number;
   /** Road access, papers and monsoon waterlogging together. */
   siteAdjustmentPct: number;
+  /** Bigger flats ask more per sqft than smaller ones in the same area, and the other way round. */
+  sizeAdjustmentPct: number;
   calculatedRatePerSqft: number;
 }
 

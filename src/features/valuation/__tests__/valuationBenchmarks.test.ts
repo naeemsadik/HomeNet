@@ -1,4 +1,4 @@
-import { calculateDhakaValuation } from "../services/valuationService";
+import { calculateDhakaValuation, NoLandPricesError } from "../services/valuationService";
 import type { ValuationRequestPayload } from "../types/valuationTypes";
 
 // A small benchmark file with every case the estimate has to handle. The real
@@ -18,7 +18,7 @@ jest.mock("../data/areaBenchmarks.json", () => ({
         sale: { n: 3, median: 5000, p25: 4000, p75: 6000, largestSourceShare: 1, status: "insufficient" },
         rent: { n: 20, median: 45, p25: 38, p75: 55, largestSourceShare: 0.5, status: "ok" },
       },
-      // A thin sale sample is not used either.
+      // A thin sample is used, as a rough guide.
       dhanmondi: {
         sale: { n: 9, median: 5000, p25: 4000, p75: 6000, largestSourceShare: 0.5, status: "thin" },
       },
@@ -32,9 +32,19 @@ jest.mock("../data/areaBenchmarks.json", () => ({
       },
       // Priced from listings although the engine has no built-in rate for it.
       badda: {
-        sale: { n: 25, median: 6500, p25: 5800, p75: 7400, largestSourceShare: 0.5, status: "ok" },
+        sale: { n: 25, median: 6500, p25: 5800, p75: 7400, largestSourceShare: 0.5, medianSizeSqft: 1200, status: "ok" },
+      },
+      // Plots only.
+      purbachal: {
+        land: { n: 28, median: 6000, p25: 5000, p75: 7200, largestSourceShare: 1, status: "ok" },
+      },
+      // A DOHS estate is its own market, apart from the area it is named after.
+      "mirpur-dohs": {
+        sale: { n: 16, median: 12000, p25: 11000, p75: 13000, largestSourceShare: 0.5, status: "ok" },
       },
     },
+    typical: { sale: 7000, rent: 21 },
+    saleSizeEffect: 0.3,
   },
 }));
 
@@ -65,11 +75,26 @@ describe("estimate from listing benchmarks", () => {
     expect(result.marketMetric.avgPriceSqftSale).toBe(20000);
   });
 
-  it("does not use a thin or insufficient sale sample; it keeps the built-in rate", () => {
-    const banani = estimate({ areaName: "Banani" });
+  it("does not use an insufficient sale sample; it keeps the built-in rate", () => {
+    expect(estimate({ areaName: "Banani" }).areaAveragePricePerSqft).toBe(16200);
+  });
+
+  it("uses a thin sample, but only as a rough guide, and says how few there are", () => {
     const dhanmondi = estimate({ areaName: "Dhanmondi" });
-    expect(banani.areaAveragePricePerSqft).toBe(16200);
-    expect(dhanmondi.areaAveragePricePerSqft).toBe(13500);
+    expect(dhanmondi.areaAveragePricePerSqft).toBe(5000);
+    expect(dhanmondi.confidenceScore).toBe("low");
+    expect(dhanmondi.confidenceReason).toMatch(/Based on 9 asking prices .* only a few/);
+  });
+
+  it("does not price a DOHS estate as the area it is named after", () => {
+    expect(estimate({ areaName: "Mirpur DOHS" }).areaAveragePricePerSqft).toBe(12000);
+    expect(estimate({ areaName: "Mirpur 10" }).areaAveragePricePerSqft).toBe(6000);
+  });
+
+  it("uses the typical area, not a guess, where it knows nothing", () => {
+    const unknown = estimate({ areaName: "Barishal" });
+    expect(unknown.areaAveragePricePerSqft).toBe(7000);
+    expect(unknown.confidenceBasis?.kind).toBe("noData");
   });
 
   it("prices a rent from the rent median when that is the one with enough listings", () => {
@@ -83,6 +108,78 @@ describe("estimate from listing benchmarks", () => {
     const badda = estimate({ areaName: "Badda" });
     expect(badda.areaAveragePricePerSqft).toBe(6500);
     expect(badda.confidenceScore).not.toBe("low");
+  });
+});
+
+describe("the size of the flat", () => {
+  const badda = (sizeSqft: number) =>
+    estimate({ areaName: "Badda", sizeSqft, floorLevel: undefined, facing: undefined, propertyAge: undefined });
+
+  it("changes nothing at the size most listings have", () => {
+    expect(badda(1200).breakdownFactors.sizeAdjustmentPct).toBe(0);
+    expect(badda(1200).pricePerSqft).toBe(6500);
+  });
+
+  it("asks more per sqft for a bigger flat and less for a smaller one, and says so", () => {
+    expect(badda(1800).pricePerSqft).toBeGreaterThan(6500);
+    expect(badda(800).pricePerSqft).toBeLessThan(6500);
+    expect(badda(1800).valueDrivers.map((d) => d.nameKey)).toContain("valuation.driver.bigger");
+    expect(badda(800).valueDrivers.map((d) => d.nameKey)).toContain("valuation.driver.smaller");
+  });
+
+  it("stops growing past the sizes the listings show", () => {
+    expect(badda(9000).pricePerSqft).toBe(badda(5000).pricePerSqft);
+  });
+
+  it("is not applied to a house, or where the typical size is unknown", () => {
+    expect(estimate({ areaName: "Badda", propertyType: "house", sizeSqft: 4000 }).breakdownFactors.sizeAdjustmentPct).toBe(0);
+    expect(estimate({ sizeSqft: 5000 }).breakdownFactors.sizeAdjustmentPct).toBe(0);
+  });
+});
+
+describe("amenities", () => {
+  it("adds nothing for what most listed flats already have: the area price includes it", () => {
+    const all = { lift: true, generator: true, parking: true, gas: true, cctv: true, rooftop: true, lakeParkView: false };
+    expect(estimate({ amenities: all }).estimatedValue).toBe(estimate({}).estimatedValue);
+  });
+
+  it("adds for a lake or park view", () => {
+    const view = { ...payload.amenities, lakeParkView: true };
+    expect(estimate({ amenities: view }).estimatedValue).toBeGreaterThan(estimate({}).estimatedValue);
+  });
+});
+
+describe("land", () => {
+  const plot = (over: Partial<ValuationRequestPayload> = {}) =>
+    estimate({ propertyType: "land", areaName: "Purbachal", sizeSqft: 5, sizeUnit: "katha", ...over });
+
+  it("is priced from plot listings, not from flats, and is only a rough guide", () => {
+    const result = plot();
+    expect(result.estimatedValue).toBe(6000 * 5 * 720);
+    expect(result.confidenceScore).toBe("low");
+    expect(result.confidenceReason).toMatch(/28 plots in Purbachal/);
+    expect(result.estimatedMonthlyRent).toBe(0);
+  });
+
+  it("ignores a floor, facing, age or view left over from another kind of property", () => {
+    const result = plot({
+      floorLevel: "6",
+      facing: "south",
+      propertyAge: "brand_new",
+      amenities: { ...payload.amenities, lift: true, lakeParkView: true },
+    });
+    expect(result.estimatedValue).toBe(plot().estimatedValue);
+    expect(result.valueDrivers).toEqual([]);
+  });
+
+  it("still counts the road and the papers", () => {
+    expect(plot({ roadAccess: "narrow_lane" }).estimatedValue).toBeLessThan(plot().estimatedValue);
+  });
+
+  it("gives no number at all where there are no plot listings, or for a rent", () => {
+    expect(() => plot({ areaName: "Gulshan" })).toThrow(NoLandPricesError);
+    expect(() => plot({ areaName: "Nowhere" })).toThrow(NoLandPricesError);
+    expect(() => plot({ purpose: "rent" })).toThrow(NoLandPricesError);
   });
 });
 
@@ -173,9 +270,9 @@ describe("how much to trust it", () => {
   });
 
   it("is a rough guide for an area we only have a built-in rate for, whatever else is filled in", () => {
-    const result = estimate({ areaName: "Dhanmondi" });
+    const result = estimate({ areaName: "Motijheel" });
     expect(result.confidenceScore).toBe("low");
-    expect(result.confidenceReason).toMatch(/enough listings for Dhanmondi/);
+    expect(result.confidenceReason).toMatch(/enough listings for Motijheel/);
   });
 
   it("is a rough guide for an area it knows nothing about", () => {
@@ -210,8 +307,8 @@ describe("how much to trust it", () => {
     expect(result.confidenceBasis?.mostlyOneSite).toBe(true);
   });
 
-  it("is a rough guide for a house, commercial property or land: the listings are apartments", () => {
-    for (const propertyType of ["house", "commercial", "land"] as const) {
+  it("is a rough guide for a house or commercial property: the listings are apartments", () => {
+    for (const propertyType of ["house", "commercial"] as const) {
       const result = estimate({ propertyType });
       expect(result.confidenceScore).toBe("low");
       expect(result.confidenceReason).toMatch(/apartments only/);
