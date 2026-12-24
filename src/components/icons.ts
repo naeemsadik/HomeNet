@@ -82,6 +82,7 @@ export type IconName =
   | "Languages"
   | "Layers"
   | "LayoutDashboard"
+  | "Lightbulb"
   | "LineChart"
   | "List"
   | "LoaderCircle"
@@ -117,6 +118,7 @@ export type IconName =
   | "Shield"
   | "ShieldAlert"
   | "ShieldCheck"
+  | "SignpostBig"
   | "Sliders"
   | "SlidersHorizontal"
   | "Star"
@@ -210,6 +212,7 @@ export { default as LandPlot } from "lucide-react-native/icons/land-plot";
 export { default as Languages } from "lucide-react-native/icons/languages";
 export { default as Layers } from "lucide-react-native/icons/layers";
 export { default as LayoutDashboard } from "lucide-react-native/icons/layout-dashboard";
+export { default as Lightbulb } from "lucide-react-native/icons/lightbulb";
 export { default as LineChart } from "lucide-react-native/icons/chart-line";
 export { default as List } from "lucide-react-native/icons/list";
 export { default as LoaderCircle } from "lucide-react-native/icons/loader-circle";
@@ -246,6 +249,7 @@ export { default as Share2 } from "lucide-react-native/icons/share-2";
 export { default as Shield } from "lucide-react-native/icons/shield";
 export { default as ShieldAlert } from "lucide-react-native/icons/shield-alert";
 export { default as ShieldCheck } from "lucide-react-native/icons/shield-check";
+export { default as SignpostBig } from "lucide-react-native/icons/signpost-big";
 export { default as Sliders } from "lucide-react-native/icons/sliders-vertical";
 export { default as SlidersHorizontal } from "lucide-react-native/icons/sliders-horizontal";
 export { default as Sparkles } from "lucide-react-native/icons/sparkles";

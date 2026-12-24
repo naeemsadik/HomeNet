@@ -17,8 +17,13 @@ import { inferAreaCity, isKnownBangladeshCity, isNationwideValue, normalizeCityN
 export { filterAddedSince } from "./addedToSite";
 import type { Property, PropertyFilters } from "../types/property";
 import type { Area, PropertyType } from "@/types/api";
+import { BILLBOARD_SUBTYPE } from "@/features/billboard/billboard";
 
-export type SearchPurpose = "all" | "sale" | "rent" | "short-let";
+export type SearchPurpose = "all" | "sale" | "rent" | "short-let" | "billboard";
+
+/** Purposes whose closed listings were let, not sold. */
+export const isRentLikePurpose = (purpose: SearchPurpose): boolean =>
+  purpose === "rent" || purpose === "short-let" || purpose === "billboard";
 
 /**
  * Whether a search wants listings that are still open, ones that have closed,
@@ -150,8 +155,8 @@ function one(value: ParamValue): string | undefined {
 }
 
 export interface ParamContext {
-  /** The route's own intent: /buy, /rent or /sold. */
-  mode?: "buy" | "rent";
+  /** The route's own intent: /buy, /rent or /billboards. */
+  mode?: "buy" | "rent" | "billboard";
   /** Pins the area, for the /buy/<area> and /rent/<area> landing pages. */
   fixedLocation?: string;
   /**
@@ -194,8 +199,11 @@ export function filtersFromParams(
   const listingType = one(params.listing_type);
   const subtype = one(params.subtype);
 
-  const purpose: SearchPurpose =
-    subtype === "short-let" || listingType === "short_let"
+  // /billboards is one kind of listing, so nothing in the link changes it.
+  const isBillboard = mode === "billboard";
+  const purpose: SearchPurpose = isBillboard
+    ? "billboard"
+    : subtype === "short-let" || listingType === "short_let"
       ? "short-let"
       : listingType === "rent" || mode === "rent"
       ? "rent"
@@ -203,7 +211,7 @@ export function filtersFromParams(
       ? "sale"
       : "all";
 
-  const amenities = (one(params.amenities) ?? "")
+  const amenities = (isBillboard ? "" : one(params.amenities) ?? "")
     .split(",")
     .map((key) => key.trim())
     .filter(Boolean);
@@ -265,17 +273,17 @@ export function filtersFromParams(
     lat: one(params.lat) || "",
     lng: one(params.lng) || "",
     radius: one(params.radius) || "",
-    propertyType: toPropertyTypeFilter(one(params.type) || one(params.category)),
+    propertyType: isBillboard ? "all" : toPropertyTypeFilter(one(params.type) || one(params.category)),
     addedToSite: one(params.added) || "",
     availability,
     verifiedOnly: one(params.is_verified) === "true",
     minPrice: normalizePrice(one(params.min_price)),
     maxPrice: normalizePrice(one(params.max_price)),
     // The hero sends `bedrooms=4` meaning "4 or more".
-    minBedrooms: normalizeCount(one(params.bedrooms)),
-    maxBedrooms: normalizeCount(one(params.max_bedrooms)),
-    minBathrooms: normalizeCount(one(params.bathrooms)),
-    maxBathrooms: normalizeCount(one(params.max_bathrooms)),
+    minBedrooms: isBillboard ? "" : normalizeCount(one(params.bedrooms)),
+    maxBedrooms: isBillboard ? "" : normalizeCount(one(params.max_bedrooms)),
+    minBathrooms: isBillboard ? "" : normalizeCount(one(params.bathrooms)),
+    maxBathrooms: isBillboard ? "" : normalizeCount(one(params.max_bathrooms)),
     minSize: normalizeCount(one(params.min_area)),
     maxSize: normalizeCount(one(params.max_area)),
     amenities,
@@ -320,7 +328,7 @@ export function filtersToParams(
   // reader sees on the page. Both mean status=sold to the API.
   if (filters.availability === "closed") {
     params.status =
-      filters.purpose === "rent" || filters.purpose === "short-let" ? "rented" : "sold";
+      isRentLikePurpose(filters.purpose) ? "rented" : "sold";
   } else if (filters.availability === "any") {
     params.include_sold = "true";
   }
@@ -428,6 +436,7 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
   const [minSize, maxSize] = orderedPair(filters.minSize, filters.maxSize);
 
   const isShortLet = filters.purpose === "short-let";
+  const isBillboard = filters.purpose === "billboard";
 
   return {
     listing_type:
@@ -435,12 +444,14 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
         ? ("sale" as const)
         : isShortLet
         ? ("short_let" as const)
-        : filters.purpose === "rent"
+        : filters.purpose === "rent" || isBillboard
         ? ("rent" as const)
         : undefined,
     search: filters.query.trim() || undefined,
-    type:
-      filters.propertyType === "all" || !filters.propertyType
+    ...(isBillboard ? { subtype: BILLBOARD_SUBTYPE } : {}),
+    type: isBillboard
+      ? ("commercial" as const)
+      : filters.propertyType === "all" || !filters.propertyType
         ? undefined
         : (filters.propertyType.toLowerCase() as PropertyType),
     bedrooms: minBedrooms,

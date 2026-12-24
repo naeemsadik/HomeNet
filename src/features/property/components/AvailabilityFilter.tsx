@@ -3,7 +3,7 @@ import { Pressable } from "react-native";
 import { pressedState } from "@/lib/a11yState";
 import { useTranslation } from "@/i18n";
 import { colorTokens, fonts, radius, webPointer } from "@/theme";
-import type { Availability, SearchPurpose } from "../utils/searchFilters";
+import { isRentLikePurpose, type Availability, type SearchPurpose } from "../utils/searchFilters";
 
 /**
  * Open listings or closed ones, on /buy and /rent.
@@ -26,7 +26,7 @@ export function AvailabilityFilter({
   onChange: (next: Availability) => void;
 }) {
   const { t } = useTranslation();
-  const rentLike = purpose === "rent" || purpose === "short-let";
+  const rentLike = isRentLikePurpose(purpose);
 
   const segments: { key: Availability; label: string; hint: string }[] = [
     {

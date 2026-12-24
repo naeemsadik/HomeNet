@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { UploadInput } from "@/services/upload";
+import { emptyBillboardDraft, isBillboardForm, type BillboardDraft } from "@/features/billboard/billboard";
 
 type PropertyType = "residential" | "commercial" | "land" | "parking";
 type ListingType = "sale" | "rent";
@@ -41,6 +42,10 @@ export interface WizardState {
   floor: string;
   facing: string;
   amenities: Record<string, boolean>;
+  /** Asked, and sent, only for a billboard (isBillboardForm). */
+  billboard: BillboardDraft;
+  /** The purpose and price choice a billboard replaced, put back if the owner picks another kind. */
+  beforeBillboard: Pick<WizardState, "listingType" | "priceOnRequest"> | null;
 
   // Location
   district: string;
@@ -73,6 +78,7 @@ export interface WizardState {
   // Actions
   setBasics: (data: Partial<Pick<WizardState, "title" | "type" | "subtype" | "listingType" | "description" | "price" | "areaSize" | "areaUnit" | "areaId" | "areaName" | "address">>) => void;
   setDetails: (data: Partial<Pick<WizardState, "price" | "priceOnRequest" | "areaSize" | "areaUnit" | "bedrooms" | "bathrooms" | "floor" | "facing">>) => void;
+  setBillboard: (data: Partial<BillboardDraft>) => void;
   setLocation: (data: Partial<Pick<WizardState, "district" | "areaId" | "areaName" | "address" | "locationLat" | "locationLng">>) => void;
   setMedia: (media: WizardMediaItem[]) => void;
   addMedia: (item: WizardMediaItem) => void;
@@ -112,6 +118,8 @@ const initialState = {
   floor: "",
   facing: "",
   amenities: {} as Record<string, boolean>,
+  billboard: emptyBillboardDraft,
+  beforeBillboard: null as Pick<WizardState, "listingType" | "priceOnRequest"> | null,
 
   district: "",
   areaId: "",
@@ -139,7 +147,7 @@ const initialState = {
 const DRAFT_FIELDS = [
   "title", "description", "price", "areaSize", "bedrooms", "bathrooms", "floor", "facing",
   "district", "areaId", "address", "locationLat", "locationLng", "phone", "whatsappNumber",
-  "virtualTourUrl", "media", "amenities", "priceOnRequest", "type", "subtype", "listingType", "areaUnit",
+  "virtualTourUrl", "media", "amenities", "priceOnRequest", "type", "subtype", "listingType", "areaUnit", "billboard",
 ] as const;
 
 /** Whether the form holds anything the seller would be sorry to lose. */
@@ -178,8 +186,22 @@ export const usePropertyWizardStore = create<WizardState>()(
   (set) => ({
   ...initialState,
 
-  setBasics: (data) => set((s) => ({ ...s, ...data })),
+  setBasics: (data) =>
+    set((s) => {
+      const wasBillboard = isBillboardForm(s);
+      const next = { ...s, ...data };
+      if (isBillboardForm(next)) {
+        // A billboard is only let, by the month, at a stated rent, however it was picked.
+        const beforeBillboard = wasBillboard
+          ? s.beforeBillboard
+          : { listingType: next.listingType, priceOnRequest: s.priceOnRequest };
+        return { ...next, beforeBillboard, listingType: "rent", priceOnRequest: false };
+      }
+      // Picked by mistake, or spelled on the way to another kind ("billboard frame").
+      return wasBillboard ? { ...next, ...s.beforeBillboard, ...data, beforeBillboard: null } : next;
+    }),
   setDetails: (data) => set((s) => ({ ...s, ...data })),
+  setBillboard: (data) => set((s) => ({ billboard: { ...s.billboard, ...data } })),
   setLocation: (data) => set((s) => ({ ...s, ...data })),
 
   setMedia: (media) => set({ media }),

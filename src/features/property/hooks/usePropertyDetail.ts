@@ -1,3 +1,4 @@
+import { isBillboardSubtype } from "@/features/billboard/billboard";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/services/apiClient";
 import { getAdminPropertyById, getMyPropertyById, getProperties, getPropertyById } from "@/services/propertyApi";
@@ -178,19 +179,29 @@ export function useSimilarProperties(
   type: string | undefined,
   areaId: string | undefined,
   excludeId: string,
+  /** Only this kind, for listings no other kind stands in for (a billboard). */
+  subtype?: string,
 ) {
   return useQuery({
-    queryKey: ["properties", "similar", type, areaId, excludeId],
+    queryKey: ["properties", "similar", type, areaId, excludeId, subtype ?? null],
     queryFn: async () => {
       const response = await getProperties({
         type: type as "residential" | "commercial" | "land" | "parking" | undefined,
+        subtype,
         area_id: areaId,
         limit: 5,
         status: "active",
       });
-      // A mess seat is priced per seat, so it is never "similar" to a flat or a house.
+      // A mess seat is priced per seat, so it is never "similar" to a flat or a house, and a
+      // billboard is only similar to another billboard.
+      const wantsBillboards = isBillboardSubtype(subtype);
       return (response.data?.items ?? [])
-        .filter((property) => property.id !== excludeId && !isMessSubtype(property.subtype))
+        .filter(
+          (property) =>
+            property.id !== excludeId &&
+            !isMessSubtype(property.subtype) &&
+            isBillboardSubtype(property.subtype) === wantsBillboards,
+        )
         .slice(0, 4);
     },
     enabled: !!type,

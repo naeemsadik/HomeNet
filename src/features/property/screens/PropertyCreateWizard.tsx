@@ -8,7 +8,7 @@ import {
   Save,
   Send,
 } from "@/components/icons";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { formatLocalizedNumber, PRICE_ON_REQUEST, useTranslation } from "@/i18n";
 import {
   ActivityIndicator,
@@ -54,9 +54,10 @@ import {
   useUpdateProperty,
   useUploadMedia,
 } from "../hooks/usePropertyMutations";
-import { usePropertyWizardStore } from "../stores/propertyWizardStore";
+import { hasWizardContent, usePropertyWizardStore } from "../stores/propertyWizardStore";
 import { findTimedOutCreate } from "../utils/duplicateGuard";
 import { DraftRestoredNotice, UploadIssuePanel } from "../components/wizard/WizardNotices";
+import { BILLBOARD_SUBTYPE, billboardListingFields, billboardProblem, isBillboardForm } from "@/features/billboard/billboard";
 import { styles } from "./PropertyCreateWizard.styles";
 import { WizardBasicsStep } from "../components/wizard/WizardBasicsStep";
 import { WizardDetailsStep } from "../components/wizard/WizardDetailsStep";
@@ -110,6 +111,31 @@ export function PropertyCreateWizard() {
   /** A picked photo is being scaled down; the add buttons wait. */
   const [preparingMedia, setPreparingMedia] = useState(false);
 
+  // What the link asks for (e.g. from the homepage OwnerListPropertySection, or "List your billboard").
+  const applyLink = useCallback(() => {
+    if (!params.type || !(params.type in PROPERTY_TYPE_CONFIGS)) return;
+    const typeKey = params.type as PropertyType;
+    const cfg = PROPERTY_TYPE_CONFIGS[typeKey];
+    const subtype = params.listing_type === "short_let" ? "short-let" : initialSubtype(cfg, params.subtype);
+    const wizard = usePropertyWizardStore.getState();
+    if (isBillboardForm({ type: typeKey, subtype }) && !isBillboardForm(wizard)) {
+      // Another kind of listing, already saved on the server: it stays as it is, in My Listings.
+      if (wizard.propertyId) wizard.reset();
+      // Typed but never saved: kept, with the offer to start fresh.
+      else if (hasWizardContent(wizard)) usePropertyWizardStore.setState({ restoredDraft: true });
+    }
+    wizard.setBasics({
+      type: typeKey,
+      ...(params.listing_type === "sale" || params.listing_type === "rent"
+        ? { listingType: params.listing_type }
+        : {}),
+      // A holiday stay is "rent" in the form; it is saved as short_let (see storedListingTypeFor).
+      ...(params.listing_type === "short_let" ? { listingType: "rent" as const } : {}),
+      subtype,
+      areaUnit: cfg.defaultUnit,
+    });
+  }, [params.type, params.listing_type, params.subtype]);
+
   // A draft saved on this device belongs to whoever wrote it.
   const userId = useAuthStore((s) => s.user?.id ?? null);
   useEffect(() => {
@@ -118,9 +144,10 @@ export function PropertyCreateWizard() {
     if (current.ownerId && current.ownerId !== userId) {
       current.reset();
       current.dismissRestoredDraft();
+      applyLink();
     }
     usePropertyWizardStore.getState().setOwner(userId);
-  }, [userId]);
+  }, [userId, applyLink]);
 
   // Photos still on the device are the one thing a reload loses (the typed
   // fields are saved as a draft), so only they make leaving worth a warning.
@@ -172,23 +199,17 @@ export function PropertyCreateWizard() {
   const notificationsList =
     notificationsData?.pages.flatMap((page) => page.data?.items ?? []) ?? [];
 
-  // Sync initial query params from URL if present (e.g. from homepage OwnerListPropertySection)
+  // Applied at once, and again if this device's saved draft loads afterwards and covers it.
   useEffect(() => {
-    if (params.type && (params.type in PROPERTY_TYPE_CONFIGS)) {
-      const typeKey = params.type as PropertyType;
-      const cfg = PROPERTY_TYPE_CONFIGS[typeKey];
-      store.setBasics({
-        type: typeKey,
-        ...(params.listing_type === "sale" || params.listing_type === "rent"
-          ? { listingType: params.listing_type }
-          : {}),
-        // A holiday stay is "rent" in the form; it is saved as short_let (see storedListingTypeFor).
-        ...(params.listing_type === "short_let" ? { listingType: "rent" as const, subtype: "short-let" } : {}),
-        subtype: params.listing_type === "short_let" ? "short-let" : initialSubtype(cfg, params.subtype),
-        areaUnit: cfg.defaultUnit,
-      });
-    }
-  }, [params.type, params.listing_type, params.subtype]);
+    applyLink();
+    const { persist } = usePropertyWizardStore;
+    if (!persist.hasHydrated()) return persist.onFinishHydration(applyLink);
+  }, [applyLink]);
+
+  // The billboard answer the banner is about, until it is put right.
+  const boardProblem = isBillboardForm(store) ? billboardProblem(store.billboard) : null;
+  const refusedBoardProblem =
+    boardProblem && localError === t(`billboard.problem.${boardProblem}`) ? boardProblem : null;
 
   // The error banner sits at the top of the step card, so a user who has
   // scrolled down a long step would never see it otherwise.
@@ -244,6 +265,8 @@ export function PropertyCreateWizard() {
     phone: store.phone.trim() ? [store.phone.trim()] : undefined,
     whatsapp_number: toWhatsAppFormat(store.whatsappNumber) || undefined,
     status: "draft",
+    // Its own size and facts replace the area, floor and amenities above.
+    ...(isBillboardForm(store) ? { subtype: BILLBOARD_SUBTYPE, ...billboardListingFields(store.billboard) } : {}),
   });
 
   /** Writes the listing to the API: the first time it creates it, after that it updates it. */
@@ -369,10 +392,12 @@ export function PropertyCreateWizard() {
           return t("wizard.validation.priceMax");
         }
       }
-      if (!(areaNum > 0)) {
+      if (isBillboardForm(store)) {
+        const problem = billboardProblem(store.billboard);
+        if (problem) return t(`billboard.problem.${problem}`);
+      } else if (!(areaNum > 0)) {
         return t("wizard.validation.areaPositive");
-      }
-      if (!Number.isFinite(areaNum) || areaNum > 1_000_000) {
+      } else if (!Number.isFinite(areaNum) || areaNum > 1_000_000) {
         return t("wizard.validation.areaMax");
       }
       const contact = contactProblem(store.phone, store.whatsappNumber);
@@ -667,6 +692,7 @@ export function PropertyCreateWizard() {
                 onContinue={store.dismissRestoredDraft}
                 onStartFresh={() => {
                   store.reset();
+                  applyLink();
                   setUploadIssue(null);
                   setLocalError(null);
                 }}
@@ -698,7 +724,7 @@ export function PropertyCreateWizard() {
 
             {/* STEP 3: DETAILS */}
             {store.currentStep === 3 && (
-              <WizardDetailsStep activeTypeConfig={activeTypeConfig} />
+              <WizardDetailsStep activeTypeConfig={activeTypeConfig} boardProblem={refusedBoardProblem} />
             )}
 
             {/* STEP 4: MEDIA (Figma Node 56:1219) */}

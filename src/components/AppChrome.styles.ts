@@ -336,6 +336,8 @@ export const styles = StyleSheet.create({
     minWidth: 0,
     paddingHorizontal: 8,
   },
+  // With the billboards link there are seven: at 1280 the usual gap pushes them against the logo.
+  topNavCenterTight: { gap: 10 },
   topNavLink: {
     position: "relative",
     paddingVertical: 10,

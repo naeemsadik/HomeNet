@@ -4,6 +4,7 @@ import { AppChrome } from "@/components/AppChrome";
 import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
+import { BILLBOARDS_ENABLED } from "@/lib/features";
 import { colorTokens, fonts, layout, webPointer } from "@/theme";
 import {
   HOMENET_LINKS,
@@ -56,6 +57,7 @@ export function SitemapScreen() {
         { label: "Search homes for rent", href: "/rent" },
         { label: "Short-let & serviced apartments", href: "/rent?subtype=short-let" },
         ...(STUDENT_ACCOMMODATION_HREF ? [{ label: t("mess.nav"), href: STUDENT_ACCOMMODATION_HREF }] : []),
+        ...(BILLBOARDS_ENABLED ? [{ label: t("billboard.nav"), href: "/billboards" }] : []),
       ],
     },
     {
