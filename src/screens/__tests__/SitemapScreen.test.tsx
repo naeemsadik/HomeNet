@@ -3,7 +3,7 @@ import renderer, { act, type ReactTestInstance } from "react-test-renderer";
 import { SitemapScreen } from "@/screens/SitemapScreen";
 import { AppLink } from "@/components/ui";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
-import { en } from "@/i18n";
+import { en, useLanguageStore } from "@/i18n";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -89,5 +89,21 @@ describe("SitemapScreen", () => {
     expect(guideHrefs.length).toBeGreaterThan(0);
     const missing = guideHrefs.filter((href) => !slugs.has(href.replace("/guides/", "")));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("SitemapScreen in Bangla", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+  it("labels every link in Bangla", () => {
+    act(() => useLanguageStore.getState().setLanguage("bn"));
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<SitemapScreen />);
+    });
+    const english = tree.root
+      .findAllByType(AppLink)
+      .map((link) => textOf(link).trim())
+      .filter((label) => /[A-Za-z]{3}/.test(label.replace(/HomeNet|RAJUK|BDS|AI/g, "")) && !/[\u0980-\u09FF]/.test(label));
+    expect(english).toEqual([]);
   });
 });

@@ -229,3 +229,95 @@ describe("the content security policy", () => {
     expect(directive("connect-src")).not.toContain("facebook");
   });
 });
+
+describe("the double sale fraud video guide", () => {
+  const SLUG = "double-sale-property-fraud-dhaka-mutation-guide";
+  const guide = CURATED_PROPERTY_GUIDES.find((g) => g.slug === SLUG)!;
+  const copy = () =>
+    [guide.title, guide.titleBn, guide.excerpt, guide.excerptBn, guide.seoDescription, guide.contentMarkdown, guide.contentMarkdownBn, ...(guide.faq ?? []).flatMap((f) => [f.question, f.answer, f.questionBn, f.answerBn])].join("\n");
+
+  it("sits with the other video guides and lists under Buyer Guides", () => {
+    expect(CURATED_PROPERTY_GUIDES.slice(0, 3).map((g) => g.slug)).toContain(SLUG);
+    expect(buyerVideoGuides(CURATED_PROPERTY_GUIDES).map((g) => g.slug)).toEqual(["7-things-to-verify-before-buying-land-bangladesh", SLUG]);
+    expect(sellerVideoGuides(CURATED_PROPERTY_GUIDES).map((g) => g.slug)).not.toContain(SLUG);
+  });
+
+  it("credits the Facebook page the player names", () => {
+    expect(guide.href).toBe(`/guides/${SLUG}`);
+    expect(guide.video).toMatchObject({
+      originalUrl: "https://www.facebook.com/reel/1837861797366143/",
+      aspectRatio: "9:16",
+      creatorName: "Alamin Islam Deed Services",
+      creatorNameBn: "আলামিন ইসলাম ডিড সার্ভিসেস",
+      creatorUrl: "https://www.facebook.com/AlaminIslamDeedServices",
+      durationLabel: "2:24",
+    });
+    expect(parseGuideVideo(guide.video)).toEqual(guide.video);
+  });
+
+  it("keeps the search title and description inside what a result shows", () => {
+    expect(guide.seoTitle!.length + " | HomeNet BD".length).toBeLessThanOrEqual(60);
+    expect(guide.seoDescription!.length).toBeGreaterThanOrEqual(135);
+    expect(guide.seoDescription!.length).toBeLessThanOrEqual(155);
+  });
+
+  it("carries no promotion, phone or WhatsApp number from the video", () => {
+    expect(copy()).not.toMatch(/whatsapp|হোয়াটসঅ্যাপ|(\+?88)?0?1[3-9]\d{8}|[০১][১৩-৯][০-৯]{8}|call us|যোগাযোগ করুন|deed service/i);
+  });
+
+  it("tells the buyer to take possession and mutate quickly, in both languages", () => {
+    expect(guide.contentMarkdown).toMatch(/possession/i);
+    expect(guide.contentMarkdown).toMatch(/mutation/i);
+    expect(guide.contentMarkdownBn).toContain("দখল");
+    expect(guide.contentMarkdownBn).toContain("নামজারি");
+    expect(guide.contentMarkdown).toContain("https://mutation.land.gov.bd");
+    expect(guide.contentMarkdown).toMatch(/not legal advice/i);
+    expect(guide.contentMarkdownBn).toContain("আইনি পরামর্শ নয়");
+  });
+
+  it("links the land safety guides and Buyer Guides into one cluster", () => {
+    for (const body of [guide.contentMarkdown, guide.contentMarkdownBn]) {
+      expect(body).toContain("/guides/7-things-to-verify-before-buying-land-bangladesh");
+      expect(body).toContain("/guides/bds-survey-bangladesh-land-record-checklist");
+      expect(body).toContain("/resources/buyer-guides");
+    }
+  });
+
+  it("has a Bangla FAQ and reads like a person wrote it", () => {
+    expect((guide.faq ?? []).length).toBeGreaterThanOrEqual(4);
+    expect(copy()).not.toMatch(/—|furthermore|crucial|navigat|ensure|landscape|vital to note|পরিশেষে|অত্যন্ত গুরুত্বপূর্ণ|সচেতন থাকা জরুরি|নিশ্চিত করতে হবে|\p{Extended_Pictographic}/iu);
+  });
+});
+
+describe("the three how-to guides people search for", () => {
+  const SLUGS = ["namjari-application-status-check-online", "land-tax-khajna-online-payment-ldtax", "porcha-vs-khatian-difference"];
+  const OFFICIAL: Record<string, string> = {
+    "namjari-application-status-check-online": "https://mutation.land.gov.bd",
+    "land-tax-khajna-online-payment-ldtax": "https://ldtax.gov.bd",
+    "porcha-vs-khatian-difference": "https://dlrs.gov.bd",
+  };
+
+  it.each(SLUGS)("%s is a complete bilingual guide", (slug) => {
+    const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === slug)!;
+    expect(g).toBeDefined();
+    expect(g.href).toBe(`/guides/${slug}`);
+    expect(g.titleBn && g.excerptBn && g.contentMarkdownBn).toBeTruthy();
+    expect(g.seoTitle!.length + " | HomeNet BD".length).toBeLessThanOrEqual(60);
+    expect(g.seoDescription!.length).toBeGreaterThanOrEqual(135);
+    expect(g.seoDescription!.length).toBeLessThanOrEqual(155);
+    expect((g.faq ?? []).length).toBeGreaterThanOrEqual(4);
+    expect((g.faq ?? []).every((f) => f.questionBn && f.answerBn)).toBe(true);
+    expect(g.contentMarkdown).toContain(OFFICIAL[slug]);
+    expect(g.contentMarkdown).toMatch(/not legal advice/i);
+    expect(g.contentMarkdownBn).toContain("আইনি পরামর্শ নয়");
+    expect(g.contentMarkdownBn).toContain("](/guides/");
+    expect(g.video).toBeUndefined();
+    const copy = [g.title, g.titleBn, g.excerpt, g.excerptBn, g.contentMarkdown, g.contentMarkdownBn].join("\n");
+    expect(copy).not.toMatch(/—|furthermore|crucial|navigat|ensure|landscape|seamless|পরিশেষে|অত্যন্ত গুরুত্বপূর্ণ|সচেতন থাকা জরুরি|নিশ্চিত করতে হবে|সর্বোপরি|\p{Extended_Pictographic}/iu);
+  });
+
+  it("leaves no stray English inside the Bangla namjari guide", () => {
+    const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === "namzari-mutation-bangladesh-guide")!;
+    expect(g.contentMarkdownBn).not.toContain("trap");
+  });
+});
