@@ -39,7 +39,7 @@ describe("MobileFooter", () => {
     for (const name of ["Facebook", "LinkedIn", "YouTube"]) {
       expect(container.querySelector(`[aria-label="${name}"]`)).toBeTruthy();
     }
-    expect(container.textContent).toContain("HomeNet Group Limited");
+    expect(container.textContent).toContain("HOMENET BD (PVT.) LTD.");
     for (const name of ["X", "Instagram", "TikTok"]) {
       expect(container.querySelector(`[aria-label="${name}"]`)).toBeNull();
     }
