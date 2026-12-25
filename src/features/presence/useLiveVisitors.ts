@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useRef } from "react";
 import { Platform } from "react-native";
 import { currentVisitorId } from "./visitorId";
 
@@ -32,12 +33,17 @@ export async function pingPresence(): Promise<number | null> {
  * HomeNet API, and it must not carry the reader's sign-in.
  */
 export function LiveVisitorsHeartbeat() {
+  // No answer to the first ping means there is no counter. After a real count, it is one lost ping.
+  const counted = useRef(false);
   useQuery({
     queryKey: QUERY_KEY,
     queryFn: pingPresence,
     enabled: Platform.OS === "web",
     // A tab in the background sends nothing, and asks again when it comes back.
-    refetchInterval: (query) => (query.state.data == null ? false : EVERY_MS),
+    refetchInterval: (query) => {
+      if (query.state.data != null) counted.current = true;
+      return counted.current ? EVERY_MS : false;
+    },
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     staleTime: EVERY_MS / 2,

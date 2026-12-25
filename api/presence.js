@@ -14,7 +14,8 @@
  * never makes a number up.
  */
 const WINDOW_SECONDS = 90;
-const KEY = "presence:web";
+/** Each environment counts its own visitors: a preview can share the live site's database. */
+const key = () => `presence:web:${process.env.VERCEL_ENV || "development"}`;
 const TIMEOUT_MS = 2500;
 /** A flood of made-up ids stops growing the set here. */
 const MAX_IDS = 50000;
@@ -74,7 +75,7 @@ export async function POST(request) {
     const response = await fetch(url, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify(["EVAL", COUNT_SCRIPT, "1", KEY, id, String(WINDOW_SECONDS), String(MAX_IDS)]),
+      body: JSON.stringify(["EVAL", COUNT_SCRIPT, "1", key(), id, String(WINDOW_SECONDS), String(MAX_IDS)]),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const { result } = await response.json();

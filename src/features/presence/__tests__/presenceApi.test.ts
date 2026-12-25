@@ -19,6 +19,7 @@ beforeEach(() => {
   global.fetch = redis;
   process.env.KV_REST_API_URL = "https://redis.test";
   process.env.KV_REST_API_TOKEN = "secret";
+  process.env.VERCEL_ENV = "production";
 });
 afterAll(() => {
   process.env = env;
@@ -31,7 +32,13 @@ it("counts the visitor and answers with how many are here", async () => {
   const [url, init] = redis.mock.calls[0];
   expect(url).toBe("https://redis.test");
   expect(init.headers.Authorization).toBe("Bearer secret");
-  expect(JSON.parse(init.body)).toEqual(["EVAL", COUNT_SCRIPT, "1", "presence:web", ID, "90", "50000"]);
+  expect(JSON.parse(init.body)).toEqual(["EVAL", COUNT_SCRIPT, "1", "presence:web:production", ID, "90", "50000"]);
+});
+
+it("keeps visitors of a preview out of the live site's count", async () => {
+  process.env.VERCEL_ENV = "preview";
+  await ping();
+  expect(JSON.parse(redis.mock.calls[0][1].body)[3]).toBe("presence:web:preview");
 });
 
 it("says it does not know, rather than a number, when there is no database or it fails", async () => {

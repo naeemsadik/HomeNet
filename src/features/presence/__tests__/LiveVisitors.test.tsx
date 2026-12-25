@@ -56,6 +56,19 @@ it("shows the real count, sends one ping for both places it is shown, and pings 
   expect(server.mock.calls[1][1].body).toBe(server.mock.calls[0][1].body);
 });
 
+it("keeps asking after one lost ping, and shows the count again", async () => {
+  await open();
+  server.mockRejectedValueOnce(new Error("timeout"));
+  const minute = () => act(async () => {
+    await jest.advanceTimersByTimeAsync(60_000);
+  });
+  await minute();
+  expect(shown()).toBe("null");
+  await minute();
+  expect(server).toHaveBeenCalledTimes(3);
+  expect(shown()).toContain("12 people are on HomeNet now");
+});
+
 it("says person for one, and counts in Bangla numerals for a Bangla reader", async () => {
   server.mockImplementation(async () => ({ ok: true, json: async () => ({ active: 1 }) }));
   await open();
