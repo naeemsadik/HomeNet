@@ -77,6 +77,24 @@ const SPECIFIC_GUIDE_EDITORIAL_IMAGES: Record<string, string> = {
   "bds-survey-bangladesh-land-record-checklist":
     "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
 
+  // Double sale fraud -> the same paperwork photo as the flat registration guide
+  "guide-namjari-status-check":
+    "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=85",
+  "namjari-application-status-check-online":
+    "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=85",
+  "guide-khajna-online":
+    "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=85",
+  "land-tax-khajna-online-payment-ldtax":
+    "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=85",
+  "guide-porcha-vs-khatian":
+    "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=85",
+  "porcha-vs-khatian-difference":
+    "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=85",
+  "guide-double-sale-fraud":
+    "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=85",
+  "double-sale-property-fraud-dhaka-mutation-guide":
+    "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=85",
+
   // Katha / Bigha / Decimal Guide -> Real open land/plot parcel photography
   "guide-katha-bigha-decimal":
     "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",

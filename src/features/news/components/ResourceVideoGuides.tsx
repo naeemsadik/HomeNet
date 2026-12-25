@@ -46,7 +46,7 @@ export function ResourceVideoGuides({
         <Text style={[styles.subtitle, bn && styles.subtitleBn]}>{t(`${keys}.videosSubtitle`)}</Text>
       </View>
 
-      {items.map((guide) => {
+      {items.map((guide, index) => {
         const title = getLocalizedGuideTitle(guide, language);
         const intro = (
           <>
@@ -69,13 +69,13 @@ export function ResourceVideoGuides({
         );
         // On a phone the title comes first, so the play button has a context.
         return stacked ? (
-          <View key={guide.id} style={styles.itemStacked}>
+          <View key={guide.id} style={[styles.itemStacked, index > 0 && styles.itemAfter]}>
             <View style={styles.introStacked}>{intro}</View>
             {embed}
             {cta}
           </View>
         ) : (
-          <View key={guide.id} style={styles.item}>
+          <View key={guide.id} style={[styles.item, index > 0 && styles.itemAfter]}>
             <View style={guide.video.aspectRatio === "9:16" ? styles.videoTall : styles.videoWide}>{embed}</View>
             <View style={styles.copy}>
               {intro}
@@ -104,6 +104,8 @@ const styles = StyleSheet.create({
   subtitleBn: { lineHeight: 24 },
   item: { flexDirection: "row", alignItems: "center", gap: 40 },
   itemStacked: { gap: 16 },
+  // A rule between guides, so each button reads as belonging to the video above it.
+  itemAfter: { marginTop: 12, paddingTop: 32, borderTopWidth: 1, borderTopColor: colorTokens.border },
   introStacked: { gap: 8 },
   // The card's own padding leaves a tall player about 290 wide beside the text.
   videoTall: { width: 340 },

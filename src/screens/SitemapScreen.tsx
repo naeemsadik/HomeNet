@@ -16,6 +16,8 @@ import {
 
 interface SitemapLink {
   label: string;
+  /** For the links written here; the shared nav links come translated already. */
+  labelBn?: string;
   href: string;
 }
 
@@ -32,7 +34,7 @@ const areaSlug = (href: string) => href.replace(/^\/buy\//, "");
  * single list, with the headings set in columns. No cards, no boxes.
  */
 export function SitemapScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { isPhone, isTablet, containerMaxWidth } = useResponsive();
   const columns = isPhone ? 1 : isTablet ? 2 : 3;
 
@@ -42,19 +44,19 @@ export function SitemapScreen() {
     {
       titleKey: "sitemap.buySection",
       links: [
-        { label: "Search homes for sale", href: "/buy" },
-        { label: "Commercial properties for sale", href: "/buy?type=commercial" },
-        { label: "New developments", href: "/buy?condition=new" },
-        { label: "Verified listings only", href: "/buy?is_verified=true" },
-        { label: "Recently sold property prices", href: "/buy?status=sold" },
-        { label: "Recently rented properties", href: "/rent?status=rented" },
+        { label: "Search homes for sale", labelBn: "বিক্রির বাড়ি খুঁজুন", href: "/buy" },
+        { label: "Commercial properties for sale", labelBn: "বিক্রির বাণিজ্যিক প্রপার্টি", href: "/buy?type=commercial" },
+        { label: "New developments", labelBn: "নতুন প্রকল্প", href: "/buy?condition=new" },
+        { label: "Verified listings only", labelBn: "শুধু যাচাই করা লিস্টিং", href: "/buy?is_verified=true" },
+        { label: "Recently sold property prices", labelBn: "সম্প্রতি বিক্রি হওয়া প্রপার্টির দাম", href: "/buy?status=sold" },
+        { label: "Recently rented properties", labelBn: "সম্প্রতি ভাড়া হওয়া প্রপার্টি", href: "/rent?status=rented" },
       ],
     },
     {
       titleKey: "sitemap.rentSection",
       links: [
-        { label: "Search homes for rent", href: "/rent" },
-        { label: "Short-let & serviced apartments", href: "/rent?subtype=short-let" },
+        { label: "Search homes for rent", labelBn: "ভাড়ার বাড়ি খুঁজুন", href: "/rent" },
+        { label: "Short-let & serviced apartments", labelBn: "স্বল্পমেয়াদি ও সার্ভিসড অ্যাপার্টমেন্ট", href: "/rent?subtype=short-let" },
         ...(STUDENT_ACCOMMODATION_HREF ? [{ label: t("mess.nav"), href: STUDENT_ACCOMMODATION_HREF }] : []),
       ],
     },
@@ -73,20 +75,24 @@ export function SitemapScreen() {
       titleKey: "sitemap.resourcesSection",
       links: [
         ...RESOURCE_LINKS.map((res) => ({ label: t(res.labelKey), href: res.href })),
-        { label: "Instant Property Valuation", href: "/instant-valuation" },
+        { label: "Instant Property Valuation", labelBn: "তাৎক্ষণিক প্রপার্টি মূল্যায়ন", href: "/instant-valuation" },
       ],
     },
     {
       titleKey: "sitemap.legalSection",
       links: [
-        { label: "Property Guides & Legal Advice Hub", href: "/guides" },
-        { label: "Namzari & Mutation Guide", href: "/guides/namzari-mutation-bangladesh-guide" },
-        { label: "Katha, Bigha, Decimal & Sqft", href: "/guides/understanding-katha-bigha-decimal-sqft" },
-        { label: "Dhaka Flat Registration Costs", href: "/guides/dhaka-flat-registration-costs-breakdown" },
-        { label: "How to Verify a RAJUK-Approved Flat", href: "/guides/rajuk-approved-flat-how-to-verify" },
-        { label: "7 Things to Verify Before Buying Land", href: "/guides/7-things-to-verify-before-buying-land-bangladesh" },
-        { label: "BDS Survey Checklist for Landowners", href: "/guides/bds-survey-bangladesh-land-record-checklist" },
-        { label: "How to Verify Khatian", href: "/guides/how-to-verify-khatian-cs-sa-rs-bs" },
+        { label: "Property Guides & Legal Advice Hub", labelBn: "প্রপার্টি ও আইনি গাইড", href: "/guides" },
+        { label: "Namzari & Mutation Guide", labelBn: "নামজারি গাইড", href: "/guides/namzari-mutation-bangladesh-guide" },
+        { label: "Katha, Bigha, Decimal & Sqft", labelBn: "কাঠা, বিঘা, শতাংশ ও বর্গফুট", href: "/guides/understanding-katha-bigha-decimal-sqft" },
+        { label: "Dhaka Flat Registration Costs", labelBn: "ঢাকায় ফ্ল্যাট রেজিস্ট্রেশনের খরচ", href: "/guides/dhaka-flat-registration-costs-breakdown" },
+        { label: "How to Verify a RAJUK-Approved Flat", labelBn: "রাজউক অনুমোদিত ফ্ল্যাট যাচাই", href: "/guides/rajuk-approved-flat-how-to-verify" },
+        { label: "7 Things to Verify Before Buying Land", labelBn: "জমি কেনার আগে ৭টি যাচাই", href: "/guides/7-things-to-verify-before-buying-land-bangladesh" },
+        { label: "BDS Survey Checklist for Landowners", labelBn: "জমির মালিকদের জন্য বিডিএস জরিপ চেকলিস্ট", href: "/guides/bds-survey-bangladesh-land-record-checklist" },
+        { label: "Same Flat or Land Sold Twice: Double Sale Fraud", labelBn: "একই জমি বা ফ্ল্যাট বারবার বিক্রির প্রতারণা", href: "/guides/double-sale-property-fraud-dhaka-mutation-guide" },
+        { label: "Check Your Namjari Application Status Online", labelBn: "নামজারি আবেদনের অবস্থা অনলাইনে দেখুন", href: "/guides/namjari-application-status-check-online" },
+        { label: "Pay Land Tax (Khajna) Online", labelBn: "অনলাইনে খাজনা দেওয়ার নিয়ম", href: "/guides/land-tax-khajna-online-payment-ldtax" },
+        { label: "Porcha vs Khatian: The Difference", labelBn: "পর্চা আর খতিয়ানের পার্থক্য", href: "/guides/porcha-vs-khatian-difference" },
+        { label: "How to Verify Khatian", labelBn: "খতিয়ান যাচাই", href: "/guides/how-to-verify-khatian-cs-sa-rs-bs" },
       ],
     },
     {
@@ -95,7 +101,7 @@ export function SitemapScreen() {
         ...HOMENET_LINKS.map((item) => ({ label: t(item.labelKey), href: item.href })),
         ...PROFESSIONAL_LINKS.map((item) => ({ label: t(item.labelKey), href: item.href })),
         ...LEGAL_LINKS.map((item) => ({ label: t(item.labelKey), href: item.href })),
-        { label: "Delete account", href: "/delete-account" },
+        { label: t("footer.deleteAccount"), href: "/delete-account" },
       ],
     },
   ];
@@ -119,7 +125,9 @@ export function SitemapScreen() {
                   href={link.href}
                   style={[styles.linkRow, webPointer]}
                 >
-                  <Text style={styles.linkText}>{link.label}</Text>
+                  <Text style={[styles.linkText, language === "bn" && styles.linkTextBn]}>
+                    {language === "bn" && link.labelBn ? link.labelBn : link.label}
+                  </Text>
                 </AppLink>
               ))}
             </View>
@@ -156,4 +164,5 @@ const styles = StyleSheet.create({
   },
   linkRow: { minHeight: 44, justifyContent: "center" },
   linkText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colorTokens.brandText },
+  linkTextBn: { lineHeight: 26 },
 });

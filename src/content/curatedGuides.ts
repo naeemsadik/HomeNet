@@ -115,6 +115,7 @@ It **does not show court cases** or injunctions. It can also miss a bank loan wh
 - Owner's name, plot number and land area should be the same in every paper.
 - Don't pay on someone's word. If you give a deposit, do it with a registered [baina-nama](/guides/baina-nama-agreement-to-sell-bangladesh) and pay through a bank.
 - Show the papers to a lawyer you chose, not one the seller suggests.
+- After you buy, take possession and file namjari at once. Our guide on [how the same flat or land gets sold twice](/guides/double-sale-property-fraud-dhaka-mutation-guide) explains why.
 
 ---
 
@@ -189,6 +190,7 @@ It **does not show court cases** or injunctions. It can also miss a bank loan wh
 - মালিকের নাম, দাগ নম্বর আর জমির পরিমাণ সব কাগজে এক আছে কি না, আরেকবার মেলান।
 - মুখের কথায় টাকা দেবেন না। বায়না করলে [বায়নানামা](/guides/baina-nama-agreement-to-sell-bangladesh) রেজিস্ট্রি করে নিন, টাকা দিন ব্যাংকের মাধ্যমে।
 - কাগজ দেখান আপনার নিজের ঠিক করা উকিলকে। বিক্রেতার চেনা উকিলের কথায় ভরসা করবেন না।
+- কেনার পর সঙ্গে সঙ্গে দখল নিন আর নামজারি করুন। কেন, তা আছে [একই জমি বা ফ্ল্যাট বারবার বিক্রির প্রতারণা](/guides/double-sale-property-fraud-dhaka-mutation-guide) লেখায়।
 
 ---
 
@@ -325,7 +327,7 @@ After final publication, a clerical mistake or a fraudulent entry can still be r
 
 # Planning to sell?
 
-Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html), a sale is void if the seller's name is not in the latest khatian. If the land came by inheritance, the name of the person it was inherited from is also accepted. A correct BDS record now saves you a stalled sale later. The checks a buyer will run are in [7 things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh), and the rest of the selling steps are on [Seller Guides](/resources/seller-guides). More reading in [all guides](/guides).
+Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html), a sale is void if the seller's name is not in the latest khatian. If the land came by inheritance, the name of the person it was inherited from is also accepted. A correct BDS record now saves you a stalled sale later. Buying instead? Read [how the same flat or land gets sold twice](/guides/double-sale-property-fraud-dhaka-mutation-guide). The checks a buyer will run are in [7 things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh), and the rest of the selling steps are on [Seller Guides](/resources/seller-guides). More reading in [all guides](/guides).
 
 ---
 
@@ -388,11 +390,628 @@ Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd
 
 # শিগগির জমি বিক্রি করবেন?
 
-[সম্পত্তি হস্তান্তর আইনের ৫৩সি ধারায়](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) বলা আছে, সর্বশেষ খতিয়ানে বিক্রেতার নাম না থাকলে সেই বিক্রি বাতিল। ওয়ারিশ সূত্রে পাওয়া জমি হলে, যাঁর কাছ থেকে পেয়েছেন তাঁর নাম থাকলেও চলবে। তাই এখনই বিডিএস রেকর্ড ঠিক করিয়ে রাখলে পরে বিক্রি আটকে যাবে না। ক্রেতা কী কী দেখবেন, তা আছে [জমি কেনার আগে ৭টি যাচাই](/guides/7-things-to-verify-before-buying-land-bangladesh) লেখায়। বিক্রির বাকি ধাপ পাবেন [বিক্রেতার গাইডে](/resources/seller-guides)। আরও পড়ুন [সব গাইড](/guides) পাতায়।
+[সম্পত্তি হস্তান্তর আইনের ৫৩সি ধারায়](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) বলা আছে, সর্বশেষ খতিয়ানে বিক্রেতার নাম না থাকলে সেই বিক্রি বাতিল। ওয়ারিশ সূত্রে পাওয়া জমি হলে, যাঁর কাছ থেকে পেয়েছেন তাঁর নাম থাকলেও চলবে। তাই এখনই বিডিএস রেকর্ড ঠিক করিয়ে রাখলে পরে বিক্রি আটকে যাবে না। কিনতে চাইলে পড়ুন [একই জমি বা ফ্ল্যাট বারবার বিক্রির প্রতারণা](/guides/double-sale-property-fraud-dhaka-mutation-guide)। ক্রেতা কী কী দেখবেন, তা আছে [জমি কেনার আগে ৭টি যাচাই](/guides/7-things-to-verify-before-buying-land-bangladesh) লেখায়। বিক্রির বাকি ধাপ পাবেন [বিক্রেতার গাইডে](/resources/seller-guides)। আরও পড়ুন [সব গাইড](/guides) পাতায়।
 
 ---
 
 > **জেনে রাখুন:** লেখাটা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। একেক মৌজায় জরিপের তারিখ আর ক্যাম্প একেক রকম, তাই আপনার মৌজার সময়সূচি উপজেলা বা জোনাল সেটেলমেন্ট অফিস, কিংবা এসি ল্যান্ড অফিস থেকে জেনে নিন। জমি নিয়ে বিরোধ থাকলে জমিজমার আইনজীবীর সঙ্গে কথা বলুন। ভিডিওটি [আমিনুল ইসলাম জুয়েলের](https://www.facebook.com/aminul.jewel.9), চলে ফেসবুক থেকে। লেখাটা হোমনেটের। ধাপ আর বিধিগুলো নেওয়া [ডিএলআরএসের "জরিপকালে ভূমি মালিকের করণীয়"](https://dlrs.gov.bd/pages/static-pages/6922dc9c933eb65569e11412) পাতা থেকে।
+    `.trim(),
+    author: {
+      name: "HomeNet Team",
+    },
+  },
+
+  {
+    id: "guide-double-sale-fraud",
+    slug: "double-sale-property-fraud-dhaka-mutation-guide",
+    category: "Buying",
+    title: "How the Same Flat or Land Gets Sold Twice in Dhaka, and How to Stop It",
+    seoTitle: "Same Flat Sold Twice in Dhaka? Do Namjari Fast",
+    seoDescription:
+      "A seller can keep the old namjari porcha and sell your flat or land again. See why the sub-registry misses it, and how possession and namjari protect you.",
+    titleBn: "ঢাকায় একই জমি বা ফ্ল্যাট বারবার বিক্রির প্রতারণা: ফাঁকটা কোথায়, বাঁচবেন কীভাবে",
+    excerpt:
+      "After a sale, the seller may still hold the old namjari porcha. If you wait to mutate, they can sell the same property again. Take possession and file namjari right away.",
+    excerptBn:
+      "বিক্রির পরও পুরোনো নামজারি পরচা বিক্রেতার হাতে থেকে যায়। আপনি নামজারিতে দেরি করলে একই সম্পত্তি আবার বিক্রি হতে পারে। কেনার পরপরই দখল নিন, নামজারি করুন।",
+    readTime: "5 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-24T09:00:00.000Z",
+    href: "/guides/double-sale-property-fraud-dhaka-mutation-guide",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    video: {
+      platform: "facebook",
+      originalUrl: "https://www.facebook.com/reel/1837861797366143/",
+      embedUrl:
+        "https://www.facebook.com/plugins/video.php?height=476&href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1837861797366143%2F&show_text=false&width=267&t=0",
+      aspectRatio: "9:16",
+      // The page Facebook's own player names for this reel.
+      creatorName: "Alamin Islam Deed Services",
+      creatorNameBn: "আলামিন ইসলাম ডিড সার্ভিসেস",
+      creatorUrl: "https://www.facebook.com/AlaminIslamDeedServices",
+      durationLabel: "2:24",
+    },
+    tags: ["Buying", "Fraud", "Mutation", "Possession", "Deed"],
+    tagsBn: ["জমি কেনা", "প্রতারণা", "নামজারি", "দখল", "দলিল"],
+    faq: [
+      {
+        question: "How can the same flat or land be sold twice in Dhaka?",
+        answer:
+          "The seller keeps the old namjari porcha after the sale, or pulls a fresh certified copy of it. Until the buyer mutates the property, the government record still shows the seller as owner, so the same paper can be shown to a second buyer.",
+        questionBn: "ঢাকায় একই ফ্ল্যাট বা জমি দুবার বিক্রি হয় কীভাবে?",
+        answerBn:
+          "বিক্রির পরও পুরোনো নামজারি পরচা বিক্রেতার হাতে থাকে, নয়তো তিনি নতুন করে সার্টিফাইড কপি তুলে নেন। ক্রেতা নামজারি না করা পর্যন্ত সরকারি রেকর্ডে বিক্রেতাই মালিক থাকেন, তাই একই কাগজ দেখিয়ে আরেকজনের কাছে বিক্রি করা যায়।",
+      },
+      {
+        question: "Why doesn't the sub-registry stop a second sale?",
+        answer:
+          "Sub-Registrars move between offices, and no officer can recall every deed registered for every plot. The office registers the deed in front of it. Checking past sales falls to the buyer, through a search and a non-encumbrance certificate.",
+        questionBn: "সাব-রেজিস্ট্রি অফিস দ্বিতীয় বিক্রি আটকায় না কেন?",
+        answerBn:
+          "সাব-রেজিস্ট্রারদের বদলির চাকরি, আর কোনো কর্মকর্তার পক্ষেই প্রতিটা দাগের প্রতিটা দলিল মনে রাখা সম্ভব নয়। অফিস সামনে আসা দলিলটাই রেজিস্ট্রি করে। আগে বিক্রি হয়েছে কি না, সেটা তল্লাশি আর দায়মুক্তি সনদ দিয়ে ক্রেতাকেই দেখতে হয়।",
+      },
+      {
+        question: "What happens if I delay namjari after buying?",
+        answer:
+          "The seller can sell the same property again. If the second buyer applies for namjari first, the AC Land office may find only the seller's name in its record and grant mutation to them. You may still win in court, but that can take years and a lot of money.",
+        questionBn: "কেনার পর নামজারিতে দেরি করলে কী হতে পারে?",
+        answerBn:
+          "বিক্রেতা একই সম্পত্তি আবার বিক্রি করতে পারেন। দ্বিতীয় ক্রেতা আগে নামজারির আবেদন করলে এসি ল্যান্ড অফিস রেকর্ডে শুধু বিক্রেতার নাম পেয়ে তাঁর নামেই নামজারি দিয়ে দিতে পারে। আদালতে আপনি হয়তো জিতবেন, কিন্তু তাতে বছরের পর বছর আর অনেক টাকা চলে যায়।",
+      },
+      {
+        question: "What should I do right after buying a flat or land?",
+        answer:
+          "Take possession the same day, apply for namjari at mutation.land.gov.bd or the AC Land office as soon as the deed is registered, then pay land tax in your own name and keep every receipt.",
+        questionBn: "ফ্ল্যাট বা জমি কেনার পরপরই কী করব?",
+        answerBn:
+          "সেদিনই দখল নিন। দলিল রেজিস্ট্রি হলেই mutation.land.gov.bd সাইটে বা এসি ল্যান্ড অফিসে নামজারির আবেদন করুন। তারপর নিজের নামে খাজনা দিন, প্রতিটা রসিদ রেখে দিন।",
+      },
+    ],
+    contentMarkdown: `
+You bought a flat, registered the deed and paid in full. A year later someone else turns up with a deed for the same flat. It happens in Dhaka more often than people think, and it nearly always comes through one gap. The video above explains it in under two and a half minutes. Here is the same warning in writing, with what to do about it.
+
+# How does the same flat or land get sold twice?
+
+The seller's old namjari porcha does not vanish when they sell. The paper stays with them, and they can pull a fresh certified copy whenever they like. Until you mutate the property, the government record still shows the seller as owner. That old porcha is what a dishonest seller puts in front of the next buyer.
+
+# Why doesn't the sub-registry catch it?
+
+Sub-Registrars hold transferable posts and move from office to office. Even one who stays put cannot remember every deed registered for every plot. The office registers the deed placed in front of it. Checking for an earlier sale is the buyer's job, through a search (tallashi) and a non-encumbrance certificate. What that certificate shows, and what it misses, is in our [7 things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh).
+
+# What happens if you delay namjari?
+
+Say you buy and register, but leave namjari for later. The seller sells the same property to a second buyer, who applies for namjari first. The AC Land office looks at its record, finds the seller's name and not yours, and may grant mutation to the second buyer. Now there are two deeds, and the government record sits with the wrong one.
+
+There is a second reason to hurry. Under [section 53C of the Transfer of Property Act](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html), a sale needs the seller's name in the latest khatian. While you have not mutated, the seller's name is still there, so a second sale looks clean on paper.
+
+# If the law is on your side, why is it still a problem?
+
+Once the seller sold to you, they had nothing left to sell, so the second deed should not beat yours. But a court decides that, and land cases in Bangladesh can run for years. You keep paying a lawyer and turning up to hearings, and someone else may be living in the flat the whole time.
+
+# What if the property is also mortgaged to a bank?
+
+Some sellers also take a bank loan against the same property, often by leaving the original deed with the bank. Then the bank has a claim too, and a fight between two buyers and a seller becomes a fight with a lender as well. A non-encumbrance certificate may not show a loan made that way. If the seller says the original deed is "with the bank", stop and get a written release from the bank before you pay anything.
+
+# What should you do right after buying?
+
+## 1. Take possession the same day
+
+Move in or put your own lock on the door. For land, put up a fence or a signboard with your name. Tell the building society and the neighbours that the property has changed hands. A second buyer who comes to look will see someone already there.
+
+## 2. Apply for namjari straight away
+
+File at [mutation.land.gov.bd](https://mutation.land.gov.bd) or at the AC Land office as soon as the deed is registered, and keep the DCR receipt. The steps are in our [namjari guide](/guides/namzari-mutation-bangladesh-guide).
+
+## 3. Pay land tax in your own name
+
+Once namjari is done, pay land development tax at [ldtax.gov.bd](https://ldtax.gov.bd) and keep the dakhila. Each receipt in your name adds to the record that the property is yours.
+
+## 4. Keep the originals safe and follow up
+
+Keep the original deed, the bia deeds and the new namjari khatian somewhere safe. Check the namjari case until the new khatian is issued in your name.
+
+# What should you check before you pay?
+
+- Get a search and a non-encumbrance certificate from the sub-registry for the years that matter.
+- See that the namjari is in the seller's name and the land tax is paid up.
+- Ask the neighbours who lives there and whether anyone else has come asking about the property.
+
+Buying land in an area under the new survey? Read our [BDS survey checklist](/guides/bds-survey-bangladesh-land-record-checklist) too. The rest of the buying steps are on [Buyer Guides](/resources/buyer-guides).
+
+---
+
+> **Please note:** This guide is for general information and is not legal advice. Check the records at the relevant Sub-Registry and AC Land office, and have a property lawyer look at the papers before you pay. The video plays from Facebook, and its creator is credited under the player. HomeNet wrote this article independently.
+    `.trim(),
+    contentMarkdownBn: `
+ফ্ল্যাট কিনলেন, দলিল রেজিস্ট্রি করলেন, পুরো টাকাও দিলেন। বছরখানেক পর আরেকজন এসে একই ফ্ল্যাটের দলিল দেখালেন। ঢাকায় এমন ঘটনা যত ভাবেন তার চেয়ে বেশি ঘটে, আর প্রায় সবসময় একটা ফাঁক দিয়েই ঘটে। ওপরের ভিডিওতে আড়াই মিনিটের কম সময়ে সেটা বলা হয়েছে। নিচে একই কথা লিখে দিলাম, সঙ্গে কী করবেন সেটাও।
+
+# একই ফ্ল্যাট বা জমি দুবার বিক্রি হয় কীভাবে?
+
+বিক্রি হয়ে গেলেও বিক্রেতার পুরোনো নামজারি পরচা তো আর উধাও হয় না। কাগজটা তাঁর কাছেই থাকে, আর চাইলে যখন খুশি নতুন সার্টিফাইড কপি তুলতে পারেন। আপনি নামজারি না করা পর্যন্ত সরকারি রেকর্ডে বিক্রেতাই মালিক। অসৎ বিক্রেতা পরের ক্রেতাকে ওই পুরোনো পরচাই দেখান।
+
+# সাব-রেজিস্ট্রি অফিস এটা ধরে না কেন?
+
+সাব-রেজিস্ট্রারদের বদলির চাকরি, এক অফিস থেকে আরেক অফিসে যান। একই জায়গায় থাকলেও প্রতিটা দাগের প্রতিটা দলিল কারও মনে থাকে না। অফিস সামনে আসা দলিলটাই রেজিস্ট্রি করে। আগে বিক্রি হয়েছে কি না, তা দেখার দায় ক্রেতার, তল্লাশি আর দায়মুক্তি সনদ দিয়ে। এই সনদে কী থাকে আর কী থাকে না, লেখা আছে আমাদের [জমি কেনার আগে ৭টি যাচাই](/guides/7-things-to-verify-before-buying-land-bangladesh) গাইডে।
+
+# নামজারিতে দেরি করলে কী হয়?
+
+ধরুন, কিনলেন, রেজিস্ট্রিও করলেন, কিন্তু নামজারি পরে করবেন ভাবলেন। এর মধ্যে বিক্রেতা একই সম্পত্তি আরেকজনের কাছে বেচে দিলেন, আর তিনি আগে নামজারির আবেদন করলেন। এসি ল্যান্ড অফিস রেকর্ডে আপনার নাম পায় না, পায় বিক্রেতার নাম, তাই নামজারি দ্বিতীয় ক্রেতার নামেই হয়ে যেতে পারে। তখন দলিল দুটো, আর সরকারি রেকর্ড ভুল জনের পক্ষে।
+
+তাড়াতাড়ি করার আরেকটা কারণ আছে। [সম্পত্তি হস্তান্তর আইনের ৫৩সি ধারা](https://bdlaws.minlaw.gov.bd/act-print-48/section-print-25437.html) বলছে, বিক্রির জন্য সর্বশেষ খতিয়ানে বিক্রেতার নাম থাকতে হবে। আপনি নামজারি না করলে সেখানে বিক্রেতার নামই থেকে যায়, তাই কাগজে-কলমে দ্বিতীয় বিক্রিটাও ঠিকঠাক দেখায়।
+
+# আইন পক্ষে থাকলেও ঝামেলা কেন?
+
+আপনার কাছে বেচার পর বিক্রেতার হাতে বেচার মতো আর কিছু ছিল না, তাই দ্বিতীয় দলিল আপনার দলিলকে হারানোর কথা নয়। কিন্তু সেটা ঠিক করবে আদালত, আর জমির মামলা এ দেশে বছরের পর বছর চলে। মামলার খরচ আর হাজিরার ঝামেলা চলতেই থাকে, এর মধ্যে হয়তো ফ্ল্যাটে অন্য কেউ থাকছেন।
+
+# সম্পত্তি ব্যাংকে বন্ধক থাকলে?
+
+কোনো কোনো বিক্রেতা একই সম্পত্তি বন্ধক রেখে ব্যাংক থেকে ঋণও নেন, অনেক সময় মূল দলিল ব্যাংকে জমা রেখে। তখন ব্যাংকেরও দাবি তৈরি হয়, আর ক্রেতা-বিক্রেতার ঝামেলায় একটা ঋণদাতা প্রতিষ্ঠানও জড়িয়ে যায়। এভাবে নেওয়া ঋণ দায়মুক্তি সনদে না-ও ধরা পড়তে পারে। বিক্রেতা যদি বলেন মূল দলিল "ব্যাংকে আছে", সেখানেই থামুন। টাকা দেওয়ার আগে ব্যাংকের লিখিত ছাড়পত্র নিন।
+
+# কেনার পরপরই কী করবেন?
+
+## ১. সেদিনই দখল নিন
+
+উঠে পড়ুন, নয়তো দরজায় নিজের তালা লাগান। জমি হলে বেড়া দিন বা নিজের নামে সাইনবোর্ড টাঙান। বিল্ডিং সোসাইটি আর প্রতিবেশীদের জানিয়ে দিন যে মালিক বদলেছে। পরে কেউ দেখতে এলে বুঝবেন, এখানে কেউ আগেই আছেন।
+
+## ২. দেরি না করে নামজারির আবেদন করুন
+
+দলিল রেজিস্ট্রি হলেই [mutation.land.gov.bd](https://mutation.land.gov.bd) সাইটে বা এসি ল্যান্ড অফিসে আবেদন করুন, ডিসিআর রসিদ রেখে দিন। ধাপগুলো আছে আমাদের [নামজারি গাইডে](/guides/namzari-mutation-bangladesh-guide)।
+
+## ৩. নিজের নামে খাজনা দিন
+
+নামজারি হয়ে গেলে [ldtax.gov.bd](https://ldtax.gov.bd) সাইটে ভূমি উন্নয়ন কর দিন, দাখিলা রেখে দিন। আপনার নামের প্রতিটা রসিদ প্রমাণ করে, সম্পত্তিটা আপনার।
+
+## ৪. মূল কাগজ যত্নে রাখুন, খোঁজ রাখুন
+
+মূল দলিল, বায়া দলিল আর নতুন নামজারি খতিয়ান নিরাপদে রাখুন। নতুন খতিয়ান আপনার নামে না আসা পর্যন্ত নামজারি কেসের খোঁজ নিতে থাকুন।
+
+# টাকা দেওয়ার আগে কী দেখবেন?
+
+- দরকারি বছরগুলোর জন্য সাব-রেজিস্ট্রি অফিস থেকে তল্লাশি করান আর দায়মুক্তি সনদ নিন।
+- নামজারি বিক্রেতার নামে আছে কি না, খাজনা বাকি আছে কি না, দেখে নিন।
+- প্রতিবেশীদের জিজ্ঞেস করুন কে থাকেন, আর আগে কেউ এই সম্পত্তির খোঁজে এসেছিলেন কি না।
+
+নতুন জরিপ চলছে এমন এলাকায় জমি কিনলে আমাদের [বিডিএস জরিপ চেকলিস্টটাও](/guides/bds-survey-bangladesh-land-record-checklist) পড়ে নিন। কেনার বাকি ধাপ পাবেন [ক্রেতার গাইডে](/resources/buyer-guides)।
+
+---
+
+> **জেনে রাখুন:** লেখাটা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। সংশ্লিষ্ট সাব-রেজিস্ট্রি অফিস আর এসি ল্যান্ড অফিসে রেকর্ড মিলিয়ে নিন, টাকা দেওয়ার আগে একজন প্রপার্টি আইনজীবীকে কাগজ দেখান। ভিডিওটি চলে ফেসবুক থেকে, নির্মাতার নাম দেওয়া আছে প্লেয়ারের নিচে। লেখাটা হোমনেট নিজে লিখেছে।
+    `.trim(),
+    author: {
+      name: "HomeNet Team",
+    },
+  },
+
+  {
+    id: "guide-namjari-status-check",
+    slug: "namjari-application-status-check-online",
+    category: "Legal",
+    title: "How to Check Your Namjari Application Status Online",
+    seoTitle: "Namjari Application Status Check Online (BD)",
+    seoDescription:
+      "Applied for namjari? Track it with the application ID from your SMS on mutation.land.gov.bd, know what each stage means, and what to do if it stalls.",
+    titleBn: "নামজারি আবেদনের সর্বশেষ অবস্থা অনলাইনে কীভাবে দেখবেন",
+    excerpt:
+      "Your namjari application ID arrives by SMS. Use it on mutation.land.gov.bd to see where the case stands, from field report to hearing to the DCR fee.",
+    excerptBn:
+      "নামজারির আবেদন আইডি আসে এসএমএসে। সেটা দিয়ে mutation.land.gov.bd সাইটে দেখুন কেস কোথায় আছে: মাঠের প্রতিবেদন, শুনানি, না ডিসিআর ফির ধাপে।",
+    readTime: "4 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-24T12:00:00.000Z",
+    href: "/guides/namjari-application-status-check-online",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    tags: ["Namzari", "Mutation", "Application Status", "AC Land", "DCR"],
+    tagsBn: ["নামজারি", "আবেদন চেক", "সর্বশেষ অবস্থা", "এসি ল্যান্ড", "ডিসিআর"],
+    faq: [
+      {
+        question: "How do I check my namjari application status?",
+        answer:
+          "Open mutation.land.gov.bd and check the application with the ID that came by SMS when you applied. The case shows the stage it has reached.",
+        questionBn: "নামজারি আবেদনের অবস্থা কীভাবে দেখব?",
+        answerBn: "mutation.land.gov.bd সাইটে গিয়ে আবেদনের সময় এসএমএসে পাওয়া আইডি দিয়ে আবেদনটা খুঁজুন। কেস কোন ধাপে আছে, সেখানে দেখা যাবে।",
+      },
+      {
+        question: "I lost the SMS with my application ID. What now?",
+        answer:
+          "Call the land services hotline 16122 or go to your AC Land office with your NID and the deed. Keep the ID somewhere safe this time, since every later step uses it.",
+        questionBn: "আবেদন আইডির এসএমএস হারিয়ে ফেলেছি, এখন কী করব?",
+        answerBn: "ভূমি সেবার হটলাইন ১৬১২২-এ ফোন করুন, নয়তো এনআইডি আর দলিল নিয়ে এসি ল্যান্ড অফিসে যান। এবার আইডিটা কোথাও লিখে রাখুন, পরের প্রতিটা ধাপে এটা লাগে।",
+      },
+      {
+        question: "What fees are paid during namjari?",
+        answer:
+          "A Tk 20 court fee and a Tk 50 notice fee when you apply, then a Tk 1,100 DCR fee once the AC Land approves. Pay only through the portal or against a DCR receipt.",
+        questionBn: "নামজারিতে কোন কোন ফি দিতে হয়?",
+        answerBn: "আবেদনের সময় ২০ টাকা কোর্ট ফি আর ৫০ টাকা নোটিশ ফি, অনুমোদনের পর ১,১০০ টাকা ডিসিআর ফি। টাকা দিন শুধু পোর্টালে, নয়তো ডিসিআর রসিদ নিয়ে।",
+      },
+      {
+        question: "My application has not moved for weeks. What can I do?",
+        answer:
+          "Check whether a hearing date or a request for papers was sent to you. If nothing was, visit the AC Land office with the application ID and ask which step it is waiting on.",
+        questionBn: "কয়েক সপ্তাহ ধরে আবেদন একই জায়গায় আটকে আছে, কী করব?",
+        answerBn: "শুনানির তারিখ বা কোনো কাগজ চেয়ে নোটিশ এসেছে কি না দেখুন। কিছু না এলে আবেদন আইডি নিয়ে এসি ল্যান্ড অফিসে গিয়ে জিজ্ঞেস করুন, কোন ধাপে আটকে আছে।",
+      },
+    ],
+    contentMarkdown: `
+You applied for namjari, got an SMS, and now you want to know what is happening. The good part: you do not have to visit the land office to find out. The application ID in that SMS is all you need.
+
+# Where do you check the status?
+
+Go to [mutation.land.gov.bd](https://mutation.land.gov.bd), the Ministry of Land's e-mutation site. Find the option to check an application, then enter the application ID from the SMS you got when you applied. The case shows the stage it has reached.
+
+Keep that ID written down somewhere other than your phone. Every later step, including paying the DCR fee, uses it.
+
+# What do the stages mean?
+
+## 1. Application received
+
+Your papers and the Tk 20 court fee and Tk 50 notice fee are in. The case now goes to the land office for your area.
+
+## 2. Field verification
+
+The union or circle land office (the tahsil office) checks the land and the papers on the ground, then sends a report to the AC Land. This is usually the slowest part. If the tahsildar calls, answer and keep the papers handy.
+
+## 3. Hearing
+
+The AC Land may call a hearing, where the parties show original documents. You get a date by notice. Missing it is one of the most common reasons a case stalls.
+
+## 4. Approval and DCR fee
+
+When the AC Land approves, an SMS arrives. Pay the Tk 1,100 DCR fee online: Tk 1,000 for the record correction and Tk 100 for the khatian.
+
+## 5. Download the khatian and DCR
+
+Download the QR-coded namjari khatian and the DCR from the portal. Print both and keep them with your deed.
+
+# What if it is stuck?
+
+First check whether you missed a notice: a hearing date, or a request for another paper. If nothing came, go to the AC Land office with the application ID and ask which step it is waiting on. For help on the phone, the land services hotline is 16122.
+
+Never pay anyone outside the portal "to speed it up". A payment without a DCR receipt is not an official fee.
+
+# Why the hurry matters
+
+Until namjari is done, the government record still shows the seller as owner. That is the gap behind the same flat or land being sold twice, explained in [how the same flat or land gets sold twice](/guides/double-sale-property-fraud-dhaka-mutation-guide). The full application steps are in our [namjari guide](/guides/namzari-mutation-bangladesh-guide), and once it is done you can [pay land tax online in your own name](/guides/land-tax-khajna-online-payment-ldtax).
+
+---
+
+> **Please note:** This guide is for general information and is not legal advice. Portal screens and fees can change, so go by what mutation.land.gov.bd and your AC Land office show. Fees from the [e-mutation portal](https://mutation.land.gov.bd) and [BSS, 2 Nov 2021](https://www.bssnews.net/news/25997). Hotline from [land.gov.bd](https://land.gov.bd).
+    `.trim(),
+    contentMarkdownBn: `
+নামজারির আবেদন করেছেন, এসএমএসও এসেছে, এখন জানতে চান কাজ কতদূর। ভালো খবর হলো, এটা জানতে ভূমি অফিসে দৌড়াতে হয় না। ওই এসএমএসের আবেদন আইডিটাই যথেষ্ট।
+
+# কোথায় দেখবেন?
+
+ভূমি মন্ত্রণালয়ের ই-নামজারি সাইট [mutation.land.gov.bd](https://mutation.land.gov.bd)-তে যান। আবেদন খোঁজার অপশনে গিয়ে আবেদনের সময় পাওয়া এসএমএসের আইডি দিন। কেস কোন ধাপে আছে, সেখানে দেখা যাবে।
+
+আইডিটা শুধু ফোনে রাখবেন না, কোথাও লিখে রাখুন। ডিসিআর ফি দেওয়াসহ পরের প্রতিটা ধাপে এটা লাগে।
+
+# কোন ধাপের মানে কী?
+
+## ১. আবেদন জমা হয়েছে
+
+কাগজপত্র আর ২০ টাকা কোর্ট ফি ও ৫০ টাকা নোটিশ ফি জমা হয়েছে। কেস এখন আপনার এলাকার ভূমি অফিসে যাবে।
+
+## ২. মাঠপর্যায়ে তদন্ত
+
+ইউনিয়ন বা সার্কেল ভূমি অফিস (তহশিল অফিস) সরেজমিনে জমি আর কাগজ দেখে এসি ল্যান্ডের কাছে প্রতিবেদন পাঠায়। সাধারণত এই ধাপেই সবচেয়ে বেশি সময় লাগে। তহশিলদার ফোন করলে ধরুন, কাগজপত্র হাতের কাছে রাখুন।
+
+## ৩. শুনানি
+
+এসি ল্যান্ড শুনানি ডাকতে পারেন, সেখানে মূল কাগজ দেখাতে হয়। তারিখ জানানো হয় নোটিশে। শুনানিতে না যাওয়াই কেস আটকে যাওয়ার সবচেয়ে সাধারণ কারণগুলোর একটা।
+
+## ৪. অনুমোদন ও ডিসিআর ফি
+
+এসি ল্যান্ড অনুমোদন দিলে এসএমএস আসে। তখন অনলাইনে ১,১০০ টাকা ডিসিআর ফি দিন: রেকর্ড সংশোধনের ১,০০০ টাকা আর খতিয়ানের ১০০ টাকা।
+
+## ৫. খতিয়ান আর ডিসিআর ডাউনলোড
+
+পোর্টাল থেকে কিউআর কোডসহ নামজারি খতিয়ান আর ডিসিআর নামিয়ে নিন। দুটোই প্রিন্ট করে দলিলের সঙ্গে রাখুন।
+
+# আটকে গেলে কী করবেন?
+
+আগে দেখুন কোনো নোটিশ বাদ পড়েছে কি না: শুনানির তারিখ, বা নতুন কোনো কাগজ চাওয়া হয়েছে কি না। কিছু না এলে আবেদন আইডি নিয়ে এসি ল্যান্ড অফিসে গিয়ে জিজ্ঞেস করুন, কোন ধাপে আটকে আছে। ফোনে সাহায্যের জন্য ভূমি সেবার হটলাইন ১৬১২২।
+
+"তাড়াতাড়ি করে দেব" বলে কেউ পোর্টালের বাইরে টাকা চাইলে দেবেন না। ডিসিআর রসিদ ছাড়া কোনো টাকা সরকারি ফি নয়।
+
+# দেরি কেন বিপদ
+
+নামজারি না হওয়া পর্যন্ত সরকারি রেকর্ডে বিক্রেতাই মালিক থাকেন। একই জমি বা ফ্ল্যাট দুবার বিক্রির ফাঁকটা এখানেই, বিস্তারিত আছে [একই জমি বা ফ্ল্যাট বারবার বিক্রির প্রতারণা](/guides/double-sale-property-fraud-dhaka-mutation-guide) লেখায়। আবেদনের পুরো নিয়ম আছে আমাদের [নামজারি গাইডে](/guides/namzari-mutation-bangladesh-guide), আর নামজারি হয়ে গেলে [নিজের নামে অনলাইনে খাজনা দিন](/guides/land-tax-khajna-online-payment-ldtax)।
+
+---
+
+> **জেনে রাখুন:** লেখাটা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। পোর্টালের পাতা আর ফি বদলাতে পারে, তাই mutation.land.gov.bd আর আপনার এসি ল্যান্ড অফিস যা বলে সেটাই মানুন। ফির তথ্য [ই-নামজারি পোর্টাল](https://mutation.land.gov.bd) আর [বাসস, ২ নভেম্বর ২০২১](https://www.bssnews.net/news/25997) থেকে, হটলাইন [land.gov.bd](https://land.gov.bd) থেকে।
+    `.trim(),
+    author: {
+      name: "HomeNet Team",
+    },
+  },
+
+  {
+    id: "guide-khajna-online",
+    slug: "land-tax-khajna-online-payment-ldtax",
+    category: "Legal",
+    title: "How to Pay Land Tax (Khajna) Online in Bangladesh",
+    seoTitle: "Pay Khajna (Land Tax) Online on ldtax.gov.bd",
+    seoDescription:
+      "Pay land development tax online on ldtax.gov.bd: what you need to register, adding your khatian, paying and downloading the dakhila, and advance payment.",
+    titleBn: "অনলাইনে খাজনা (ভূমি উন্নয়ন কর) দেওয়ার নিয়ম",
+    excerpt:
+      "Register on ldtax.gov.bd with your mobile number, NID and khatian details, add your holding, then pay and download the dakhila. No land office queue needed.",
+    excerptBn:
+      "মোবাইল নম্বর, এনআইডি আর খতিয়ানের তথ্য দিয়ে ldtax.gov.bd-তে নিবন্ধন করুন, হোল্ডিং যোগ করুন, তারপর খাজনা দিয়ে দাখিলা নামিয়ে নিন। ভূমি অফিসে লাইন লাগে না।",
+    readTime: "4 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-24T12:00:00.000Z",
+    href: "/guides/land-tax-khajna-online-payment-ldtax",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    tags: ["Land Tax", "Khajna", "Dakhila", "Online", "Ministry of Land"],
+    tagsBn: ["খাজনা", "ভূমি উন্নয়ন কর", "দাখিলা", "অনলাইন", "ভূমি মন্ত্রণালয়"],
+    faq: [
+      {
+        question: "What do I need to register on ldtax.gov.bd?",
+        answer:
+          "An active mobile number, your NID number, the date of birth on your NID, and the details from your dakhila or mutation (kharij) khatian. You can register at any time.",
+        questionBn: "ldtax.gov.bd-তে নিবন্ধনে কী কী লাগে?",
+        answerBn: "সচল মোবাইল নম্বর, এনআইডি নম্বর, এনআইডিতে থাকা জন্ম তারিখ, আর দাখিলা বা খারিজ খতিয়ানের তথ্য। নিবন্ধন যেকোনো সময় করা যায়।",
+      },
+      {
+        question: "Can I pay land tax in advance?",
+        answer: "Yes. The site allows advance payment of up to three years of land development tax.",
+        questionBn: "খাজনা কি অগ্রিম দেওয়া যায়?",
+        answerBn: "হ্যাঁ। সাইটে সর্বোচ্চ তিন বছরের ভূমি উন্নয়ন কর অগ্রিম দেওয়া যায়।",
+      },
+      {
+        question: "Why does the dakhila matter?",
+        answer:
+          "The dakhila is the receipt you get after paying. The land tax site itself calls it an important paper for namjari and for buying or selling land. Keep every one.",
+        questionBn: "দাখিলা কেন দরকার?",
+        answerBn: "খাজনা দেওয়ার পর যে রসিদ পান, সেটাই দাখিলা। ভূমি উন্নয়ন কর সাইট নিজেই বলছে, নামজারি আর জমি কেনাবেচায় এটা দরকারি কাগজ। প্রতিটা দাখিলা রেখে দিন।",
+      },
+      {
+        question: "My khatian shows as pending after I added it. Why?",
+        answer:
+          "The land office has to match your khatian to a holding before you can pay. Waiting khatians are normal. If it stays pending for long, ask your union land office.",
+        questionBn: "খতিয়ান যোগ করার পর অপেক্ষমান দেখাচ্ছে কেন?",
+        answerBn: "খাজনা দেওয়ার আগে ভূমি অফিসকে আপনার খতিয়ান একটা হোল্ডিংয়ের সঙ্গে মেলাতে হয়। কিছুদিন অপেক্ষমান থাকা স্বাভাবিক। অনেক দিন আটকে থাকলে ইউনিয়ন ভূমি অফিসে খোঁজ নিন।",
+      },
+    ],
+    contentMarkdown: `
+Paying khajna used to mean a day at the union land office. Now most people can do it from a phone on [ldtax.gov.bd](https://ldtax.gov.bd), the Ministry of Land's land development tax site, and get the dakhila the same day.
+
+# What do you need before you start?
+
+The site lists four things for registering your land:
+
+- An active mobile number.
+- Your NID number.
+- The date of birth on your NID.
+- The details from your dakhila or your mutation (kharij) khatian.
+
+There is no deadline to register. You can do it whenever you are ready.
+
+# How do you pay, step by step?
+
+## 1. Register
+
+Open ldtax.gov.bd and register as a citizen with your mobile number and NID details.
+
+## 2. Add your khatian
+
+Enter the khatian details of your land. The land office then matches it to a holding. Until it does, the khatian shows as waiting, which is normal for a new entry. If it stays that way for a long time, ask your union land office.
+
+## 3. Pay
+
+Once the holding is linked, the site shows what is due. Pay with one of the payment methods it offers. You can also pay up to three years in advance.
+
+## 4. Download the dakhila
+
+After paying you get the dakhila. Download it and keep a printed copy with your deed.
+
+# Why bother paying on time?
+
+The land tax site itself calls the dakhila an important paper for namjari and for buying or selling land. Buyers ask to see it, and so does the AC Land office during namjari. Arrears turn up at the worst moment, usually in the middle of a sale.
+
+A dakhila on its own does not make you the owner, though. Ownership comes from the registered deed and namjari. Our [list of 7 things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh) shows where the dakhila fits.
+
+# Just bought the land?
+
+Do namjari first, so the tax is paid in your own name. You can [check your namjari application status online](/guides/namjari-application-status-check-online) while you wait.
+
+---
+
+> **Please note:** This guide is for general information and is not legal advice. The site's screens and payment options can change, so go by what ldtax.gov.bd shows, and ask your union land office if your holding is wrong. Requirements and the three-year advance rule are from the [ldtax.gov.bd](https://ldtax.gov.bd) home page and FAQ.
+    `.trim(),
+    contentMarkdownBn: `
+একসময় খাজনা দিতে মানে ইউনিয়ন ভূমি অফিসে একটা দিন চলে যাওয়া। এখন বেশির ভাগ মানুষ ফোন থেকেই ভূমি মন্ত্রণালয়ের ভূমি উন্নয়ন কর সাইট [ldtax.gov.bd](https://ldtax.gov.bd)-তে খাজনা দিতে পারেন, দাখিলাও পান সেদিনই।
+
+# শুরুর আগে কী লাগবে?
+
+জমি নিবন্ধনের জন্য সাইটে চারটা জিনিসের কথা বলা আছে:
+
+- সচল মোবাইল নম্বর।
+- এনআইডি নম্বর।
+- এনআইডিতে থাকা জন্ম তারিখ।
+- দাখিলা বা খারিজ খতিয়ানের তথ্য।
+
+নিবন্ধনের কোনো শেষ তারিখ নেই, যখন সুবিধা তখনই করতে পারেন।
+
+# ধাপে ধাপে কীভাবে দেবেন?
+
+## ১. নিবন্ধন করুন
+
+ldtax.gov.bd খুলে মোবাইল নম্বর আর এনআইডির তথ্য দিয়ে নাগরিক হিসেবে নিবন্ধন করুন।
+
+## ২. খতিয়ান যোগ করুন
+
+জমির খতিয়ানের তথ্য দিন। এরপর ভূমি অফিস সেটা একটা হোল্ডিংয়ের সঙ্গে মেলায়। ততক্ষণ খতিয়ান অপেক্ষমান দেখায়, নতুন এন্ট্রিতে এটা স্বাভাবিক। অনেক দিন এভাবে থাকলে ইউনিয়ন ভূমি অফিসে খোঁজ নিন।
+
+## ৩. খাজনা দিন
+
+হোল্ডিং যুক্ত হলে সাইট দেখাবে কত বাকি। সাইটে যে পেমেন্ট পদ্ধতিগুলো আছে, তার একটা দিয়ে দিন। চাইলে তিন বছর পর্যন্ত অগ্রিমও দিতে পারেন।
+
+## ৪. দাখিলা নামিয়ে নিন
+
+টাকা দেওয়ার পর দাখিলা পাবেন। নামিয়ে নিন, একটা প্রিন্ট দলিলের সঙ্গে রেখে দিন।
+
+# সময়মতো দেওয়া কেন দরকার?
+
+ভূমি উন্নয়ন কর সাইট নিজেই বলছে, নামজারি আর জমি কেনাবেচায় দাখিলা দরকারি কাগজ। ক্রেতা দেখতে চান, নামজারির সময় এসি ল্যান্ড অফিসও চায়। বকেয়া খাজনা ধরা পড়ে সবচেয়ে খারাপ সময়ে, সাধারণত বিক্রির মাঝপথে।
+
+তবে শুধু দাখিলা থাকলেই কেউ মালিক হন না। মালিকানা আসে রেজিস্ট্রি দলিল আর নামজারি থেকে। দাখিলা কোথায় বসে, দেখুন আমাদের [জমি কেনার আগে ৭টি যাচাই](/guides/7-things-to-verify-before-buying-land-bangladesh) লেখায়।
+
+# সবে জমি কিনেছেন?
+
+আগে নামজারি করুন, যাতে খাজনা আপনার নামেই দেওয়া যায়। অপেক্ষার সময় [নামজারি আবেদনের অবস্থা অনলাইনে দেখে নিন](/guides/namjari-application-status-check-online)।
+
+---
+
+> **জেনে রাখুন:** লেখাটা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। সাইটের পাতা আর পেমেন্ট পদ্ধতি বদলাতে পারে, তাই ldtax.gov.bd যা দেখায় সেটাই মানুন, আর হোল্ডিংয়ে ভুল থাকলে ইউনিয়ন ভূমি অফিসে বলুন। কী কী লাগে আর তিন বছরের অগ্রিমের নিয়ম নেওয়া [ldtax.gov.bd](https://ldtax.gov.bd)-এর মূল পাতা ও সাধারণ জিজ্ঞাসা থেকে।
+    `.trim(),
+    author: {
+      name: "HomeNet Team",
+    },
+  },
+
+  {
+    id: "guide-porcha-vs-khatian",
+    slug: "porcha-vs-khatian-difference",
+    category: "Legal",
+    title: "Porcha vs Khatian: Are They the Same Thing?",
+    seoTitle: "Porcha vs Khatian: What Is the Difference?",
+    seoDescription:
+      "Porcha and khatian mean nearly the same record at different stages. See what a field porcha is, when it becomes a khatian, and which copy a buyer needs.",
+    titleBn: "পর্চা আর খতিয়ান কি একই জিনিস? সহজ ভাষায় পার্থক্য",
+    excerpt:
+      "People use porcha and khatian for the same paper, and mostly that is fine. The difference is the stage: a field porcha comes during the survey, the khatian after it.",
+    excerptBn:
+      "পর্চা আর খতিয়ান, দুটো শব্দ লোকে একই কাগজ বোঝাতে বলে, বেশির ভাগ সময় তাতে ভুলও নেই। পার্থক্যটা ধাপের: জরিপ চলার সময় মাঠ পর্চা, জরিপ শেষে খতিয়ান।",
+    readTime: "4 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-24T12:00:00.000Z",
+    href: "/guides/porcha-vs-khatian-difference",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    tags: ["Khatian", "Porcha", "Land Records", "Survey", "Buying"],
+    tagsBn: ["খতিয়ান", "পর্চা", "জমির রেকর্ড", "জরিপ", "জমি কেনা"],
+    faq: [
+      {
+        question: "Are porcha and khatian the same?",
+        answer:
+          "In everyday use, mostly yes: both mean the record of a plot's owner, share and area. Strictly, a porcha is a copy of that record, and a field porcha is the draft one handed out during a survey.",
+        questionBn: "পর্চা আর খতিয়ান কি একই?",
+        answerBn: "রোজকার কথায় মোটামুটি হ্যাঁ, দুটোই জমির মালিক, অংশ আর পরিমাণের রেকর্ড বোঝায়। ঠিকঠাক বললে পর্চা হলো সেই রেকর্ডের কপি, আর মাঠ পর্চা হলো জরিপের সময় দেওয়া খসড়া কপি।",
+      },
+      {
+        question: "What is a field porcha (mat porcha)?",
+        answer:
+          "During a survey, the survey team gives each owner a copy of what they recorded, at the bujharat stage. That is the field porcha. Check it and file a dispute at once if it is wrong.",
+        questionBn: "মাঠ পর্চা কী?",
+        answerBn: "জরিপের বুঝারত ধাপে জরিপ দল যা লিখেছে, তার একটা কপি প্রত্যেক মালিককে দেয়। এটাই মাঠ পর্চা। মিলিয়ে দেখুন, ভুল থাকলে তখনই আপত্তি দিন।",
+      },
+      {
+        question: "Does a porcha or khatian prove I own the land?",
+        answer:
+          "No. It records who holds the land, but ownership comes from the chain of registered deeds and namjari. Check the deeds and the khatian together.",
+        questionBn: "পর্চা বা খতিয়ান কি মালিকানার প্রমাণ?",
+        answerBn: "না। এতে লেখা থাকে জমি কার দখলে বা রেকর্ডে, কিন্তু মালিকানা আসে রেজিস্ট্রি দলিলের ধারাবাহিকতা আর নামজারি থেকে। দলিল আর খতিয়ান একসঙ্গে দেখুন।",
+      },
+      {
+        question: "Where can I get a copy of a khatian?",
+        answer:
+          "Search on dlrms.land.gov.bd, which lists an online copy with a QR code and a certified copy. Check any copy someone else hands you against the official record.",
+        questionBn: "খতিয়ানের কপি কোথায় পাব?",
+        answerBn: "dlrms.land.gov.bd সাইটে খুঁজুন, সেখানে কিউআর কোডসহ অনলাইন কপি আর সার্টিফায়েড কপি দুটোই পাওয়া যায়। অন্যের দেওয়া কপি সরকারি রেকর্ডের সঙ্গে মিলিয়ে নিন।",
+      },
+    ],
+    contentMarkdown: `
+"Bring the porcha." "Show me the khatian." You will hear both in any land deal, often about the same piece of paper. Mostly that is fine. The words point to the same record, seen at different stages.
+
+# What is a khatian?
+
+A khatian is the government's record for land: who holds it, their share, the dag (plot) numbers and the area. Each survey (CS, SA, RS, BS) produced its own khatian, and namjari produces a new one when land changes hands. Our [khatian guide](/guides/how-to-verify-khatian-cs-sa-rs-bs) explains the different surveys.
+
+# What is a porcha?
+
+A porcha is a copy of a khatian entry, the paper you actually hold. When someone says "porcha", they usually mean a copy of the khatian for their land, whether a survey khatian or a namjari khatian. That is why "namjari porcha" and "namjari khatian" get used for the same thing.
+
+# So where is the real difference?
+
+It shows up during a survey. The Department of Land Records and Surveys describes the stages:
+
+## 1. Field porcha (mat porcha)
+
+At the bujharat stage, the survey team gives each owner a copy of what they wrote down. This is the field porcha. It is a draft. If it is wrong, fill in the dispute form and give it to the amin then.
+
+## 2. Attested porcha
+
+At the attestation (tasdik) stage, an officer checks the papers and attests the record. DLRS calls the attested porcha the first legal basis of ownership in the new record.
+
+## 3. Final khatian
+
+After draft publication, objections and appeals, the record is finally published. From then on it is the khatian everyone goes by.
+
+So during a survey, "porcha" means a draft you can still correct. After it, porcha and khatian are the same record. Our [BDS survey checklist](/guides/bds-survey-bangladesh-land-record-checklist) covers what to do at each stage.
+
+# Does either one prove you own the land?
+
+No. A khatian records who holds the land, but ownership comes from the chain of registered deeds and namjari. A seller with a porcha in hand may already have sold the land, as explained in [how the same flat or land gets sold twice](/guides/double-sale-property-fraud-dhaka-mutation-guide).
+
+# Where do you get a copy?
+
+Search on [dlrms.land.gov.bd](https://dlrms.land.gov.bd). It offers an online copy with a QR code and a certified copy. Be careful with copies other people hand you. Check them against the official record.
+
+---
+
+> **Please note:** This guide is for general information and is not legal advice. Before you rely on any porcha or khatian in a sale, have a land lawyer look at it with the deeds. Survey stages are from [DLRS: what landowners should do during a survey](https://dlrs.gov.bd/pages/static-pages/6922dc9c933eb65569e11412).
+    `.trim(),
+    contentMarkdownBn: `
+"পর্চাটা নিয়ে আসেন।" "খতিয়ানটা দেখান।" জমির যেকোনো লেনদেনে দুটো কথাই শুনবেন, অনেক সময় একই কাগজ নিয়ে। বেশির ভাগ ক্ষেত্রে তাতে ভুল নেই। দুটো শব্দ একই রেকর্ড বোঝায়, শুধু আলাদা আলাদা ধাপে।
+
+# খতিয়ান কী?
+
+খতিয়ান হলো জমির সরকারি রেকর্ড: জমি কার, কত অংশ, দাগ নম্বর আর পরিমাণ। প্রতিটা জরিপে (সিএস, এসএ, আরএস, বিএস) আলাদা খতিয়ান হয়েছে, আর জমি হাতবদলের পর নামজারিতে নতুন খতিয়ান হয়। জরিপগুলোর পার্থক্য আছে আমাদের [খতিয়ান গাইডে](/guides/how-to-verify-khatian-cs-sa-rs-bs)।
+
+# পর্চা কী?
+
+পর্চা হলো খতিয়ানের এন্ট্রির কপি, মানে যে কাগজটা আপনার হাতে থাকে। কেউ "পর্চা" বললে সাধারণত নিজের জমির খতিয়ানের কপিই বোঝান, সেটা জরিপের খতিয়ান হোক বা নামজারি খতিয়ান। এজন্যই "নামজারি পর্চা" আর "নামজারি খতিয়ান" একই জিনিস বোঝাতে চলে।
+
+# তাহলে আসল পার্থক্য কোথায়?
+
+পার্থক্যটা বোঝা যায় জরিপের সময়। ভূমি রেকর্ড ও জরিপ অধিদপ্তর ধাপগুলো এভাবে বলেছে:
+
+## ১. মাঠ পর্চা
+
+বুঝারত ধাপে জরিপ দল যা লিখেছে, তার একটা কপি প্রত্যেক মালিককে দেয়। এটাই মাঠ পর্চা, এটা খসড়া। ভুল থাকলে তখনই ডিসপুট ফরম পূরণ করে আমিনের কাছে দিন।
+
+## ২. তসদিক পর্চা
+
+তসদিক ধাপে একজন কর্মকর্তা কাগজ যাচাই করে রেকর্ড সত্যায়ন করেন। ডিএলআরএস বলছে, তসদিক করা পর্চাই নতুন রেকর্ডে মালিকানার প্রাথমিক আইনগত ভিত্তি।
+
+## ৩. চূড়ান্ত খতিয়ান
+
+খসড়া প্রকাশনা, আপত্তি আর আপিলের পর রেকর্ড চূড়ান্তভাবে প্রকাশ হয়। তখন থেকে সেটাই সবাই মানবে।
+
+মানে জরিপ চলার সময় "পর্চা" হলো এমন খসড়া, যা এখনো ঠিক করানো যায়। জরিপ শেষে পর্চা আর খতিয়ান একই রেকর্ড। প্রতিটা ধাপে কী করবেন, আছে আমাদের [বিডিএস জরিপ চেকলিস্টে](/guides/bds-survey-bangladesh-land-record-checklist)।
+
+# কোনোটা কি মালিকানার প্রমাণ?
+
+না। খতিয়ানে লেখা থাকে জমি কার রেকর্ডে, কিন্তু মালিকানা আসে রেজিস্ট্রি দলিলের ধারাবাহিকতা আর নামজারি থেকে। হাতে পর্চা আছে মানেই বিক্রেতা জমিটা আগে বেচে দেননি, এমন নয়। বিস্তারিত আছে [একই জমি বা ফ্ল্যাট বারবার বিক্রির প্রতারণা](/guides/double-sale-property-fraud-dhaka-mutation-guide) লেখায়।
+
+# কপি কোথায় পাবেন?
+
+[dlrms.land.gov.bd](https://dlrms.land.gov.bd) সাইটে খুঁজুন। সেখানে কিউআর কোডসহ অনলাইন কপি আর সার্টিফায়েড কপি দুটোই পাওয়া যায়। অন্যের দেওয়া কপিতে সাবধান, সরকারি রেকর্ডের সঙ্গে মিলিয়ে নিন।
+
+---
+
+> **জেনে রাখুন:** লেখাটা সাধারণ তথ্যের জন্য, আইনি পরামর্শ নয়। বিক্রিতে কোনো পর্চা বা খতিয়ানের ওপর ভরসা করার আগে দলিলসহ একজন জমিজমার আইনজীবীকে দেখান। জরিপের ধাপগুলো নেওয়া [ডিএলআরএসের "জরিপকালে ভূমি মালিকের করণীয়"](https://dlrs.gov.bd/pages/static-pages/6922dc9c933eb65569e11412) পাতা থেকে।
     `.trim(),
     author: {
       name: "HomeNet Team",
@@ -459,7 +1078,7 @@ Applications are filed online through **mutation.land.gov.bd**:
 Visit [mutation.land.gov.bd](https://mutation.land.gov.bd) and select "New Application" (*Notun Abedon*). Fill in your NID, mobile number, district, upazila/thana, and mouza details. Upload scanned copies of your deed and tax receipts; the portal lists the accepted file types and sizes. You pay a **Tk 20 court fee** and a **Tk 50 notice fee** online at this stage.
 
 ### 2. Application Tracking
-Upon submission, an SMS with your **Application ID** and tracking link is sent to your registered mobile number.
+Upon submission, an SMS with your **Application ID** and tracking link is sent to your registered mobile number. To follow the case after that, see [how to check your namjari application status](/guides/namjari-application-status-check-online).
 
 ### 3. Field Verification
 The Union/Circle Land Sub-office (*Tahshil Office*) conducts field verification and submits a report to the AC Land office. Track progress with your Application ID rather than relying on a fixed timeline.
@@ -497,7 +1116,7 @@ Download your QR-code verified **E-Namzari Khatian** and **Duplicate Carbon Rece
 ---
 
 ## নামজারি (মিউটেশন) কী?
-নামজারি হলো এমন একটি আইনি প্রক্রিয়া যার মাধ্যমে হস্তান্তরিত জমির পূর্ববর্তী মালিকের নাম সরকারি রেকর্ড অফ রাইটস (খতিয়ান) ও ২ নম্বর রেজিস্টার (জমা trap) থেকে কেটে নতুন ক্রেতার নাম প্রতিস্থাপন করা হয়।
+নামজারি হলো এমন একটি আইনি প্রক্রিয়া যার মাধ্যমে হস্তান্তরিত জমির পূর্ববর্তী মালিকের নাম সরকারি রেকর্ড অফ রাইটস (খতিয়ান) ও ২ নম্বর রেজিস্টার (জমাবন্দি) থেকে কেটে নতুন ক্রেতার নাম প্রতিস্থাপন করা হয়।
 
 ---
 
@@ -519,7 +1138,7 @@ Download your QR-code verified **E-Namzari Khatian** and **Duplicate Carbon Rece
 [mutation.land.gov.bd](https://mutation.land.gov.bd) পোর্টালে গিয়ে "নতুন আবেদন" অপশন নির্বাচন করুন। এনআইডি, মোবাইল নম্বর, জেলা, উপজেলা এবং মৌজা সংক্রান্ত তথ্য দিন। প্রয়োজনীয় দলিলের স্ক্যান কপি আপলোড করুন। এই ধাপে অনলাইনে কোর্ট ফি ২০ টাকা এবং নোটিশ জারি ফি ৫০ টাকা প্রদান করতে হয়।
 
 ### ২. আবেদন ট্র্যাকিং
-আবেদন সম্পন্ন হলে মোবাইল নম্বরে এসএমএসের মাধ্যমে একটি **আবেদন আইডি** ও ট্র্যাকিং লিংক পাঠানো হবে।
+আবেদন সম্পন্ন হলে মোবাইল নম্বরে এসএমএসের মাধ্যমে একটি **আবেদন আইডি** ও ট্র্যাকিং লিংক পাঠানো হবে। এরপর কেস কতদূর, দেখুন [নামজারি আবেদনের অবস্থা অনলাইনে দেখার নিয়ম](/guides/namjari-application-status-check-online)।
 
 ### ৩. মাঠপর্যায়ে তদন্ত
 সংশ্লিষ্ট ইউনিয়ন/সার্কেল ভূমি সহকারী কর্মকর্তা (তহশিলদার) সরেজমিনে জমি পরিদর্শন করে এসিল্যান্ড অফিসে প্রতিবেদন জমা দেন।
