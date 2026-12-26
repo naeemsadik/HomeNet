@@ -37,14 +37,14 @@ interface AreaFaqContent {
   rent: AreaFaqEntry[];
 }
 
-/** The verification answer, worded per area. The four steps are the product's own. */
+/** What HomeNet does and does not check, worded per area. */
 function verificationEntry(area: string): AreaFaqEntry {
   return {
     shared: true,
-    question: `Are ${area} listings on HomeNet verified?`,
+    question: `Does HomeNet check ${area} listings?`,
     answer:
-      `Yes. A listing in ${area} cannot appear publicly until it passes HomeNet's four verification steps, and an unverified listing returns a 404 rather than sitting half-visible. ` +
-      "The owner submits the property with photos; an automated completeness check validates the price, dimensions, map coordinates and photo count; the listing then goes through a verification review; only then does it publish with a Verified badge.",
+      `Our team reviews each ${area} listing before it is published. ` +
+      "We do not inspect the property or check ownership papers. See the property yourself, and have the deed, khatian and mutation checked before you pay anything.",
   };
 }
 

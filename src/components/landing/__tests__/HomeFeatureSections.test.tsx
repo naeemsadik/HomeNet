@@ -511,7 +511,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       const showcaseLink = regions[1].find(
         (n: ReactTestInstance) =>
           n.props.accessibilityRole === "link" &&
-          n.props.accessibilityLabel === "Browse verified properties for sale in Dhaka"
+          n.props.accessibilityLabel === "Browse properties for sale in Dhaka"
       );
       expect(showcaseLink).toBeDefined();
 
@@ -540,7 +540,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       const showcaseLink = tree!.root.find(
         (node: ReactTestInstance) =>
           node.props.accessibilityRole === "link" &&
-          node.props.accessibilityLabel === "Browse verified properties for sale in Dhaka"
+          node.props.accessibilityLabel === "Browse properties for sale in Dhaka"
       );
       expect(showcaseLink).toBeDefined();
 
@@ -558,7 +558,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       const allText = textNodes.map((n) => n.props.children).flat().join(" ");
 
       expect(allText).toContain("Properties for Sale in Dhaka");
-      expect(allText).toContain("VERIFIED LISTING");
+      expect(allText).toContain("REVIEWED BY HOMENET");
       expect(allText).toContain("Road 92, Gulshan-2, Dhaka");
       expect(allText).toContain("৳ 4.85 Cr");
       expect(allText).toContain("Contact Owner Directly");
@@ -580,7 +580,7 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
       const showcaseLink = tree!.root.find(
         (node: ReactTestInstance) =>
           node.props.accessibilityRole === "link" &&
-          node.props.accessibilityLabel === "Browse verified properties for sale in Dhaka"
+          node.props.accessibilityLabel === "Browse properties for sale in Dhaka"
       );
       expect(showcaseLink).toBeDefined();
 

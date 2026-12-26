@@ -182,3 +182,21 @@ describe("who is advertising, on a phone result card", () => {
     act(() => tree.unmount());
   });
 });
+
+describe("the verified claim on a phone result card", () => {
+  const texts = (property: object) => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<PropertyCard property={{ ...listing, is_verified: true, ...property } as never} />);
+    });
+    const found = tree.root.findAllByType(Text).map((node) => [node.props.children].flat().join("")).join(" | ");
+    act(() => tree.unmount());
+    return found;
+  };
+
+  it("is shown for an approved flat and never for a billboard", () => {
+    expect(texts({})).toMatch(/reviewed/i);
+    const billboard = texts({ type: "commercial", subtype: "billboard", listing_type: "rent" });
+    expect(billboard).not.toMatch(/reviewed|verified|direct owner/i);
+  });
+});

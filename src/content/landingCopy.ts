@@ -83,7 +83,7 @@ export const landingCopy = {
   },
   identity: {
     statement:
-      "HomeNet is a property marketplace for Bangladesh. Owners list directly, listings are verified before they appear, and seekers contact owners with no intermediary.",
+      "HomeNet is a property marketplace for Bangladesh. Owners list directly, listings are reviewed before they appear, and seekers contact owners with no intermediary.",
     cards: [
       {
         title: "Search",
@@ -91,9 +91,9 @@ export const landingCopy = {
           "Apartments, houses, land, commercial space and parking. Available for sale or to rent across Dhaka.",
       },
       {
-        title: "Verified",
+        title: "Reviewed",
         description:
-          "Listings are checked before they go live. Incomplete entries with missing photos or coordinates never publish.",
+          "Our team reviews each listing before it goes live. We do not check ownership papers.",
       },
       {
         title: "Direct",
@@ -106,7 +106,7 @@ export const landingCopy = {
     eyebrow: "Platform Scale",
     title: "A growing marketplace built on real inventory",
     qualitativeFallback:
-      "Every listing verified before publication · Complete photos and exact location required · Direct owner contact · Free to list",
+      "Every listing reviewed before publication · Direct owner contact · Free to list",
   },
   problem: {
     eyebrow: "The Problem We Solve",
@@ -121,8 +121,8 @@ export const landingCopy = {
     withTitle: "With HomeNet",
     withItems: [
       "One centralized, structured database with precise neighborhood filtering",
-      "Strict verification gate: unverified properties are never published publicly",
-      "Mandatory completeness: clear photos, exact coordinates, and verified amenities",
+      "Every listing is reviewed by our team before it is published",
+      "Photos, location, size and amenities in one place",
       "Direct owner contact on every card: zero intermediary fees or commissions",
     ],
   },
@@ -139,8 +139,8 @@ export const landingCopy = {
         },
         {
           num: "02",
-          title: "Compare verified options",
-          desc: "Inspect verified badges, view counts, photo galleries, and price per sqft.",
+          title: "Compare options",
+          desc: "Compare view counts, photo galleries, and price per sqft.",
         },
         {
           num: "03",
@@ -265,15 +265,15 @@ export const landingCopy = {
       },
       {
         title: "2. Completeness Check",
-        desc: "Automated engine validates price, dimensions, coordinates, and photo count.",
+        desc: "The listing form checks that the required details are filled in.",
       },
       {
-        title: "3. Verification Gate",
-        desc: "Listing undergoes verification review before status changes to active.",
+        title: "3. Review",
+        desc: "Our team reviews the listing before it goes live.",
       },
       {
         title: "4. Public Publication",
-        desc: "Active listing publishes with a Verified badge. Unverified entries return 404.",
+        desc: "The listing appears in search and gets its own page.",
       },
     ],
   },
@@ -299,7 +299,7 @@ export const landingCopy = {
   finalCta: {
     seekerTitle: "Looking for your next home?",
     seekerCopy:
-      "Browse hundreds of verified apartments, plots, and offices across Dhaka with direct owner contact.",
+      "Browse apartments, plots, and offices across Dhaka with direct owner contact.",
     seekerBtn: "Explore properties",
     ownerTitle: "Have a property to sell or rent?",
     ownerCopy:
@@ -308,12 +308,12 @@ export const landingCopy = {
     appLink: "Open HomeNet App",
   },
   footer: {
-    brandTagline: "The verified property marketplace for Bangladesh.",
+    brandTagline: "The direct-from-owner property marketplace for Bangladesh.",
     product: "Product",
     company: "Company",
     legal: "Legal",
     copyright: `© ${new Date().getFullYear()} HomeNet Bangladesh. All rights reserved.`,
     disclaimer:
-      "HomeNet connects property owners with seekers directly. All published listings are verified for completeness prior to publication.",
+      "HomeNet connects property owners with seekers directly. Listings are reviewed before publication; ownership papers are not checked.",
   },
 } as const;

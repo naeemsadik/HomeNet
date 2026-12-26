@@ -14,12 +14,6 @@ const STEPS_CONFIG = [
   { stepKey: "professionals.priorityAlerts.step3Badge", titleKey: "professionals.priorityAlerts.step3Title", descKey: "professionals.priorityAlerts.step3Desc" },
 ] as const;
 
-const HIGHLIGHTS_CONFIG = [
-  { valKey: "professionals.priorityAlerts.h1Val", labelKey: "professionals.priorityAlerts.h1Label", noteKey: "professionals.priorityAlerts.h1Note" },
-  { valKey: "professionals.priorityAlerts.h2Val", labelKey: "professionals.priorityAlerts.h2Label", noteKey: "professionals.priorityAlerts.h2Note" },
-  { valKey: "professionals.priorityAlerts.h3Val", labelKey: "professionals.priorityAlerts.h3Label", noteKey: "professionals.priorityAlerts.h3Note" },
-] as const;
-
 export function PriorityAlertsScreen() {
   const { t } = useTranslation();
 
@@ -43,23 +37,11 @@ export function PriorityAlertsScreen() {
     [t]
   );
 
-  const highlights = React.useMemo(
-    () =>
-      HIGHLIGHTS_CONFIG.map((h) => ({
-        value: t(h.valKey as any),
-        label: t(h.labelKey as any),
-        note: t(h.noteKey as any),
-      })),
-    [t]
-  );
-
   return (
     <ProfessionalLandingTemplate
       badge={t("professionals.priorityAlerts.badge")}
       features={features}
       featuresTitle={t("professionals.priorityAlerts.featuresTitle")}
-      highlights={highlights}
-      highlightsTitle={t("professionals.priorityAlerts.highlightsTitle")}
       metaDescription={t("professionals.priorityAlerts.metaDescription")}
       metaTitle={t("professionals.priorityAlerts.metaTitle")}
       path="/professionals/priority-alerts"

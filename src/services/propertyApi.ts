@@ -1,3 +1,4 @@
+import { placeSearch } from "@/features/property/utils/areaScope";
 import apiClient, { UPLOAD_TIMEOUT_MS, VIDEO_UPLOAD_TIMEOUT_MS } from "./apiClient";
 import { appendUpload, type UploadInput } from "./upload";
 import { upsertPropertyDtoSchema } from "@/lib/schemas/property";
@@ -26,13 +27,22 @@ export async function getProperties(params: PropertyFilters = {}) {
 }
 
 /**
- * Properties across several areas, a parent area plus its sub-areas.
+ * Properties in one area, its sub-areas included, or in several areas that share a name.
  *
- * `area_id` takes one id and matches that area only, so one request goes out per
- * id. The results are merged newest first, de-duplicated, and cut to the page
- * size; `total` is the number of distinct listings found.
+ * `area_id` takes one id, so one request goes out per id. The results are merged newest first,
+ * de-duplicated, and cut to the page size; `total` is the number of distinct listings found.
+ *
+ * When nothing is filed under the area, `placeName` is searched for instead: a flat in Kazipara
+ * says "Mirpur" in its text but is not filed under Mirpur.
  */
-export async function getPropertiesInAreas(filters: PropertyFilters, areaIds: string[]) {
+export async function getPropertiesInAreas(filters: PropertyFilters, areaIds: string[], placeName?: string) {
+  const found = await listingsByAreaId(filters, areaIds);
+  if (found.total > 0 || !areaIds.length || !placeName) return found;
+  const response = await getProperties({ ...filters, search: placeSearch(placeName, filters.search) });
+  return { items: response.data?.items ?? [], total: response.data?.total ?? 0 };
+}
+
+async function listingsByAreaId(filters: PropertyFilters, areaIds: string[]) {
   if (areaIds.length <= 1) {
     const response = await getProperties(areaIds.length ? { ...filters, area_id: areaIds[0] } : filters);
     return { items: response.data?.items ?? [], total: response.data?.total ?? 0 };

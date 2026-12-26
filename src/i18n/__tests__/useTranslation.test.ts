@@ -15,7 +15,7 @@ describe("i18n engine and useTranslation hook", () => {
     it("translates static keys in English", () => {
       expect(translate("en", "nav.home")).toBe("Home");
       expect(translate("en", "hero.tabs.buy")).toBe("Buy");
-      expect(translate("en", "propertyCard.verified")).toBe("Verified");
+      expect(translate("en", "propertyCard.verified")).toBe("Reviewed");
       expect(translate("en", "filters.title")).toBe("Advanced filters");
       expect(translate("en", "areaPicker.title")).toBe("Select Location");
       expect(translate("en", "browse.gridView")).toBe("Grid view");
@@ -50,7 +50,7 @@ describe("i18n engine and useTranslation hook", () => {
     it("translates static keys in Bengali", () => {
       expect(translate("bn", "nav.home")).toBe("হোম");
       expect(translate("bn", "hero.tabs.buy")).toBe("কিনুন");
-      expect(translate("bn", "propertyCard.verified")).toBe("যাচাইকৃত");
+      expect(translate("bn", "propertyCard.verified")).toBe("পর্যালোচিত");
       expect(translate("bn", "filters.title")).toBe("অ্যাডভান্সড ফিল্টার");
       expect(translate("bn", "areaPicker.title")).toBe("এলাকা নির্বাচন করুন");
       expect(translate("bn", "browse.gridView")).toBe("গ্রিড ভিউ");

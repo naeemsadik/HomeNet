@@ -56,6 +56,7 @@
             { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/property/" },
             { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/buy" },
             { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/rent" },
+            { "scheme": "https", "host": "www.homenetbd.com", "path": "/billboards" },
             { "scheme": "https", "host": "www.homenetbd.com", "pathPrefix": "/guides" }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

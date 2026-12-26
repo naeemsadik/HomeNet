@@ -64,7 +64,7 @@ describe("MessListingCard", () => {
   it("shows walk time, trust badges and the occupancy snapshot before the tap", async () => {
     const text = await render(<MessListingCard item={CARD} onPress={jest.fn()} />);
     expect(text).toContain("12 min walk to UIU");
-    expect(text).toContain("Verified");
+    expect(text).toContain("Reviewed");
     expect(text).toContain("All costs declared");
     expect(text).toContain("3 living here · 1 seat open · 4 per washroom · Common washroom");
   });

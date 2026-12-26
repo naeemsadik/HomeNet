@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getProperties, getPropertiesInAreas } from "@/services/propertyApi";
 import { toApiError } from "@/services/apiClient";
-import type { AreaScope } from "../utils/areaScope";
+import { placeSearch, type AreaScope } from "../utils/areaScope";
 import type { PropertyFilters } from "../types/property";
 import { usePropertyFeed } from "./usePropertyFeed";
 
@@ -22,10 +22,7 @@ export function withScope(filters: PropertyFilters, scope: AreaScope): PropertyF
     ...(scope.kind === "city" && scope.districtId ? { district_id: scope.districtId } : {}),
     ...((scope.kind === "city" && !scope.districtId) || scope.kind === "text"
       ? {
-          search: (() => {
-            const place = scope.kind === "city" ? scope.city : scope.text;
-            return filters.search ? `${place} ${filters.search}`.trim() : place;
-          })(),
+          search: placeSearch(scope.kind === "city" ? scope.city : scope.text, filters.search),
         }
       : {}),
     ...(scope.kind === "radius" ? { lat: scope.lat, lng: scope.lng, radius: scope.radius } : {}),
@@ -39,7 +36,7 @@ export function withScope(filters: PropertyFilters, scope: AreaScope): PropertyF
  */
 export async function fetchBrowseTotal(filters: PropertyFilters, scope: AreaScope): Promise<number> {
   if (scope.kind === "areas") {
-    return (await getPropertiesInAreas({ ...filters, limit: AREA_PAGE_SIZE }, scope.ids)).total;
+    return (await getPropertiesInAreas({ ...filters, limit: AREA_PAGE_SIZE }, scope.ids, scope.name)).total;
   }
   const response = await getProperties({ ...withScope(filters, scope), limit: 1 });
   return response.data?.total ?? 0;
@@ -58,10 +55,11 @@ export function useBrowseFeed(filters: PropertyFilters, scope: AreaScope, ready:
   const single = usePropertyFeed(withScope(filters, scope), { enabled: ready && !multiArea });
 
   const areaIds = scope.kind === "areas" ? scope.ids : [];
+  const placeName = scope.kind === "areas" ? scope.name : undefined;
   const multi = useQuery({
-    queryKey: ["properties", "areas", areaIds, filters],
+    queryKey: ["properties", "areas", areaIds, placeName, filters],
     enabled: ready && multiArea,
-    queryFn: () => getPropertiesInAreas({ ...filters, limit: AREA_PAGE_SIZE }, areaIds),
+    queryFn: () => getPropertiesInAreas({ ...filters, limit: AREA_PAGE_SIZE }, areaIds, placeName),
   });
 
   if (!multiArea) return single;

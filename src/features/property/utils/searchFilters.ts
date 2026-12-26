@@ -97,20 +97,17 @@ export const defaultSearchFilters: SearchFilters = {
 };
 
 /**
- * Maps a `?type=` URL value onto the API's PropertyType enum. Older links and
- * bookmarks carry the subtype names "apartment" and "house", which the API
- * rejects as a type; they are folded into "residential" so those links still
- * open a working search instead of an error.
+ * Maps a `?type=` URL value onto a property type choice: the API's PropertyType
+ * enum, or "apartment" or "house", which toApiFilters sends as a subtype.
  */
 const API_PROPERTY_TYPES = ["residential", "commercial", "land", "parking"];
-const LEGACY_RESIDENTIAL_TYPES = ["apartment", "flat", "house", "villa"];
+const RESIDENTIAL_SUBTYPES: Record<string, string> = { apartment: "apartment", flat: "apartment", house: "house", villa: "house" };
 
 export function toPropertyTypeFilter(raw?: string): string {
   const value = raw?.toLowerCase();
   if (!value) return "all";
   if (API_PROPERTY_TYPES.includes(value)) return value;
-  if (LEGACY_RESIDENTIAL_TYPES.includes(value)) return "residential";
-  return "all";
+  return RESIDENTIAL_SUBTYPES[value] ?? "all";
 }
 
 /**
@@ -438,6 +435,8 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
   const isShortLet = filters.purpose === "short-let";
   const isBillboard = filters.purpose === "billboard";
 
+  const residentialSubtype = isBillboard ? undefined : RESIDENTIAL_SUBTYPES[filters.propertyType?.toLowerCase()];
+
   return {
     listing_type:
       filters.purpose === "sale"
@@ -448,11 +447,13 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
         ? ("rent" as const)
         : undefined,
     search: filters.query.trim() || undefined,
-    ...(isBillboard ? { subtype: BILLBOARD_SUBTYPE } : {}),
+    ...(isBillboard ? { subtype: BILLBOARD_SUBTYPE } : residentialSubtype ? { subtype: residentialSubtype } : {}),
     type: isBillboard
       ? ("commercial" as const)
       : filters.propertyType === "all" || !filters.propertyType
         ? undefined
+        : residentialSubtype
+        ? ("residential" as const)
         : (filters.propertyType.toLowerCase() as PropertyType),
     bedrooms: minBedrooms,
     bathrooms: minBathrooms,
