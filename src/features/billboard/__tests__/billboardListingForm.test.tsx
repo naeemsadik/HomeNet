@@ -20,6 +20,8 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("@/lib/alert", () => ({ notify: jest.fn(), confirmAction: jest.fn() }));
 jest.mock("@/components/AreaPicker", () => ({ AreaPicker: () => null }));
+// The map and its lookups have tests of their own.
+jest.mock("@/features/property/components/EditLocationFields", () => ({ EditLocationFields: () => null }));
 jest.mock("@/components/FormFooter", () => ({ FormFooter: () => null }));
 jest.mock("@/features/property/components/ImageUploader", () => ({ ImageUploader: () => null }));
 jest.mock("@/features/property/components/VideoUploader", () => ({ VideoUploader: () => null }));

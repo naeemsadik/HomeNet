@@ -1804,6 +1804,8 @@ export const en = {
       selectArea: "Select the area or neighbourhood",
       areaNearest: "The listed area nearest your pin. Change it if that's wrong.",
       areaFromPin: "Set from your pin. Change it if that's wrong.",
+      areaNearby: "Also near your pin:",
+      useMapAddress: "Use the address from the map: {{address}}",
       areaUndetermined: "We couldn't tell the area from your pin. Choose the closest one.",
     },
     media: {
@@ -3815,6 +3817,7 @@ export const en = {
     forRent: "To rent",
     forSaleIn: "Properties for sale in {{area}}",
     forRentIn: "Properties to rent in {{area}}",
+    boundaryCredit: "Upazila and thana boundaries: Bangladesh Bureau of Statistics, via OCHA (HDX) and geoBoundaries, CC BY 3.0 IGO.",
   },
   seo: {
     areas: {

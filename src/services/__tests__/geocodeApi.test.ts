@@ -22,6 +22,8 @@ describe("parseGeocode", () => {
     expect(parseGeocode(GULSHAN)).toEqual({
       address: "Enamul Haque Chowdhury Road, Road 10, Korail, Gulshan, Dhaka",
       areaNames: ["Korail", "Gulshan"],
+      upazila: null,
+      district: null,
     });
   });
 
@@ -36,6 +38,12 @@ describe("parseGeocode", () => {
     expect(parseGeocode(NO_ROAD)).toEqual({
       address: "Dhanmondi Residential Area, Lalmatia",
       areaNames: ["Dhanmondi Residential Area", "Lalmatia"],
+      upazila: null,
+      district: null,
+    });
+    expect(parseGeocode({ address: { county: "Savar Subdistrict", state_district: "Dhaka District" } })).toMatchObject({
+      upazila: "Savar Subdistrict",
+      district: "Dhaka District",
     });
   });
 

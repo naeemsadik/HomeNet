@@ -2,6 +2,7 @@ import type { Area } from "@/types/api";
 import {
   areaCentre,
   areaOptions,
+  areaOptionsForCity,
   districtIdForCity,
   findArea,
   isCityName,
@@ -161,7 +162,7 @@ describe("fallbackAreaOptions", () => {
 });
 
 describe("nationwide hierarchy & transliteration resolution", () => {
-  const { areaOptionsForCity, cityOptions } = require("../areaScope") as typeof import("../areaScope");
+  const { cityOptions } = require("../areaScope") as typeof import("../areaScope");
 
   it("scopes sub-areas strictly to the chosen city and resolves transliteration spellings", () => {
     const richAreas: Area[] = [
@@ -262,5 +263,25 @@ describe("a whole city is filtered by its district", () => {
     const filters = withScope({}, { kind: "city", city: "Dhaka" });
     expect(filters.district_id).toBeUndefined();
     expect(filters.search).toBe("Dhaka");
+  });
+});
+
+describe("upazilas that sound like a city", () => {
+  const areas: Area[] = [
+    area("savar", "Savar", { city: "Dhaka District", district_id: "d-dhaka" }),
+    area("sadar", "Sylhet Sadar", { city: "Sylhet District", district_id: "d-sylhet" }),
+    area("beani", "Beanibazar", { city: "Sylhet District", district_id: "d-sylhet" }),
+  ];
+
+  it("searches Savar as the area it is, not as a district that does not exist", () => {
+    const savar = { kind: "areas", ids: ["savar"], name: "Savar" };
+    expect(resolveScope({ name: "Savar", radiusKm: 0, areas }).scope).toEqual(savar);
+    expect(resolveScope({ name: "", city: "Savar", radiusKm: 0, areas }).scope).toEqual(savar);
+  });
+
+  it("keeps Sylhet Sadar apart from Sylhet", () => {
+    expect(resolveScope({ name: "Sylhet Sadar", city: "Sylhet", radiusKm: 0, areas }).scope).toMatchObject({ kind: "areas", ids: ["sadar"] });
+    expect(resolveScope({ name: "Sylhet", radiusKm: 0, areas }).scope).toEqual({ kind: "city", city: "Sylhet", districtId: "d-sylhet" });
+    expect(areaOptionsForCity(areas, "Sylhet", "All").map((option) => option.value)).toEqual(["", "Beanibazar", "Sylhet Sadar"]);
   });
 });

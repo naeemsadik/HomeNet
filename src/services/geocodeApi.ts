@@ -7,6 +7,10 @@ export interface GeocodedPlace {
   address: string;
   /** Neighbourhood-level names, most specific first, for matching HomeNet's own areas. */
   areaNames: string[];
+  /** The upazila or thana around the pin. Used only when no neighbourhood name matches. */
+  upazila?: string | null;
+  /** The district, so that a name shared by two districts is matched in the right one. */
+  district?: string | null;
 }
 
 // Only neighbourhood-level fields name an area. Shops, amenities and buildings do not:
@@ -40,7 +44,11 @@ export function parseGeocode(body: unknown): GeocodedPlace | null {
     .join(", ")
     .slice(0, MAX_ADDRESS_LENGTH);
 
-  return line || areaNames.length ? { address: line, areaNames } : null;
+  // "Dhaka Metropolitan" is the whole city, not an upazila.
+  const county = text(address.county);
+  const upazila = county && !/metropolitan/i.test(county) ? county : null;
+  const district = text(address.state_district);
+  return line || areaNames.length || upazila ? { address: line, areaNames, upazila, district } : null;
 }
 
 const cache = new Map<string, GeocodedPlace | null>();

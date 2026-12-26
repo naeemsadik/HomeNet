@@ -1806,6 +1806,8 @@ export const bn: TranslationSchema = {
       selectArea: "এলাকা বা নেইবারহুড নির্বাচন করুন",
       areaNearest: "পিনের সবচেয়ে কাছের তালিকাভুক্ত এলাকা। ভুল হলে পরিবর্তন করুন।",
       areaFromPin: "পিন অনুযায়ী এলাকা নির্ধারিত। ভুল হলে পরিবর্তন করুন।",
+      areaNearby: "পিনের কাছের অন্য এলাকা:",
+      useMapAddress: "ম্যাপের ঠিকানাটি বসান: {{address}}",
       areaUndetermined: "পিন থেকে এলাকা নির্ধারণ করা যায়নি। নিকটবর্তী এলাকা বেছে নিন।",
     },
     media: {
@@ -3817,6 +3819,7 @@ export const bn: TranslationSchema = {
     forRent: "ভাড়া",
     forSaleIn: "{{area}}-এ বিক্রয়ের প্রপার্টি",
     forRentIn: "{{area}}-এ ভাড়ার প্রপার্টি",
+    boundaryCredit: "উপজেলা ও থানার সীমানা: বাংলাদেশ পরিসংখ্যান ব্যুরো, OCHA (HDX) ও geoBoundaries-এর মাধ্যমে, CC BY 3.0 IGO।",
   },
   seo: {
     areas: {

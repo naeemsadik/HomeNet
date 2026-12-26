@@ -43,6 +43,12 @@ describe("areaCenterFor", () => {
     expect(areaCenterFor("sector-7", "Sector-7", [])).toEqual(DHAKA_CENTER);
   });
 
+  it("prefers the centre the API gives, for the area or its parent", () => {
+    const sylhet = { ...area("zinda", "Zindabazar"), center_lat: 24.895, center_lng: 91.869 };
+    expect(areaCenterFor("zinda", "Zindabazar", [sylhet])).toEqual({ lat: 24.895, lng: 91.869 });
+    expect(areaCenterFor("block-a", "Block A", [sylhet, area("block-a", "Block A", "zinda")])).toEqual({ lat: 24.895, lng: 91.869 });
+  });
+
   it("only gives plausible Dhaka coordinates", () => {
     for (const a of areas) {
       const { lat, lng } = areaCenterFor(a.id, a.name, areas);

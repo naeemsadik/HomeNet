@@ -9,8 +9,8 @@ export interface MapPoint {
 export const DHAKA_CENTER: MapPoint = { lat: 23.8103, lng: 90.4125 };
 
 /**
- * Approximate centres of the neighbourhoods HomeNet lists. They only decide where
- * the map OPENS once an owner picks an area, saving a long pan. They are never
+ * Approximate centres of the main neighbourhoods, for when the API has none. They
+ * decide where the map OPENS and which area is nearest to a pin. They are never
  * stored as a listing's coordinates: those always come from the owner's pin.
  * Accurate to roughly a kilometre; an area missing here opens on Dhaka.
  */
@@ -36,19 +36,28 @@ function lookup(name: string): MapPoint | undefined {
   return AREA_CENTERS[key] ?? AREA_CENTERS[key.replace(/\d+$/, "")];
 }
 
+/** The centre the API gives for the area. */
+export function ownAreaCenter(area: Area | undefined): MapPoint | null {
+  return typeof area?.center_lat === "number" && typeof area.center_lng === "number"
+    ? { lat: area.center_lat, lng: area.center_lng }
+    : null;
+}
+
 /**
  * The centre of an area, if HomeNet knows it. Sub-areas whose own name doesn't
  * say where they are ("Sector-7") use their parent's centre ("Uttara").
  */
 export function knownAreaCenter(areaId: string, areaName: string, areas: Area[]): MapPoint | null {
+  const byId = new Map(areas.map((area) => [area.id, area]));
+  let current = byId.get(areaId);
+  const own = ownAreaCenter(current);
+  if (own) return own;
   const direct = lookup(areaName);
   if (direct) return direct;
 
-  const byId = new Map(areas.map((area) => [area.id, area]));
-  let current = byId.get(areaId);
   for (let depth = 0; current?.parent_area_id && depth < 3; depth++) {
     current = byId.get(current.parent_area_id);
-    const inherited = current ? lookup(current.name) : undefined;
+    const inherited = current ? ownAreaCenter(current) ?? lookup(current.name) : undefined;
     if (inherited) return inherited;
   }
   return null;
