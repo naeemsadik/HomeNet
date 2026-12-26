@@ -37,13 +37,20 @@ export function isBillboardListing(
 }
 
 /**
- * Whether to show a listing as verified. The API sets `is_verified` when an admin approves a
+ * Whether to show the "Reviewed" tag. The API sets `is_verified` when an admin approves a
  * listing. For a billboard that means the text and photos were read, not that anyone checked who
  * owns the board, and some are listed from the number on the board without the owner. So a
- * billboard never carries the claim.
+ * billboard never carries the claim, and neither does a listing without a photo: there was too
+ * little to review.
  */
-export function showsVerified(listing: { subtype?: string | null; is_verified?: boolean | null } | null | undefined): boolean {
-  return Boolean(listing?.is_verified) && !isBillboardSubtype(listing?.subtype);
+export function showsVerified(
+  listing:
+    | { subtype?: string | null; is_verified?: boolean | null; media?: readonly unknown[] | null; _count?: { media?: number } | null }
+    | null
+    | undefined,
+): boolean {
+  const photos = listing?.media?.length || listing?._count?.media || 0;
+  return Boolean(listing?.is_verified) && photos > 0 && !isBillboardSubtype(listing?.subtype);
 }
 
 /** Whether the listing form is asking about a billboard: only while the feature is on. */
