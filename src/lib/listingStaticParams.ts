@@ -1,5 +1,7 @@
 import type { PropertyDetail } from "@/features/property/hooks/usePropertyDetail";
+import { BILLBOARD_SUBTYPE } from "@/features/billboard/billboard";
 import { buildTimeGet } from "@/lib/buildTimeApi";
+import { BILLBOARDS_ENABLED } from "@/lib/features";
 import { isMessSubtype, listingSegment } from "@/lib/listingPath";
 
 /**
@@ -21,15 +23,29 @@ const MAX_PAGES = 50; // a runaway-loop guard: 5,000 listings
 type ListingItem = { id?: string; status?: string; subtype?: string | null; title?: string | null; slug?: string | null };
 type ListingsPage = { data?: { items?: ListingItem[]; total?: number } };
 
+type ListingParam = { id: string; listingId: string };
+
 /**
  * `id` is the URL segment the page is exported at (title words and uuid, see
  * listingSegment); `listingId` is the uuid the API is asked for.
  */
-export async function listingStaticParams(): Promise<{ id: string; listingId: string }[]> {
-  const listings = new Map<string, { id: string; listingId: string }>();
+export async function listingStaticParams(): Promise<ListingParam[]> {
+  const listings = await liveListings();
+  // The API leaves billboards for rent out of its general list; they come only when asked for.
+  // A map by id, so one that is in both lists is exported once.
+  if (BILLBOARDS_ENABLED) {
+    const billboards = await liveListings(`&type=commercial&subtype=${BILLBOARD_SUBTYPE}&listing_type=rent`);
+    for (const [listingId, param] of billboards) listings.set(listingId, param);
+  }
+  return [...listings.values()];
+}
+
+/** Every page of one list. A failed call gives none of that list, and leaves the other one alone. */
+async function liveListings(filter = ""): Promise<Map<string, ListingParam>> {
+  const listings = new Map<string, ListingParam>();
   try {
     for (let page = 1; page <= MAX_PAGES; page += 1) {
-      const body = await buildTimeGet<ListingsPage>(`/v1/properties?page=${page}&limit=${PAGE_SIZE}`);
+      const body = await buildTimeGet<ListingsPage>(`/v1/properties?page=${page}&limit=${PAGE_SIZE}${filter}`);
       const items = body?.data?.items;
       if (!Array.isArray(items)) throw new Error("API response has no data.items list");
       for (const item of items) {
@@ -43,10 +59,10 @@ export async function listingStaticParams(): Promise<{ id: string; listingId: st
       if (items.length < PAGE_SIZE || listings.size >= (body.data?.total ?? 0)) break;
     }
   } catch (error) {
-    console.warn(`WARNING: listing pages not pre-rendered: ${(error as Error).message}`);
-    return [];
+    console.warn(`WARNING: ${filter ? "billboard" : "listing"} pages not pre-rendered: ${(error as Error).message}`);
+    return new Map();
   }
-  return [...listings.values()];
+  return listings;
 }
 
 /**

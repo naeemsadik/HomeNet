@@ -3,6 +3,8 @@ import { browsePageSchema } from "@/lib/schema";
 import { useState } from "react";
 import { PageMeta } from "@/components/PageMeta";
 import { useTranslation } from "@/i18n";
+import type { BrowseSnapshot } from "@/lib/browseSnapshot";
+import { BuildSnapshot } from "@/lib/buildSnapshot";
 import { BrowseScreen } from "@/screens/BrowseScreen";
 
 export default function BuyRoute() {
@@ -17,7 +19,12 @@ export default function BuyRoute() {
       />
       <JsonLd nodes={browsePageSchema({ path: "/buy", name: "Property for Sale", description: t("seo.buy.description") })} />
       {/* title="Property for Sale in Dhaka | HomeNet BD" */}
-      <BrowseScreen mode="buy" onTotalChange={(total) => setIsZero(total === 0)} />
+      {/* The build fetches this page's listings with the area pages' (see areaStaticParams). */}
+      <BuildSnapshot<BrowseSnapshot>
+        render={(snapshot) => (
+          <BrowseScreen initialResults={snapshot} mode="buy" onTotalChange={(total) => setIsZero(total === 0)} />
+        )}
+      />
     </>
   );
 }

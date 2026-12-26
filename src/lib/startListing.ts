@@ -13,6 +13,14 @@ export function startListing() {
   openSignedIn(LIST_PROPERTY_PATH);
 }
 
+/** The same form, opened on a billboard for rent. */
+export const LIST_BILLBOARD_PATH = "/property/create?type=commercial&subtype=billboard&listing_type=rent";
+
+/** Starts listing a billboard, signing in first when needed. */
+export function startBillboardListing() {
+  openSignedIn(LIST_BILLBOARD_PATH);
+}
+
 /** Where "List a vacant seat" leads: the mess listing wizard. */
 export const LIST_SEAT_PATH = "/mess/create";
 

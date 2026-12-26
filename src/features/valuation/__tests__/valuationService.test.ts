@@ -21,6 +21,7 @@ jest.mock("../data/areaBenchmarks.json", () => ({
       gulshan: {
         sale: { n: 40, median: 17000, p25: 15500, p75: 22000, largestSourceShare: 0.5, status: "ok" },
         rent: { n: 30, median: 48, p25: 38, p75: 68, largestSourceShare: 0.5, status: "ok" },
+        land: { n: 6, median: 60000, p25: 50000, p75: 70000, largestSourceShare: 1, status: "thin" },
       },
       mirpur: {
         sale: { n: 20, median: 7000, p25: 5500, p75: 11000, largestSourceShare: 0.5, status: "ok" },
@@ -254,6 +255,11 @@ describe("comparable listings", () => {
 
   test("leaves out listings for the other purpose and listings without a price", async () => {
     answer([listing("rent", { listing_type: "rent" }), listing("free", { price: 0 }), listing("ok")]);
+    expect((await findComparables(payload)).map((c) => c.id)).toEqual(["ok"]);
+  });
+
+  test("leaves out a billboard, whose rent says nothing about an office", async () => {
+    answer([listing("board", { type: "commercial", subtype: "billboard" }), listing("ok")]);
     expect((await findComparables(payload)).map((c) => c.id)).toEqual(["ok"]);
   });
 

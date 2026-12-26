@@ -212,7 +212,7 @@ describe("the Area list when the API returns only part of it", () => {
     expect(textOf(tree.root)).toContain("All of Bangladesh");
 
     // Step 1: pick City / District first — writes city to URL params
-    const cityBox = pressableWithText(tree, "All Cities (Bangladesh)");
+    const cityBox = pressableWithText(tree, "All Cities");
     expect(cityBox).toBeDefined();
     press(cityBox!);
     const dhakaOption = tree.root
@@ -472,13 +472,13 @@ describe("the filter sheet's result count", () => {
 });
 
 describe("the search card before a search", () => {
-  it("opens on the search card and asks the API for nothing until Search is pressed", async () => {
+  it("opens on the search card with the listings already under it", async () => {
     mockParams = {};
     withDesktopWindow();
     const tree = await mount("buy");
     expect(pressableWithText(tree, "Search for Properties")).toBeDefined();
-    expect(textOf(tree.root)).not.toMatch(/propert(y|ies) for sale in/);
-    expect(feedCalls()).toHaveLength(0);
+    expect(textOf(tree.root)).toMatch(/propert(y|ies) for sale in/);
+    expect(feedCalls()).toContainEqual(expect.objectContaining({ listing_type: "sale" }));
 
     await act(async () => pressableWithText(tree, "Search for Properties")!.props.onPress());
     expect(router.setParams).toHaveBeenCalledWith(expect.objectContaining({ searched: "1" }));
@@ -565,13 +565,12 @@ describe("the result count the page uses to keep empty pages out of Google", () 
     expect(onTotalChange).not.toHaveBeenCalled();
   });
 
-  it("reports nothing before a search, while the desktop page shows the search card", async () => {
+  it("reports the count before a search too, since the listings are on the page", async () => {
     mockParams = {};
     withDesktopWindow();
     const onTotalChange = jest.fn();
     await mount("buy", onTotalChange);
-    expect(feedCalls()).toHaveLength(0);
-    expect(onTotalChange).not.toHaveBeenCalled();
+    expect(onTotalChange).toHaveBeenLastCalledWith(expect.any(Number));
   });
 });
 

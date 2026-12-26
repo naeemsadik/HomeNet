@@ -4,16 +4,20 @@
  * in the app, and its output holds only aggregates: counts, medians and
  * quartiles. No listing, URL, title or photo is carried into the output.
  *
- * This file has no imports and uses only syntax that Node can strip, so the
- * script runs it directly and the unit tests import it the same way.
+ * Its one import is areaKey.ts, which the build script loads the same way (see
+ * loadPipeline there). Add no other import without teaching the script about it.
  *
  * What the numbers are: asking prices, in Taka per sqft for a sale and Taka per
  * sqft per month for a rent, from the listings that state both a price and a
  * size. They are not sale prices, and the sources are not a random sample.
  */
+import { canonicalArea } from "./areaKey";
 
-export type SourceName = "bproperty" | "bikroy" | "jominly" | "aabason";
-export type Purpose = "sale" | "rent";
+export { canonicalArea };
+
+export type SourceName = "bproperty" | "bikroy" | "aabason" | "bdhousing";
+/** "sale" and "rent" are apartments. "land" is a residential plot for sale. */
+export type Purpose = "sale" | "rent" | "land";
 
 export interface Listing {
   source: SourceName;
@@ -37,21 +41,32 @@ export interface Thresholds {
   minListings: number;
   /** Below minListings but at or above this it is "thin". Below it: "insufficient". */
   thinListings: number;
+  /** The same, for plots: they differ from each other far more than flats do. */
+  thinLandListings: number;
   minSizeSqft: number;
   maxSizeSqft: number;
   /** Sale price per sqft that is believable for Dhaka apartments, in Taka. */
   salePerSqft: { min: number; max: number };
   /** Monthly rent per sqft that is believable, in Taka. */
   rentPerSqft: { min: number; max: number };
+  /** Plots are measured in katha: from half a katha to 100, in sqft. */
+  minLandSqft: number;
+  maxLandSqft: number;
+  /** Plot price per sqft of land that is believable: 1 lakh to 15 crore a katha. */
+  landPerSqft: { min: number; max: number };
 }
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
   minListings: 15,
   thinListings: 5,
+  thinLandListings: 7,
   minSizeSqft: 200,
   maxSizeSqft: 10_000,
   salePerSqft: { min: 1_000, max: 60_000 },
   rentPerSqft: { min: 5, max: 400 },
+  minLandSqft: 360,
+  maxLandSqft: 72_000,
+  landPerSqft: { min: 139, max: 208_334 },
 };
 
 // ─── CSV ────────────────────────────────────────────────────────────────────
@@ -151,7 +166,7 @@ function toListing(
   id: string,
   areaHint: string,
 ): Listing | null {
-  if (purpose !== "sale" && purpose !== "rent") return null;
+  if (purpose !== "sale" && purpose !== "rent" && purpose !== "land") return null;
   if (price === null || sizeSqft === null) return null;
   return { source, purpose, areaRaw, price, sizeSqft, id, areaHint };
 }
@@ -188,22 +203,6 @@ export function readBikroy(rows: Record<string, string>[]): Listing[] {
   });
 }
 
-export function readJominly(rows: Record<string, string>[]): Listing[] {
-  return rows.flatMap((r) => {
-    if (lower(r.property_type) !== "apartment") return [];
-    const listing = toListing(
-      "jominly",
-      lower(r.listing_type),
-      r.location_text,
-      parsePrice(r.price),
-      parseSizeSqft(r.area_size, r.area_unit),
-      r.listing_url,
-      r.title,
-    );
-    return listing ? [listing] : [];
-  });
-}
-
 /**
  * aabason files its listings under category paths. Only plain flats are read:
  * land-share flats are sold on a different deal, and hostels, single rooms,
@@ -229,57 +228,46 @@ export function readAabason(rows: Record<string, string>[]): Listing[] {
   });
 }
 
-// ─── Area names ─────────────────────────────────────────────────────────────
+/** "৳ 1.50 Cr./total", "৳ 45.00 Lac/total" or "৳ 9,500 /sqft" to Taka. "Call for net price" gives null. */
+export function parseTaka(value: string | undefined): number | null {
+  const match = (value ?? "").match(/৳\s*([\d,]+(?:\.\d+)?)\s*(cr|lac)?/i);
+  if (!match) return null;
+  const unit = { cr: 10_000_000, lac: 100_000 }[(match[2] ?? "").toLowerCase()] ?? 1;
+  const amount = Number(match[1].replace(/,/g, "")) * unit;
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
+}
 
 /**
- * Maps a site's free-text location to an area key. Order matters: the first
- * rule that matches wins, so a place inside another (Baridhara Diplomatic Zone,
- * which is not Gulshan) is listed before the larger one. The keys of the first
- * ten match the areas the valuation engine already prices.
+ * bdhousing: flats for sale or rent, and residential plots for sale. Land-share
+ * flats are left out for the same reason as aabason's. Most adverts give no total
+ * ("Call for net price") but many of those still state a rate per sqft or katha,
+ * which is all that is needed. `since` leaves out adverts not renewed after it.
  */
-const AREA_RULES: [string, RegExp][] = [
-  ["baridhara", /baridhara|bari\s*dhara/],
-  ["gulshan", /gulshan|gulshon/],
-  ["banani", /banani/],
-  ["dhanmondi", /dhanmondi|dhanmondy/],
-  ["uttara", /uttara|uttra/],
-  ["bashundhara", /b[ao]s?h?undhara/],
-  ["mirpur", /mirpur/],
-  ["mohammadpur", /moh?ammadpur|mohammedpur/],
-  ["banasree", /banasree|banashree/],
-  ["motijheel", /motijheel|moti\s*jheel/],
-  ["badda", /badda/],
-  ["khilgaon", /khilgaon/],
-  ["khilkhet", /khilkhet/],
-  ["aftabnagar", /aftab\s*nagar/],
-  ["rampura", /rampura/],
-  ["tejgaon", /tejgaon/],
-  ["eskaton", /eskaton/],
-  ["lalmatia", /lalmatia/],
-  ["niketan", /niketan/],
-  ["kalabagan", /kalabagan/],
-  ["adabor", /adabor/],
-  ["hazaribag", /hazaribag/],
-  ["shyamoli", /shyamoli/],
-  ["malibagh", /malibagh?/],
-  ["shantinagar", /shantinagar/],
-  ["kakrail", /kakrail/],
-  ["bailey-road", /bailey\s*road/],
-  ["basabo", /ba[sh]+abo/],
-  ["mogbazar", /mogh?\s*bazar/],
-  ["agargaon", /agargaon/],
-  ["farmgate", /farm\s*gate/],
-  ["cantonment", /cantonment/],
-  ["rajarbagh", /rajarbagh/],
-];
-
-/** An area key such as "gulshan", or null when the text names no area we know. */
-export function canonicalArea(raw: string): string | null {
-  const text = lower(raw);
-  for (const [key, pattern] of AREA_RULES) {
-    if (pattern.test(text)) return key;
-  }
-  return null;
+export function readBdhousing(rows: Record<string, string>[], since = ""): Listing[] {
+  return rows.flatMap((r) => {
+    if ((r.updated_date ?? "") < since) return [];
+    // The site prints the kind and the rate together: "Apartment/Flats ৳ 9,500 /sqft".
+    const [kind, rateText] = (r.property_type ?? "").split(/(?=৳)/);
+    const type = `${lower(r.listing_type)} ${lower(kind)}`;
+    const purpose = { "sale apartment/flats": "sale", "rent apartment/flats": "rent", "sale residential plot": "land" }[type];
+    if (!purpose) return [];
+    // A plot marked per sqft, or a flat per katha, is a slip in the advert.
+    const perUnit = purpose === "land" ? /\/katha/i : /\/sqft/i;
+    const size = parseSizeSqft(r.size);
+    const rate = rateText && perUnit.test(rateText) ? parseTaka(rateText) : null;
+    const total = /\/(total|monthly)/i.test(r.price_text ?? "") ? parseTaka(r.price_text) : null;
+    const price = total ?? (rate !== null && size !== null ? rate * size : null);
+    const listing = toListing(
+      "bdhousing",
+      purpose,
+      r.location_text,
+      price,
+      purpose === "land" ? parseSizeSqft(r.size, "katha") : size,
+      r.listing_id,
+      r.title,
+    );
+    return listing ? [listing] : [];
+  });
 }
 
 // ─── Cleaning ───────────────────────────────────────────────────────────────
@@ -295,6 +283,7 @@ export interface Priced {
   purpose: Purpose;
   area: string;
   perSqft: number;
+  sizeSqft: number;
   id: string;
 }
 
@@ -321,6 +310,7 @@ export function cleanListings(listings: Listing[], limits: Thresholds = DEFAULT_
   const unmappedCounts = new Map<string, number>();
   const seen = new Set<string>();
   const flats = new Map<string, Set<SourceName>>();
+  const plotRates = new Set<string>();
   const kept: Priced[] = [];
 
   for (const listing of listings) {
@@ -333,12 +323,16 @@ export function cleanListings(listings: Listing[], limits: Thresholds = DEFAULT_
       unmappedCounts.set(raw, (unmappedCounts.get(raw) ?? 0) + 1);
       continue;
     }
-    if (listing.sizeSqft < limits.minSizeSqft || listing.sizeSqft > limits.maxSizeSqft) {
+    const [minSize, maxSize] =
+      listing.purpose === "land"
+        ? [limits.minLandSqft, limits.maxLandSqft]
+        : [limits.minSizeSqft, limits.maxSizeSqft];
+    if (listing.sizeSqft < minSize || listing.sizeSqft > maxSize) {
       dropped["size-out-of-range"]++;
       continue;
     }
     const perSqft = listing.price / listing.sizeSqft;
-    const bounds = listing.purpose === "sale" ? limits.salePerSqft : limits.rentPerSqft;
+    const bounds = { sale: limits.salePerSqft, rent: limits.rentPerSqft, land: limits.landPerSqft }[listing.purpose];
     if (perSqft < bounds.min || perSqft > bounds.max) {
       dropped["price-per-sqft-out-of-range"]++;
       continue;
@@ -350,14 +344,19 @@ export function cleanListings(listings: Listing[], limits: Thresholds = DEFAULT_
     const flatKey = `${listing.purpose}:${area}:${listing.price}:${listing.sizeSqft}`;
     const sitesWithFlat = flats.get(flatKey);
     const onAnotherSite = sitesWithFlat !== undefined && [...sitesWithFlat].some((s) => s !== listing.source);
-    if (seen.has(idKey) || onAnotherSite) {
+    // Plots are different: one land company posts the same rate over and over, often for a project far
+    // from the area it names. One rate from one site counts once in an area.
+    const rateKey = `${listing.source}:${area}:${Math.round(perSqft)}`;
+    const samePlotRate = listing.purpose === "land" && plotRates.has(rateKey);
+    if (seen.has(idKey) || onAnotherSite || samePlotRate) {
       dropped.duplicate++;
       continue;
     }
     seen.add(idKey);
+    if (listing.purpose === "land") plotRates.add(rateKey);
     if (sitesWithFlat) sitesWithFlat.add(listing.source);
     else flats.set(flatKey, new Set([listing.source]));
-    kept.push({ source: listing.source, purpose: listing.purpose, area, perSqft, id: listing.id });
+    kept.push({ source: listing.source, purpose: listing.purpose, area, perSqft, sizeSqft: listing.sizeSqft, id: listing.id });
   }
 
   const unmapped = [...unmappedCounts.entries()]
@@ -387,6 +386,8 @@ export interface PriceStats {
   p75: number;
   min: number;
   max: number;
+  /** The middle size of those listings: the size the median price goes with. */
+  medianSizeSqft: number;
   /** How many of the n came from each source. */
   bySource: Partial<Record<SourceName, number>>;
   /** The biggest single source's share of n, 0 to 1. Near 1 means one site decides the figure. */
@@ -408,8 +409,8 @@ export function statsFor(
   const bySource: Partial<Record<SourceName, number>> = {};
   for (const item of items) bySource[item.source] = (bySource[item.source] ?? 0) + 1;
   const largest = Math.max(0, ...Object.values(bySource).map((n) => n ?? 0));
-  const status: Status =
-    values.length >= limits.minListings ? "ok" : values.length >= limits.thinListings ? "thin" : "insufficient";
+  const thin = purpose === "land" ? limits.thinLandListings : limits.thinListings;
+  const status: Status = values.length >= limits.minListings ? "ok" : values.length >= thin ? "thin" : "insufficient";
   // Rent is a small number (tens of Taka), so it keeps one decimal; sale does not need it.
   const places = purpose === "rent" ? 1 : 0;
   return {
@@ -419,10 +420,41 @@ export function statsFor(
     p75: round(percentile(values, 75), places),
     min: round(values[0], places),
     max: round(values[values.length - 1], places),
+    medianSizeSqft: round(percentile(items.map((i) => i.sizeSqft).sort((a, b) => a - b), 50)),
     bySource,
     largestSourceShare: values.length === 0 ? 0 : round(largest / values.length, 2),
     status,
   };
+}
+
+/** Beyond this (in log terms, about 1.8 times) a size difference stops counting: the listings do not show more. */
+export const MAX_LOG_SIZE_GAP = 0.6;
+/** One odd price may pull the size effect by at most this much, in log terms. */
+const MAX_LOG_PRICE_GAP = 0.5;
+
+const middle = (values: number[]) => percentile([...values].sort((a, b) => a - b), 50);
+
+/**
+ * How the price per sqft moves with size INSIDE an area, over all areas together:
+ * 0.3 means a flat twice as big asks about 2^0.3 = 1.23 times as much per sqft.
+ * Each listing is compared with its own area's middle price and size, so a dear
+ * area full of big flats does not count as a size effect.
+ */
+export function sizeEffect(groups: Priced[][], limits: Thresholds = DEFAULT_THRESHOLDS): number {
+  let together = 0;
+  let spread = 0;
+  for (const group of groups) {
+    if (group.length < limits.thinListings) continue;
+    const midSize = Math.log(middle(group.map((i) => i.sizeSqft)));
+    const midPrice = Math.log(middle(group.map((i) => i.perSqft)));
+    for (const item of group) {
+      const size = Math.log(item.sizeSqft) - midSize;
+      const price = Math.log(item.perSqft) - midPrice;
+      together += size * Math.min(MAX_LOG_PRICE_GAP, Math.max(-MAX_LOG_PRICE_GAP, price));
+      spread += size * size;
+    }
+  }
+  return spread === 0 ? 0 : round(together / spread, 2);
 }
 
 export interface BenchmarkFile {
@@ -434,8 +466,12 @@ export interface BenchmarkFile {
   sources: { name: SourceName; listingsRead: number }[];
   /** Listings used and left out, over all sources. */
   totals: { read: number; kept: number; dropped: Record<DropReason, number> };
-  /** Per area: Taka per sqft for a sale, Taka per sqft per month for a rent. */
+  /** Per area: Taka per sqft for a flat or a plot (land), Taka per sqft per month for a rent. */
   areas: Record<string, Partial<Record<Purpose, PriceStats>>>;
+  /** The middle of the area medians (areas with at least a thin sample), for an area with no sample of its own. */
+  typical: Partial<Record<"sale" | "rent", number>>;
+  /** See sizeEffect. Sale only: on rents, a size adjustment did not make the estimate more accurate. */
+  saleSizeEffect: number;
 }
 
 export function buildBenchmarks(
@@ -467,16 +503,28 @@ export function buildBenchmarks(
     (areas[area] ??= {})[purpose] = statsFor(grouped.get(key) ?? [], purpose, limits);
   }
 
+  const typical: BenchmarkFile["typical"] = {};
+  for (const purpose of ["sale", "rent"] as const) {
+    const medians = Object.values(areas).flatMap((area) => {
+      const stats = area[purpose];
+      return stats && stats.status !== "insufficient" ? [stats.median] : [];
+    });
+    if (medians.length > 0) typical[purpose] = round(middle(medians), purpose === "rent" ? 1 : 0);
+  }
+  const saleGroups = [...grouped.entries()].filter(([key]) => key.endsWith("|sale")).map(([, items]) => items);
+
   return {
     file: {
       basis:
-        "Asking prices from listing sites, in Taka per sqft (sale) and Taka per sqft per month (rent), for apartments that state both a price and a size. Not sale prices. The sources are not a random sample.",
+        "Asking prices from listing sites, in Taka per sqft (sale) and Taka per sqft per month (rent), for apartments that state a price and a size. Land is residential plots for sale, in Taka per sqft of land (a katha is 720 sqft). Not sale prices. The sources are not a random sample.",
       asOf: options.asOf,
       generatedBy: "scripts/valuation/build-benchmarks.mjs",
       thresholds: limits,
       sources,
       totals: { read: all.length, kept: kept.length, dropped },
       areas,
+      typical,
+      saleSizeEffect: sizeEffect(saleGroups, limits),
     },
     unmapped,
   };
@@ -487,7 +535,7 @@ export function renderReport(file: BenchmarkFile, unmapped: CleanResult["unmappe
   const lines: string[] = [];
   lines.push(`Valuation benchmarks as of ${file.asOf}`);
   lines.push("");
-  lines.push(`Read ${file.totals.read} apartment listings with a price and a size; kept ${file.totals.kept}.`);
+  lines.push(`Read ${file.totals.read} listings with a price and a size; kept ${file.totals.kept}.`);
   for (const s of file.sources) lines.push(`  ${s.name}: ${s.listingsRead}`);
   lines.push(
     `Left out: ${Object.entries(file.totals.dropped)
@@ -497,7 +545,7 @@ export function renderReport(file: BenchmarkFile, unmapped: CleanResult["unmappe
   lines.push("");
   lines.push("Area            purpose    n  median   p25-p75         status        sources (largest share)");
   for (const [area, byPurpose] of Object.entries(file.areas)) {
-    for (const purpose of ["sale", "rent"] as const) {
+    for (const purpose of ["sale", "rent", "land"] as const) {
       const s = byPurpose[purpose];
       if (!s) continue;
       const sources =

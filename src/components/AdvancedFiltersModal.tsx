@@ -21,14 +21,11 @@ import {
   AMENITY_FILTER_OPTIONS,
   MAX_BATH_OPTIONS,
   MAX_BED_OPTIONS,
-  MAX_PRICE_OPTIONS,
-  MAX_SIZE_OPTIONS,
-  MIN_PRICE_OPTIONS,
-  MIN_SIZE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   countOptionLabel,
   limitRangeOptions,
   priceOptionLabel,
+  rangeLadders,
   withCurrentArea,
   withCurrentValue,
   type FilterOption,
@@ -207,6 +204,10 @@ export function AdvancedFiltersModal({
   // the wrong question.
   const showSize = localFilters.propertyType !== "land";
 
+  // A billboard has no rooms and no lift, and its kind is the page itself.
+  const isBillboard = localFilters.purpose === "billboard";
+  const ladders = rangeLadders(isBillboard);
+
   const minPill = (
     group: "minBedrooms" | "minBathrooms",
     maxKey: "maxBedrooms" | "maxBathrooms",
@@ -309,16 +310,20 @@ export function AdvancedFiltersModal({
               </View>
             ) : null}
 
+            {isBillboard ? null : (
+              <>
             {/* Property type */}
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>{t("filters.propertyType")}</Text>
-              <SelectField
-                accessibilityLabel={t("filters.propertyType")}
-                value={localFilters.propertyType}
-                options={propertyTypeOptions}
-                onChange={(value) => patch({ propertyType: value })}
-              />
-            </View>
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>{t("filters.propertyType")}</Text>
+                <SelectField
+                  accessibilityLabel={t("filters.propertyType")}
+                  value={localFilters.propertyType}
+                  options={propertyTypeOptions}
+                  onChange={(value) => patch({ propertyType: value })}
+                />
+              </View>
+              </>
+            )}
 
             {/* Price range (৳): the same ladder the inline bar uses, so a
                 price set here survives a trip through the URL. */}
@@ -329,7 +334,7 @@ export function AdvancedFiltersModal({
                   accessibilityLabel={t("filters.minPrice")}
                   value={localFilters.minPrice}
                   options={rangeOptions(
-                    MIN_PRICE_OPTIONS,
+                    ladders.minPrice,
                     localFilters.minPrice,
                     localFilters.maxPrice,
                     "min",
@@ -343,7 +348,7 @@ export function AdvancedFiltersModal({
                   accessibilityLabel={t("filters.maxPrice")}
                   value={localFilters.maxPrice}
                   options={rangeOptions(
-                    MAX_PRICE_OPTIONS,
+                    ladders.maxPrice,
                     localFilters.maxPrice,
                     localFilters.minPrice,
                     "max",
@@ -355,41 +360,45 @@ export function AdvancedFiltersModal({
               </View>
             </View>
 
+            {isBillboard ? null : (
+              <>
             {/* Bedrooms */}
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>{t("filters.bedrooms")}</Text>
-              {minPill("minBedrooms", "maxBedrooms", BEDROOM_MIN_VALUES)}
-              <SelectField
-                accessibilityLabel={t("filters.maxBedrooms")}
-                value={localFilters.maxBedrooms}
-                options={rangeOptions(
-                  MAX_BED_OPTIONS,
-                  localFilters.maxBedrooms,
-                  localFilters.minBedrooms,
-                  "max",
-                  "count",
-                )}
-                onChange={(value) => patchRange("minBedrooms", "maxBedrooms", "max", value)}
-              />
-            </View>
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>{t("filters.bedrooms")}</Text>
+                {minPill("minBedrooms", "maxBedrooms", BEDROOM_MIN_VALUES)}
+                <SelectField
+                  accessibilityLabel={t("filters.maxBedrooms")}
+                  value={localFilters.maxBedrooms}
+                  options={rangeOptions(
+                    MAX_BED_OPTIONS,
+                    localFilters.maxBedrooms,
+                    localFilters.minBedrooms,
+                    "max",
+                    "count",
+                  )}
+                  onChange={(value) => patchRange("minBedrooms", "maxBedrooms", "max", value)}
+                />
+              </View>
 
-            {/* Bathrooms */}
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>{t("filters.bathrooms")}</Text>
-              {minPill("minBathrooms", "maxBathrooms", BATHROOM_MIN_VALUES)}
-              <SelectField
-                accessibilityLabel={t("filters.maxBathrooms")}
-                value={localFilters.maxBathrooms}
-                options={rangeOptions(
-                  MAX_BATH_OPTIONS,
-                  localFilters.maxBathrooms,
-                  localFilters.minBathrooms,
-                  "max",
-                  "count",
-                )}
-                onChange={(value) => patchRange("minBathrooms", "maxBathrooms", "max", value)}
-              />
-            </View>
+              {/* Bathrooms */}
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>{t("filters.bathrooms")}</Text>
+                {minPill("minBathrooms", "maxBathrooms", BATHROOM_MIN_VALUES)}
+                <SelectField
+                  accessibilityLabel={t("filters.maxBathrooms")}
+                  value={localFilters.maxBathrooms}
+                  options={rangeOptions(
+                    MAX_BATH_OPTIONS,
+                    localFilters.maxBathrooms,
+                    localFilters.minBathrooms,
+                    "max",
+                    "count",
+                  )}
+                  onChange={(value) => patchRange("minBathrooms", "maxBathrooms", "max", value)}
+                />
+              </View>
+              </>
+            )}
 
             {/* Size (sqft) */}
             {showSize ? (
@@ -400,7 +409,7 @@ export function AdvancedFiltersModal({
                     accessibilityLabel={t("filters.minSize")}
                     value={localFilters.minSize}
                     options={rangeOptions(
-                      MIN_SIZE_OPTIONS,
+                      ladders.minSize,
                       localFilters.minSize,
                       localFilters.maxSize,
                       "min",
@@ -414,7 +423,7 @@ export function AdvancedFiltersModal({
                     accessibilityLabel={t("filters.maxSize")}
                     value={localFilters.maxSize}
                     options={rangeOptions(
-                      MAX_SIZE_OPTIONS,
+                      ladders.maxSize,
                       localFilters.maxSize,
                       localFilters.minSize,
                       "max",
@@ -438,37 +447,41 @@ export function AdvancedFiltersModal({
               />
             </View>
 
+            {isBillboard ? null : (
+              <>
             {/* Amenities: keyed as listings store them, so a tick matches. */}
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>{t("filters.amenities")}</Text>
-              <View style={styles.amenitiesWrap}>
-                {AMENITY_FILTER_OPTIONS.map((option) => {
-                  const isSelected = localFilters.amenities.includes(option.value);
-                  return (
-                    <Pressable
-                      accessibilityRole="button"
-                      {...pressedState(isSelected)}
-                      key={option.value}
-                      onPress={() => toggleAmenity(option.value)}
-                      style={[
-                        styles.amenityChip,
-                        isSelected && styles.amenityChipActive,
-                        webPointer,
-                      ]}
-                    >
-                      <Text
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>{t("filters.amenities")}</Text>
+                <View style={styles.amenitiesWrap}>
+                  {AMENITY_FILTER_OPTIONS.map((option) => {
+                    const isSelected = localFilters.amenities.includes(option.value);
+                    return (
+                      <Pressable
+                        accessibilityRole="button"
+                        {...pressedState(isSelected)}
+                        key={option.value}
+                        onPress={() => toggleAmenity(option.value)}
                         style={[
-                          styles.amenityChipText,
-                          isSelected && styles.amenityChipTextActive,
+                          styles.amenityChip,
+                          isSelected && styles.amenityChipActive,
+                          webPointer,
                         ]}
                       >
-                        {t(option.labelKey as TranslationKey)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                        <Text
+                          style={[
+                            styles.amenityChipText,
+                            isSelected && styles.amenityChipTextActive,
+                          ]}
+                        >
+                          {t(option.labelKey as TranslationKey)}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               </View>
-            </View>
+              </>
+            )}
 
             {/* Verified listings only */}
             <Pressable

@@ -68,11 +68,6 @@ export function findArea(
   return best;
 }
 
-/** The area's own id and the ids of its sub-areas, so "Gulshan" includes Gulshan-1 and Gulshan-2. */
-export function areaIdsWithChildren(area: Area, areas: Area[]): string[] {
-  return [area.id, ...areas.filter((other) => other.parent_area_id === area.id).map((other) => other.id)];
-}
-
 export interface Centre {
   lat: number;
   lng: number;
@@ -101,12 +96,19 @@ export type AreaScope =
    * API filters on it; without one, a text search for the name.
    */
   | { kind: "city"; city: string; districtId?: string }
-  /** A neighbourhood (or disambiguated set): its listings, by area id. */
-  | { kind: "areas"; ids: string[] }
+  /**
+   * A neighbourhood (or disambiguated set): its listings, by area id. The API includes an area's
+   * sub-areas, so Gulshan alone also finds Gulshan 1 and 2. `name` is what to search for when
+   * nothing is filed there.
+   */
+  | { kind: "areas"; ids: string[]; name: string }
   /** A neighbourhood or pin plus a distance around its centre. */
   | { kind: "radius"; lat: number; lng: number; radius: number }
   /** A place the area list does not know: fall back to a text search for the name. */
   | { kind: "text"; text: string };
+
+/** A place's name as a text search, along with whatever the visitor typed. */
+export const placeSearch = (place: string, typed?: string) => (typed ? `${place} ${typed}`.trim() : place);
 
 export interface ResolvedScope {
   scope: AreaScope;
@@ -179,16 +181,14 @@ export function resolveScope(input: {
       return { scope: { kind: "radius", ...centre, radius }, radiusAvailable: true };
     }
     return {
-      scope: { kind: "areas", ids: areaIdsWithChildren(resolution.matchedArea, input.areas) },
+      scope: { kind: "areas", ids: [resolution.matchedArea.id], name },
       radiusAvailable: centre !== null,
     };
   }
 
   if (resolution.matchType === "ambiguous" && resolution.candidates.length > 0) {
-    const ids = Array.from(
-      new Set(resolution.candidates.flatMap((candidate) => areaIdsWithChildren(candidate, input.areas))),
-    );
-    return { scope: { kind: "areas", ids }, radiusAvailable: coords !== null };
+    const ids = [...new Set(resolution.candidates.map((candidate) => candidate.id))];
+    return { scope: { kind: "areas", ids, name }, radiusAvailable: coords !== null };
   }
 
   // Fallback for prefix-matched area names (e.g. "Bashundhara R/A" -> "Bashundhara")
@@ -199,7 +199,7 @@ export function resolveScope(input: {
       return { scope: { kind: "radius", ...centre, radius }, radiusAvailable: true };
     }
     return {
-      scope: { kind: "areas", ids: areaIdsWithChildren(prefixMatch, input.areas) },
+      scope: { kind: "areas", ids: [prefixMatch.id], name },
       radiusAvailable: centre !== null,
     };
   }

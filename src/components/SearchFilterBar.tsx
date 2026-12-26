@@ -6,14 +6,13 @@ import { colorTokens, fonts, radius, webPointer } from "@/theme";
 import { formatLocalizedNumber, useTranslation, type TranslationKey } from "@/i18n";
 import {
   MAX_BED_OPTIONS,
-  MAX_PRICE_OPTIONS,
   MIN_BED_OPTIONS,
-  MIN_PRICE_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
   RADIUS_OPTIONS,
   countOptionLabel,
   limitRangeOptions,
   priceOptionLabel,
+  rangeLadders,
   withCurrentArea,
   withCurrentValue,
   type RangeOption,
@@ -55,13 +54,15 @@ export function SearchFilterBar({
 }: SearchFilterBarProps) {
   const { t, language } = useTranslation();
   const activeCount = countActiveFilters(filters);
+  const isBillboard = filters.purpose === "billboard";
+  const ladders = rangeLadders(isBillboard);
 
   const update = (patch: Partial<SearchFilters>) => onFilterChange({ ...filters, ...patch });
 
   /** A range end never lands past its opposite end. */
   const updateRange = (
-    minKey: "minPrice" | "minBedrooms",
-    maxKey: "maxPrice" | "maxBedrooms",
+    minKey: "minPrice" | "minBedrooms" | "minSize",
+    maxKey: "maxPrice" | "maxBedrooms" | "maxSize",
     changed: "min" | "max",
     value: string,
   ) => {
@@ -79,7 +80,7 @@ export function SearchFilterBar({
     value: string,
     bound: string,
     side: "min" | "max",
-    kind: "price" | "count",
+    kind: "price" | "count" | "size",
     emptyLabel: string,
   ) =>
     limitRangeOptions(withCurrentValue(base, value), bound, side).map((option) => ({
@@ -89,6 +90,8 @@ export function SearchFilterBar({
           ? emptyLabel
           : kind === "price"
           ? priceOptionLabel(option, language, t, side)
+          : kind === "size"
+          ? t("billboard.facts.areaValue", { count: formatLocalizedNumber(option.amount.toLocaleString("en-BD"), language) })
           : countOptionLabel(option, language, t, side),
     }));
 
@@ -120,7 +123,8 @@ export function SearchFilterBar({
           <SelectField
             accessibilityLabel={t("search.rightmove.city")}
             value={filters.city}
-            options={cityOptions ?? []}
+            // The long "All Cities (Bangladesh)" does not fit here, and the heading names the country.
+            options={(cityOptions ?? []).map((o) => (o.value ? o : { ...o, label: t("areaPicker.allCities") }))}
             onChange={(val) => update({ city: val, area: "", lat: "", lng: "", radius: "" })}
             tone="dark"
             style={styles.citySelect}
@@ -163,7 +167,7 @@ export function SearchFilterBar({
         <SelectField
           accessibilityLabel={t("filters.minPrice")}
           value={filters.minPrice}
-          options={ladder(MIN_PRICE_OPTIONS, filters.minPrice, filters.maxPrice, "min", "price", t("search.results.minPrice"))}
+          options={ladder(ladders.minPrice, filters.minPrice, filters.maxPrice, "min", "price", t(isBillboard ? "billboard.minRent" : "search.results.minPrice"))}
           onChange={(val) => updateRange("minPrice", "maxPrice", "min", val)}
           tone="dark"
           style={styles.rangeSelect}
@@ -172,7 +176,7 @@ export function SearchFilterBar({
         <SelectField
           accessibilityLabel={t("filters.maxPrice")}
           value={filters.maxPrice}
-          options={ladder(MAX_PRICE_OPTIONS, filters.maxPrice, filters.minPrice, "max", "price", t("search.results.maxPrice"))}
+          options={ladder(ladders.maxPrice, filters.maxPrice, filters.minPrice, "max", "price", t(isBillboard ? "billboard.maxRent" : "search.results.maxPrice"))}
           onChange={(val) => updateRange("minPrice", "maxPrice", "max", val)}
           tone="dark"
           style={styles.rangeSelect}
@@ -181,37 +185,61 @@ export function SearchFilterBar({
 
       <View style={styles.divider} />
 
-      {/* Bedrooms */}
-      <View style={styles.rangeGroup}>
-        <SelectField
-          accessibilityLabel={t("filters.bedrooms")}
-          value={filters.minBedrooms}
-          options={ladder(MIN_BED_OPTIONS, filters.minBedrooms, filters.maxBedrooms, "min", "count", t("search.results.minBeds"))}
-          onChange={(val) => updateRange("minBedrooms", "maxBedrooms", "min", val)}
-          tone="dark"
-          style={styles.bedSelect}
-        />
-        <Text style={styles.to}>{t("search.results.to")}</Text>
-        <SelectField
-          accessibilityLabel={t("filters.maxBedrooms")}
-          value={filters.maxBedrooms}
-          options={ladder(MAX_BED_OPTIONS, filters.maxBedrooms, filters.minBedrooms, "max", "count", t("search.results.maxBeds"))}
-          onChange={(val) => updateRange("minBedrooms", "maxBedrooms", "max", val)}
-          tone="dark"
-          style={styles.bedSelect}
-        />
-      </View>
+      {isBillboard ? (
+        <View style={styles.rangeGroup}>
+          <SelectField
+            accessibilityLabel={t("filters.minSize")}
+            value={filters.minSize}
+            options={ladder(ladders.minSize, filters.minSize, filters.maxSize, "min", "size", t("billboard.minSize"))}
+            onChange={(val) => updateRange("minSize", "maxSize", "min", val)}
+            tone="dark"
+            style={styles.sizeSelect}
+          />
+          <Text style={styles.to}>{t("search.results.to")}</Text>
+          <SelectField
+            accessibilityLabel={t("filters.maxSize")}
+            value={filters.maxSize}
+            options={ladder(ladders.maxSize, filters.maxSize, filters.minSize, "max", "size", t("billboard.maxSize"))}
+            onChange={(val) => updateRange("minSize", "maxSize", "max", val)}
+            tone="dark"
+            style={styles.sizeSelect}
+          />
+        </View>
+      ) : (
+        <>
+          {/* Bedrooms */}
+          <View style={styles.rangeGroup}>
+            <SelectField
+              accessibilityLabel={t("filters.bedrooms")}
+              value={filters.minBedrooms}
+              options={ladder(MIN_BED_OPTIONS, filters.minBedrooms, filters.maxBedrooms, "min", "count", t("search.results.minBeds"))}
+              onChange={(val) => updateRange("minBedrooms", "maxBedrooms", "min", val)}
+              tone="dark"
+              style={styles.bedSelect}
+            />
+            <Text style={styles.to}>{t("search.results.to")}</Text>
+            <SelectField
+              accessibilityLabel={t("filters.maxBedrooms")}
+              value={filters.maxBedrooms}
+              options={ladder(MAX_BED_OPTIONS, filters.maxBedrooms, filters.minBedrooms, "max", "count", t("search.results.maxBeds"))}
+              onChange={(val) => updateRange("minBedrooms", "maxBedrooms", "max", val)}
+              tone="dark"
+              style={styles.bedSelect}
+            />
+          </View>
 
-      <View style={styles.divider} />
+          <View style={styles.divider} />
 
-      <SelectField
-        accessibilityLabel={t("filters.propertyType")}
-        value={filters.propertyType}
-        options={typeOptions}
-        onChange={(val) => update({ propertyType: val })}
-        tone="dark"
-        style={styles.typeSelect}
-      />
+          <SelectField
+            accessibilityLabel={t("filters.propertyType")}
+            value={filters.propertyType}
+            options={typeOptions}
+            onChange={(val) => update({ propertyType: val })}
+            tone="dark"
+            style={styles.typeSelect}
+          />
+        </>
+      )}
 
       <View style={styles.divider} />
 
@@ -307,6 +335,9 @@ const styles = StyleSheet.create({
   },
   bedSelect: {
     width: 116,
+  },
+  sizeSelect: {
+    width: 136,
   },
   to: {
     color: "rgba(255, 255, 255, 0.72)",

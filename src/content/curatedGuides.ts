@@ -1611,7 +1611,7 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
 
 ## The HomeNet Advantage
 1. **Direct Owner Contact**: Talk directly to the actual title holder.
-2. **Verified Listing Details**: Confirmed floor, facing, amenities, and exact coordinates before you travel for an inspection.
+2. **Listing Details in One Place**: See the floor, facing, amenities and map location the owner has given before you travel for an inspection.
 3. **Zero Commission**: HomeNet charges zero broker commission to both seekers and owners.
     `.trim(),
     contentMarkdownBn: `
@@ -1629,7 +1629,7 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
 
 ## হোমনেটের সরাসরি সুবিধা
 ১. **সরাসরি মালিকের সাথে যোগাযোগ:** প্রকৃত মালিকের সাথে সরাসরি কথা বলে দরদাম করুন।
-২. **যাচাইকৃত তথ্য:** ফ্লোর, অভিমুখ ও সুনির্দিষ্ট ম্যাপ লোকেশন আগেই যাচাই করে পরিদর্শনে যান।
+২. **সব তথ্য এক জায়গায়:** মালিকের দেওয়া ফ্লোর, অভিমুখ ও ম্যাপ লোকেশন আগেই দেখে পরিদর্শনে যান।
 ৩. **সম্পূর্ণ দালালমুক্ত ও শূন্য কমিশন:** হোমনেটে ক্রেতা ও বিক্রেতা উভয় পক্ষের জন্যই কোনো ব্রোকার ফি নেই।
     `.trim(),
     author: {
@@ -2083,7 +2083,7 @@ Get legal advice before paying. Some deviations are regularised, others are not,
 
 ---
 
-See our [pre-purchase inspection checklist](/guides/dhaka-apartment-buyer-inspection-checklist) for what to examine inside the flat, and browse [verified listings](/buy) where ownership documents have been reviewed.
+See our [pre-purchase inspection checklist](/guides/dhaka-apartment-buyer-inspection-checklist) for what to examine inside the flat, and browse [listings](/buy). HomeNet reviews each listing before it is published but does not check ownership papers, so have them checked before you pay.
 `,
     contentMarkdownBn: `
 # ফ্ল্যাটটি কি রাজউক অনুমোদিত?
@@ -2152,7 +2152,7 @@ See our [pre-purchase inspection checklist](/guides/dhaka-apartment-buyer-inspec
 
 ---
 
-ফ্ল্যাটের ভেতরে কী দেখবেন তার জন্য দেখুন [কেনার আগের পরিদর্শন চেকলিস্ট](/guides/dhaka-apartment-buyer-inspection-checklist), আর ঘুরে দেখুন [ভেরিফায়েড লিস্টিং](/buy)।
+ফ্ল্যাটের ভেতরে কী দেখবেন তার জন্য দেখুন [কেনার আগের পরিদর্শন চেকলিস্ট](/guides/dhaka-apartment-buyer-inspection-checklist), আর ঘুরে দেখুন [লিস্টিং](/buy)। হোমনেট প্রতিটি লিস্টিং প্রকাশের আগে পর্যালোচনা করে, কিন্তু মালিকানার কাগজপত্র যাচাই করে না। তাই টাকা দেওয়ার আগে সেগুলো যাচাই করিয়ে নিন।
 `,
   },
   {
@@ -2258,7 +2258,7 @@ Specific performance — asking a court to compel the sale — is the usual rout
 
 ---
 
-Browse [verified listings](/buy) where ownership documents have already been reviewed before the listing goes live.
+Browse [listings](/buy). HomeNet reviews each listing before it is published but does not check ownership papers, so have them checked before you pay an advance.
 `,
     contentMarkdownBn: `
 # বায়না দলিল কী?
@@ -2338,7 +2338,7 @@ Browse [verified listings](/buy) where ownership documents have already been rev
 
 ---
 
-ঘুরে দেখুন [ভেরিফায়েড লিস্টিং](/buy), যেখানে বিজ্ঞাপন প্রকাশের আগেই মালিকানার কাগজপত্র যাচাই করা হয়।
+ঘুরে দেখুন [লিস্টিং](/buy)। হোমনেট প্রতিটি লিস্টিং প্রকাশের আগে পর্যালোচনা করে, কিন্তু মালিকানার কাগজপত্র যাচাই করে না। তাই বায়না দেওয়ার আগে সেগুলো যাচাই করিয়ে নিন।
 `,
   },
   {
@@ -2988,21 +2988,17 @@ A broker may help you gather these documents. Gathering is not verifying.
 
 ---
 
-## How HomeNet's verification differs from a broker's assurance
+## What HomeNet's review does and does not cover
 
-HomeNet verifies that a **listing** is complete and genuine before it is published. It
-does not verify **title** — no marketplace can, and anyone claiming to should be
-treated with suspicion.
+The HomeNet team reviews a **listing** before it is published. It does not inspect the
+property or check **title**, so treat anyone who promises that a listing site has done
+so with suspicion.
 
-A listing cannot appear publicly until it passes four steps:
+1. **Submission**: the owner fills in the details and submits the listing.
+2. **Review**: our team reviews the listing.
+3. **Publication**: the listing appears in search.
 
-1. **Submission** — the owner drafts the details and uploads photos.
-2. **Completeness check** — an automated check validates price, dimensions, map coordinates and photo count.
-3. **Verification gate** — the listing is reviewed before its status becomes active.
-4. **Publication** — it publishes with a Verified badge. Unverified entries return 404 rather than sitting half-visible.
-
-So the listing in front of you is real, complete and locatable. The legal checks in
-the previous section are still yours.
+The legal checks in the previous section are still yours.
 
 ---
 
@@ -3049,12 +3045,12 @@ commit. Not sure what the property is worth? Run a free
           "না। প্রপার্টি দেখিয়ে দেওয়া আর যাচাই করা এক জিনিস নয়। খতিয়ান আর দলিলের ধারাবাহিকতা মেলানো, রাজউক অনুমোদন আর অনুমোদিত তলার সংখ্যা দেখা ক্রেতার দায়িত্ব, সাধারণত আইনজীবীর মাধ্যমে। প্রপার্টি যেভাবেই খুঁজে পান, এটা বদলায় না।",
       },
       {
-        question: "What does HomeNet's Verified badge actually mean?",
+        question: "What does the Reviewed tag on a HomeNet listing mean?",
         answer:
-          "It means the listing passed four checks before publication: owner submission with photos, an automated completeness check on price, dimensions, coordinates and photo count, a verification review, and then publication. It confirms the listing is real and complete. It is not a check on legal title, which no marketplace can provide.",
-        questionBn: "হোমনেটের ভেরিফায়েড ব্যাজ আসলে কী বোঝায়?",
+          "It means the HomeNet team reviewed the listing before it was published. HomeNet does not inspect the property or check ownership papers, so have the deed, khatian and mutation checked before you pay anything.",
+        questionBn: "হোমনেটের লিস্টিংয়ে 'পর্যালোচিত' লেখার মানে কী?",
         answerBn:
-          "প্রকাশের আগে লিস্টিংটা চারটা ধাপ পার হয়েছে: মালিক ছবিসহ জমা দিয়েছেন, দাম, মাপ, লোকেশন আর ছবির সংখ্যা স্বয়ংক্রিয়ভাবে যাচাই হয়েছে, একটা ভেরিফিকেশন রিভিউ হয়েছে, তারপর প্রকাশ। এতে বোঝা যায় লিস্টিং আসল আর সম্পূর্ণ। এটা আইনি মালিকানার যাচাই নয়, কোনো মার্কেটপ্লেসই সেটা দিতে পারে না।",
+          "এর মানে, প্রকাশের আগে হোমনেটের টিম লিস্টিংটি পর্যালোচনা করেছে। হোমনেট প্রপার্টি পরিদর্শন করে না বা মালিকানার কাগজপত্র যাচাই করে না। তাই টাকা দেওয়ার আগে দলিল, খতিয়ান ও নামজারি যাচাই করিয়ে নিন।",
       },
       {
         question: "Is it safe to pay an advance directly to an owner?",

@@ -6,7 +6,7 @@
  *
  * <folder> holds one subfolder per source, each with its listings CSV:
  *   bproperty/bproperty_listings.csv   bikroy/bikroy_listings.csv
- *   jominly/jominly_listings.csv       aabason/aabason_listings.csv
+ *   aabason/aabason_listings.csv       bdhousing/bdhousing_<city>.csv and past_recent_<n>.csv
  *
  * Keep the raw CSVs outside this repository: they are scraped listings. The
  * output holds only counts, medians and quartiles per area, and is safe to commit.
@@ -21,27 +21,30 @@
  * Runs on any current Node with no flag: the pipeline is TypeScript, and this script
  * compiles it itself with the `typescript` package that is already a dev dependency.
  */
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { Buffer } from "node:buffer";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/**
- * Loads the TypeScript pipeline without a build step or a runtime flag: it is
- * compiled in memory and imported as a data URL. The file has no imports of its
- * own, which is what makes this work.
- */
-async function loadPipeline() {
-  const source = readFileSync(join(root, "src/features/valuation/pipeline/benchmarkPipeline.ts"), "utf8");
+/** A TypeScript file compiled in memory, as a data URL that can be imported. */
+function moduleUrl(file, edit = (code) => code) {
+  const source = readFileSync(join(root, "src/features/valuation/pipeline", file), "utf8");
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   });
-  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+  return `data:text/javascript;base64,${Buffer.from(edit(outputText)).toString("base64")}`;
 }
 
-const { buildBenchmarks, csvToRecords, readAabason, readBikroy, readBproperty, readJominly, renderReport } =
+/** Loads the pipeline without a build step or a runtime flag, pointing its one import at a data URL too. */
+async function loadPipeline() {
+  const areaKey = moduleUrl("areaKey.ts");
+  return import(moduleUrl("benchmarkPipeline.ts", (code) => code.replace('"./areaKey"', JSON.stringify(areaKey))));
+}
+
+const { buildBenchmarks, csvToRecords, readAabason, readBdhousing, readBikroy, readBproperty, renderReport } =
   await loadPipeline();
 
 function parseArgs(argv) {
@@ -72,7 +75,6 @@ const out = resolve(args.out ?? join(root, "src/features/valuation/data/areaBenc
 const readers = {
   bproperty: readBproperty,
   bikroy: readBikroy,
-  jominly: readJominly,
   aabason: readAabason,
 };
 
@@ -84,6 +86,17 @@ for (const [name, read] of Object.entries(readers)) {
     continue;
   }
   bySource[name] = read(csvToRecords(readFileSync(file, "utf8")));
+}
+
+// bdhousing is collected per city, and keeps adverts for years: only the last 12 months count.
+const since = `${Number(args["as-of"].slice(0, 4)) - 1}${args["as-of"].slice(4)}`;
+const cityFiles = existsSync(join(input, "bdhousing"))
+  ? readdirSync(join(input, "bdhousing")).filter((name) => /^(bdhousing_[a-z]+|past_recent_\d+)\.csv$/.test(name))
+  : [];
+if (cityFiles.length > 0) {
+  bySource.bdhousing = cityFiles.flatMap((name) =>
+    readBdhousing(csvToRecords(readFileSync(join(input, "bdhousing", name), "utf8")), since),
+  );
 }
 if (Object.keys(bySource).length === 0) fail(`no source CSVs found under ${input}`);
 

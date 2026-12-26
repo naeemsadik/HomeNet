@@ -8,9 +8,13 @@ import { colorTokens, fonts, radius, webPointer } from "@/theme";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation, type TranslationKey } from "@/i18n";
 import { useInstantValuation } from "../hooks/useInstantValuation";
+import { formatBdtPrice } from "../services/valuationService";
 import { confidenceReasonText } from "../utils/confidenceText";
+import { AreaPriceReasons } from "./AreaPriceReasons";
 import type { ValuationPropertyType } from "../types/valuationTypes";
 import { propertyPath } from "@/lib/listingPath";
+
+const SQFT_PER_KATHA = 720;
 
 const CONFIDENCE_KEY = {
   high: "valuation.result.confidence.high",
@@ -28,7 +32,7 @@ const TYPE_KEY: Record<ValuationPropertyType, TranslationKey> = {
 /** Step 4: the estimate. One headline figure and its range, how much to trust it, what moved it, and what to do next. */
 export function Step4ResultDashboard() {
   const { t, language } = useTranslation();
-  const { form, result, isLoading, error, setCurrentStep, prefillPropertyWizard, executeValuation } =
+  const { form, result, isLoading, error, noLandPrices, setCurrentStep, prefillPropertyWizard, executeValuation } =
     useInstantValuation();
   const { isPhone } = useResponsive();
 
@@ -47,6 +51,23 @@ export function Step4ResultDashboard() {
     );
   }
 
+  if (noLandPrices) {
+    return (
+      <View>
+        <View accessibilityRole="alert" style={styles.center}>
+          <Text style={styles.centerTitle}>{t("valuation.result.noLandTitle", { area: form.areaName })}</Text>
+          <Text style={styles.centerBody}>
+            {t(form.purpose === "rent" ? "valuation.result.noLandRentBody" : "valuation.result.noLandBody", {
+              area: form.areaName,
+            })}
+          </Text>
+          <AppButton label={t("valuation.result.edit")} onPress={() => setCurrentStep(1)} />
+        </View>
+        <AreaPriceReasons areaName={form.areaName} />
+      </View>
+    );
+  }
+
   if (error || !result) {
     return (
       <View accessibilityRole="alert" style={styles.center}>
@@ -58,6 +79,7 @@ export function Step4ResultDashboard() {
   }
 
   const isRent = result.purpose === "rent";
+  const isLand = result.propertyType === "land";
   const headline = isRent ? result.estimatedMonthlyRentFormatted : result.estimatedValueFormatted;
   const lowLabel = isRent ? result.lowMonthlyRentFormatted : result.lowEstimateFormatted;
   const highLabel = isRent ? result.highMonthlyRentFormatted : result.highEstimateFormatted;
@@ -129,31 +151,43 @@ export function Step4ResultDashboard() {
       <View style={[styles.stats, isPhone && styles.statsPhone]}>
         <View style={styles.stat}>
           <Text style={styles.statLabel}>
-            {isRent ? t("valuation.result.perSqftRent") : t("valuation.result.perSqftSale")}
+            {isLand
+              ? t("valuation.result.perKatha")
+              : isRent
+                ? t("valuation.result.perSqftRent")
+                : t("valuation.result.perSqftSale")}
           </Text>
           <Text style={styles.statValue}>
-            {isRent ? `BDT ${rentPerSqft.toLocaleString("en-IN")}` : result.pricePerSqftFormatted}
+            {isLand
+              ? formatBdtPrice(result.pricePerSqft * SQFT_PER_KATHA)
+              : isRent
+                ? `BDT ${rentPerSqft.toLocaleString("en-IN")}`
+                : result.pricePerSqftFormatted}
           </Text>
           {!isRent ? (
             <Text style={styles.statNote}>
               {t("valuation.result.vsArea", {
                 area: result.areaName,
-                avg: result.areaAveragePricePerSqftFormatted,
+                avg: isLand
+                  ? formatBdtPrice(result.areaAveragePricePerSqft * SQFT_PER_KATHA)
+                  : result.areaAveragePricePerSqftFormatted,
               })}
             </Text>
           ) : null}
         </View>
-        <View style={styles.stat}>
-          <Text style={styles.statLabel}>
-            {isRent ? t("valuation.result.forSale") : t("valuation.result.forRent")}
-          </Text>
-          <Text style={styles.statValue}>
-            {isRent ? result.estimatedValueFormatted : result.estimatedMonthlyRentFormatted}
-          </Text>
-          <Text style={styles.statNote}>
-            {t("valuation.result.yield", { yield: String(result.grossRentalYieldPct) })}
-          </Text>
-        </View>
+        {isLand ? null : (
+          <View style={styles.stat}>
+            <Text style={styles.statLabel}>
+              {isRent ? t("valuation.result.forSale") : t("valuation.result.forRent")}
+            </Text>
+            <Text style={styles.statValue}>
+              {isRent ? result.estimatedValueFormatted : result.estimatedMonthlyRentFormatted}
+            </Text>
+            <Text style={styles.statNote}>
+              {t("valuation.result.yield", { yield: String(result.grossRentalYieldPct) })}
+            </Text>
+          </View>
+        )}
       </View>
 
       {result.valueDrivers.length > 0 ? (
@@ -164,7 +198,7 @@ export function Step4ResultDashboard() {
           <Text style={styles.sectionNote}>{t("valuation.result.driversNote", { area: result.areaName })}</Text>
           {result.valueDrivers.map((driver) => (
             <View key={driver.id} style={styles.driverRow}>
-              <Text style={styles.driverName}>{driver.name}</Text>
+              <Text style={styles.driverName}>{driver.nameKey ? t(driver.nameKey) : driver.name}</Text>
               <Text style={[styles.driverDelta, driver.deltaBdtPerSqft < 0 && styles.driverDeltaDown]}>
                 {driver.formattedDelta}
               </Text>
@@ -172,6 +206,8 @@ export function Step4ResultDashboard() {
           ))}
         </View>
       ) : null}
+
+      <AreaPriceReasons areaName={result.areaName} />
 
       {result.comparables.length > 0 ? (
         <View style={styles.section}>
