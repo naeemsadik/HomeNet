@@ -103,6 +103,12 @@ describe("a billboard's own page", () => {
     expect(mockSimilar).toHaveBeenCalledWith("commercial", "a1", "b1", "billboard");
   });
 
+  // Approval sets is_verified, but nobody has checked who owns a board.
+  it("never calls a billboard a verified property, though an approved office is", async () => {
+    expect(await show({ ...board, is_verified: true })).not.toContain(en.propertyDetail.verifiedBadge);
+    expect(await show({ ...board, subtype: "office", is_verified: true })).toContain(en.propertyDetail.verifiedBadge);
+  });
+
   it("changes nothing on another commercial listing", async () => {
     const text = await show({ ...board, subtype: "office", amenities: { lift: true } });
     expect(text).not.toContain("Billboard details");
