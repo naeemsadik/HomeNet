@@ -38,9 +38,20 @@ export function confidenceReasonText(basis: ConfidenceBasis, context: ReasonCont
           date: formatCollected(basis.asOf ?? "", context.language),
         }),
       );
+      if (basis.fewListings) parts.push(tr("valuation.reason.fewListings"));
       if (basis.mostlyOneSite) parts.push(tr("valuation.reason.oneSite"));
       if (basis.estimatedYieldInput === "rent") parts.push(tr("valuation.reason.yieldRentEstimated"));
       if (basis.estimatedYieldInput === "sale") parts.push(tr("valuation.reason.yieldSaleEstimated"));
+      break;
+    case "land":
+      parts.push(
+        tr("valuation.reason.land", {
+          count: basis.listings ?? 0,
+          area,
+          date: formatCollected(basis.asOf ?? "", context.language),
+        }),
+      );
+      if (basis.fewListings) parts.push(tr("valuation.reason.fewListings"));
       break;
     case "apartmentsOnly":
       parts.push(tr("valuation.reason.apartmentsOnly", { area }));

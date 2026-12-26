@@ -212,7 +212,7 @@ describe("the Area list when the API returns only part of it", () => {
     expect(textOf(tree.root)).toContain("All of Bangladesh");
 
     // Step 1: pick City / District first — writes city to URL params
-    const cityBox = pressableWithText(tree, "All Cities (Bangladesh)");
+    const cityBox = pressableWithText(tree, "All Cities");
     expect(cityBox).toBeDefined();
     press(cityBox!);
     const dhakaOption = tree.root

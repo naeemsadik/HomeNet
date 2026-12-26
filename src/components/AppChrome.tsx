@@ -20,6 +20,7 @@ import {
   Menu,
   Plus,
   Search,
+  SignpostBig,
   TrendingUp,
   User,
   X,
@@ -54,7 +55,7 @@ import { useUnreadCount } from "@/features/notification/hooks/useNotifications";
 import { styles } from "./AppChrome.styles";
 import { LiveText } from "@/components/LiveText";
 import { startListing } from "@/lib/startListing";
-import { MESS_ENABLED } from "@/lib/features";
+import { BILLBOARDS_ENABLED, MESS_ENABLED } from "@/lib/features";
 
 export type ActivePage =
   | "home"
@@ -76,7 +77,8 @@ export type ActivePage =
   | "enquiries"
   | "valuation"
   | "guides"
-  | "mess";
+  | "mess"
+  | "billboards";
 
 /**
  * Light clock and battery icons while the header sits clear over a dark photo. Only while its
@@ -112,6 +114,7 @@ const browseNavLinks: {
   },
   // Mess & Seat Share appears with its API (src/lib/features.ts).
   ...(MESS_ENABLED ? [{ translationKey: "mess.nav" as TranslationKey, href: "/mess", icon: BedDouble, key: "mess" as ActivePage }] : []),
+  ...(BILLBOARDS_ENABLED ? [{ translationKey: "billboard.nav" as TranslationKey, href: "/billboards", icon: SignpostBig, key: "billboards" as ActivePage }] : []),
 ];
 
 const sidebarNavConfig: {
@@ -436,7 +439,7 @@ function TopBar({
 
         {/* Center: Desktop Nav Links (only when links exist) */}
         {!collapseNav && topNavLinks.length > 0 ? (
-          <View style={styles.topNavCenter}>
+          <View style={[styles.topNavCenter, BILLBOARDS_ENABLED && styles.topNavCenterTight]}>
             {topNavLinks.map((link) => {
               const label = t(link.translationKey);
               const isSelected =
@@ -774,7 +777,7 @@ export function MobileNav({ active }: { active?: ActivePage }) {
     authGated: boolean;
   }[] = [
     { translationKey: "nav.home", href: "/", icon: Home, selected: active === "home", authGated: false },
-    { translationKey: "nav.search", href: "/buy", icon: Search, selected: active === "buy" || active === "rent" || active === "holiday" || active === "sold" || active === "search" || active === "property" || active === "mess", authGated: false },
+    { translationKey: "nav.search", href: "/buy", icon: Search, selected: active === "buy" || active === "rent" || active === "holiday" || active === "sold" || active === "search" || active === "property" || active === "mess" || active === "billboards", authGated: false },
     { translationKey: "nav.post", href: "/property/create", icon: Plus, selected: active === "post", authGated: true },
     { translationKey: "nav.saved", href: "/saved", icon: Heart, selected: active === "saved", authGated: true },
     { translationKey: "nav.account", href: "/profile", icon: User, selected: active === "profile", authGated: true },

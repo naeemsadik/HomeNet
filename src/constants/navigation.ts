@@ -1,4 +1,4 @@
-import { MESS_ENABLED } from "@/lib/features";
+import { BILLBOARDS_ENABLED, MESS_ENABLED } from "@/lib/features";
 import type { TranslationKey } from "@/i18n";
 
 export interface NavigationLinkItem {
@@ -98,6 +98,9 @@ export const getSearchLinks = (): readonly NavigationLinkItem[] => {
             href: "/mess",
           },
         ]
+      : []),
+    ...(BILLBOARDS_ENABLED
+      ? [{ labelKey: "billboard.nav" as const, label: "Billboards", href: "/billboards" }]
       : []),
     {
       labelKey: "footer.verifiedListings",

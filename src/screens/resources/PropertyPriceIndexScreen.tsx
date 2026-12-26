@@ -6,6 +6,7 @@ import { AppButton } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
 import { seoAreaForName } from "@/content/areas";
+import { placesNearArea } from "@/features/valuation/data/areaPlaces";
 import { getAreaPriceIndex } from "@/features/valuation/utils/areaPriceIndex";
 import { formatCollected } from "@/features/valuation/utils/confidenceText";
 import { colorTokens, fonts, radius } from "@/theme";
@@ -24,19 +25,29 @@ const AREA_DISPLAY_NAMES: Record<string, { en: string; bn: string }> = {
   agrabad: { en: "Agrabad (Chattogram)", bn: "আগ্রাবাদ (চট্টগ্রাম)" },
   aftabnagar: { en: "Aftabnagar", bn: "আফতাবনগর" },
   mohammadpur: { en: "Mohammadpur", bn: "মোহাম্মদপুর" },
-  uposhohor: { en: "Uposhohor (Sylhet)", bn: "উপশহর (সিলেট)" },
-  "khilgaon-malibagh": { en: "Khilgaon / Malibagh", bn: "খিলগাঁও / মালিবাগ" },
   mirpur: { en: "Mirpur", bn: "মিরপুর" },
   banasree: { en: "Banasree", bn: "বনশ্রী" },
   rampura: { en: "Rampura", bn: "রামপুরা" },
   purbachal: { en: "Purbachal", bn: "পূর্বাচল" },
   badda: { en: "Badda", bn: "বাড্ডা" },
-  nandipara: { en: "Nandipara", bn: "নন্দীপাড়া" },
+  jolshiri: { en: "Jolshiri Abashon", bn: "জলসিঁড়ি আবাসন" },
+  "west-dhanmondi": { en: "West Dhanmondi / Bosila", bn: "পশ্চিম ধানমন্ডি / বসিলা" },
+  "mirpur-dohs": { en: "Mirpur DOHS", bn: "মিরপুর ডিওএইচএস" },
+  "baridhara-dohs": { en: "Baridhara DOHS", bn: "বারিধারা ডিওএইচএস" },
+  "mohakhali-dohs": { en: "Mohakhali DOHS", bn: "মহাখালী ডিওএইচএস" },
+  "bashundhara-riverview": { en: "Bashundhara Riverview", bn: "বসুন্ধরা রিভারভিউ" },
+  "bailey-road": { en: "Bailey Road", bn: "বেইলি রোড" },
+  panchlaish: { en: "Panchlaish (Chattogram)", bn: "পাঁচলাইশ (চট্টগ্রাম)" },
+  nasirabad: { en: "Nasirabad (Chattogram)", bn: "নাসিরাবাদ (চট্টগ্রাম)" },
+  halishahar: { en: "Halishahar (Chattogram)", bn: "হালিশহর (চট্টগ্রাম)" },
 };
+
+/** A number in the reader's digits. */
+const digits = (value: number, language: "en" | "bn") => value.toLocaleString(language === "bn" ? "bn-BD" : "en-IN");
 
 /** Digits and the Taka sign in the reader's language. */
 const taka = (amount: number, language: "en" | "bn") =>
-  `৳${Math.round(amount).toLocaleString(language === "bn" ? "bn-BD" : "en-IN")}`;
+  `৳${digits(Math.round(amount), language)}`;
 
 export function PropertyPriceIndexScreen() {
   const { t, language } = useTranslation();
@@ -50,6 +61,12 @@ export function PropertyPriceIndexScreen() {
     const area = seoAreaForName(key);
     return area ? (language === "bn" ? area.nameBn : area.name) : capitalise(key);
   };
+  /** The three nearest well-known places, "Evercare Hospital 1.1 km". */
+  const nearby = (key: string) =>
+    placesNearArea(key)
+      .slice(0, 3)
+      .map((p) => `${language === "bn" ? p.bn : p.en} ${t("valuation.area.km", { km: digits(p.km, language) })}`)
+      .join(", ");
   const when = formatCollected(index.asOf, language);
 
   return (
@@ -57,7 +74,11 @@ export function PropertyPriceIndexScreen() {
       <ResourcePage>
         <ResourceHero
           title={t("propertyPriceIndex.headline")}
-          intro={t("propertyPriceIndex.subheading", { count: index.listingsKept, sites: index.siteCount, date: when })}
+          intro={t("propertyPriceIndex.subheading", {
+            count: digits(index.listingsKept, language),
+            sites: digits(index.siteCount, language),
+            date: when,
+          })}
         />
 
         <ResourceSection
@@ -75,22 +96,26 @@ export function PropertyPriceIndexScreen() {
                 <Text style={styles.detail}>
                   {t("propertyPriceIndex.range", { low: taka(row.p25, language), high: taka(row.p75, language) })}
                 </Text>
-                <Text style={styles.detail}>{t("propertyPriceIndex.basedOn", { count: row.listings })}</Text>
+                <Text style={styles.detail}>{t("propertyPriceIndex.basedOn", { count: digits(row.listings, language) })}</Text>
+                {nearby(row.key) ? (
+                  <Text style={styles.detail}>{t("propertyPriceIndex.nearby", { places: nearby(row.key) })}</Text>
+                ) : null}
                 {row.mostlyOneSite ? <Text style={styles.caveat}>{t("propertyPriceIndex.oneSite")}</Text> : null}
               </View>
             ))}
           </View>
+          {index.published.length > 0 ? <Text style={styles.detail}>{t("propertyPriceIndex.mapCredit")}</Text> : null}
           {index.published.length === 0 ? <Text style={styles.detail}>{t("propertyPriceIndex.none")}</Text> : null}
         </ResourceSection>
 
         {index.building.length > 0 ? (
           <ResourceSection
             title={t("propertyPriceIndex.buildingTitle")}
-            subtitle={t("propertyPriceIndex.buildingSubtitle", { min: 15 })}
+            subtitle={t("propertyPriceIndex.buildingSubtitle", { min: digits(15, language) })}
           >
             <Text style={styles.detail}>
               {index.building
-                .map((a) => t("propertyPriceIndex.buildingItem", { area: areaName(a.key), count: a.listings }))
+                .map((a) => t("propertyPriceIndex.buildingItem", { area: areaName(a.key), count: digits(a.listings, language) }))
                 .join(", ")}
             </Text>
           </ResourceSection>

@@ -1,19 +1,22 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { notify } from "@/lib/alert";
+import { openExternalUrl } from "@/lib/safeUrl";
+import { ANDROID_PACKAGE } from "@/lib/seo";
 import { fonts, webPointer } from "@/theme";
+
+/** The referrer shows these installs as "website / footer" in Play Console's acquisition report. */
+const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}&referrer=${encodeURIComponent("utm_source=website&utm_medium=footer")}`;
 
 export function GooglePlayButton() {
   return (
     <Pressable
       accessibilityLabel="Get it on Google Play"
+      accessibilityRole="link"
       style={[styles.playStoreBtn, webPointer]}
-      onPress={() => {
-        notify(
-          "Download Homenet",
-          "Homenet for Android is launching soon on the Google Play Store!"
-        );
-      }}
+      // On the web, a real link, so search engines can follow it to the store page.
+      {...(Platform.OS === "web"
+        ? ({ href: PLAY_STORE_URL, hrefAttrs: { target: "_blank", rel: "noopener noreferrer" } } as any)
+        : { onPress: () => openExternalUrl(PLAY_STORE_URL) })}
     >
       <Svg width="22" height="24" viewBox="0 0 512 512">
         <Path

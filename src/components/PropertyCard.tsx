@@ -19,6 +19,7 @@ import {
   Camera,
   Heart,
   LandPlot,
+  Lightbulb,
   Mail,
   MapPin,
   Maximize2,
@@ -40,6 +41,7 @@ import { useSavedStore } from "@/stores/savedStore";
 import { listingCover, listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
+import { billboardCardText } from "@/features/billboard/billboardText";
 import { webImageProps } from "@/lib/webImageProps";
 
 export type PropertyCardVariant = "standard" | "feature";
@@ -122,7 +124,10 @@ function PropertyCardComponent({
   const isHoliday = isHolidayStayType(property.listing_type);
   const intentLabel = isHoliday ? t("propertyCard.holidayStay") : t(isRent ? "propertyCard.forRent" : "propertyCard.forSale");
   const price = formatLocalizedPrice(property.price, property.price_currency || "BDT", language);
-  const specs = readSpecs(property, language);
+  const board = billboardCardText(property, t, language);
+  const baseSpecs = readSpecs(property, language);
+  // A board is bought by its sides, "40 × 20 ft", not by its area.
+  const specs = board?.size ? { ...baseSpecs, area: board.size } : baseSpecs;
   const lister = listerDisplay(property.user, t("search.results.owner"));
   const isFeature = variant === "feature";
 
@@ -471,6 +476,12 @@ function PropertyCardComponent({
                   <View style={styles.mobileFact}>
                     <Maximize2 color={colorTokens.ink} size={14} strokeWidth={1.8} />
                     <Text style={styles.mobileFactText}>{specs.area}</Text>
+                  </View>
+                ) : null}
+                {board?.lighting ? (
+                  <View style={styles.mobileFact}>
+                    <Lightbulb color={colorTokens.ink} size={15} strokeWidth={1.8} />
+                    <Text style={styles.mobileFactText}>{board.lighting}</Text>
                   </View>
                 ) : null}
               </View>

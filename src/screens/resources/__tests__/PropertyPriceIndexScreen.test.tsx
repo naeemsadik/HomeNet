@@ -3,6 +3,7 @@ import renderer, { act, type ReactTestInstance } from "react-test-renderer";
 import { PropertyPriceIndexScreen } from "@/screens/resources/PropertyPriceIndexScreen";
 import { getAreaPriceIndex } from "@/features/valuation/utils/areaPriceIndex";
 import { en } from "@/i18n";
+import benchmarkFile from "@/features/valuation/data/areaBenchmarks.json";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -43,8 +44,6 @@ describe("getAreaPriceIndex", () => {
   });
   const data = {
     asOf: "2026-10-30",
-    sources: [{ name: "a", listingsRead: 1 }],
-    totals: { kept: 70 },
     areas: {
       gulshan: { sale: { ...stats(40, "ok"), median: 17000 } },
       mirpur: { sale: { ...stats(18, "ok", 0.8) } },
@@ -57,6 +56,19 @@ describe("getAreaPriceIndex", () => {
   it("publishes only areas with enough listings, highest price first", () => {
     const index = getAreaPriceIndex(data);
     expect(index.published.map((r) => r.key)).toEqual(["gulshan", "mirpur"]);
+  });
+
+  it("counts flats for sale only, and the sites they came from", () => {
+    const withRent = {
+      asOf: "2026-12-25",
+      areas: {
+        gulshan: {
+          sale: { ...stats(40, "ok"), bySource: { bikroy: 30, bproperty: 10 } },
+          rent: { ...stats(500, "ok"), bySource: { aabason: 500 } },
+        },
+      },
+    };
+    expect(getAreaPriceIndex(withRent)).toMatchObject({ listingsKept: 40, siteCount: 2 });
   });
 
   it("lists thin areas as still being collected, not as prices", () => {
@@ -98,8 +110,26 @@ describe("PropertyPriceIndexScreen", () => {
     const { published } = getAreaPriceIndex();
     expect(published.length).toBeGreaterThan(0);
     for (const row of published) {
-      expect(text).toContain(`Based on ${row.listings} actual listings`);
+      expect(text).toContain(`Based on ${row.listings} listings`);
     }
+  });
+
+  it("rests on the generated data file, not on typed-in figures", () => {
+    // The file once claimed 14,500 listings over sources that added up to 499.
+    const totals = benchmarkFile.totals;
+    expect(benchmarkFile.sources.reduce((sum, s) => sum + s.listingsRead, 0)).toBe(totals.read);
+    const areas = benchmarkFile.areas as Record<string, Record<string, { n: number; bySource: Record<string, number> }>>;
+    const counted = Object.values(areas).flatMap((area) => Object.values(area));
+    expect(counted.reduce((sum, stats) => sum + stats.n, 0)).toBe(totals.kept);
+    for (const stats of counted) {
+      expect(Object.values(stats.bySource).reduce((sum, n) => sum + n, 0)).toBe(stats.n);
+    }
+  });
+
+  it("says what is near an area, and credits the map data", () => {
+    const text = textOf(render().root);
+    expect(text).toMatch(/Near: .*km/);
+    expect(text).toContain("OpenStreetMap contributors");
   });
 
   it("never claims transaction data, a trend or a year-over-year change", () => {

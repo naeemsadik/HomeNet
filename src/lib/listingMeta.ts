@@ -26,6 +26,7 @@ const SUBTYPE_NOUN: Record<string, string> = {
   shop: "Shop",
   warehouse: "Warehouse",
   building: "Commercial Building",
+  billboard: "Billboard",
   "residential-plot": "Residential Plot",
   "commercial-plot": "Commercial Plot",
   plot: "Plot",

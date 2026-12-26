@@ -7,6 +7,8 @@ import { ORGANIZATION_ID } from "./brand";
 import type { BreadcrumbCrumb, SchemaNode } from "./types";
 import { listingPhotos } from "@/features/property/utils/listingMedia";
 import { propertyPath } from "@/lib/listingPath";
+import { BILLBOARDS_ENABLED } from "@/lib/features";
+import { isBillboardListing } from "@/features/billboard/billboard";
 
 const APARTMENT_SUBTYPES = new Set(["apartment", "flat", "condo", "short-let", "studio", "penthouse"]);
 const HOUSE_SUBTYPES = new Set(["house", "villa", "duplex", "bungalow"]);
@@ -15,7 +17,7 @@ const HOUSE_SUBTYPES = new Set(["house", "villa", "duplex", "bungalow"]);
 const UNIT_CODES: Record<string, string> = { sqft: "FTK", sqm: "MTK" };
 
 /** Amenity keys that are specs, not features, and are stated elsewhere. */
-const SPEC_KEYS = new Set(["bedrooms", "bathrooms", "floor", "facing"]);
+const SPEC_KEYS = new Set(["bedrooms", "bathrooms", "floor", "facing", "billboard"]);
 
 /** What is being listed, as a schema.org type. */
 export function listingSubjectType(type: PropertyDetail["type"], subtype: string | null): string {
@@ -168,6 +170,13 @@ export function listingSchema(detail: PropertyDetail): SchemaNode {
 
 /** Home › Property to Rent › Dhaka › Gulshan › the listing. */
 export function listingCrumbs(detail: PropertyDetail): BreadcrumbCrumb[] {
+  if (BILLBOARDS_ENABLED && isBillboardListing(detail)) {
+    return [
+      { name: "Home", url: `${SITE_URL}/` },
+      { name: "Billboards for Rent", url: `${SITE_URL}/billboards` },
+      { name: detail.title, url: listingUrl(detail) },
+    ];
+  }
   const intent: ListingIntent = detail.listing_type === "rent" ? "rent" : "buy";
   const crumbs: BreadcrumbCrumb[] = [
     { name: "Home", url: `${SITE_URL}/` },

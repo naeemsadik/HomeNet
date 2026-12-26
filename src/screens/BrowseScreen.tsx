@@ -25,6 +25,7 @@ import {
   MapPin,
   RotateCcw,
   Search,
+  SignpostBig,
   SlidersHorizontal,
   Star,
   X,
@@ -60,6 +61,7 @@ import {
   filtersToParamPatch,
   hasClientFilters,
   isFiltersModalRequested,
+  isRentLikePurpose,
   resetSearchFilters,
   toApiFilters,
   type SearchFilters,
@@ -71,6 +73,8 @@ import { LiveText } from "@/components/LiveText";
 import { useTranslation, formatLocalizedNumber, type TranslationKey } from "@/i18n";
 import { showToast } from "@/lib/toast";
 import { ModalSafeView } from "@/components/ModalSafeView";
+import { safeGoBack } from "@/lib/navigation";
+import { startBillboardListing } from "@/lib/startListing";
 
 /**
  * Save search and Create alert need an API to store them and send the alerts,
@@ -89,7 +93,7 @@ export function BrowseScreen({
   onTotalChange,
   footer,
 }: {
-  mode?: "buy" | "rent";
+  mode?: "buy" | "rent" | "billboard";
   /** Pins the area filter, for the /buy/<area> and /rent/<area> landing pages. */
   location?: string;
   /** The first page as the build saw it (route loader), shown until the feed answers. */
@@ -103,6 +107,7 @@ export function BrowseScreen({
   footer?: React.ReactNode;
 }) {
   const { t, language } = useTranslation();
+  const isBillboard = mode === "billboard";
   const isFocused = useIsFocused();
   const { isPhone, width, height } = useResponsive();
   const isMobile = isPhone || width < 768;
@@ -254,6 +259,8 @@ export function BrowseScreen({
   const searchedParam = [params.searched].flat()[0] === "1";
   const hasSearchedNow =
     searchedParam ||
+    // One kind of listing, few enough to show at once: no search card first.
+    isBillboard ||
     Boolean(fixedLocation) ||
     Boolean(filters.city) ||
     Boolean(filters.area) ||
@@ -292,7 +299,7 @@ export function BrowseScreen({
   const feedLoading = loading && !snapshot;
   const feed = snapshot ? snapshot.items : apiProperties ?? [];
   const isClosedView = filters.availability === "closed";
-  const isRentLike = filters.purpose === "rent" || filters.purpose === "short-let";
+  const isRentLike = isRentLikePurpose(filters.purpose);
 
   // Memoised so the sort below, and every card under it, only recompute when
   // the feed or the filters actually change rather than on each render.
@@ -352,7 +359,13 @@ export function BrowseScreen({
     (locationParam && filters.city
       ? `${locationParam}, ${filters.city}`
       : locationParam || filters.city) || t("browse.everywhere");
-  const resultsHeading = feedLoading
+  const resultsHeading = isBillboard
+    ? t(feedLoading || (isError && results.length === 0) ? "billboard.heading" : "billboard.headingCount", {
+        count: formatLocalizedNumber(totalCount, language),
+        purpose: t(isClosedView ? "billboard.purposeRented" : "billboard.purpose"),
+        place: headingPlace,
+      })
+    : feedLoading
     ? t("browse.heading", { purpose: headingPurpose, place: headingPlace })
     : t(totalCount === 1 ? "browse.headingOne" : "browse.headingCount", {
         count: formatLocalizedNumber(totalCount, language),
@@ -417,6 +430,12 @@ export function BrowseScreen({
 
   /** "Properties for Sale in Gulshan", the line the results start under. */
   const heading = useMemo(() => {
+    if (isBillboard) {
+      return t("billboard.heading", {
+        purpose: t(isClosedView ? "billboard.purposeRented" : "billboard.purpose"),
+        place: activeLocationTitle,
+      });
+    }
     const key: TranslationKey =
       isClosedView
         ? isRentLike
@@ -430,7 +449,7 @@ export function BrowseScreen({
         ? "search.rightmove.headingSale"
         : "search.rightmove.headingAll";
     return t(key, { location: activeLocationTitle });
-  }, [filters.purpose, activeLocationTitle, t]);
+  }, [filters.purpose, activeLocationTitle, isBillboard, isClosedView, isRentLike, t]);
 
   // Sale and rent link to each other for the same place, as the sidebar's
   // last card. Sold and holiday stays have no counterpart.
@@ -461,7 +480,7 @@ export function BrowseScreen({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("common.back")}
-          onPress={() => router.push("/")}
+          onPress={() => (isBillboard ? safeGoBack({ fallback: "/" }) : router.push("/"))}
           style={[styles.mobileTopBarBtn, webPointer]}
         >
           <ArrowLeft color={colorTokens.onInk} size={20} strokeWidth={2.4} />
@@ -581,6 +600,8 @@ export function BrowseScreen({
   ) : null;
 
   const feedSlow = useSlowPending(feedLoading);
+  /** The person asked for less than everything on this page. */
+  const isNarrowed = activeFilterCount > 0 || Boolean(filters.city || filters.area || filters.query);
 
   const resultsBody = feedLoading ? (
     <>
@@ -634,11 +655,19 @@ export function BrowseScreen({
         </AppLink>
       ) : null}
     </View>
+  ) : isBillboard && !isNarrowed ? (
+    // Nobody has listed one yet: not a filter's fault, so an invitation, not a reset.
+    <View style={styles.emptyContainer}>
+      <SignpostBig color={colorTokens.brandText} size={32} />
+      <Text style={styles.emptyTitle}>{t("billboard.emptyTitle")}</Text>
+      <Text style={styles.emptySubtitle}>{t("billboard.emptyBody")}</Text>
+      <AppButton label={t("billboard.listYours")} onPress={startBillboardListing} />
+    </View>
   ) : (
     <View style={styles.emptyContainer}>
       <Search color={colorTokens.brand} size={32} />
-      <Text style={styles.emptyTitle}>{t("browse.noMatchingTitle")}</Text>
-      <Text style={styles.emptySubtitle}>{t("browse.noMatchingSubtitle")}</Text>
+      <Text style={styles.emptyTitle}>{t(isBillboard ? "billboard.noMatchTitle" : "browse.noMatchingTitle")}</Text>
+      <Text style={styles.emptySubtitle}>{t(isBillboard ? "billboard.noMatchBody" : "browse.noMatchingSubtitle")}</Text>
       <Pressable onPress={handleResetFilters} style={[styles.clearAllBtn, webPointer]}>
         <Text style={styles.clearAllBtnText}>{t("browse.resetAllFilters")}</Text>
       </Pressable>
@@ -743,6 +772,8 @@ export function BrowseScreen({
         </PropertyResultsMap>
       ) : (
         <>
+          {/* For billboards the results line below says the same words, so the row is only its actions. */}
+          {isBillboard && !SAVED_SEARCHES_ENABLED ? null : (
           <View style={styles.breadcrumbRow}>
             <View style={styles.breadcrumb}>
               <Text style={styles.breadcrumbText} numberOfLines={1}>
@@ -752,6 +783,7 @@ export function BrowseScreen({
             </View>
             {searchActions(false)}
           </View>
+          )}
 
           <View style={styles.columns}>
             <View style={styles.mainCol}>
@@ -889,7 +921,7 @@ export function BrowseScreen({
 
   return (
     <AppChrome
-      active={mode === "rent" && filters.purpose === "short-let" ? "holiday" : mode || "buy"}
+      active={isBillboard ? "billboards" : mode === "rent" && filters.purpose === "short-let" ? "holiday" : mode || "buy"}
       customTopBar={mobileTopBar}
     >
       <View style={[styles.container, isMobile && styles.containerMobile]}>

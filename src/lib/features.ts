@@ -110,3 +110,12 @@ export const MESS_DEMO = MESS_ENABLED && process.env.EXPO_PUBLIC_MESS_FIXTURES =
  * once the endpoint is deployed.
  */
 export const SELLER_FEEDBACK_ENABLED = process.env.EXPO_PUBLIC_SELLER_FEEDBACK_ENABLED === "true";
+
+/**
+ * Billboards for rent (/billboards). They are ordinary property listings
+ * (src/features/billboard/billboard.ts), so the API needs nothing new. Off: no
+ * navigation entry, /billboards is the not-found page and the listing form does
+ * not offer the kind. To switch it on, set EXPO_PUBLIC_BILLBOARDS_ENABLED=true
+ * and redeploy: the web build is static, so the value is fixed at build time.
+ */
+export const BILLBOARDS_ENABLED = process.env.EXPO_PUBLIC_BILLBOARDS_ENABLED === "true";
