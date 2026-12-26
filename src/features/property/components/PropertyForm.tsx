@@ -76,8 +76,6 @@ export function PropertyForm({
     return typeof lat === "number" && typeof lng === "number" && coordinateProblem(lat, lng) === null ? { lat, lng } : null;
   });
   const [pin, setPin] = useState(savedPin);
-  // The API keeps the old spot when none is sent, so a cleared pin needs a new one.
-  const pinMissing = savedPin !== null && pin === null;
   const [images, setImages] = useState<{ uri: string; file?: Blob | File }[]>(initialImages);
   const [videos, setVideos] = useState<FormVideo[]>(initialVideos);
   // A billboard for rent; one already listed with board facts keeps its own form even if the feature is switched off.
@@ -113,7 +111,6 @@ export function PropertyForm({
       const valid = await trigger(stepFields);
       if (!valid) return;
     }
-    if (step === 1 && pinMissing) return;
     if (isBillboard && step === 2) {
       const problem = billboardProblem(board);
       setBoardProblem(problem);
@@ -279,6 +276,7 @@ export function PropertyForm({
               areaId={watch("area_id")}
               address={watch("address") ?? ""}
               pin={pin}
+              canClearPin={savedPin === null}
               onPinChange={setPin}
               read={() => ({ areaId: getValues("area_id"), address: getValues("address") ?? "" })}
               onFill={(patch, filledArea) => {
@@ -291,9 +289,6 @@ export function PropertyForm({
               }}
               areaField={
                 <>
-                  {pinMissing ? (
-                    <Text accessibilityRole="alert" style={styles.fieldError}>{t("wizard.validation.pinRequired")}</Text>
-                  ) : null}
                   <Text style={styles.fieldLabel}>{t("wizard.form.areaLabel")}</Text>
                   <Pressable onPress={() => setAreaPickerVisible(true)} style={styles.areaButton}>
                     <MapPin color={colorTokens.primary} size={18} />
