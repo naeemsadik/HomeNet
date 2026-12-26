@@ -105,5 +105,8 @@ describe("SitemapScreen in Bangla", () => {
       .map((link) => textOf(link).trim())
       .filter((label) => /[A-Za-z]{3}/.test(label.replace(/HomeNet|RAJUK|BDS|AI/g, "")) && !/[\u0980-\u09FF]/.test(label));
     expect(english).toEqual([]);
+    // Approval is a review, so the page never offers "verified" listings.
+    const reviewed = tree.root.findAllByType(AppLink).find((link) => link.props.href === "/buy?is_verified=true")!;
+    expect(textOf(reviewed)).not.toMatch(/যাচাই|ভেরিফা/);
   });
 });

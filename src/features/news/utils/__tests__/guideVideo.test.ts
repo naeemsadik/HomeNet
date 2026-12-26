@@ -316,6 +316,12 @@ describe("the three how-to guides people search for", () => {
     expect(copy).not.toMatch(/—|furthermore|crucial|navigat|ensure|landscape|seamless|পরিশেষে|অত্যন্ত গুরুত্বপূর্ণ|সচেতন থাকা জরুরি|নিশ্চিত করতে হবে|সর্বোপরি|\p{Extended_Pictographic}/iu);
   });
 
+  it("says everything the namjari status form asks for", () => {
+    const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === "namjari-application-status-check-online")!;
+    for (const copy of [g.contentMarkdown, g.faq![0].answer]) expect(copy).toMatch(/division[\s\S]*NID number/);
+    for (const copy of [g.contentMarkdownBn, g.faq![0].answerBn]) expect(copy).toMatch(/বিভাগ[\s\S]*এনআইডি নম্বর/);
+  });
+
   it("leaves no stray English inside the Bangla namjari guide", () => {
     const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === "namzari-mutation-bangladesh-guide")!;
     expect(g.contentMarkdownBn).not.toContain("trap");

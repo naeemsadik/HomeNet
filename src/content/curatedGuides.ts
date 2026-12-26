@@ -610,9 +610,9 @@ Buying land in an area under the new survey? Read our [BDS survey checklist](/gu
       {
         question: "How do I check my namjari application status?",
         answer:
-          "Open mutation.land.gov.bd and check the application with the ID that came by SMS when you applied. The case shows the stage it has reached.",
+          "Open mutation.land.gov.bd, choose your division and enter the application number that came by SMS when you applied. Keep your NID number ready, since the form has a field for it. The case then shows the stage it has reached.",
         questionBn: "নামজারি আবেদনের অবস্থা কীভাবে দেখব?",
-        answerBn: "mutation.land.gov.bd সাইটে গিয়ে আবেদনের সময় এসএমএসে পাওয়া আইডি দিয়ে আবেদনটা খুঁজুন। কেস কোন ধাপে আছে, সেখানে দেখা যাবে।",
+        answerBn: "mutation.land.gov.bd সাইটে গিয়ে বিভাগ বেছে নিন, তারপর আবেদনের সময় এসএমএসে পাওয়া আবেদন নম্বর দিন। এনআইডি নম্বরও হাতের কাছে রাখুন, ফরমে তার ঘর আছে। কেস কোন ধাপে আছে, এরপর দেখা যাবে।",
       },
       {
         question: "I lost the SMS with my application ID. What now?",
@@ -637,11 +637,11 @@ Buying land in an area under the new survey? Read our [BDS survey checklist](/gu
       },
     ],
     contentMarkdown: `
-You applied for namjari, got an SMS, and now you want to know what is happening. The good part: you do not have to visit the land office to find out. The application ID in that SMS is all you need.
+You applied for namjari, got an SMS, and now you want to know what is happening. The good part: you do not have to visit the land office to find out. You can check online with the application ID from that SMS, your division and your NID number.
 
 # Where do you check the status?
 
-Go to [mutation.land.gov.bd](https://mutation.land.gov.bd), the Ministry of Land's e-mutation site. Find the option to check an application, then enter the application ID from the SMS you got when you applied. The case shows the stage it has reached.
+Go to [mutation.land.gov.bd](https://mutation.land.gov.bd), the Ministry of Land's e-mutation site. Under "See the latest status of an application" (*আবেদনের সর্বশেষ অবস্থা দেখুন*), choose the division where the land is, then enter the application number from the SMS you got when you applied. The form also has a field for your NID number and a security code. The case then shows the stage it has reached.
 
 Keep that ID written down somewhere other than your phone. Every later step, including paying the DCR fee, uses it.
 
@@ -682,11 +682,11 @@ Until namjari is done, the government record still shows the seller as owner. Th
 > **Please note:** This guide is for general information and is not legal advice. Portal screens and fees can change, so go by what mutation.land.gov.bd and your AC Land office show. Fees from the [e-mutation portal](https://mutation.land.gov.bd) and [BSS, 2 Nov 2021](https://www.bssnews.net/news/25997). Hotline from [land.gov.bd](https://land.gov.bd).
     `.trim(),
     contentMarkdownBn: `
-নামজারির আবেদন করেছেন, এসএমএসও এসেছে, এখন জানতে চান কাজ কতদূর। ভালো খবর হলো, এটা জানতে ভূমি অফিসে দৌড়াতে হয় না। ওই এসএমএসের আবেদন আইডিটাই যথেষ্ট।
+নামজারির আবেদন করেছেন, এসএমএসও এসেছে, এখন জানতে চান কাজ কতদূর। ভালো খবর হলো, এটা জানতে ভূমি অফিসে দৌড়াতে হয় না। ওই এসএমএসের আবেদন আইডি, আপনার বিভাগ আর এনআইডি নম্বর দিয়ে অনলাইনেই দেখা যায়।
 
 # কোথায় দেখবেন?
 
-ভূমি মন্ত্রণালয়ের ই-নামজারি সাইট [mutation.land.gov.bd](https://mutation.land.gov.bd)-তে যান। আবেদন খোঁজার অপশনে গিয়ে আবেদনের সময় পাওয়া এসএমএসের আইডি দিন। কেস কোন ধাপে আছে, সেখানে দেখা যাবে।
+ভূমি মন্ত্রণালয়ের ই-নামজারি সাইট [mutation.land.gov.bd](https://mutation.land.gov.bd)-তে যান। "আবেদনের সর্বশেষ অবস্থা দেখুন" অংশে জমি যে বিভাগে সেটা বেছে নিন, তারপর আবেদনের সময় পাওয়া এসএমএসের আবেদন নম্বর দিন। ফরমে এনআইডি নম্বর আর একটা নিরাপত্তা কোডের ঘরও আছে। কেস কোন ধাপে আছে, এরপর দেখা যাবে।
 
 আইডিটা শুধু ফোনে রাখবেন না, কোথাও লিখে রাখুন। ডিসিআর ফি দেওয়াসহ পরের প্রতিটা ধাপে এটা লাগে।
 

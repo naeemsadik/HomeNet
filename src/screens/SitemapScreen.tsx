@@ -48,7 +48,7 @@ export function SitemapScreen() {
         { label: "Search homes for sale", labelBn: "বিক্রির বাড়ি খুঁজুন", href: "/buy" },
         { label: "Commercial properties for sale", labelBn: "বিক্রির বাণিজ্যিক প্রপার্টি", href: "/buy?type=commercial" },
         { label: "New developments", labelBn: "নতুন প্রকল্প", href: "/buy?condition=new" },
-        { label: "Verified listings only", labelBn: "শুধু যাচাই করা লিস্টিং", href: "/buy?is_verified=true" },
+        { label: t("footer.verifiedListings"), href: "/buy?is_verified=true" },
         { label: "Recently sold property prices", labelBn: "সম্প্রতি বিক্রি হওয়া প্রপার্টির দাম", href: "/buy?status=sold" },
         { label: "Recently rented properties", labelBn: "সম্প্রতি ভাড়া হওয়া প্রপার্টি", href: "/rent?status=rented" },
       ],
