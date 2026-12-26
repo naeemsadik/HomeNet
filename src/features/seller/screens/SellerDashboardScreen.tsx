@@ -14,6 +14,7 @@ import {
   Zap,
 } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
+import { showsVerified } from "@/features/billboard/billboard";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { AppLink } from "@/components/ui";
@@ -98,7 +99,7 @@ export function SellerDashboardScreen() {
   const activeCount = allMyListings.filter((p) => p.status === "active").length;
   const draftCount = allMyListings.filter((p) => p.status === "draft").length;
   const soldCount = allMyListings.filter((p) => p.status === "sold").length;
-  const verifiedCount = allMyListings.filter((p) => Boolean(p.is_verified)).length;
+  const verifiedCount = allMyListings.filter(showsVerified).length;
   const totalViews = allMyListings.reduce((sum, p) => sum + (p.view_count || 0), 0);
 
   // The five most-viewed listings, from each listing's real view count.

@@ -35,6 +35,7 @@ import { contactPhone, listerDisplay, listerInitials, whatsappUrl } from "@/feat
 import { listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
+import { isBillboardSubtype, showsVerified } from "@/features/billboard/billboard";
 import { billboardCardText } from "@/features/billboard/billboardText";
 import { webImageProps } from "@/lib/webImageProps";
 
@@ -108,6 +109,7 @@ function ResultListingCardComponent({
   }, [property.published_at, property.created_at, t, language]);
 
   const lister = listerDisplay(property.user, t("search.results.owner"));
+  const verified = showsVerified(property);
   const ownerName = lister.name;
   // A mess lister's number is shown only after a signed-in, rate-limited reveal on
   // the listing's own page (PRD D6), never on a search card.
@@ -121,9 +123,10 @@ function ResultListingCardComponent({
   // never called the owner.
   const ownerSub =
     ownerPhone ??
-    (lister.isCompany
+    // A billboard may be listed by someone who does not own it, so it claims neither.
+    (lister.isCompany || isBillboardSubtype(property.subtype)
       ? null
-      : property.is_verified
+      : verified
       ? t("search.results.verifiedListing")
       : t("search.results.directOwner"));
 
@@ -163,7 +166,7 @@ function ResultListingCardComponent({
   // A verified listing is the featured kind: its photos make a collage (one
   // large, two stacked beside it) over a dark price band. Every other listing
   // shows two photos side by side over a light band.
-  const featured = Boolean(property.is_verified);
+  const featured = verified;
   const collage = featured && images.length >= 3 && !compact;
   const pair = !collage && images.length >= 2 && !compact;
   const media = (
@@ -221,7 +224,7 @@ function ResultListingCardComponent({
       ) : null}
 
       {/* Verified listings get a strip across the top, the way a promoted one would. */}
-      {!closedLabel && property.is_verified ? (
+      {!closedLabel && verified ? (
         <View style={styles.ribbon}>
           <ShieldCheck color={colorTokens.onBrand} size={14} strokeWidth={2.4} />
           <Text style={styles.ribbonText}>{t("search.results.verifiedListing").toUpperCase()}</Text>

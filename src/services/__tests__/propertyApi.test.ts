@@ -55,6 +55,21 @@ describe("getPropertiesInAreas", () => {
     expect(result.total).toBe(3);
   });
 
+  it("searches for the place by name when nothing is filed under it", async () => {
+    get.mockImplementation((_url: string, { params }: { params: { area_id?: string } }) =>
+      Promise.resolve(params.area_id ? page([], 0) : page([property("kazipara", "2026-01-01")], 1)),
+    );
+    const result = await getPropertiesInAreas({ status: "active", search: "lift" }, ["mirpur"], "Mirpur");
+    expect(get).toHaveBeenLastCalledWith("/v1/properties", { params: { status: "active", search: "Mirpur lift" } });
+    expect(result).toEqual({ items: [expect.objectContaining({ id: "kazipara" })], total: 1 });
+  });
+
+  it("does not search by name when the area has listings", async () => {
+    get.mockResolvedValue(page([property("a", "2026-01-01")], 1));
+    await getPropertiesInAreas({ status: "active" }, ["badda"], "Badda");
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
   it("cuts the merged list to the page size", async () => {
     get.mockResolvedValue(page([property("1", "2026-01-03"), property("2", "2026-01-02")]));
     get.mockResolvedValueOnce(page([property("3", "2026-01-05"), property("4", "2026-01-04")]));

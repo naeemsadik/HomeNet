@@ -2,6 +2,7 @@ import { withScope } from "@/features/property/hooks/useBrowseFeed";
 import type { PaginatedResponse, Property, PropertyFilters } from "@/features/property/types/property";
 import { isCityName, resolveScope } from "@/features/property/utils/areaScope";
 import { filtersFromParams, toApiFilters } from "@/features/property/utils/searchFilters";
+import { AREAS_PER_PAGE, collectAreas } from "@/lib/allAreas";
 import { buildTimeGet } from "@/lib/buildTimeApi";
 import type { ApiResponse, Area } from "@/types/api";
 
@@ -36,10 +37,9 @@ async function listings(filters: PropertyFilters): Promise<BrowseSnapshot> {
 /** The whole area list, fetched once per build. BrowseScreen ignores a partial list, and so does this. */
 let areaList: Promise<Area[]> | undefined;
 function allAreas(): Promise<Area[]> {
-  areaList ??= buildTimeGet<ApiResponse<PaginatedResponse<Area>>>("/v1/areas?limit=100").then((body) => {
-    const items = body.data?.items ?? [];
-    return items.length > 0 && items.length >= (body.data?.total ?? 0) ? items : [];
-  });
+  areaList ??= collectAreas(async (page) =>
+    (await buildTimeGet<ApiResponse<PaginatedResponse<Area>>>(`/v1/areas?limit=${AREAS_PER_PAGE}&page=${page}`)).data,
+  ).then(({ items, complete }) => (complete ? items : []));
   return areaList.catch(() => []);
 }
 
@@ -62,14 +62,16 @@ export async function browseSnapshot(mode: "buy" | "rent", location?: string): P
 
     let result: BrowseSnapshot;
     if (scope.kind === "areas") {
-      // getPropertiesInAreas, without apiClient: one request per area, merged newest first.
+      // getPropertiesInAreas, without apiClient: merged newest first, or found by name when nothing is filed there.
       const pages = await Promise.all(scope.ids.map((id) => listings({ ...apiFilters, limit: AREA_PAGE_SIZE, area_id: id })));
       const seen = new Set<string>();
       const merged = pages
         .flatMap((page) => page.items)
         .filter((item) => !seen.has(item.id) && seen.add(item.id))
         .sort((a, b) => b.created_at.localeCompare(a.created_at));
-      result = { items: merged, total: merged.length };
+      result = merged.length
+        ? { items: merged, total: merged.length }
+        : await listings({ ...withScope(apiFilters, { kind: "text", text: scope.name }), page: 1 });
     } else {
       result = await listings({ ...withScope(apiFilters, scope), page: 1 });
     }

@@ -36,6 +36,16 @@ export function isBillboardListing(
   return listing?.type === "commercial" && listing.listing_type === "rent" && isBillboardSubtype(listing.subtype);
 }
 
+/**
+ * Whether to show a listing as verified. The API sets `is_verified` when an admin approves a
+ * listing. For a billboard that means the text and photos were read, not that anyone checked who
+ * owns the board, and some are listed from the number on the board without the owner. So a
+ * billboard never carries the claim.
+ */
+export function showsVerified(listing: { subtype?: string | null; is_verified?: boolean | null } | null | undefined): boolean {
+  return Boolean(listing?.is_verified) && !isBillboardSubtype(listing?.subtype);
+}
+
 /** Whether the listing form is asking about a billboard: only while the feature is on. */
 export function isBillboardForm(form: { type?: string; subtype?: string | null }): boolean {
   return BILLBOARDS_ENABLED && form.type === "commercial" && isBillboardSubtype(form.subtype);

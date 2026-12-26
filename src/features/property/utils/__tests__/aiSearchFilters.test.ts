@@ -1,6 +1,6 @@
 import type { Area } from "@/types/api";
 import type { SmartSearchFilters, SmartSearchListing } from "../../types/aiSearch";
-import { areaIdsFor, describeFilters, resolveArea, toCardProperty } from "../aiSearchFilters";
+import { describeFilters, resolveArea, toCardProperty } from "../aiSearchFilters";
 
 const area = (id: string, name: string, parent: string | null = null): Area => ({
   id,
@@ -50,16 +50,6 @@ describe("resolveArea", () => {
   it("returns null when two areas share the name", () => {
     const twins = [area("a", "Uttara"), area("p1", "Park"), area("p2", "Park"), ...areas.slice(0, 1)];
     expect(resolveArea("Park", twins)).toBeNull();
-  });
-});
-
-describe("areaIdsFor", () => {
-  it("covers a parent and its sub-areas, because area_id matches one area only", () => {
-    expect(areaIdsFor(areas[0], areas)).toEqual(["gulshan", "gulshan-1", "gulshan-2"]);
-  });
-
-  it("covers just the area when it has no children", () => {
-    expect(areaIdsFor(areas[3], areas)).toEqual(["banani"]);
   });
 });
 

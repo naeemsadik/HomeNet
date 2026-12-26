@@ -23,7 +23,7 @@ import { AI_SEARCH_ENABLED } from "@/lib/features";
 import { listingPath } from "@/lib/listingPath";
 import { useSavedStore } from "@/stores/savedStore";
 import type { Property } from "@/features/property/types/property";
-import { areaIdsFor, resolveArea } from "@/features/property/utils/aiSearchFilters";
+import { resolveArea } from "@/features/property/utils/aiSearchFilters";
 import { colorTokens, colors, fonts, shadow, webPointer } from "@/theme";
 
 const budgetRanges: Record<string, { min_price?: number; max_price?: number }> = {
@@ -138,19 +138,17 @@ export function AiFinderWorkflow({ isModal = false, onClose, initialPrompt = "" 
     };
   }, [goal, budget]);
 
-  // The chosen neighbourhood, matched to the API's areas (and its sub-areas:
-  // listings sit under Gulshan-2, not Gulshan, and area_id matches one area only).
+  // The chosen neighbourhood, matched to the API's areas. The API includes its sub-areas.
   const areasQuery = useAllAreas({ enabled: mode === "guided" && step === 3 });
   const areaIds = useMemo(() => {
-    const areas = areasQuery.data?.items ?? [];
-    const match = resolveArea(area, areas);
-    return match ? areaIdsFor(match, areas) : [];
+    const match = resolveArea(area, areasQuery.data?.items ?? []);
+    return match ? [match.id] : [];
   }, [area, areasQuery.data]);
 
   const { data: matchesData, isLoading: matchesLoading } = useQuery({
     queryKey: ["properties", "ai-finder", goal, budget, area, areaIds],
     // No matching area (not loaded, or not in the data): search the name as text rather than drop the place.
-    queryFn: () => getPropertiesInAreas(areaIds.length ? queryParams : { ...queryParams, search: area }, areaIds),
+    queryFn: () => getPropertiesInAreas(areaIds.length ? queryParams : { ...queryParams, search: area }, areaIds, area),
     enabled: mode === "guided" && step === 3 && !areasQuery.isLoading,
     staleTime: 5 * 60 * 1000,
   });
