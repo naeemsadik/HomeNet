@@ -20,6 +20,7 @@ import {
 } from "@/components/icons";
 import { colorTokens, fonts, radius, webPointer } from "@/theme";
 import { cdnImage } from "@/lib/cloudinaryImage";
+import { ListingLinkText } from "@/components/ListingLinkText";
 import { isMessSubtype, listingPath } from "@/lib/listingPath";
 import { isSafeLinkUrl, openExternalUrl } from "@/lib/safeUrl";
 import {
@@ -264,9 +265,9 @@ function ResultListingCardComponent({
             onPress={open}
             style={({ hovered }: any) => [styles.detailBody, webPointer, hovered && styles.detailHover]}
           >
-            <Text numberOfLines={2} style={styles.address}>
+            <ListingLinkText href={listingPath(property)} numberOfLines={2} style={styles.address}>
               {address}
-            </Text>
+            </ListingLinkText>
 
             <View style={styles.factsRow}>
               {typeName ? <Text style={styles.typeText}>{typeName}</Text> : null}

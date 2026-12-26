@@ -137,3 +137,25 @@ describe("ResultListingCard and the verified claim", () => {
     await done();
   });
 });
+
+describe("the link a search engine follows", () => {
+  const press = (link: Element, init: MouseEventInit = {}) => {
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, ...init });
+    link.dispatchEvent(event);
+    return event;
+  };
+
+  it("is a real anchor to the listing, and a plain click does not reload the page", async () => {
+    const { container, done } = await render(listing([]));
+    const link = container.querySelector('a[href^="/property/"]')!;
+    expect(link.getAttribute("href")).toContain("p1");
+    expect(press(link).defaultPrevented).toBe(true);
+    await done();
+  });
+
+  it("leaves a ctrl click to the browser, which opens a new tab", async () => {
+    const { container, done } = await render(listing([]));
+    expect(press(container.querySelector('a[href^="/property/"]')!, { ctrlKey: true }).defaultPrevented).toBe(false);
+    await done();
+  });
+});
