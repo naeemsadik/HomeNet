@@ -39,17 +39,6 @@ export function resolveArea(name: string | undefined, areas: Area[]): Area | nul
   return best.length === 1 ? best[0].area : null;
 }
 
-/**
- * The area ids a place covers. The properties API's `area_id` filter matches
- * that one area only: Gulshan (the parent) returns nothing while its listings
- * sit under Gulshan-1 and Gulshan-2. So searching a parent means searching its
- * children too.
- */
-export function areaIdsFor(area: Area, areas: Area[]): string[] {
-  const children = areas.filter((a) => a.parent_area_id === area.id).map((a) => a.id);
-  return [area.id, ...children];
-}
-
 // ─── "What we understood" chips ────────────────────────────────────────────────
 
 export interface SearchChip {

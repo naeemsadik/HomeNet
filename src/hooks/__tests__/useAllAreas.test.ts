@@ -59,12 +59,61 @@ describe("pageAreas", () => {
 });
 
 describe("allAreasQuery", () => {
+  beforeEach(() => mockFetchAreas.mockReset());
+
   const run = () => (allAreasQuery.queryFn as () => Promise<{ items: Area[]; total: number; complete: boolean }>)();
 
-  it("always asks for the one identical all-areas request", async () => {
+  it("asks once when every area fits on one page", async () => {
     mockFetchAreas.mockResolvedValue({ success: true, message: "", data: { items: areas, total: 4, page: 1, limit: 100, total_pages: 1 } } as never);
     await expect(run()).resolves.toMatchObject({ total: 4, complete: true });
-    expect(mockFetchAreas).toHaveBeenCalledWith({ limit: 100 });
+    expect(mockFetchAreas.mock.calls).toEqual([[{ limit: 100 }]]);
+  });
+
+  /** The API's answer for one page of `count` areas. */
+  const servePages = (count: number) => {
+    const all = Array.from({ length: count }, (_, i) => area(`a${i}`, `Area ${i}`, "Dhaka"));
+    mockFetchAreas.mockImplementation((async ({ page = 1 }: { page?: number } = {}) => ({
+      success: true,
+      message: "",
+      data: { items: all.slice((page - 1) * 100, page * 100), total: count, page, limit: 100, total_pages: Math.ceil(count / 100) },
+    })) as never);
+  };
+
+  // Production has 204 areas: with one request, Rampura and everything after it could not be picked.
+  it("reads every page, so areas past the first 100 can be found", async () => {
+    servePages(204);
+    const result = await run();
+    expect(result).toMatchObject({ total: 204, complete: true });
+    expect(result.items).toHaveLength(204);
+    expect(result.items.at(-1)?.id).toBe("a203");
+    expect(mockFetchAreas).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not ask for an empty second page at exactly 100 areas", async () => {
+    servePages(100);
+    await expect(run()).resolves.toMatchObject({ total: 100, complete: true });
+    expect(mockFetchAreas).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not list an area twice, and says the list is short", async () => {
+    mockFetchAreas.mockImplementation((async ({ page = 1 }: { page?: number } = {}) => ({
+      success: true,
+      message: "",
+      data: { items: page === 1 ? areas : [areas[3]], total: 105, page, limit: 100, total_pages: 2 },
+    })) as never);
+    const result = await run();
+    expect(result.items).toHaveLength(4);
+    expect(result.complete).toBe(false);
+  });
+
+  it("fails when a page fails, instead of passing off a short list as the whole", async () => {
+    servePages(204);
+    const serve = mockFetchAreas.getMockImplementation()!;
+    mockFetchAreas.mockImplementation((async (params: { page?: number }) => {
+      if (params.page === 3) throw new Error("offline");
+      return serve(params);
+    }) as never);
+    await expect(run()).rejects.toThrow("offline");
   });
 
   it("flags an answer the API cached for a different query", async () => {
