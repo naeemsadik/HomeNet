@@ -11,6 +11,7 @@ import {
   Camera,
   Heart,
   LandPlot,
+  Lightbulb,
   Mail,
   Maximize2,
   MessageSquare,
@@ -34,6 +35,7 @@ import { contactPhone, listerDisplay, listerInitials, whatsappUrl } from "@/feat
 import { listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
+import { billboardCardText } from "@/features/billboard/billboardText";
 import { webImageProps } from "@/lib/webImageProps";
 
 export interface ResultListingCardProps {
@@ -81,9 +83,10 @@ function ResultListingCardComponent({
   };
   const beds = positive(property.bedrooms ?? amenities.bedrooms);
   const baths = positive(property.bathrooms ?? amenities.bathrooms);
-  const size = property.area_size
+  const board = billboardCardText(property, t, language);
+  const size = board?.size ?? (property.area_size
     ? `${formatLocalizedNumber(property.area_size.toLocaleString("en-BD"), language)} ${translateAreaUnit(property.area_unit, language)}`
-    : null;
+    : null);
   const typeName = localizedListingTypeName(property, language);
 
   const address = listingAddress(property) ?? t("propertyCard.locationUnavailable");
@@ -278,6 +281,12 @@ function ResultListingCardComponent({
                 <View style={styles.fact}>
                   <Maximize2 color={colorTokens.body} size={15} strokeWidth={1.9} />
                   <Text style={styles.factText}>{size}</Text>
+                </View>
+              ) : null}
+              {board?.lighting ? (
+                <View style={styles.fact}>
+                  <Lightbulb color={colorTokens.body} size={16} strokeWidth={1.9} />
+                  <Text style={styles.factText}>{board.lighting}</Text>
                 </View>
               ) : null}
             </View>

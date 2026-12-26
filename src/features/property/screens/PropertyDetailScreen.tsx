@@ -50,6 +50,10 @@ import { WhatsAppIcon } from "../components/WhatsAppIcon";
 import { contactPhone, listerDisplay, whatsappUrl } from "../utils/lister";
 import { NoTranslateText } from "@/components/NoTranslateText";
 import { trackContactOwner, trackPropertyView } from "@/lib/analytics";
+import { BILLBOARDS_ENABLED } from "@/lib/features";
+import { BILLBOARD_SUBTYPE, isBillboardListing } from "@/features/billboard/billboard";
+import { billboardCardText } from "@/features/billboard/billboardText";
+import { BillboardFacts } from "@/features/billboard/components/BillboardFacts";
 
 import {
   effectiveListingStatus,
@@ -103,6 +107,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
     const href = returnTo ? withReturnTo(canonicalPath, returnTo) : canonicalPath;
     router.replace(href as never);
   }, [canonicalPath, isFocused, isOutdated, returnTo]);
+  const isBillboard = isBillboardListing(apiDetail);
   const {
     data: similarProperties = [],
     error: similarError,
@@ -112,6 +117,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
     apiDetail?.type,
     apiDetail?.area?.id,
     propertyId,
+    isBillboard ? BILLBOARD_SUBTYPE : undefined,
   );
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -136,7 +142,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
 
     const rawAmenities = (apiDetail.amenities as Record<string, any>) || {};
     const amenityList = Object.keys(rawAmenities).filter(
-      (key) => !["bedrooms", "bathrooms", "floor", "facing"].includes(key) && rawAmenities[key]
+      (key) => !["bedrooms", "bathrooms", "floor", "facing", "billboard"].includes(key) && rawAmenities[key]
     );
 
     const rawImages = apiDetail.media
@@ -214,7 +220,9 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         const specParts: string[] = [];
         if (simBeds > 0) specParts.push(`${formatLocalizedNumber(simBeds, language)} ${t("propertyDetail.beds")}`);
         if (simBaths > 0) specParts.push(`${formatLocalizedNumber(simBaths, language)} ${t("propertyDetail.baths")}`);
-        if (simArea) specParts.push(`${simArea} ${simUnit}`);
+        const simBoard = billboardCardText(sim, t, language);
+        if (simBoard?.size) specParts.push(simBoard.size);
+        else if (simArea) specParts.push(`${simArea} ${simUnit}`);
         return {
           id: sim.id,
           title: sim.title,
@@ -246,7 +254,9 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
    */
   const goBack = useCallback(() => {
     const fallback =
-      effectiveListingStatus(apiDetail?.status, apiDetail?.listing_type) === "rented" ||
+      isBillboard && BILLBOARDS_ENABLED
+        ? "/billboards"
+        : effectiveListingStatus(apiDetail?.status, apiDetail?.listing_type) === "rented" ||
       apiDetail?.listing_type === "rent" ||
       apiDetail?.listing_type === "short_let"
         ? "/rent"
@@ -254,7 +264,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         ? "/buy"
         : "/";
     safeGoBack({ returnTo: params.returnTo, fallback });
-  }, [apiDetail?.listing_type, apiDetail?.status, params.returnTo]);
+  }, [apiDetail?.listing_type, apiDetail?.status, isBillboard, params.returnTo]);
 
   // Null while the listing is open, which is the common case.
   const closedNotice = useMemo(() => {
@@ -576,7 +586,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
     ) : undefined;
 
   return (
-    <AppChrome active="property" floating={commandDeck}>
+    <AppChrome active={isBillboard && BILLBOARDS_ENABLED ? "billboards" : "property"} floating={commandDeck}>
       {/* What a search result or a shared link for this URL reads: the kind of
           property, the area and the price, with the first photo as the preview.
           The owner's own title is the page's <h1>. */}
@@ -947,6 +957,8 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
               </View>
             ) : null}
 
+            {isBillboard && apiDetail ? <BillboardFacts listing={apiDetail} /> : null}
+
             {/* AI Property Valuation Box */}
             {property.aiValuation ? (
             <View style={styles.aiValuationCard}>
@@ -968,7 +980,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
 
             {/* About this property */}
             <View style={styles.sectionCard}>
-              <Text style={styles.sectionHeading}>{t("propertyDetail.aboutProperty")}</Text>
+              <Text style={styles.sectionHeading}>{t(isBillboard ? "billboard.facts.about" : "propertyDetail.aboutProperty")}</Text>
               <Text style={styles.descriptionParagraph}>{property.description}</Text>
 
               {/* Amenities Grid */}
@@ -997,8 +1009,8 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
             {property.similarProperties && property.similarProperties.length > 0 && (
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderBetween}>
-                <Text style={styles.sectionHeading}>{t("propertyDetail.similarProperties")}</Text>
-                <AppLink href="/buy" style={styles.seeAllTap}>
+                <Text style={styles.sectionHeading}>{t(isBillboard ? "billboard.facts.similar" : "propertyDetail.similarProperties")}</Text>
+                <AppLink href={isBillboard && BILLBOARDS_ENABLED ? "/billboards" : "/buy"} style={styles.seeAllTap}>
                   <Text style={styles.seeAllLink}>{t("propertyDetail.seeAll")}</Text>
                 </AppLink>
               </View>
@@ -1079,7 +1091,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
               <View style={styles.priceCalloutWrap}>
                 <View style={styles.priceCalloutHeader}>
                   <Text style={styles.priceCalloutLabel}>
-                    {t(closedNotice ? "propertyDetail.lastAskingPrice" : "propertyDetail.askingPrice")}
+                    {t(closedNotice ? "propertyDetail.lastAskingPrice" : isBillboard ? "billboard.facts.monthlyRent" : "propertyDetail.askingPrice")}
                   </Text>
                   {property.score ? (
                     <View style={styles.scoreBadge}>

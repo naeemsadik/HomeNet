@@ -258,6 +258,11 @@ describe("comparable listings", () => {
     expect((await findComparables(payload)).map((c) => c.id)).toEqual(["ok"]);
   });
 
+  test("leaves out a billboard, whose rent says nothing about an office", async () => {
+    answer([listing("board", { type: "commercial", subtype: "billboard" }), listing("ok")]);
+    expect((await findComparables(payload)).map((c) => c.id)).toEqual(["ok"]);
+  });
+
   test("shows none, rather than made-up ones, when the request fails", async () => {
     mockGetProperties.mockRejectedValue(new Error("network down"));
     expect(await findComparables(payload)).toEqual([]);

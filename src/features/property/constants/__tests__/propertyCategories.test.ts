@@ -171,3 +171,7 @@ describe("holiday stay", () => {
     expect(displaySubtype("")).toBe("");
   });
 });
+
+it("does not offer billboards while the feature is off", () => {
+  expect(commercial.subtypes.map((option) => option.value)).not.toContain("billboard");
+});

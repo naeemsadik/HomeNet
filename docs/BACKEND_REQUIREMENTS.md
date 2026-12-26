@@ -628,3 +628,48 @@ campus was asked for. Order by the sort, then `p.id`, so offset pages never repe
 9. **Universities.** Seed the 15 survey universities (BRACU, UIU, ULAB, DIU, DU, EWU, IUB, NSU,
    UAP, AUST, AIUB, BUET, BUP, IUT, JU) with campus **gate** coordinates checked on a map. The
    fixture coordinates in the app are made up and must not be copied.
+
+---
+
+## 14. Billboards for rent
+
+**Nothing new is required: no table, no column, no route.** The module (`/billboards`) is built on
+the property API, and switched on for the website by `EXPO_PUBLIC_BILLBOARDS_ENABLED` in `vercel.json`.
+The mapping is `src/features/billboard/billboard.ts`, and its tests are the contract.
+
+A billboard is a `Property` with `type: "commercial"`, `subtype: "billboard"`,
+`listing_type: "rent"`, `price` = rent per month (1 = "Contact for price"), `area_size` = width × height and
+`area_unit: "sqft"`. The rest is in the existing `amenities` JSON:
+
+```json
+{
+  "facing": "Traffic from Mohakhali to Banani",
+  "billboard": {
+    "width_ft": 40, "height_ft": 20,
+    "lighting": "none | front_lit | back_lit | led",
+    "board_type": "roadside | rooftop | wall | overbridge",
+    "min_months": 3, "available_from": "2027-01-15", "negotiable": true
+  }
+}
+```
+
+Every key is optional; a missing key means the owner did not say. Search, detail, create, edit,
+photos, review, saved listings and My listings use the routes they use today. `/billboards` calls
+`GET /v1/properties?type=commercial&subtype=billboard&listing_type=rent`.
+
+### 14a. To confirm before switching it on
+
+1. `POST` and `PATCH /v1/properties` keep the nested `amenities.billboard` object and return it
+   unchanged. Read in the backend code (`amenities` is JSON, validated only as an object), **not
+   tried against staging**.
+2. The production API has the `subtype` search filter.
+
+### 14b. Worth having later, not needed to launch
+
+1. **Leave billboards out of ordinary search.** Without `subtype`, `GET /v1/properties` also
+   returns billboards among commercial rentals, on the site and in app versions already installed.
+   Section 13b rule 2 asks for the same exclusion for mess rows; one list of subtypes covers both.
+2. **Filter by lighting or board type.** `/billboards` offers no such filter, because filtering
+   only the loaded page would give wrong counts.
+3. **Check the shape on the server.** Today a direct API call can store any `amenities.billboard`.
+   The app ignores values it does not know, so a bad one shows as "not stated".

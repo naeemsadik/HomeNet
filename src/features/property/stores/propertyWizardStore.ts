@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { UploadInput } from "@/services/upload";
+import { emptyBillboardDraft, isBillboardForm, type BillboardDraft } from "@/features/billboard/billboard";
 
 type PropertyType = "residential" | "commercial" | "land" | "parking";
 type ListingType = "sale" | "rent";
@@ -41,6 +42,10 @@ export interface WizardState {
   floor: string;
   facing: string;
   amenities: Record<string, boolean>;
+  /** Asked, and sent, only for a billboard (isBillboardForm). */
+  billboard: BillboardDraft;
+  /** The purpose and price choice a billboard replaced, put back if the owner picks another kind. */
+  beforeBillboard: Pick<WizardState, "listingType" | "priceOnRequest"> | null;
 
   // Location
   district: string;
@@ -61,6 +66,8 @@ export interface WizardState {
 
   // Meta & Navigation
   propertyId: string | null;
+  /** The typed fields as the server last took them, to tell a saved listing from one with edits since. */
+  savedFields: string | null;
   currentStep: 1 | 2 | 3 | 4 | 5;
   isSubmitting: boolean;
   /** Who the saved draft belongs to, so another account on this device never sees it. */
@@ -73,6 +80,7 @@ export interface WizardState {
   // Actions
   setBasics: (data: Partial<Pick<WizardState, "title" | "type" | "subtype" | "listingType" | "description" | "price" | "areaSize" | "areaUnit" | "areaId" | "areaName" | "address">>) => void;
   setDetails: (data: Partial<Pick<WizardState, "price" | "priceOnRequest" | "areaSize" | "areaUnit" | "bedrooms" | "bathrooms" | "floor" | "facing">>) => void;
+  setBillboard: (data: Partial<BillboardDraft>) => void;
   setLocation: (data: Partial<Pick<WizardState, "district" | "areaId" | "areaName" | "address" | "locationLat" | "locationLng">>) => void;
   setMedia: (media: WizardMediaItem[]) => void;
   addMedia: (item: WizardMediaItem) => void;
@@ -85,6 +93,8 @@ export interface WizardState {
   setVirtualTourUrl: (url: string) => void;
   setContact: (data: Partial<Pick<WizardState, "phone" | "whatsappNumber">>) => void;
   setPropertyId: (id: string | null) => void;
+  /** Records that the server took these fields: what was sent, not what has been typed since. */
+  markSaved: (id: string, sent: DraftFields) => void;
   setCurrentStep: (step: 1 | 2 | 3 | 4 | 5) => void;
   setIsSubmitting: (v: boolean) => void;
   /** Marks a local file whose upload failed, or clears the mark. */
@@ -112,6 +122,8 @@ const initialState = {
   floor: "",
   facing: "",
   amenities: {} as Record<string, boolean>,
+  billboard: emptyBillboardDraft,
+  beforeBillboard: null as Pick<WizardState, "listingType" | "priceOnRequest"> | null,
 
   district: "",
   areaId: "",
@@ -128,6 +140,7 @@ const initialState = {
   whatsappNumber: "",
 
   propertyId: null as string | null,
+  savedFields: null as string | null,
   currentStep: 1 as 1 | 2 | 3 | 4 | 5,
   isSubmitting: false,
   ownerId: null as string | null,
@@ -139,8 +152,22 @@ const initialState = {
 const DRAFT_FIELDS = [
   "title", "description", "price", "areaSize", "bedrooms", "bathrooms", "floor", "facing",
   "district", "areaId", "address", "locationLat", "locationLng", "phone", "whatsappNumber",
-  "virtualTourUrl", "media", "amenities", "priceOnRequest", "type", "subtype", "listingType", "areaUnit",
+  "virtualTourUrl", "media", "amenities", "priceOnRequest", "type", "subtype", "listingType", "areaUnit", "billboard",
 ] as const;
+
+type DraftFields = Pick<WizardState, (typeof DRAFT_FIELDS)[number]>;
+
+/** Photos are left out: they are sent on their own, after the fields. */
+const fieldsKey = (state: DraftFields) =>
+  JSON.stringify(DRAFT_FIELDS.filter((key) => key !== "media").map((key) => state[key]));
+
+/**
+ * Whether the form holds something the server does not have. A draft from an app
+ * version that did not record what it sent counts as edited: nothing says it is safe to drop.
+ */
+export function hasUnsavedEdits(state: DraftFields & Pick<WizardState, "savedFields">): boolean {
+  return state.savedFields !== fieldsKey(state) || state.media.some((item) => item.file);
+}
 
 /** Whether the form holds anything the seller would be sorry to lose. */
 export function hasWizardContent(state: Pick<WizardState, "title" | "description" | "price" | "address" | "areaId" | "media" | "phone" | "areaSize">): boolean {
@@ -178,8 +205,23 @@ export const usePropertyWizardStore = create<WizardState>()(
   (set) => ({
   ...initialState,
 
-  setBasics: (data) => set((s) => ({ ...s, ...data })),
+  setBasics: (data) =>
+    set((s) => {
+      const wasBillboard = isBillboardForm(s);
+      const next = { ...s, ...data };
+      if (isBillboardForm(next)) {
+        // A billboard is only let, by the month, however it was picked. A price choice made for
+        // another kind of listing is dropped; one made for the board stays.
+        const beforeBillboard = wasBillboard
+          ? s.beforeBillboard
+          : { listingType: next.listingType, priceOnRequest: s.priceOnRequest };
+        return { ...next, beforeBillboard, listingType: "rent", priceOnRequest: wasBillboard && next.priceOnRequest };
+      }
+      // Picked by mistake, or spelled on the way to another kind ("billboard frame").
+      return wasBillboard ? { ...next, ...s.beforeBillboard, ...data, beforeBillboard: null } : next;
+    }),
   setDetails: (data) => set((s) => ({ ...s, ...data })),
+  setBillboard: (data) => set((s) => ({ billboard: { ...s.billboard, ...data } })),
   setLocation: (data) => set((s) => ({ ...s, ...data })),
 
   setMedia: (media) => set({ media }),
@@ -217,6 +259,8 @@ export const usePropertyWizardStore = create<WizardState>()(
   setContact: (data) => set(data),
 
   setPropertyId: (id) => set({ propertyId: id }),
+
+  markSaved: (id, sent) => set({ propertyId: id, savedFields: fieldsKey(sent) }),
 
   setCurrentStep: (step) => set({ currentStep: step }),
 

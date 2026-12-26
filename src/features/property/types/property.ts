@@ -83,6 +83,8 @@ export interface PropertyFilters {
   district_id?: string;
   area_id?: string;
   type?: PropertyType;
+  /** Matched whole, ignoring case. */
+  subtype?: string;
   listing_type?: ListingType;
   status?: PropertyStatus;
   min_price?: number;

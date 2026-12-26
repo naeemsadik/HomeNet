@@ -81,6 +81,7 @@ const PROPERTY_TYPE_MAP_BN: Record<string, string> = {
   duplex: "ডুপ্লেক্স",
   house: "বাড়ি",
   building: "বিল্ডিং",
+  billboard: "বিলবোর্ড",
   commercial: "বাণিজ্যিক",
   office: "অফিস",
   land: "জমি",
