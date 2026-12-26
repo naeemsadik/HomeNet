@@ -38,6 +38,7 @@ import type { Property } from "@/features/property/types/property";
 import { isHolidayStayType } from "@/features/property/utils/listingType";
 import { AdminListingActions } from "@/features/property/components/AdminListingActions";
 import { useSavedStore } from "@/stores/savedStore";
+import { ListingLinkText } from "@/components/ListingLinkText";
 import { listingCover, listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
@@ -455,9 +456,9 @@ function PropertyCardComponent({
 
             {/* 3. Where it is, then what it is: kind, bedrooms, bathrooms. */}
             <View style={styles.mobileBody}>
-              <Text numberOfLines={2} style={styles.mobileAddress}>
+              <ListingLinkText href={listingPath(property)} numberOfLines={2} style={styles.mobileAddress}>
                 {listingAddress(property) ?? location}
-              </Text>
+              </ListingLinkText>
 
               <View style={styles.mobileFactsRow}>
                 <Text numberOfLines={1} style={styles.mobileFactText}>

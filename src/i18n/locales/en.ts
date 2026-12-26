@@ -3997,7 +3997,7 @@ export const en = {
   },
   safety: {
     metaTitle: "Trust, Safety & Security | HomeNet BD",
-    metaDescription: "How HomeNet reviews listings, how to report a suspicious one, and what to check yourself before you visit or pay.",
+    metaDescription: "How HomeNet reviews property listings in Bangladesh, how to report a suspicious one, and what to check yourself before you visit or pay.",
     eyebrow: "SAFETY FIRST",
     title: "Trust, Safety & Anti-Fraud Standards",
     subtitle: "Our commitment to keeping property transactions safe, transparent, and broker-spam free across Bangladesh.",
