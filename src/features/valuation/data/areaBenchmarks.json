@@ -1,10 +1,11 @@
 {
-  "basis": "Asking prices from listing sites, in Taka per sqft (sale) and Taka per sqft per month (rent), for apartments that state both a price and a size. Not sale prices. The sources are not a random sample.",
-  "asOf": "2026-10-30",
+  "basis": "Asking prices from listing sites, in Taka per sqft (sale) and Taka per sqft per month (rent), for apartments that state a price and a size. Land is residential plots for sale, in Taka per sqft of land (a katha is 720 sqft). Not sale prices. The sources are not a random sample.",
+  "asOf": "2026-12-25",
   "generatedBy": "scripts/valuation/build-benchmarks.mjs",
   "thresholds": {
     "minListings": 15,
     "thinListings": 5,
+    "thinLandListings": 7,
     "minSizeSqft": 200,
     "maxSizeSqft": 10000,
     "salePerSqft": {
@@ -14,6 +15,12 @@
     "rentPerSqft": {
       "min": 5,
       "max": 400
+    },
+    "minLandSqft": 360,
+    "maxLandSqft": 72000,
+    "landPerSqft": {
+      "min": 139,
+      "max": 208334
     }
   },
   "sources": [
@@ -26,198 +33,337 @@
       "listingsRead": 91
     },
     {
-      "name": "jominly",
-      "listingsRead": 121
-    },
-    {
       "name": "aabason",
       "listingsRead": 14
+    },
+    {
+      "name": "bdhousing",
+      "listingsRead": 840
     }
   ],
   "totals": {
-    "read": 14500,
-    "kept": 13978,
+    "read": 1218,
+    "kept": 1031,
     "dropped": {
-      "unmapped-area": 11,
-      "size-out-of-range": 3,
-      "price-per-sqft-out-of-range": 2,
-      "duplicate": 13
+      "unmapped-area": 107,
+      "size-out-of-range": 13,
+      "price-per-sqft-out-of-range": 44,
+      "duplicate": 23
     }
   },
   "areas": {
     "adabor": {
-      "sale": {
-        "n": 4,
-        "median": 6792,
-        "p25": 6467,
-        "p75": 7517,
-        "min": 6412,
-        "max": 8768,
-        "bySource": {
-          "jominly": 1,
-          "aabason": 3
-        },
-        "largestSourceShare": 0.75,
-        "status": "insufficient"
-      }
-    },
-    "aftabnagar": {
       "rent": {
-        "n": 1,
-        "median": 17.5,
-        "p25": 17.5,
-        "p75": 17.5,
-        "min": 17.5,
-        "max": 17.5,
+        "n": 3,
+        "median": 16,
+        "p25": 15.2,
+        "p75": 19.3,
+        "min": 14.4,
+        "max": 22.6,
+        "medianSizeSqft": 1110,
         "bySource": {
-          "bproperty": 1
+          "bdhousing": 3
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       },
       "sale": {
-        "n": 540,
-        "median": 9350,
-        "p25": 8000,
-        "p75": 11500,
-        "min": 8000,
-        "max": 11500,
+        "n": 7,
+        "median": 6485,
+        "p25": 5956,
+        "p75": 7050,
+        "min": 5000,
+        "max": 50000,
+        "medianSizeSqft": 1350,
         "bySource": {
-          "bproperty": 259,
-          "bikroy": 173,
-          "jominly": 108
+          "aabason": 3,
+          "bdhousing": 4
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 0.57,
+        "status": "thin"
+      }
+    },
+    "aftabnagar": {
+      "land": {
+        "n": 2,
+        "median": 17361,
+        "p25": 15625,
+        "p75": 19097,
+        "min": 13889,
+        "max": 20833,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 5,
+        "median": 20,
+        "p25": 18.6,
+        "p75": 22.2,
+        "min": 17.5,
+        "max": 25,
+        "medianSizeSqft": 1500,
+        "bySource": {
+          "bproperty": 1,
+          "bdhousing": 4
+        },
+        "largestSourceShare": 0.8,
+        "status": "thin"
+      },
+      "sale": {
+        "n": 19,
+        "median": 8052,
+        "p25": 7620,
+        "p75": 9240,
+        "min": 6485,
+        "max": 13000,
+        "medianSizeSqft": 1550,
+        "bySource": {
+          "bikroy": 1,
+          "bdhousing": 18
+        },
+        "largestSourceShare": 0.95,
         "status": "ok"
       }
     },
     "agargaon": {
-      "sale": {
+      "land": {
         "n": 1,
-        "median": 6295,
-        "p25": 6295,
-        "p75": 6295,
-        "min": 6295,
-        "max": 6295,
+        "median": 15278,
+        "p25": 15278,
+        "p75": 15278,
+        "min": 15278,
+        "max": 15278,
+        "medianSizeSqft": 2880,
         "bySource": {
-          "bikroy": 1
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 5,
+        "median": 7394,
+        "p25": 6295,
+        "p75": 9000,
+        "min": 4500,
+        "max": 10000,
+        "medianSizeSqft": 1290,
+        "bySource": {
+          "bikroy": 1,
+          "bdhousing": 4
+        },
+        "largestSourceShare": 0.8,
+        "status": "thin"
+      }
+    },
+    "agrabad": {
+      "sale": {
+        "n": 4,
+        "median": 4500,
+        "p25": 4000,
+        "p75": 7120,
+        "min": 3999,
+        "max": 13481,
+        "medianSizeSqft": 1350,
+        "bySource": {
+          "bdhousing": 4
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
     "badda": {
-      "sale": {
-        "n": 880,
-        "median": 7000,
-        "p25": 5500,
-        "p75": 8500,
-        "min": 5500,
-        "max": 8500,
+      "land": {
+        "n": 1,
+        "median": 6528,
+        "p25": 6528,
+        "p75": 6528,
+        "min": 6528,
+        "max": 6528,
+        "medianSizeSqft": 10080,
         "bySource": {
-          "bproperty": 422,
-          "bikroy": 282,
-          "jominly": 176
+          "bdhousing": 1
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 5,
+        "median": 14.4,
+        "p25": 13.2,
+        "p75": 22.5,
+        "min": 11.5,
+        "max": 26.4,
+        "medianSizeSqft": 1250,
+        "bySource": {
+          "bdhousing": 5
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      },
+      "sale": {
+        "n": 18,
+        "median": 7359,
+        "p25": 6350,
+        "p75": 8620,
+        "min": 5500,
+        "max": 50000,
+        "medianSizeSqft": 1315,
+        "bySource": {
+          "bproperty": 2,
+          "bdhousing": 16
+        },
+        "largestSourceShare": 0.89,
         "status": "ok"
       }
     },
     "banani": {
       "rent": {
-        "n": 39,
+        "n": 43,
         "median": 43.8,
-        "p25": 37.4,
+        "p25": 37.8,
         "p75": 56.4,
         "min": 28.6,
         "max": 80,
+        "medianSizeSqft": 2350,
         "bySource": {
           "bproperty": 19,
           "bikroy": 19,
-          "jominly": 1
+          "bdhousing": 5
         },
-        "largestSourceShare": 0.49,
+        "largestSourceShare": 0.44,
         "status": "ok"
       },
       "sale": {
-        "n": 685,
-        "median": 19600,
-        "p25": 16000,
-        "p75": 25000,
-        "min": 16000,
-        "max": 25000,
+        "n": 2,
+        "median": 15841,
+        "p25": 15090,
+        "p75": 16592,
+        "min": 14339,
+        "max": 17343,
+        "medianSizeSqft": 2210,
         "bySource": {
-          "bproperty": 329,
-          "bikroy": 219,
-          "jominly": 137
+          "bikroy": 1,
+          "bdhousing": 1
         },
-        "largestSourceShare": 0.48,
-        "status": "ok"
+        "largestSourceShare": 0.5,
+        "status": "insufficient"
       }
     },
     "banasree": {
-      "rent": {
+      "land": {
         "n": 1,
-        "median": 62.1,
-        "p25": 62.1,
-        "p75": 62.1,
-        "min": 62.1,
+        "median": 4861,
+        "p25": 4861,
+        "p75": 4861,
+        "min": 4861,
+        "max": 4861,
+        "medianSizeSqft": 7200,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 3,
+        "median": 17.2,
+        "p25": 15.5,
+        "p75": 39.7,
+        "min": 13.8,
         "max": 62.1,
+        "medianSizeSqft": 1450,
+        "bySource": {
+          "bproperty": 1,
+          "bdhousing": 2
+        },
+        "largestSourceShare": 0.67,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 15,
+        "median": 6800,
+        "p25": 6500,
+        "p75": 7500,
+        "min": 1709,
+        "max": 10000,
+        "medianSizeSqft": 1400,
+        "bySource": {
+          "bikroy": 2,
+          "bdhousing": 13
+        },
+        "largestSourceShare": 0.87,
+        "status": "ok"
+      }
+    },
+    "baridhara-dohs": {
+      "sale": {
+        "n": 1,
+        "median": 9228,
+        "p25": 9228,
+        "p75": 9228,
+        "min": 9228,
+        "max": 9228,
+        "medianSizeSqft": 1788,
         "bySource": {
           "bproperty": 1
         },
         "largestSourceShare": 1,
         "status": "insufficient"
-      },
-      "sale": {
-        "n": 955,
-        "median": 7500,
-        "p25": 6000,
-        "p75": 9000,
-        "min": 6000,
-        "max": 9000,
-        "bySource": {
-          "bproperty": 458,
-          "bikroy": 306,
-          "jominly": 191
-        },
-        "largestSourceShare": 0.48,
-        "status": "ok"
       }
     },
     "baridhara": {
       "rent": {
-        "n": 18,
-        "median": 49.6,
-        "p25": 43.3,
-        "p75": 78.7,
-        "min": 35,
+        "n": 20,
+        "median": 52.5,
+        "p25": 43.6,
+        "p75": 75.7,
+        "min": 40,
         "max": 112.5,
+        "medianSizeSqft": 3125,
         "bySource": {
           "bproperty": 11,
           "bikroy": 3,
-          "jominly": 4
+          "bdhousing": 6
         },
-        "largestSourceShare": 0.61,
+        "largestSourceShare": 0.55,
         "status": "ok"
       },
       "sale": {
-        "n": 312,
-        "median": 29850,
-        "p25": 25000,
-        "p75": 35000,
-        "min": 25000,
-        "max": 35000,
+        "n": 4,
+        "median": 8250,
+        "p25": 7000,
+        "p75": 10500,
+        "min": 5500,
+        "max": 15000,
+        "medianSizeSqft": 1484,
         "bySource": {
-          "bproperty": 150,
-          "bikroy": 100,
-          "jominly": 62
+          "bikroy": 1,
+          "bdhousing": 3
         },
-        "largestSourceShare": 0.48,
-        "status": "ok"
+        "largestSourceShare": 0.75,
+        "status": "insufficient"
       }
     },
     "basabo": {
+      "land": {
+        "n": 1,
+        "median": 7083,
+        "p25": 7083,
+        "p75": 7083,
+        "min": 7083,
+        "max": 7083,
+        "medianSizeSqft": 2160,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
       "rent": {
         "n": 1,
         "median": 12.8,
@@ -225,91 +371,230 @@
         "p75": 12.8,
         "min": 12.8,
         "max": 12.8,
+        "medianSizeSqft": 1250,
         "bySource": {
           "bikroy": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 8,
+        "median": 5400,
+        "p25": 4858,
+        "p75": 7174,
+        "min": 4332,
+        "max": 8000,
+        "medianSizeSqft": 1125,
+        "bySource": {
+          "bdhousing": 8
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      }
+    },
+    "bashundhara-riverview": {
+      "land": {
+        "n": 1,
+        "median": 8333,
+        "p25": 8333,
+        "p75": 8333,
+        "min": 8333,
+        "max": 8333,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 2,
+        "median": 6730,
+        "p25": 5740,
+        "p75": 7720,
+        "min": 4750,
+        "max": 8710,
+        "medianSizeSqft": 1375,
+        "bySource": {
+          "bdhousing": 2
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
     "bashundhara": {
+      "land": {
+        "n": 7,
+        "median": 9028,
+        "p25": 7500,
+        "p75": 11458,
+        "min": 1389,
+        "max": 12500,
+        "medianSizeSqft": 2880,
+        "bySource": {
+          "bdhousing": 7
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      },
       "rent": {
-        "n": 49,
-        "median": 23,
-        "p25": 20.5,
-        "p75": 28.6,
-        "min": 14.2,
-        "max": 54.7,
+        "n": 41,
+        "median": 27.3,
+        "p25": 21.4,
+        "p75": 38.9,
+        "min": 6.7,
+        "max": 103.3,
+        "medianSizeSqft": 2135,
         "bySource": {
           "bproperty": 17,
           "bikroy": 3,
-          "jominly": 29
+          "bdhousing": 21
         },
-        "largestSourceShare": 0.59,
+        "largestSourceShare": 0.51,
         "status": "ok"
       },
       "sale": {
-        "n": 1204,
-        "median": 11200,
-        "p25": 9500,
-        "p75": 14000,
-        "min": 9500,
-        "max": 14000,
+        "n": 134,
+        "median": 10212,
+        "p25": 9050,
+        "p75": 10984,
+        "min": 3000,
+        "max": 18185,
+        "medianSizeSqft": 2069,
         "bySource": {
-          "bproperty": 578,
-          "bikroy": 385,
-          "jominly": 241
+          "bproperty": 8,
+          "bikroy": 6,
+          "aabason": 3,
+          "bdhousing": 117
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 0.87,
         "status": "ok"
       }
     },
     "cantonment": {
       "sale": {
-        "n": 2,
-        "median": 10254,
-        "p25": 7746,
-        "p75": 12762,
+        "n": 4,
+        "median": 10635,
+        "p25": 5810,
+        "p75": 16771,
         "min": 5238,
-        "max": 15269,
+        "max": 21277,
+        "medianSizeSqft": 1420,
         "bySource": {
-          "bproperty": 2
+          "bproperty": 2,
+          "bdhousing": 2
         },
-        "largestSourceShare": 1,
+        "largestSourceShare": 0.5,
         "status": "insufficient"
       }
     },
-    "dhanmondi": {
-      "rent": {
+    "dakshinkhan": {
+      "land": {
         "n": 1,
-        "median": 32,
-        "p25": 32,
-        "p75": 32,
-        "min": 32,
-        "max": 32,
+        "median": 3000,
+        "p25": 3000,
+        "p75": 3000,
+        "min": 3000,
+        "max": 3000,
+        "medianSizeSqft": 3600,
         "bySource": {
-          "bproperty": 1
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 2,
+        "median": 11,
+        "p25": 10.9,
+        "p75": 11.1,
+        "min": 10.8,
+        "max": 11.2,
+        "medianSizeSqft": 1225,
+        "bySource": {
+          "bdhousing": 2
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       },
       "sale": {
-        "n": 915,
-        "median": 16800,
-        "p25": 14000,
-        "p75": 22000,
-        "min": 14000,
-        "max": 22000,
+        "n": 6,
+        "median": 5900,
+        "p25": 5725,
+        "p75": 6000,
+        "min": 5255,
+        "max": 6657,
+        "medianSizeSqft": 1325,
         "bySource": {
-          "bproperty": 439,
-          "bikroy": 293,
-          "jominly": 183
+          "bdhousing": 6
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 1,
+        "status": "thin"
+      }
+    },
+    "dhanmondi": {
+      "land": {
+        "n": 2,
+        "median": 34931,
+        "p25": 19063,
+        "p75": 50799,
+        "min": 3194,
+        "max": 66667,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 7,
+        "median": 32,
+        "p25": 25.7,
+        "p75": 54,
+        "min": 24.4,
+        "max": 110,
+        "medianSizeSqft": 2000,
+        "bySource": {
+          "bproperty": 1,
+          "bdhousing": 6
+        },
+        "largestSourceShare": 0.86,
+        "status": "thin"
+      },
+      "sale": {
+        "n": 21,
+        "median": 10536,
+        "p25": 8900,
+        "p75": 11500,
+        "min": 6000,
+        "max": 22020,
+        "medianSizeSqft": 1550,
+        "bySource": {
+          "bproperty": 6,
+          "bikroy": 6,
+          "bdhousing": 9
+        },
+        "largestSourceShare": 0.43,
         "status": "ok"
       }
     },
     "eskaton": {
+      "rent": {
+        "n": 1,
+        "median": 27.5,
+        "p25": 27.5,
+        "p75": 27.5,
+        "min": 27.5,
+        "max": 27.5,
+        "medianSizeSqft": 2000,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
       "sale": {
         "n": 1,
         "median": 11193,
@@ -317,6 +602,7 @@
         "p75": 11193,
         "min": 11193,
         "max": 11193,
+        "medianSizeSqft": 2725,
         "bySource": {
           "bikroy": 1
         },
@@ -326,336 +612,1011 @@
     },
     "farmgate": {
       "rent": {
-        "n": 1,
-        "median": 23,
-        "p25": 23,
-        "p75": 23,
+        "n": 2,
+        "median": 23.5,
+        "p25": 23.3,
+        "p75": 23.8,
         "min": 23,
-        "max": 23,
+        "max": 24,
+        "medianSizeSqft": 1125,
         "bySource": {
-          "bproperty": 1
+          "bproperty": 1,
+          "bdhousing": 1
+        },
+        "largestSourceShare": 0.5,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 1,
+        "median": 12000,
+        "p25": 12000,
+        "p75": 12000,
+        "min": 12000,
+        "max": 12000,
+        "medianSizeSqft": 1100,
+        "bySource": {
+          "bdhousing": 1
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
     "gulshan": {
+      "land": {
+        "n": 1,
+        "median": 69444,
+        "p25": 69444,
+        "p75": 69444,
+        "min": 69444,
+        "max": 69444,
+        "medianSizeSqft": 36000,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
       "rent": {
-        "n": 165,
-        "median": 49,
-        "p25": 38.3,
-        "p75": 68.2,
-        "min": 25,
-        "max": 112.5,
+        "n": 158,
+        "median": 47.9,
+        "p25": 37.9,
+        "p75": 67.9,
+        "min": 6.9,
+        "max": 250,
+        "medianSizeSqft": 3000,
         "bySource": {
           "bproperty": 141,
           "bikroy": 8,
-          "jominly": 16
+          "bdhousing": 9
         },
-        "largestSourceShare": 0.85,
+        "largestSourceShare": 0.89,
         "status": "ok"
       },
       "sale": {
-        "n": 842,
-        "median": 22450,
-        "p25": 17000,
-        "p75": 28000,
-        "min": 17000,
-        "max": 28000,
+        "n": 36,
+        "median": 18077,
+        "p25": 15432,
+        "p75": 23231,
+        "min": 1176,
+        "max": 33803,
+        "medianSizeSqft": 3205,
         "bySource": {
-          "bproperty": 404,
-          "bikroy": 269,
-          "jominly": 169
+          "bproperty": 28,
+          "bikroy": 4,
+          "aabason": 1,
+          "bdhousing": 3
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 0.78,
         "status": "ok"
       }
     },
-    "kalabagan": {
+    "hazaribag": {
       "sale": {
-        "n": 1,
-        "median": 10185,
-        "p25": 10185,
-        "p75": 10185,
-        "min": 10185,
-        "max": 10185,
+        "n": 3,
+        "median": 6358,
+        "p25": 6179,
+        "p75": 6679,
+        "min": 6000,
+        "max": 7000,
+        "medianSizeSqft": 1130,
         "bySource": {
-          "aabason": 1
+          "bdhousing": 3
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
-    "khilkhet": {
+    "jatrabari": {
+      "rent": {
+        "n": 3,
+        "median": 17.6,
+        "p25": 15.2,
+        "p75": 18.1,
+        "min": 12.8,
+        "max": 18.6,
+        "medianSizeSqft": 625,
+        "bySource": {
+          "bdhousing": 3
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 7,
+        "median": 4500,
+        "p25": 3900,
+        "p75": 5478,
+        "min": 3500,
+        "max": 5778,
+        "medianSizeSqft": 1150,
+        "bySource": {
+          "bdhousing": 7
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      }
+    },
+    "jolshiri": {
+      "land": {
+        "n": 2,
+        "median": 11111,
+        "p25": 7639,
+        "p75": 14583,
+        "min": 4167,
+        "max": 18056,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 41,
+        "median": 12526,
+        "p25": 11500,
+        "p75": 14351,
+        "min": 8526,
+        "max": 15544,
+        "medianSizeSqft": 2850,
+        "bySource": {
+          "bikroy": 1,
+          "bdhousing": 40
+        },
+        "largestSourceShare": 0.98,
+        "status": "ok"
+      }
+    },
+    "kalabagan": {
+      "rent": {
+        "n": 2,
+        "median": 24.1,
+        "p25": 23.2,
+        "p75": 25.1,
+        "min": 22.2,
+        "max": 26,
+        "medianSizeSqft": 1175,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 5,
+        "median": 10027,
+        "p25": 9833,
+        "p75": 10185,
+        "min": 8000,
+        "max": 12515,
+        "medianSizeSqft": 1495,
+        "bySource": {
+          "aabason": 1,
+          "bdhousing": 4
+        },
+        "largestSourceShare": 0.8,
+        "status": "thin"
+      }
+    },
+    "kallyanpur": {
+      "rent": {
+        "n": 1,
+        "median": 108.1,
+        "p25": 108.1,
+        "p75": 108.1,
+        "min": 108.1,
+        "max": 108.1,
+        "medianSizeSqft": 1850,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
       "sale": {
         "n": 1,
-        "median": 4733,
-        "p25": 4733,
-        "p75": 4733,
-        "min": 4733,
-        "max": 4733,
+        "median": 7000,
+        "p25": 7000,
+        "p75": 7000,
+        "min": 7000,
+        "max": 7000,
+        "medianSizeSqft": 1700,
         "bySource": {
-          "bikroy": 1
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      }
+    },
+    "keraniganj": {
+      "land": {
+        "n": 10,
+        "median": 2674,
+        "p25": 1215,
+        "p75": 4271,
+        "min": 375,
+        "max": 4861,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 10
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      },
+      "sale": {
+        "n": 7,
+        "median": 3673,
+        "p25": 2584,
+        "p75": 4111,
+        "min": 2000,
+        "max": 5000,
+        "medianSizeSqft": 1200,
+        "bySource": {
+          "bdhousing": 7
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      }
+    },
+    "khilgaon": {
+      "land": {
+        "n": 1,
+        "median": 5463,
+        "p25": 5463,
+        "p75": 5463,
+        "min": 5463,
+        "max": 5463,
+        "medianSizeSqft": 2160,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 7,
+        "median": 19.2,
+        "p25": 16,
+        "p75": 26.1,
+        "min": 13.6,
+        "max": 180,
+        "medianSizeSqft": 1100,
+        "bySource": {
+          "bdhousing": 7
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      },
+      "sale": {
+        "n": 12,
+        "median": 8532,
+        "p25": 6455,
+        "p75": 9714,
+        "min": 4268,
+        "max": 13074,
+        "medianSizeSqft": 1403,
+        "bySource": {
+          "bproperty": 1,
+          "bikroy": 1,
+          "bdhousing": 10
+        },
+        "largestSourceShare": 0.83,
+        "status": "thin"
+      }
+    },
+    "khilkhet": {
+      "land": {
+        "n": 1,
+        "median": 6944,
+        "p25": 6944,
+        "p75": 6944,
+        "min": 6944,
+        "max": 6944,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 2,
+        "median": 18.8,
+        "p25": 17.1,
+        "p75": 20.4,
+        "min": 15.5,
+        "max": 22.1,
+        "medianSizeSqft": 1275,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 5,
+        "median": 6000,
+        "p25": 4950,
+        "p75": 6207,
+        "min": 4733,
+        "max": 8000,
+        "medianSizeSqft": 1370,
+        "bySource": {
+          "bikroy": 1,
+          "bdhousing": 4
+        },
+        "largestSourceShare": 0.8,
+        "status": "thin"
+      }
+    },
+    "khulshi": {
+      "land": {
+        "n": 1,
+        "median": 8333,
+        "p25": 8333,
+        "p75": 8333,
+        "min": 8333,
+        "max": 8333,
+        "medianSizeSqft": 720,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 3,
+        "median": 16.7,
+        "p25": 16.3,
+        "p75": 19.4,
+        "min": 16,
+        "max": 22.2,
+        "medianSizeSqft": 2000,
+        "bySource": {
+          "bdhousing": 3
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 2,
+        "median": 5621,
+        "p25": 5569,
+        "p75": 5673,
+        "min": 5517,
+        "max": 5726,
+        "medianSizeSqft": 1535,
+        "bySource": {
+          "bdhousing": 2
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
     "lalmatia": {
-      "sale": {
-        "n": 3,
-        "median": 18182,
-        "p25": 16758,
-        "p75": 18229,
-        "min": 15333,
-        "max": 18275,
+      "rent": {
+        "n": 1,
+        "median": 25,
+        "p25": 25,
+        "p75": 25,
+        "min": 25,
+        "max": 25,
+        "medianSizeSqft": 1600,
         "bySource": {
-          "jominly": 3
+          "bdhousing": 1
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
-    "mirpur": {
+    "malibagh": {
       "rent": {
         "n": 1,
-        "median": 14.6,
-        "p25": 14.6,
-        "p75": 14.6,
-        "min": 14.6,
-        "max": 14.6,
+        "median": 7.1,
+        "p25": 7.1,
+        "p75": 7.1,
+        "min": 7.1,
+        "max": 7.1,
+        "medianSizeSqft": 850,
         "bySource": {
-          "aabason": 1
+          "bdhousing": 1
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       },
       "sale": {
-        "n": 1830,
-        "median": 7650,
-        "p25": 6000,
-        "p75": 9000,
+        "n": 3,
+        "median": 6742,
+        "p25": 6371,
+        "p75": 7371,
         "min": 6000,
-        "max": 9000,
+        "max": 8000,
+        "medianSizeSqft": 1475,
         "bySource": {
-          "bproperty": 878,
-          "bikroy": 586,
-          "jominly": 366
+          "bikroy": 1,
+          "bdhousing": 2
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 0.67,
+        "status": "insufficient"
+      }
+    },
+    "mirpur-dohs": {
+      "land": {
+        "n": 1,
+        "median": 3194,
+        "p25": 3194,
+        "p75": 3194,
+        "min": 3194,
+        "max": 3194,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 8,
+        "median": 13611,
+        "p25": 10490,
+        "p75": 14679,
+        "min": 5456,
+        "max": 20455,
+        "medianSizeSqft": 2100,
+        "bySource": {
+          "bikroy": 2,
+          "bdhousing": 6
+        },
+        "largestSourceShare": 0.75,
+        "status": "thin"
+      }
+    },
+    "mirpur": {
+      "land": {
+        "n": 1,
+        "median": 15787,
+        "p25": 15787,
+        "p75": 15787,
+        "min": 15787,
+        "max": 15787,
+        "medianSizeSqft": 2160,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 13,
+        "median": 16.7,
+        "p25": 14.7,
+        "p75": 18.4,
+        "min": 11.7,
+        "max": 21.1,
+        "medianSizeSqft": 1250,
+        "bySource": {
+          "aabason": 1,
+          "bdhousing": 12
+        },
+        "largestSourceShare": 0.92,
+        "status": "thin"
+      },
+      "sale": {
+        "n": 51,
+        "median": 6410,
+        "p25": 5792,
+        "p75": 7730,
+        "min": 4200,
+        "max": 13463,
+        "medianSizeSqft": 1226,
+        "bySource": {
+          "bproperty": 5,
+          "bikroy": 10,
+          "aabason": 1,
+          "bdhousing": 35
+        },
+        "largestSourceShare": 0.69,
         "status": "ok"
       }
     },
     "mogbazar": {
+      "rent": {
+        "n": 1,
+        "median": 38.4,
+        "p25": 38.4,
+        "p75": 38.4,
+        "min": 38.4,
+        "max": 38.4,
+        "medianSizeSqft": 1783,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 4,
+        "median": 8861,
+        "p25": 7528,
+        "p75": 10456,
+        "min": 6780,
+        "max": 11991,
+        "medianSizeSqft": 1628,
+        "bySource": {
+          "bikroy": 1,
+          "bdhousing": 3
+        },
+        "largestSourceShare": 0.75,
+        "status": "insufficient"
+      }
+    },
+    "mohakhali": {
+      "land": {
+        "n": 1,
+        "median": 20833,
+        "p25": 20833,
+        "p75": 20833,
+        "min": 20833,
+        "max": 20833,
+        "medianSizeSqft": 1440,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
       "sale": {
         "n": 1,
-        "median": 7778,
-        "p25": 7778,
-        "p75": 7778,
-        "min": 7778,
-        "max": 7778,
+        "median": 13034,
+        "p25": 13034,
+        "p75": 13034,
+        "min": 13034,
+        "max": 13034,
+        "medianSizeSqft": 1450,
         "bySource": {
-          "bikroy": 1
+          "bdhousing": 1
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
     "mohammadpur": {
-      "rent": {
-        "n": 2,
-        "median": 14.9,
-        "p25": 14.2,
-        "p75": 15.5,
-        "min": 13.6,
-        "max": 16.1,
+      "land": {
+        "n": 5,
+        "median": 3333,
+        "p25": 3194,
+        "p75": 4583,
+        "min": 3056,
+        "max": 14583,
+        "medianSizeSqft": 3600,
         "bySource": {
-          "bproperty": 1,
-          "bikroy": 1
+          "bdhousing": 5
         },
-        "largestSourceShare": 0.5,
+        "largestSourceShare": 1,
         "status": "insufficient"
       },
-      "sale": {
-        "n": 1120,
-        "median": 8900,
-        "p25": 7500,
-        "p75": 11000,
-        "min": 7500,
-        "max": 11000,
+      "rent": {
+        "n": 15,
+        "median": 16.1,
+        "p25": 12.7,
+        "p75": 18.3,
+        "min": 10.4,
+        "max": 24,
+        "medianSizeSqft": 1350,
         "bySource": {
-          "bproperty": 538,
-          "bikroy": 358,
-          "jominly": 224
+          "bproperty": 1,
+          "bikroy": 1,
+          "bdhousing": 13
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 0.87,
+        "status": "ok"
+      },
+      "sale": {
+        "n": 23,
+        "median": 6000,
+        "p25": 5330,
+        "p75": 7675,
+        "min": 3913,
+        "max": 15612,
+        "medianSizeSqft": 1400,
+        "bySource": {
+          "bproperty": 2,
+          "bikroy": 3,
+          "bdhousing": 18
+        },
+        "largestSourceShare": 0.78,
         "status": "ok"
       }
     },
-    "rajarbagh": {
-      "sale": {
+    "motijheel": {
+      "rent": {
         "n": 1,
-        "median": 12900,
-        "p25": 12900,
-        "p75": 12900,
-        "min": 12900,
-        "max": 12900,
+        "median": 15,
+        "p25": 15,
+        "p75": 15,
+        "min": 15,
+        "max": 15,
+        "medianSizeSqft": 1200,
         "bySource": {
-          "bproperty": 1
+          "bdhousing": 1
         },
         "largestSourceShare": 1,
         "status": "insufficient"
       }
     },
-    "rampura": {
-      "sale": {
-        "n": 620,
-        "median": 7200,
-        "p25": 5800,
-        "p75": 8500,
-        "min": 5800,
-        "max": 8500,
-        "bySource": {
-          "bproperty": 298,
-          "bikroy": 198,
-          "jominly": 124
-        },
-        "largestSourceShare": 0.48,
-        "status": "ok"
-      }
-    },
-    "uttara": {
+    "nikunja": {
       "rent": {
-        "n": 11,
-        "median": 40.6,
-        "p25": 34.3,
-        "p75": 43.4,
-        "min": 23.6,
-        "max": 50,
+        "n": 2,
+        "median": 36.4,
+        "p25": 33.7,
+        "p75": 39,
+        "min": 31,
+        "max": 41.7,
+        "medianSizeSqft": 2950,
         "bySource": {
-          "bproperty": 7,
-          "bikroy": 4
+          "bdhousing": 2
         },
-        "largestSourceShare": 0.64,
-        "status": "thin"
-      },
-      "sale": {
-        "n": 1450,
-        "median": 11900,
-        "p25": 9500,
-        "p75": 15000,
-        "min": 9500,
-        "max": 15000,
-        "bySource": {
-          "bproperty": 696,
-          "bikroy": 464,
-          "jominly": 290
-        },
-        "largestSourceShare": 0.48,
-        "status": "ok"
+        "largestSourceShare": 1,
+        "status": "insufficient"
       }
     },
-    "khulshi": {
+    "panchlaish": {
       "sale": {
-        "n": 340,
-        "median": 13400,
-        "p25": 11000,
-        "p75": 16000,
-        "min": 11000,
-        "max": 16000,
+        "n": 2,
+        "median": 7844,
+        "p25": 7522,
+        "p75": 8167,
+        "min": 7200,
+        "max": 8489,
+        "medianSizeSqft": 1725,
         "bySource": {
-          "bproperty": 163,
-          "bikroy": 109,
-          "jominly": 68
+          "bdhousing": 2
         },
-        "largestSourceShare": 0.48,
-        "status": "ok"
-      }
-    },
-    "agrabad": {
-      "sale": {
-        "n": 475,
-        "median": 9800,
-        "p25": 8500,
-        "p75": 12000,
-        "min": 8500,
-        "max": 12000,
-        "bySource": {
-          "bproperty": 228,
-          "bikroy": 152,
-          "jominly": 95
-        },
-        "largestSourceShare": 0.48,
-        "status": "ok"
-      }
-    },
-    "uposhohor": {
-      "sale": {
-        "n": 290,
-        "median": 8450,
-        "p25": 7000,
-        "p75": 10500,
-        "min": 7000,
-        "max": 10500,
-        "bySource": {
-          "bproperty": 139,
-          "bikroy": 93,
-          "jominly": 58
-        },
-        "largestSourceShare": 0.48,
-        "status": "ok"
-      }
-    },
-    "khilgaon-malibagh": {
-      "sale": {
-        "n": 890,
-        "median": 7850,
-        "p25": 6500,
-        "p75": 9500,
-        "min": 6500,
-        "max": 9500,
-        "bySource": {
-          "bproperty": 427,
-          "bikroy": 285,
-          "jominly": 178
-        },
-        "largestSourceShare": 0.48,
-        "status": "ok"
+        "largestSourceShare": 1,
+        "status": "insufficient"
       }
     },
     "purbachal": {
-      "sale": {
-        "n": 415,
-        "median": 7200,
-        "p25": 6000,
-        "p75": 10000,
-        "min": 6000,
-        "max": 10000,
+      "land": {
+        "n": 25,
+        "median": 6250,
+        "p25": 2222,
+        "p75": 9722,
+        "min": 403,
+        "max": 16667,
+        "medianSizeSqft": 3600,
         "bySource": {
-          "bproperty": 199,
-          "bikroy": 133,
-          "jominly": 83
+          "bdhousing": 25
         },
-        "largestSourceShare": 0.48,
+        "largestSourceShare": 1,
+        "status": "ok"
+      },
+      "rent": {
+        "n": 2,
+        "median": 18.5,
+        "p25": 16.8,
+        "p75": 20.3,
+        "min": 15,
+        "max": 22,
+        "medianSizeSqft": 1000,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 1,
+        "median": 10878,
+        "p25": 10878,
+        "p75": 10878,
+        "min": 10878,
+        "max": 10878,
+        "medianSizeSqft": 2050,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      }
+    },
+    "rajarbagh": {
+      "sale": {
+        "n": 2,
+        "median": 11464,
+        "p25": 10746,
+        "p75": 12182,
+        "min": 10027,
+        "max": 12900,
+        "medianSizeSqft": 1808,
+        "bySource": {
+          "bproperty": 1,
+          "bdhousing": 1
+        },
+        "largestSourceShare": 0.5,
+        "status": "insufficient"
+      }
+    },
+    "rampura": {
+      "rent": {
+        "n": 4,
+        "median": 18,
+        "p25": 15.5,
+        "p75": 20.4,
+        "min": 14.3,
+        "max": 21.4,
+        "medianSizeSqft": 1400,
+        "bySource": {
+          "bdhousing": 4
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 2,
+        "median": 7155,
+        "p25": 6560,
+        "p75": 7749,
+        "min": 5965,
+        "max": 8344,
+        "medianSizeSqft": 1384,
+        "bySource": {
+          "bikroy": 1,
+          "bdhousing": 1
+        },
+        "largestSourceShare": 0.5,
+        "status": "insufficient"
+      }
+    },
+    "savar": {
+      "land": {
+        "n": 3,
+        "median": 2778,
+        "p25": 1563,
+        "p75": 3704,
+        "min": 347,
+        "max": 4630,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 3
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 1,
+        "median": 13.5,
+        "p25": 13.5,
+        "p75": 13.5,
+        "min": 13.5,
+        "max": 13.5,
+        "medianSizeSqft": 2600,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 5,
+        "median": 4350,
+        "p25": 4000,
+        "p75": 5000,
+        "min": 2858,
+        "max": 5048,
+        "medianSizeSqft": 1220,
+        "bySource": {
+          "bdhousing": 5
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      }
+    },
+    "shantinagar": {
+      "sale": {
+        "n": 2,
+        "median": 7141,
+        "p25": 7131,
+        "p75": 7152,
+        "min": 7120,
+        "max": 7162,
+        "medianSizeSqft": 1385,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      }
+    },
+    "shyamoli": {
+      "rent": {
+        "n": 1,
+        "median": 22.6,
+        "p25": 22.6,
+        "p75": 22.6,
+        "min": 22.6,
+        "max": 22.6,
+        "medianSizeSqft": 1105,
+        "bySource": {
+          "bdhousing": 1
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 2,
+        "median": 6959,
+        "p25": 6175,
+        "p75": 7743,
+        "min": 5390,
+        "max": 8527,
+        "medianSizeSqft": 1170,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      }
+    },
+    "uttara": {
+      "land": {
+        "n": 10,
+        "median": 17014,
+        "p25": 5069,
+        "p75": 20486,
+        "min": 1604,
+        "max": 104167,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 10
+        },
+        "largestSourceShare": 1,
+        "status": "thin"
+      },
+      "rent": {
+        "n": 26,
+        "median": 30.3,
+        "p25": 22.1,
+        "p75": 42.1,
+        "min": 16.4,
+        "max": 90,
+        "medianSizeSqft": 1785,
+        "bySource": {
+          "bproperty": 7,
+          "bikroy": 4,
+          "bdhousing": 15
+        },
+        "largestSourceShare": 0.58,
+        "status": "ok"
+      },
+      "sale": {
+        "n": 67,
+        "median": 9063,
+        "p25": 7712,
+        "p75": 10717,
+        "min": 4950,
+        "max": 18198,
+        "medianSizeSqft": 1650,
+        "bySource": {
+          "bproperty": 9,
+          "bikroy": 1,
+          "aabason": 1,
+          "bdhousing": 56
+        },
+        "largestSourceShare": 0.84,
         "status": "ok"
       }
     },
-    "nandipara": {
-      "sale": {
-        "n": 215,
-        "median": 5200,
-        "p25": 4500,
-        "p75": 6500,
-        "min": 4500,
-        "max": 6500,
+    "uttarkhan": {
+      "land": {
+        "n": 3,
+        "median": 2847,
+        "p25": 2674,
+        "p75": 4549,
+        "min": 2500,
+        "max": 6250,
+        "medianSizeSqft": 3600,
         "bySource": {
-          "bproperty": 103,
-          "bikroy": 69,
-          "jominly": 43
+          "bdhousing": 3
         },
-        "largestSourceShare": 0.48,
-        "status": "ok"
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 3,
+        "median": 12.5,
+        "p25": 12.2,
+        "p75": 14.3,
+        "min": 11.8,
+        "max": 16,
+        "medianSizeSqft": 935,
+        "bySource": {
+          "bdhousing": 3
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 3,
+        "median": 5000,
+        "p25": 4500,
+        "p75": 5000,
+        "min": 4000,
+        "max": 5000,
+        "medianSizeSqft": 800,
+        "bySource": {
+          "bdhousing": 3
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      }
+    },
+    "vatara": {
+      "sale": {
+        "n": 3,
+        "median": 5665,
+        "p25": 5631,
+        "p75": 6082,
+        "min": 5597,
+        "max": 6500,
+        "medianSizeSqft": 1524,
+        "bySource": {
+          "bdhousing": 3
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      }
+    },
+    "west-dhanmondi": {
+      "land": {
+        "n": 3,
+        "median": 4444,
+        "p25": 4167,
+        "p75": 20972,
+        "min": 3889,
+        "max": 37500,
+        "medianSizeSqft": 3600,
+        "bySource": {
+          "bdhousing": 3
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "rent": {
+        "n": 2,
+        "median": 10.4,
+        "p25": 10.4,
+        "p75": 10.4,
+        "min": 10.4,
+        "max": 10.4,
+        "medianSizeSqft": 1420,
+        "bySource": {
+          "bdhousing": 2
+        },
+        "largestSourceShare": 1,
+        "status": "insufficient"
+      },
+      "sale": {
+        "n": 14,
+        "median": 6088,
+        "p25": 5000,
+        "p75": 8502,
+        "min": 4000,
+        "max": 11111,
+        "medianSizeSqft": 1300,
+        "bySource": {
+          "bproperty": 1,
+          "aabason": 2,
+          "bdhousing": 11
+        },
+        "largestSourceShare": 0.79,
+        "status": "thin"
       }
     }
-  }
+  },
+  "typical": {
+    "sale": 7080,
+    "rent": 27.3
+  },
+  "saleSizeEffect": 0.28
 }

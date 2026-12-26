@@ -7,12 +7,14 @@ import {
   parseCsv,
   parsePrice,
   parseSizeSqft,
+  parseTaka,
   percentile,
   readAabason,
+  readBdhousing,
   readBikroy,
   readBproperty,
-  readJominly,
   renderReport,
+  sizeEffect,
   statsFor,
   type Listing,
   type Priced,
@@ -97,6 +99,14 @@ describe("canonicalArea", () => {
     ["Mohammedpur", "mohammadpur"],
     ["Malibag", "malibagh"],
     ["ECB Circle, Mirpur, Dhaka", "mirpur"],
+    // Priced apart from the area whose name they carry.
+    ["Baridhara DOHS, Dhaka", "baridhara-dohs"],
+    ["Mirpur DOHS", "mirpur-dohs"],
+    ["Monipur, Dhaka", "mirpur"],
+    ["Pallabi", "mirpur"],
+    ["Bashundhara Riverview, Dhaka", "bashundhara-riverview"],
+    ["West Dhanmondi, Dhaka", "west-dhanmondi"],
+    ["Jolshiri Abason, Dhaka", "jolshiri"],
   ])("reads %p as %p", (raw, expected) => {
     expect(canonicalArea(raw)).toBe(expected);
   });
@@ -107,6 +117,7 @@ describe("canonicalArea", () => {
 
   it("gives null for a place it does not know, or nothing", () => {
     expect(canonicalArea("Barhmanbaria Sadar, Brahmanbaria")).toBeNull();
+    expect(canonicalArea("Monipuripara, Dhaka")).toBeNull();
     expect(canonicalArea("")).toBeNull();
   });
 });
@@ -133,17 +144,53 @@ describe("source readers", () => {
     expect(readBikroy(rows)[0]).toMatchObject({ price: 3_550_000, sizeSqft: 750, areaRaw: "Khilkhet" });
   });
 
-  it("jominly: a price of 0 means missing, and katha is converted", () => {
-    const rows = csvToRecords(
-      [
-        "title,price,listing_type,property_type,location_text,listing_url,area_size,area_unit",
-        "a,0.0,sale,apartment,Uttara,u1,2200,sqft",
-        "b,8500000.0,sale,apartment,Badda,u2,1309,sqft",
-        "c,9000000.0,sale,apartment,Badda,u3,2,katha",
-      ].join("\n"),
-    );
-    const read = readJominly(rows);
-    expect(read.map((l) => l.sizeSqft)).toEqual([1309, 1440]);
+  describe("bdhousing", () => {
+    const read = (...rows: string[]) =>
+      readBdhousing(
+        csvToRecords(
+          ["listing_id,title,listing_type,property_type,location_text,size,price_text,updated_date", ...rows].join("\n"),
+        ),
+        "2025-12-25",
+      );
+
+    it("takes the total when there is one, and the rate times the size when there is not", () => {
+      const [total, rate] = read(
+        '1,t,Sale,"Apartment/Flats ৳ 9,500 /sqft","Uttara, Dhaka",1500,৳ 1.50 Cr/total,2026-06-01',
+        '2,t,Sale,"Apartment/Flats ৳ 9,500 /sqft","Uttara, Dhaka","1,000",Call for net price,2026-06-01',
+      );
+      expect(total).toMatchObject({ source: "bdhousing", purpose: "sale", price: 15_000_000, sizeSqft: 1500 });
+      expect(rate).toMatchObject({ price: 9_500_000, sizeSqft: 1000 });
+    });
+
+    it("reads a rent, and a residential plot in katha", () => {
+      const [rent, plot] = read(
+        "1,t,Rent,Apartment/Flats,\"Uttara, Dhaka\",1800,৳ 35500 /monthly,2026-06-01",
+        '2,t,Sale,"Residential Plot ৳ 50.00 Lac /katha","Purbachal, Dhaka",3,Call for net price,2026-06-01',
+      );
+      expect(rent).toMatchObject({ purpose: "rent", price: 35_500 });
+      expect(plot).toMatchObject({ purpose: "land", price: 15_000_000, sizeSqft: 2160 });
+    });
+
+    it("leaves out other kinds, adverts with no price, a rate in the wrong unit and old adverts", () => {
+      expect(
+        read(
+          '1,t,Sale,"Commercial Plot ৳ 50.00 Lac /katha",Uttara,3,Call for net price,2026-06-01',
+          "2,t,Sale,Apartment/Flats,Uttara,1500,Call for net price,2026-06-01",
+          '3,t,Sale,"Residential Plot ৳ 9,500 /sqft",Uttara,3,Call for net price,2026-06-01',
+          '4,t,Sale,"Apartment/Flats ৳ 9,500 /sqft",Uttara,1500,৳ 1.50 Cr/total,2024-06-01',
+        ),
+      ).toEqual([]);
+    });
+  });
+
+  it.each([
+    ["৳ 1.50 Cr./total", 15_000_000],
+    ["৳ 45.00 Lac/total", 4_500_000],
+    ["৳ 9,500 /sqft", 9_500],
+    ["Call for net price", null],
+    [undefined, null],
+  ])("parseTaka reads %p as %p", (text, expected) => {
+    expect(parseTaka(text)).toBe(expected);
   });
 
   it("aabason: only plain flats; land-share, hostels, rooms and offices are left out", () => {
@@ -231,6 +278,18 @@ describe("cleanListings", () => {
     expect(dropped.duplicate).toBe(0);
   });
 
+  it("counts one plot rate from one site once: a land company reposts it", () => {
+    const plot = (id: string, price: number, katha: number) =>
+      listing({ purpose: "land", id, price, sizeSqft: katha * 720, areaRaw: "Purbachal" });
+    const { kept, dropped } = cleanListings([
+      plot("a", 6_900_000, 3),
+      plot("b", 11_500_000, 5),
+      plot("c", 9_000_000, 3),
+    ]);
+    expect(kept.map((k) => k.id)).toEqual(["a", "c"]);
+    expect(dropped.duplicate).toBe(1);
+  });
+
   it("still drops a listing on a second site that matches one already kept", () => {
     const { kept, dropped } = cleanListings([
       listing({ id: "a" }),
@@ -262,6 +321,7 @@ describe("statsFor", () => {
       purpose: "sale" as const,
       area: "gulshan",
       perSqft: 10_000 + i * 100,
+      sizeSqft: 1_500 + i,
       id: String(i),
     }));
 
@@ -272,14 +332,19 @@ describe("statsFor", () => {
     expect(statsFor(priced(4), "sale").status).toBe("insufficient");
   });
 
+  it("asks for more plots than flats before it uses a figure", () => {
+    expect(statsFor(priced(6), "land").status).toBe("insufficient");
+    expect(statsFor(priced(7), "land").status).toBe("thin");
+  });
+
   it("gives the median, the quartiles and the spread", () => {
     const s = statsFor(priced(5), "sale");
     expect(s).toMatchObject({ n: 5, median: 10_200, p25: 10_100, p75: 10_300, min: 10_000, max: 10_400 });
   });
 
   it("says how much one source decides the figure", () => {
-    const mixed = [...priced(6, "bikroy"), ...priced(2, "jominly")];
-    expect(statsFor(mixed, "sale").bySource).toEqual({ bikroy: 6, jominly: 2 });
+    const mixed = [...priced(6, "bikroy"), ...priced(2, "aabason")];
+    expect(statsFor(mixed, "sale").bySource).toEqual({ bikroy: 6, aabason: 2 });
     expect(statsFor(mixed, "sale").largestSourceShare).toBe(0.75);
   });
 
@@ -289,9 +354,37 @@ describe("statsFor", () => {
       purpose: "rent",
       area: "banani",
       perSqft,
+      sizeSqft: 1_000,
       id: String(i),
     }));
     expect(statsFor(rent, "rent").median).toBe(50.5);
+  });
+});
+
+describe("sizeEffect", () => {
+  const flat = (area: string, sizeSqft: number, perSqft: number): Priced => ({
+    source: "bikroy",
+    purpose: "sale",
+    area,
+    sizeSqft,
+    perSqft,
+    id: `${area}-${sizeSqft}`,
+  });
+  const sizes = [1000, 1200, 1500, 1800, 2200];
+
+  it("finds how the price per sqft rises with size inside an area", () => {
+    const area = sizes.map((s) => flat("gulshan", s, 100 * s ** 0.5));
+    expect(sizeEffect([area])).toBeCloseTo(0.5, 2);
+  });
+
+  it("does not mistake a dear area full of big flats for a size effect", () => {
+    const cheap = sizes.map((s) => flat("mirpur", s, 6_000));
+    const dear = sizes.map((s) => flat("gulshan", s * 2, 18_000));
+    expect(sizeEffect([cheap, dear])).toBe(0);
+  });
+
+  it("is 0 with too few listings to say", () => {
+    expect(sizeEffect([[flat("gulshan", 1000, 5_000), flat("gulshan", 2000, 10_000)]])).toBe(0);
   });
 });
 
@@ -313,6 +406,21 @@ describe("buildBenchmarks", () => {
     // Nothing that identifies a listing is carried into the output.
     const text = JSON.stringify(file);
     expect(text).not.toMatch(/bproperty-\d|https?:\/\//);
+  });
+
+  it("gives a typical price from the areas that have a sample, not from single listings", () => {
+    const { file } = buildBenchmarks(
+      {
+        bproperty: [
+          ...many(5, { price: 16_000_000 }),
+          ...many(5, { areaRaw: "Mirpur", price: 9_600_000 }).map((l) => ({ ...l, id: `m${l.id}` })),
+          listing({ id: "one", areaRaw: "Banani", price: 90_000_000 }),
+        ],
+      },
+      { asOf: "2026-10-30" },
+    );
+    expect(file.typical.sale).toBe(8_000);
+    expect(file.areas.gulshan.sale?.medianSizeSqft).toBe(1_600);
   });
 
   it("uses the thresholds it is given", () => {
