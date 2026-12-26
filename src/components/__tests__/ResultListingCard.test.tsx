@@ -115,15 +115,22 @@ describe("ResultListingCard lister lines", () => {
 
 describe("ResultListingCard and the verified claim", () => {
   const verifiedText = /reviewed listing/i;
+  const photo = [{ url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg", media_type: "image", display_order: 0 }];
 
   it("shows it for an approved flat", async () => {
-    const { container, done } = await render({ ...listing([]), is_verified: true } as Property);
+    const { container, done } = await render({ ...listing(photo), is_verified: true } as Property);
     expect(container.textContent).toMatch(verifiedText);
     await done();
   });
 
+  it("does not show it on an approved listing without a photo", async () => {
+    const { container, done } = await render({ ...listing([]), is_verified: true } as Property);
+    expect(container.textContent).not.toMatch(verifiedText);
+    await done();
+  });
+
   it("never shows it for a billboard, nor calls the lister its owner", async () => {
-    const billboard = { ...listing([]), type: "commercial", subtype: "billboard", listing_type: "rent", is_verified: true };
+    const billboard = { ...listing(photo), type: "commercial", subtype: "billboard", listing_type: "rent", is_verified: true };
     const { container, done } = await render(billboard as Property);
     expect(container.textContent).not.toMatch(verifiedText);
     expect(container.textContent).not.toMatch(/direct owner/i);
