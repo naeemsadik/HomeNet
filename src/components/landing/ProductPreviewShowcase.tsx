@@ -112,7 +112,7 @@ export const ProductPreviewShowcase = memo(function ProductPreviewShowcase() {
       <Link asChild href={PREVIEW_HREF}>
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel="Browse verified properties for sale in Dhaka"
+          accessibilityLabel="Browse properties for sale in Dhaka"
           onBlur={handleBlur}
           onFocus={handleFocus}
           onHoverIn={handleHoverIn}
@@ -190,7 +190,7 @@ export const ProductPreviewShowcase = memo(function ProductPreviewShowcase() {
                   {/* Full-width emerald banner */}
                   <View style={styles.verifiedBanner}>
                     <ShieldCheck color={colorTokens.onBrand} size={13} strokeWidth={2.5} />
-                    <Text style={styles.verifiedBannerText}>VERIFIED LISTING</Text>
+                    <Text style={styles.verifiedBannerText}>REVIEWED BY HOMENET</Text>
                   </View>
 
                   {/* Split 2-column body */}
@@ -244,7 +244,7 @@ export const ProductPreviewShowcase = memo(function ProductPreviewShowcase() {
                       <View style={styles.agentRow}>
                         <ShieldCheck color={colorTokens.info} size={13} strokeWidth={2.5} />
                         <Text style={styles.agentText}>
-                          Tanvir Rahman · Verified listing
+                          Tanvir Rahman · Owner
                         </Text>
                       </View>
                     </View>
@@ -281,7 +281,7 @@ export const ProductPreviewShowcase = memo(function ProductPreviewShowcase() {
                 />
                 <View style={styles.phoneVerifiedBadge}>
                   <ShieldCheck color={colorTokens.info} size={11} strokeWidth={2.5} />
-                  <Text style={styles.phoneVerifiedBadgeText}>Verified</Text>
+                  <Text style={styles.phoneVerifiedBadgeText}>Reviewed</Text>
                 </View>
               </View>
 

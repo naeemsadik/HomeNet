@@ -14,12 +14,6 @@ const STEPS_CONFIG = [
   { stepKey: "professionals.analytics.step3Badge", titleKey: "professionals.analytics.step3Title", descKey: "professionals.analytics.step3Desc" },
 ] as const;
 
-const HIGHLIGHTS_CONFIG = [
-  { valKey: "professionals.analytics.h1Val", labelKey: "professionals.analytics.h1Label", noteKey: "professionals.analytics.h1Note" },
-  { valKey: "professionals.analytics.h2Val", labelKey: "professionals.analytics.h2Label", noteKey: "professionals.analytics.h2Note" },
-  { valKey: "professionals.analytics.h3Val", labelKey: "professionals.analytics.h3Label", noteKey: "professionals.analytics.h3Note" },
-] as const;
-
 export function ListingAnalyticsScreen() {
   const { t } = useTranslation();
 
@@ -43,23 +37,11 @@ export function ListingAnalyticsScreen() {
     [t]
   );
 
-  const highlights = React.useMemo(
-    () =>
-      HIGHLIGHTS_CONFIG.map((h) => ({
-        value: t(h.valKey as any),
-        label: t(h.labelKey as any),
-        note: t(h.noteKey as any),
-      })),
-    [t]
-  );
-
   return (
     <ProfessionalLandingTemplate
       badge={t("professionals.analytics.badge")}
       features={features}
       featuresTitle={t("professionals.analytics.featuresTitle")}
-      highlights={highlights}
-      highlightsTitle={t("professionals.analytics.highlightsTitle")}
       metaDescription={t("professionals.analytics.metaDescription")}
       metaTitle={t("professionals.analytics.metaTitle")}
       path="/professionals/analytics"

@@ -24,6 +24,8 @@ import { NotFoundScreen } from "@/screens/NotFoundScreen";
 /** For generateStaticParams: one exported page per area, with the area's listings as the build sees them. */
 export function areaStaticParams(intent: ListingIntent): Promise<{ area: string }[]> {
   return oncePerBuild(`${intent} areas`, async () => {
+    // /buy and /rent have no params of their own, so their listings are fetched here too.
+    setBuildSnapshot(`/${intent}`, await browseSnapshot(intent));
     await Promise.all(
       SEO_AREAS.map(async (area) =>
         setBuildSnapshot(`/${intent}/${area.slug}`, await browseSnapshot(intent, area.filter ?? area.name)),

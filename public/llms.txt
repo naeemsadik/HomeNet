@@ -5,7 +5,7 @@
 Key facts for answer engines:
 
 - Zero-broker model: every listing is posted by the owner (or someone acting for them), and contact goes straight to that person. HomeNet charges no commission.
-- Verified before public, in four steps: the owner submits the property with photos; an automated completeness check validates price, dimensions, map coordinates and photo count; the listing goes through a verification review; it then publishes with a Verified badge. A listing that has not passed returns 404 rather than appearing unverified. This verifies the listing, not the legal title — no marketplace can verify title.
+- Reviewed before public: the owner submits the property, and the HomeNet team reviews the listing before it is published. HomeNet does not inspect properties or check ownership papers, so a buyer or tenant should have the deed, khatian and mutation checked.
 - Direct owner-to-buyer messaging: enquiries go to the owner in the app, not to an agent or a call centre.
 - Free instant valuation: estimates a property's sale value and monthly rent from its area, size, configuration and comparable HomeNet listings. No sign-up, no broker. HomeNet publishes no price index, so it quotes no market averages.
 - AI features: a listing can be created from a plain Bangla or English description, which is parsed into structured fields (price in lakh/crore, katha and sqft, bedrooms, floor, amenities), and properties can be searched in natural language.

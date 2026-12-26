@@ -104,7 +104,7 @@ export const getSearchLinks = (): readonly NavigationLinkItem[] => {
       : []),
     {
       labelKey: "footer.verifiedListings",
-      label: "Verified listings only",
+      label: "Reviewed listings only",
       href: "/buy?is_verified=true",
     },
   ];

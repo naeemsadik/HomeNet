@@ -1,4 +1,4 @@
-import { CheckCircle2, MessageSquare, Rocket, TrendingUp } from "@/components/icons";
+import { CheckCircle2, Rocket } from "@/components/icons";
 import { Pressable, Text, View } from "react-native";
 import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -85,24 +85,6 @@ export function SellerBoostWorkspace({ onOpenBoost }: { onOpenBoost: (packageId?
           <Text style={styles.kpiLabel}>{t("seller.boost.workspace.activeBoosts")}</Text>
           <Text style={styles.kpiSub}>{t("seller.boost.workspace.currentlyPromoted")}</Text>
         </View>
-      </View>
-
-      <View style={styles.boostBenchmarkRow}>
-        {[
-          {
-            text: t("seller.boost.workspace.benchmarkImpressions", { value: "up to 3x" }),
-            icon: TrendingUp,
-          },
-          {
-            text: t("seller.boost.workspace.benchmarkInquiries", { value: "up to 5x" }),
-            icon: MessageSquare,
-          },
-        ].map((item, idx) => (
-          <View key={idx} style={styles.boostBenchmarkItem}>
-            <item.icon color={colors.muted} size={14} />
-            <Text style={styles.boostBenchmarkText}>{item.text}</Text>
-          </View>
-        ))}
       </View>
 
       <View style={[styles.tabCard, isPhone && styles.tabCardPhone]}>

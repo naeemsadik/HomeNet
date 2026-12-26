@@ -39,13 +39,14 @@ export const RADIUS_OPTIONS: FilterOption[] = [
   { value: "20", labelKey: "filters.radiusOptions.km20" },
 ];
 
-// Values are the API's `PropertyType` enum. "Apartment" and "house" are
-// subtypes, not types: sending them as `type` makes the API reject the whole
-// search with a 400. They come back as their own options once the API can
-// filter by subtype (docs/BACKEND_REQUIREMENTS.md).
+// Values are the API's `PropertyType` enum, plus "apartment" and "house". Those
+// two are subtypes: toApiFilters sends them as `subtype`, because the API
+// rejects them as a `type`.
 export const PROPERTY_TYPE_OPTIONS: FilterOption[] = [
   { value: "all", labelKey: "filters.typeOptions.any" },
   { value: "residential", labelKey: "filters.typeOptions.residential" },
+  { value: "apartment", labelKey: "filters.typeOptions.apartment" },
+  { value: "house", labelKey: "filters.typeOptions.house" },
   { value: "commercial", labelKey: "filters.typeOptions.commercial" },
   { value: "land", labelKey: "filters.typeOptions.land" },
   { value: "parking", labelKey: "filters.typeOptions.parking" },
