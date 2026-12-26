@@ -293,7 +293,8 @@ function TopBar({
   const pathname = usePathname();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const { user, logout } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
   // Until the saved session is restored, "Sign in" would be a guess. Every full
   // page load starts here, so showing it flashed a signed-out header at people
   // who were signed in.

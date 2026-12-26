@@ -2,7 +2,7 @@
 
 Text to paste into the Play Console, written to be found by people searching for
 property to buy, sell or rent in Bangladesh, and for property law guides. Every claim
-was checked against the code on 24 December 2026. **The business has not approved it.**
+was checked against the code on 27 December 2026. **The business has not approved it.**
 
 The app is live: https://play.google.com/store/apps/details?id=com.homenetbd.app
 
@@ -46,6 +46,7 @@ RENT A HOME
 • Family flats, bachelor flats, sublets, offices and shops to let
 • Shared living: find a mess seat or a shared room, with the full monthly cost and house rules
 • Holiday stays and serviced flats
+• Billboards for rent, with size, lighting and location for advertisers
 
 BUY PROPERTY
 • Apartments, houses, duplexes, residential and commercial plots, agricultural land, shops, warehouses and parking
@@ -54,7 +55,7 @@ BUY PROPERTY
 • Filter by area, type and budget, and save the ones you like
 
 SELL OR LET YOUR PROPERTY
-• List a flat, house, land or shop yourself in five steps
+• List a flat, house, land, shop or billboard yourself in five steps
 • Free to list for now. No broker commission on sales today
 • Add photos and videos and pin the exact spot
 • Listings are reviewed before they are published
@@ -101,9 +102,11 @@ Questions: support@homenetbd.com
 **What's new** (500 max, for the next release)
 
 ```
+• New: find and list billboards for rent
+• Twice as many Dhaka areas to choose from, from Adabor to Uttara
 • Watch property videos on the listing page
 • Listing cards show who listed the property
-• Add, replace and remove videos when you edit a listing
+• Flat price estimates based on more real listings
 • More guides on land, deeds, registration and renting
 ```
 
@@ -133,6 +136,7 @@ HomeNet: বাসা ভাড়া ও ফ্ল্যাট
 • ফ্যামিলি বাসা, ব্যাচেলর বাসা, সাবলেট, অফিস ও দোকান ভাড়া
 • মেসের সিট বা শেয়ার্ড রুম, মাসের মোট খরচ ও বাসার নিয়মসহ
 • ছুটিতে থাকার জায়গা ও সার্ভিসড ফ্ল্যাট
+• বিজ্ঞাপনদাতাদের জন্য বিলবোর্ড ভাড়া, মাপ, আলো ও অবস্থানসহ
 
 ফ্ল্যাট ও জমি কেনা
 • অ্যাপার্টমেন্ট, বাড়ি, ডুপ্লেক্স, আবাসিক ও বাণিজ্যিক প্লট, কৃষিজমি, দোকান, গুদাম ও পার্কিং
@@ -141,7 +145,7 @@ HomeNet: বাসা ভাড়া ও ফ্ল্যাট
 • এলাকা, ধরন ও বাজেট দিয়ে খুঁজুন, পছন্দেরগুলো সেভ করুন
 
 বিক্রি বা ভাড়া দিন
-• পাঁচ ধাপে নিজেই ফ্ল্যাট, বাড়ি, জমি বা দোকানের বিজ্ঞাপন দিন
+• পাঁচ ধাপে নিজেই ফ্ল্যাট, বাড়ি, জমি, দোকান বা বিলবোর্ডের বিজ্ঞাপন দিন
 • আপাতত বিজ্ঞাপন দিতে টাকা লাগে না। এখন বিক্রিতে কোনো ব্রোকার কমিশন নেই
 • ছবি ও ভিডিও দিন, ম্যাপে সঠিক জায়গা দেখিয়ে দিন
 • প্রকাশের আগে প্রতিটি বিজ্ঞাপন যাচাই করে দেখা হয়
@@ -184,9 +188,11 @@ HomeNet: বাসা ভাড়া ও ফ্ল্যাট
 **What's new** (500 max)
 
 ```
+• নতুন: বিলবোর্ড ভাড়া নিন বা ভাড়ার বিজ্ঞাপন দিন
+• আদাবর থেকে উত্তরা, ঢাকার আরও অনেক এলাকা এখন তালিকায়
 • বিজ্ঞাপনের পাতায় প্রপার্টির ভিডিও দেখুন
 • কার্ডেই দেখুন কে বিজ্ঞাপন দিয়েছেন
-• বিজ্ঞাপন সম্পাদনার সময় ভিডিও যোগ, বদল বা বাদ দিন
+• আরও বেশি আসল বিজ্ঞাপনের ভিত্তিতে ফ্ল্যাটের দামের হিসাব
 • জমি, দলিল, রেজিস্ট্রেশন ও ভাড়া নিয়ে আরও গাইড
 ```
 
@@ -202,6 +208,7 @@ Store performance → search terms, and move words that bring installs into the 
 | Buy | buy flat, apartment, land for sale, plot, property Bangladesh | ফ্ল্যাট কেনা, জমি কেনা, প্লট |
 | Sell | sell land, sell flat, list property | জমি বিক্রি, ফ্ল্যাট বিক্রি |
 | Understand the law | khatian, namjari, mutation, stamp duty, deed, rent control | খতিয়ান, নামজারি, দলিল, জমির আইন, বাড়ি ভাড়া আইন |
+| Advertise outdoors | billboard rent, billboard Dhaka | বিলবোর্ড ভাড়া |
 | Know the price | flat price, price per square foot, valuation | ফ্ল্যাটের দাম |
 
 Do not add a list of keywords or area names to the description. Google names keyword
@@ -223,6 +230,7 @@ app name and full description; change the short description and put the matching
 | Rent | `Find family flats, bachelor flats, sublets and mess seats to rent in Dhaka` | Rent results |
 | Buy | `Find flats, houses and land for sale in Bangladesh and contact the lister` | Sale results |
 | Sell | `List your flat, house or land in five steps and hear from buyers directly` | Five steps |
+| Billboards | `Find billboards for rent in Dhaka, or list yours and hear from advertisers` | Billboard page |
 | Land and law | `Guides to khatian, namjari, deeds, registration cost and tenant rights` | Guide page |
 
 ## Screenshots
