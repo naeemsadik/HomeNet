@@ -293,6 +293,12 @@ describe("toApiFilters", () => {
     const shortLet = toApiFilters({ ...defaultSearchFilters, purpose: "short-let" });
     expect(shortLet.listing_type).toBe("short_let");
     expect(shortLet.search).toBeUndefined();
+    // Holiday stays are not stored as flats or houses: asking for one would find none.
+    for (const propertyType of ["apartment", "house"]) {
+      const stay = toApiFilters({ ...defaultSearchFilters, purpose: "short-let", propertyType });
+      expect(stay).toMatchObject({ listing_type: "short_let", type: "residential" });
+      expect(stay.subtype).toBeUndefined();
+    }
 
     expect(toApiFilters({ ...defaultSearchFilters }).status).toBe("active");
     expect(
