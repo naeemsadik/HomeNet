@@ -49,7 +49,7 @@ export function filterAreas(
     if (topLevelOnly && area.parent_area_id) return false;
     if (!rawNeedle) return true;
 
-    const labels = area.aliases?.length ? [area.name, ...area.aliases] : [area.name];
+    const labels = [area.name, ...(area.name_bn ? [area.name_bn] : []), ...(area.aliases ?? [])];
     return labels.some((label) => {
       const lower = label.toLowerCase();
       if (lower.includes(rawNeedle)) return true;

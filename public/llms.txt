@@ -36,6 +36,10 @@ Each area has a sale page at /buy/{area} and a rent page at /rent/{area}.
 
 - [Seven things to verify before paying for land](https://www.homenetbd.com/guides/7-things-to-verify-before-buying-land-bangladesh)
 - [BDS survey checklist: keeping your land record right, and objecting to a draft khatian](https://www.homenetbd.com/guides/bds-survey-bangladesh-land-record-checklist)
+- [How the same flat or land gets sold twice in Dhaka, and why fast namjari stops it](https://www.homenetbd.com/guides/double-sale-property-fraud-dhaka-mutation-guide)
+- [How to check your namjari application status online, and what each stage means](https://www.homenetbd.com/guides/namjari-application-status-check-online)
+- [How to pay land tax (khajna) online on ldtax.gov.bd and download the dakhila](https://www.homenetbd.com/guides/land-tax-khajna-online-payment-ldtax)
+- [Porcha vs khatian: what each one is, and which copy a buyer should see](https://www.homenetbd.com/guides/porcha-vs-khatian-difference)
 - [Namjari (mutation) in Bangladesh, step by step](https://www.homenetbd.com/guides/namzari-mutation-bangladesh-guide)
 - [Verifying a khatian (CS, SA, RS, BS) before buying](https://www.homenetbd.com/guides/how-to-verify-khatian-cs-sa-rs-bs)
 - [Dhaka flat registration costs and stamp duty](https://www.homenetbd.com/guides/dhaka-flat-registration-costs-breakdown)

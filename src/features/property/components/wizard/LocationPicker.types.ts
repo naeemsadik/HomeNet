@@ -8,6 +8,8 @@ export interface LocationPickerProps {
   openAt: MapPoint;
   /** The owner placed, moved or cleared the pin. */
   onChange: (next: MapPoint | null) => void;
+  /** Whether the pin can be taken away again, not only moved. True unless said otherwise. */
+  clearable?: boolean;
   /** Optional callback when an autocomplete place (with addressComponents) is picked. */
   onPlaceSelected?: (place: ParsedGooglePlace) => void;
 }

@@ -21,7 +21,12 @@ jest.mock("@/components/icons", () => {
 });
 jest.mock("@/components/AppChrome", () => ({ AppChrome: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 jest.mock("@/components/PageMeta", () => ({ PageMeta: () => null }));
-jest.mock("@/hooks/useAllAreas", () => ({ useAllAreas: () => ({ data: { items: [] } }) }));
+const mockAreas: { data: { items: unknown[] } } = { data: { items: [] } };
+jest.mock("@/hooks/useAllAreas", () => ({ useAllAreas: () => mockAreas }));
+jest.mock("@/services/areaApi", () => ({ fetchAreaAtPoint: jest.fn(async () => Promise.reject(new Error("404"))) }));
+jest.mock("@/services/geocodeApi", () => ({
+  reverseGeocode: jest.fn(async () => ({ address: "Road 3, Badda, Dhaka", areaNames: ["Badda"], district: "Dhaka District" })),
+}));
 jest.mock("@/components/AreaPicker", () => {
   const { Pressable, Text } = require("react-native");
   return {
@@ -132,6 +137,16 @@ describe("MessListingWizard", () => {
     expect(boxed).toEqual([]);
   });
 
+  it("fills the area and address from the pin", async () => {
+    mockAreas.data = { items: [{ id: "a1", name: "Badda", city: "Dhaka District", parent_area_id: null, center_lat: 23.785, center_lng: 90.435 }] };
+    await render();
+    await press(byLabel("Drop pin"));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 900)));
+    expect(byLabel("Area: Badda")).toBeDefined();
+    expect((byLabel("Address") as HTMLInputElement).value).toBe("Road 3, Badda, Dhaka");
+    mockAreas.data = { items: [] };
+  });
+
   it("walks a new listing through all six steps, saving each one, and submits it", async () => {
     await render();
     expect(text()).toContain("Step 1 of 6");
@@ -143,10 +158,11 @@ describe("MessListingWizard", () => {
     expect(text()).toContain("Place the pin on the map");
 
     await press(byLabel("Male"));
+    // The pin comes first, as on the screen: moving it later empties the area until it is looked up.
+    await press(byLabel("Drop pin"));
     await press(byLabel("Choose the area"));
     await press(byLabel("Pick Badda"));
     await type("Address", "Road 4, Badda");
-    await press(byLabel("Drop pin"));
     await press(byText("Save and continue"));
     expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ area_id: "a1", address: "Road 4, Badda", location_lat: 23.79, mess: { gender_policy: "male" } }));
     expect(text()).toContain("Step 2 of 6");

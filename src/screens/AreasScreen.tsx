@@ -62,6 +62,7 @@ export function AreasScreen() {
             {areas.map(links)}
           </View>
         ))}
+        <Text style={styles.credit}>{t("areas.boundaryCredit")}</Text>
       </View>
     </AppChrome>
   );
@@ -73,6 +74,7 @@ const styles = StyleSheet.create({
   title: { color: colorTokens.ink, fontFamily: fonts.headingExtraBold, fontSize: 30, letterSpacing: -0.5 },
   titlePhone: { fontSize: 24 },
   intro: { maxWidth: 640, color: colorTokens.muted, fontFamily: fonts.regular, fontSize: 15, lineHeight: 23 },
+  credit: { marginTop: 8, color: colorTokens.muted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18 },
   group: {
     marginTop: 16,
     padding: 16,

@@ -436,6 +436,8 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
   const isBillboard = filters.purpose === "billboard";
 
   const residentialSubtype = isBillboard ? undefined : RESIDENTIAL_SUBTYPES[filters.propertyType?.toLowerCase()];
+  // A holiday stay is stored without "apartment" or "house", so asking for one would match none.
+  const subtypeParam = isBillboard ? BILLBOARD_SUBTYPE : isShortLet ? undefined : residentialSubtype;
 
   return {
     listing_type:
@@ -447,7 +449,7 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
         ? ("rent" as const)
         : undefined,
     search: filters.query.trim() || undefined,
-    ...(isBillboard ? { subtype: BILLBOARD_SUBTYPE } : residentialSubtype ? { subtype: residentialSubtype } : {}),
+    ...(subtypeParam ? { subtype: subtypeParam } : {}),
     type: isBillboard
       ? ("commercial" as const)
       : filters.propertyType === "all" || !filters.propertyType

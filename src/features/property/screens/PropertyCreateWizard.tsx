@@ -27,6 +27,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { useAuthStore } from "@/stores/authStore";
 import { isOfflineError, toApiError } from "@/services/apiClient";
 import { getMyProperties } from "@/services/propertyApi";
+import { inferAreaCity } from "@/lib/areaMatcher";
 import { isTimeoutError } from "@/lib/queryClient";
 import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { confirmAction, notify } from "@/lib/alert";
@@ -824,7 +825,7 @@ export function PropertyCreateWizard() {
         initialCity={store.district || undefined}
         onSelect={(area) => {
           if (!area) return;
-          store.setLocation({ areaId: area.id, areaName: area.name, district: area.city ?? "" });
+          store.setLocation({ areaId: area.id, areaName: area.name, district: inferAreaCity(area) ?? area.city ?? "" });
           setAreaPickerVisible(false);
           setLocalError(null);
         }}
