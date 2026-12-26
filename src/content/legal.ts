@@ -30,7 +30,7 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
-const UPDATED = "20 October 2026";
+const UPDATED = "24 December 2026";
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Privacy Policy",
@@ -52,6 +52,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         "Your listings: the title, description, price, address, area, the map location you pin, and photos and videos.",
         "The listings you save.",
         "Technical data our servers receive when the app talks to them: your IP address, the time and the request. We use it to keep the service secure and working.",
+        "On the website: a random number that your browser makes up, sent about once a minute while a page is open, so we can show how many people are on HomeNet right now. It is not linked to your name, account or IP address. It leaves the count about 90 seconds after you go, and your browser makes a new one once you have been away for 30 minutes.",
         "On your phone: your sign-in token, kept in the phone's secure storage, and your language choice.",
       ],
     },

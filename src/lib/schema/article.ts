@@ -26,6 +26,16 @@ export function articleSchema(guide: PropertyGuide): SchemaNode {
     dateModified: guide.updatedAt || guide.publishedAt || undefined,
     inLanguage: "en-BD",
     articleSection: guide.category,
+    // The laws and articles the guide draws on, credited to whoever published them.
+    citation: guide.sources?.length
+      ? guide.sources.map((source) => ({
+          "@type": source.kind === "article" ? "Article" : "CreativeWork",
+          name: source.title,
+          url: source.url,
+          publisher: { "@type": "Organization", name: source.publisher },
+          ...(source.author ? { author: { "@type": "Person", name: source.author } } : {}),
+        }))
+      : undefined,
     keywords: guide.tags?.length ? guide.tags.join(", ") : undefined,
     // The guides credit "HomeNet Team", never a named person (see curatedGuides.ts).
     author: { "@type": "Organization", name: guide.sourceName || "HomeNet Team", url: SITE_URL },

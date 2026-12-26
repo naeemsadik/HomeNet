@@ -4,7 +4,9 @@ import {
   curatedGuideList,
   fetchPropertyGuides,
   fetchPropertyGuideBySlug,
+  withGuideBody,
 } from "../api/newsApi";
+import type { LoadedGuideBody } from "@/content/lawGuides/load";
 import type { FetchPropertyGuidesParams } from "../types/news";
 
 /**
@@ -37,15 +39,20 @@ export function usePropertyGuides(options?: number | FetchPropertyGuidesParams) 
  * A curated guide renders from its bundled copy straight away, so the exported
  * HTML (and so what a crawler first reads) carries the article itself rather
  * than a spinner. The copy is marked stale, so the API version replaces it.
+ *
+ * `snapshot` is the article text the build put in this page (see
+ * app/guides/[slug].tsx). Without it, a guide shows its summary until the text
+ * has loaded.
  */
-export function usePropertyGuide(slug: string) {
+export function usePropertyGuide(slug: string, snapshot?: LoadedGuideBody) {
   const curated = curatedGuideBySlug(slug);
   return useQuery({
     queryKey: ["guide", slug],
     queryFn: () => fetchPropertyGuideBySlug(slug),
     enabled: Boolean(slug),
-    initialData: curated ?? undefined,
-    initialDataUpdatedAt: 0,
+    initialData: curated ? withGuideBody(curated, snapshot) : undefined,
+    // With the text already here there is nothing left to fetch.
+    initialDataUpdatedAt: () => (snapshot ? Date.now() : 0),
     staleTime: 10 * 60 * 1000, // 10 minutes
     gcTime: 30 * 60 * 1000,    // 30 minutes
   });

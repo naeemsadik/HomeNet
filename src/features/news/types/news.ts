@@ -18,6 +18,29 @@ export type GuideCategory =
 
 export type GuideSourceType = "internal" | "rss";
 
+/** What a guide is about, for the tabs. A guide can be in several, unlike `category`. */
+export type GuideTopic = "news" | "rent" | "legal" | "buysell" | "tax";
+
+/** A page the guide is based on. Shown with its publisher, so credit goes where it belongs. */
+export interface GuideSource {
+  title: string;
+  titleBn?: string;
+  publisher: string;
+  publisherBn?: string;
+  /** The named writer of an article or maker of a video, when the page gives one. */
+  author?: string;
+  url: string;
+  /** "official" is the law itself or a government office; "article" is someone else's reporting. */
+  kind: "official" | "article";
+}
+
+/** The office a reader should check with before acting. */
+export interface GuideOffice {
+  name: string;
+  nameBn: string;
+  url: string;
+}
+
 export interface GuideAuthor {
   name: string;
   role?: string;
@@ -96,6 +119,14 @@ export interface PropertyGuide {
    * visible, so these two always come from this one list.
    */
   faq?: FaqEntry[];
+  /** Tabs this guide appears under, besides the one its category puts it in. */
+  topics?: GuideTopic[];
+  /** The pages the guide is based on. */
+  sources?: GuideSource[];
+  /** Where to confirm the current rule. Named in the caution that ends the guide. */
+  confirmWith?: GuideOffice;
+  /** Slugs of the guides to read next. */
+  related?: string[];
   /** Shown under the headline in place of the cover photo, until play a placeholder only. */
   video?: GuideVideoEmbed;
 }

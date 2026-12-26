@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { AppChrome } from "@/components/AppChrome";
 import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
+import { LAW_GUIDE_SUMMARIES } from "@/content/lawGuides";
+import { getLocalizedGuideTitle } from "@/features/news/utils/guideTranslators";
 import { useTranslation } from "@/i18n";
 import { BILLBOARDS_ENABLED } from "@/lib/features";
 import { colorTokens, fonts, layout, webPointer } from "@/theme";
@@ -33,7 +35,7 @@ const areaSlug = (href: string) => href.replace(/^\/buy\//, "");
  * single list, with the headings set in columns. No cards, no boxes.
  */
 export function SitemapScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { isPhone, isTablet, containerMaxWidth } = useResponsive();
   const columns = isPhone ? 1 : isTablet ? 2 : 3;
 
@@ -89,6 +91,7 @@ export function SitemapScreen() {
         { label: "7 Things to Verify Before Buying Land", href: "/guides/7-things-to-verify-before-buying-land-bangladesh" },
         { label: "BDS Survey Checklist for Landowners", href: "/guides/bds-survey-bangladesh-land-record-checklist" },
         { label: "How to Verify Khatian", href: "/guides/how-to-verify-khatian-cs-sa-rs-bs" },
+        ...LAW_GUIDE_SUMMARIES.map((guide) => ({ label: getLocalizedGuideTitle(guide, language), href: guide.href })),
       ],
     },
     {

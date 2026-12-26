@@ -1,6 +1,7 @@
 import { memo, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { AppLink } from "@/components/ui";
+import { LiveVisitors } from "@/features/presence/LiveVisitors";
 import { GooglePlayButton } from "@/components/GooglePlayButton";
 import { ChevronDown, Facebook, Linkedin, Youtube } from "@/components/icons";
 import { useWindowSize } from "@/hooks/useResponsive";
@@ -213,6 +214,7 @@ export function MobileFooter({ style }: { style?: StyleProp<ViewStyle> }) {
           })}
         </View>
 
+        <LiveVisitors style={styles.liveVisitors} />
         <Text style={styles.copyrightText}>{t("footer.copyright")}</Text>
         </View>
       </View>
@@ -352,6 +354,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  liveVisitors: { marginBottom: 12 },
   copyrightText: {
     fontFamily: fonts.regular,
     fontSize: 12,

@@ -39,7 +39,7 @@ const STATIC_PAGES = [
   { path: "/rent", file: "app/rent.tsx", changefreq: "daily", priority: "0.9" },
   { path: "/areas", file: "app/areas.tsx", changefreq: "weekly", priority: "0.7" },
   { path: "/instant-valuation", file: "app/instant-valuation.tsx", changefreq: "monthly", priority: "0.8" },
-  { path: "/guides", file: "app/guides/index.tsx", changefreq: "weekly", priority: "0.6" },
+  { path: "/guides", file: "src/content/lawGuides/index.ts", changefreq: "weekly", priority: "0.8" },
   { path: "/about", file: "app/about.tsx", changefreq: "yearly", priority: "0.4" },
   { path: "/careers", file: "app/careers.tsx", changefreq: "monthly", priority: "0.4" },
   { path: "/mortgage-calculator", file: "app/mortgage-calculator.tsx", changefreq: "monthly", priority: "0.7" },
@@ -120,15 +120,21 @@ function gitDay(file) {
   }
 }
 
+const GUIDE_FILES = ["src/content/curatedGuides.ts", "src/content/lawGuides/index.ts"];
+
 /**
  * Each curated guide's slug and the day it last changed: `updatedAt` when the
  * figures were last checked, else `publishedAt`. Each guide's fields sit
  * between its `slug:` and the next guide's.
  */
 function guides() {
-  const text = source("src/content/curatedGuides.ts");
+  return GUIDE_FILES.flatMap(guidesIn);
+}
+
+function guidesIn(file) {
+  const text = source(file);
   const starts = [...text.matchAll(/slug:\s*"([^"]+)"/g)];
-  if (starts.length === 0) throw new Error("no slugs found in src/content/curatedGuides.ts");
+  if (starts.length === 0) throw new Error(`no slugs found in ${file}`);
   return starts.map((match, index) => {
     const body = text.slice(match.index, starts[index + 1]?.index ?? text.length);
     const date = body.match(/updatedAt:\s*"([^"]+)"/)?.[1] ?? body.match(/publishedAt:\s*"([^"]+)"/)?.[1];
@@ -238,7 +244,7 @@ function main() {
     }
   }
   for (const guide of guideList) {
-    xml += urlEntry(`/guides/${encodeURIComponent(guide.slug)}`, { lastmod: guide.lastmod, changefreq: "monthly", priority: "0.6" });
+    xml += urlEntry(`/guides/${encodeURIComponent(guide.slug)}`, { lastmod: guide.lastmod, changefreq: "monthly", priority: "0.7" });
   }
   for (const listing of listings) {
     xml += urlEntry(`/property/${encodeURIComponent(listing.id)}`, { lastmod: listing.lastmod, changefreq: "weekly", priority: "0.7" });

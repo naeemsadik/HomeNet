@@ -2,6 +2,7 @@ import { useResponsive } from "@/hooks/useResponsive";
 import { colorTokens, fonts, layout, webPointer } from "@/theme";
 import { AppLink } from "@/components/ui";
 import { MobileFooter } from "@/components/MobileFooter";
+import { LiveVisitors } from "@/features/presence/LiveVisitors";
 import { GooglePlayButton } from "@/components/GooglePlayButton";
 import {
   RESOURCE_LINKS,
@@ -183,6 +184,8 @@ function WebFooter({ style }: FooterProps) {
           {/* Social Icons */}
           {renderSocialIcons()}
         </View>
+
+        <LiveVisitors style={styles.liveVisitors} />
 
         {/* Copyright notice */}
         <Text style={styles.footerCopyrightText}>
@@ -437,6 +440,7 @@ const styles = StyleSheet.create({
   socialIconBtn: {
     padding: 3,
   },
+  liveVisitors: { marginTop: 14 },
   footerCopyrightText: {
     color: "#8C9A95",
     fontFamily: fonts.regular,

@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { AuthCard } from "@/components/AuthCard";
 import { Footer } from "@/components/Footer";
 
+jest.mock("@/features/presence/LiveVisitors", () => ({ LiveVisitors: () => null }));
 jest.mock("expo-router", () => ({
   ...jest.requireActual("expo-router"),
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },

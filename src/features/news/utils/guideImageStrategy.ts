@@ -45,6 +45,65 @@ export const CATEGORY_EDITORIAL_IMAGES: Record<GuideCategory, string> = {
     "https://images.unsplash.com/photo-1448630360428-65456885c650?auto=format&fit=crop&w=1200&q=85",
 };
 
+const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=85`;
+const PHOTO = {
+  livingRoom: photo("1522708323590-d24dbb6b0267"),
+  apartment: photo("1600607687939-ce8a6c25118c"),
+  keys: photo("1560518883-ce09059eeffa"),
+  signing: photo("1450101499163-c8848c66ca85"),
+  law: photo("1589829545856-d10d557cf95f"),
+  accounts: photo("1554224155-8d04cb21cd6c"),
+  towers: photo("1545324418-cc1a3fa10c00"),
+  city: photo("1486406146926-c627a92ad1ab"),
+  construction: photo("1448630360428-65456885c650"),
+  land: photo("1500382017468-9049fed747ef"),
+  house: photo("1512917774080-9991f1c4c750"),
+  forSale: photo("1582407947304-fd86f028f716"),
+};
+
+/** Photos for the guides in content/lawGuides, by slug, so neighbouring cards do not all look the same. */
+const LAW_GUIDE_IMAGES: Record<string, string> = {
+  "new-property-laws-bangladesh-2026": PHOTO.law,
+  "house-rent-control-act-1991-bangladesh": PHOTO.livingRoom,
+  "lifetime-use-property-gift-law-2026": PHOTO.house,
+  "agricultural-land-protection-act-2026": PHOTO.land,
+  "rajuk-act-2026-what-changed": PHOTO.city,
+  "dhaka-building-rules-2025-dap-changes": PHOTO.construction,
+  "building-regulatory-authority-act-2026": PHOTO.towers,
+  "illegal-gas-connection-penalty-2026": PHOTO.apartment,
+  "rooftop-solar-law-2026-bangladesh": PHOTO.house,
+  "property-registration-tax-finance-act-2026": PHOTO.accounts,
+  "rental-income-tax-bangladesh": PHOTO.accounts,
+  "land-development-tax-rules-bangladesh": PHOTO.land,
+  "can-landlord-evict-tenant-bangladesh": PHOTO.keys,
+  "rent-increase-rules-bangladesh": PHOTO.accounts,
+  "house-rent-receipt-rules-bangladesh": PHOTO.signing,
+  "landlord-cut-off-water-gas-electricity-repairs": PHOTO.apartment,
+  "landlord-refuses-rent-deposit-rent-controller": PHOTO.law,
+  "rental-agreement-bangladesh-what-to-include": PHOTO.signing,
+  "notice-to-vacate-house-bangladesh": PHOTO.livingRoom,
+  "dhaka-north-house-rent-guideline-2026": PHOTO.towers,
+  "cantonment-area-house-rent-rules": PHOTO.apartment,
+  "dhaka-tenant-police-registration-cims-form": PHOTO.signing,
+  "landlord-checklist-renting-out-flat-bangladesh": PHOTO.keys,
+  "developer-flat-buyer-rights-real-estate-act-2010": PHOTO.towers,
+  "developer-late-handover-refund-bangladesh": PHOTO.construction,
+  "unapproved-housing-project-plot-check": PHOTO.land,
+  "landowner-developer-joint-venture-agreement": PHOTO.construction,
+  "bangladesh-home-loan-limit-2026": PHOTO.accounts,
+  "power-of-attorney-bangladesh-property-from-abroad": PHOTO.signing,
+  "selling-property-bangladesh-documents-checklist": PHOTO.forSale,
+  "property-fraud-bangladesh-how-to-avoid": PHOTO.law,
+  "land-deed-registration-time-limit-bangladesh": PHOTO.signing,
+  "inherited-property-partition-deed-bangladesh": PHOTO.house,
+  "pre-emption-right-co-sharer-land-bangladesh": PHOTO.land,
+  "land-grabbing-illegal-possession-what-to-do": PHOTO.law,
+  "land-ownership-limit-sharecropping-rules-bangladesh": PHOTO.land,
+  "land-acquisition-compensation-bangladesh": PHOTO.construction,
+  "building-without-approved-plan-fire-clearance": PHOTO.city,
+  "guest-house-short-stay-licence-bangladesh": PHOTO.livingRoom,
+};
+
 /** Specific editorial matches for curated guides & syndicated news entries */
 const SPECIFIC_GUIDE_EDITORIAL_IMAGES: Record<string, string> = {
   // Namzari / Mutation Guide -> Official land deed registration & signing desk
@@ -128,6 +187,7 @@ function pickGuideImage(guide?: Partial<PropertyGuide> | null): string {
   if (guide.id && SPECIFIC_GUIDE_EDITORIAL_IMAGES[guide.id]) {
     return SPECIFIC_GUIDE_EDITORIAL_IMAGES[guide.id];
   }
+  if (guide.slug && LAW_GUIDE_IMAGES[guide.slug]) return LAW_GUIDE_IMAGES[guide.slug];
   if (guide.slug && SPECIFIC_GUIDE_EDITORIAL_IMAGES[guide.slug]) {
     return SPECIFIC_GUIDE_EDITORIAL_IMAGES[guide.slug];
   }

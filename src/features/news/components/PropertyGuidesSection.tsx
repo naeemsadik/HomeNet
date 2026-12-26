@@ -1,4 +1,3 @@
-import { pressedState } from "@/lib/a11yState";
 import { ArrowRight, BookOpen, ExternalLink } from "@/components/icons";
 import React, { memo, useMemo, useState } from "react";
 import {
@@ -12,9 +11,11 @@ import { Image } from "expo-image";
 import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
-import { colors, fonts, radius, webPointer } from "@/theme";
+import { formatLocalizedNumber } from "@/i18n/dataTranslators";
+import { colors, fonts, layout, radius, webPointer } from "@/theme";
 import { usePropertyGuides } from "../hooks/usePropertyGuides";
 import { GuideLink } from "./GuideLink";
+import { GuideTabBar } from "./GuideTabBar";
 import { VideoGuideBadge } from "./VideoGuideBadge";
 import type { WebPressState } from "@/lib/pressState";
 import type { PropertyGuide } from "../types/news";
@@ -25,15 +26,7 @@ import {
   getLocalizedGuideExcerpt,
   getLocalizedGuideTitle,
 } from "../utils/guideTranslators";
-
-/** Category switcher tabs requested for the homepage section. */
-type GuideTab = "All" | "Market News" | "Legal & Docs" | "Buyer & Seller";
-const GUIDE_TABS: { key: GuideTab; labelKey: "all" | "marketNews" | "legalDocs" | "buyerSeller" }[] = [
-  { key: "All", labelKey: "all" },
-  { key: "Market News", labelKey: "marketNews" },
-  { key: "Legal & Docs", labelKey: "legalDocs" },
-  { key: "Buyer & Seller", labelKey: "buyerSeller" },
-];
+import { guidesInTab, type GuideTab } from "../utils/guideTabs";
 
 const GuideCard = memo(function GuideCard({ guide, featured }: { guide: PropertyGuide; featured?: boolean }) {
   const { t, language } = useTranslation();
@@ -120,12 +113,13 @@ const GuideCard = memo(function GuideCard({ guide, featured }: { guide: Property
   );
 });
 
-const GUIDES_LIMIT = 12;
+/** Above the number of guides we have, so every tab can fill. The section shows five of them. */
+const GUIDES_LIMIT = 200;
 
 export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { isPhone, isTablet } = useResponsive();
-  const [activeTab, setActiveTab] = useState<GuideTab>("All");
+  const [activeTab, setActiveTab] = useState<GuideTab>("all");
   const { data, isLoading, isError } = usePropertyGuides(GUIDES_LIMIT);
 
   const plannedTopics = [
@@ -137,34 +131,9 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
 
   const allItems = useMemo(() => data?.items ?? [], [data]);
 
-  // Filter items client-side according to active category tab
-  const filteredItems = useMemo(() => {
-    if (activeTab === "Market News") {
-      return allItems.filter(
-        (item) =>
-          item.category === "Market" ||
-          item.category === "Developments" ||
-          item.category === "Investment" ||
-          item.sourceType === "rss",
-      );
-    }
-    if (activeTab === "Legal & Docs") {
-      return allItems.filter(
-        (item) => item.category === "Legal" || item.category === "Ownership",
-      );
-    }
-    if (activeTab === "Buyer & Seller") {
-      return allItems.filter(
-        (item) =>
-          item.category === "Buying" ||
-          item.category === "Selling" ||
-          item.category === "Renting",
-      );
-    }
-    return allItems;
-  }, [allItems, activeTab]);
+  const filteredItems = useMemo(() => guidesInTab(allItems, activeTab), [allItems, activeTab]);
 
-  const items = filteredItems.slice(0, 4);
+  const items = filteredItems.slice(0, 5);
   const [lead, ...rest] = items;
   const hasItems = items.length > 0;
 
@@ -177,54 +146,22 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
           <Text style={[styles.title, isPhone && styles.titlePhone]}>
             {t("guides.title")}
           </Text>
+          <Text style={styles.intro}>{t("guides.intro")}</Text>
         </View>
 
         {allItems.length > 0 ? (
           <AppLink href="/guides" hoverStyle={{ opacity: 0.7 }} style={styles.seeAll}>
-            <Text style={styles.seeAllText}>{t("guides.seeAll")}</Text>
+            <Text style={styles.seeAllText}>
+              {t("guides.seeAllCount", { count: formatLocalizedNumber(allItems.length, language) })}
+            </Text>
             <ArrowRight color={colors.greenOnLight} size={15} />
           </AppLink>
         ) : null}
       </View>
 
       {/* Category Switcher Tabs */}
-      <View style={[styles.tabBar, isPhone && styles.tabBarPhone]}>
-        {GUIDE_TABS.map((tabObj) => {
-          const isActive = activeTab === tabObj.key;
-          const tabLabel =
-            tabObj.labelKey === "all"
-              ? t("guides.tabs.all")
-              : tabObj.labelKey === "marketNews"
-              ? t("guides.tabs.marketNews")
-              : tabObj.labelKey === "legalDocs"
-              ? t("guides.tabs.legalDocs")
-              : t("guides.tabs.buyerSeller");
-
-          return (
-            <Pressable
-              key={tabObj.key}
-              onPress={() => setActiveTab(tabObj.key)}
-              style={({ hovered }: WebPressState) => [
-                styles.tabChip,
-                isActive && styles.tabChipActive,
-                hovered && !isActive && styles.tabChipHovered,
-                webPointer,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={t("guides.filterByTab", { tab: tabLabel })}
-              {...pressedState(isActive)}
-            >
-              <Text
-                style={[
-                  styles.tabChipText,
-                  isActive && styles.tabChipTextActive,
-                ]}
-              >
-                {tabLabel}
-              </Text>
-            </Pressable>
-          );
-        })}
+      <View style={styles.tabBar}>
+        <GuideTabBar active={activeTab} onChange={setActiveTab} />
       </View>
 
       {isLoading ? (
@@ -257,7 +194,7 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
             {t("guides.emptyFilteredCopy")}
           </Text>
           <Pressable
-            onPress={() => setActiveTab("All")}
+            onPress={() => setActiveTab("all")}
             style={({ hovered }: WebPressState) => [
               styles.resetTabBtn,
               hovered && { opacity: 0.8 },
@@ -320,11 +257,12 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   titlePhone: { fontSize: 21 },
+  intro: { maxWidth: 720, color: colors.muted, fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 22 },
   seeAll: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingVertical: 6,
+    minHeight: layout.touchTarget,
   },
   seeAllText: {
     color: colors.greenOnLight,
@@ -333,41 +271,7 @@ const styles = StyleSheet.create({
   },
 
   /* Category Switcher Tabs */
-  tabBar: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 20,
-  },
-  tabBarPhone: {
-    gap: 6,
-    marginBottom: 16,
-  },
-  tabChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: radius.pill,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  tabChipActive: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
-  },
-  tabChipHovered: {
-    borderColor: "rgba(11,26,23,0.24)",
-    backgroundColor: colors.soft,
-  },
-  tabChipText: {
-    color: colors.muted,
-    fontFamily: fonts.semiBold,
-    fontSize: 13,
-  },
-  tabChipTextActive: {
-    color: colors.white,
-    fontFamily: fonts.bold,
-  },
+  tabBar: { marginBottom: 20 },
 
   grid: { flexDirection: "row", gap: 20, width: "100%" },
   gridStacked: { flexDirection: "column", gap: 14 },

@@ -207,10 +207,9 @@ Store performance → search terms, and move words that bring installs into the 
 Do not add a list of keywords or area names to the description. Google names keyword
 lists as a violation and can remove the app for it.
 
-**Property news is left out on purpose.** The app's own news page says "We do not publish
-news or market commentary yet". Advertising news would be a false claim, and Play has
-extra rules for news apps. When there is a real news section, add a line for it here and
-answer the "News app" question again.
+**Property news is left out on purpose.** The app explains new laws and rule changes in its
+guides and names the sources, but it has no news desk, and Play has extra rules for news
+apps. Keep the "News app" answer at No, and describe this part as guides, not news.
 
 ## Custom store listings
 
