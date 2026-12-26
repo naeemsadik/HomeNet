@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { priceOnRequestLabel, useTranslation } from "@/i18n";
 import { useResponsive } from "@/hooks/useResponsive";
-import { webPointer } from "@/theme";
+import { colorTokens, webPointer } from "@/theme";
 import type { PropertyTypeConfig } from "../../constants/propertyCategories";
 import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
 import { toWhatsAppFormat } from "../../utils/lister";
@@ -49,6 +49,25 @@ export function WizardDetailsStep({
     ? t("wizard.details.perMonth")
     : "";
 
+  const priceOnRequestChoice = (
+    <>
+      <Pressable
+        accessibilityLabel={priceOnRequestLabel(language)}
+        accessibilityHint={t("wizard.details.contactForPriceHint")}
+        accessibilityRole="checkbox"
+        aria-checked={onRequest}
+        onPress={() => store.setDetails({ priceOnRequest: !onRequest })}
+        style={({ pressed }) => [styles.priceOnRequestRow, webPointer, pressed && styles.pressed]}
+      >
+        <View style={[styles.priceOnRequestBox, onRequest && styles.priceOnRequestBoxOn]}>
+          {onRequest ? <Check color="#0B1A17" size={14} strokeWidth={3} /> : null}
+        </View>
+        <Text style={styles.priceOnRequestText}>{priceOnRequestLabel(language)}</Text>
+      </Pressable>
+      <Text style={styles.formHint}>{t("wizard.details.contactForPriceHint")}</Text>
+    </>
+  );
+
   return (
     <View style={styles.stepFormBody}>
       {isBillboardForm(store) ? (
@@ -57,11 +76,16 @@ export function WizardDetailsStep({
             <Text style={styles.formLabel}>{t("billboard.form.rent")}</Text>
             <TextInput
               accessibilityLabel={t("billboard.form.rent")}
+              aria-disabled={onRequest}
+              editable={!onRequest}
               inputMode="decimal"
               onChangeText={(v) => store.setDetails({ price: numericText(v) })}
-              style={styles.formInput}
-              value={store.price}
+              placeholder={onRequest ? priceOnRequestLabel(language) : undefined}
+              placeholderTextColor={colorTokens.muted}
+              style={[styles.formInput, onRequest && styles.formInputLocked]}
+              value={onRequest ? "" : store.price}
             />
+            {priceOnRequestChoice}
           </View>
           <BillboardFields draft={store.billboard} onChange={store.setBillboard} problem={boardProblem} />
         </>
@@ -94,20 +118,7 @@ export function WizardDetailsStep({
                 style={[styles.formInput, onRequest && styles.formInputLocked]}
                 value={onRequest ? "" : store.price}
               />
-              <Pressable
-                accessibilityLabel={priceOnRequestLabel(language)}
-                accessibilityHint={t("wizard.details.contactForPriceHint")}
-                accessibilityRole="checkbox"
-                aria-checked={onRequest}
-                onPress={() => store.setDetails({ priceOnRequest: !onRequest })}
-                style={({ pressed }) => [styles.priceOnRequestRow, webPointer, pressed && styles.pressed]}
-              >
-                <View style={[styles.priceOnRequestBox, onRequest && styles.priceOnRequestBoxOn]}>
-                  {onRequest ? <Check color="#0B1A17" size={14} strokeWidth={3} /> : null}
-                </View>
-                <Text style={styles.priceOnRequestText}>{priceOnRequestLabel(language)}</Text>
-              </Pressable>
-              <Text style={styles.formHint}>{t("wizard.details.contactForPriceHint")}</Text>
+              {priceOnRequestChoice}
             </View>
 
             <View style={[styles.formGroup, { flex: 1 }]}>

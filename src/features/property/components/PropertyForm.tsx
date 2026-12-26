@@ -204,6 +204,7 @@ export function PropertyForm({
               control={control}
               name="description"
               label={t("wizard.form.descLabel")}
+              multiline
             />
             {isBillboard ? null : (
               <View style={styles.row}>
@@ -239,25 +240,23 @@ export function PropertyForm({
                 keyboardType="numeric"
               />
             )}
-            {isBillboard && !onRequest ? null : (
-              <Pressable
-                accessibilityLabel={priceOnRequestLabel(language)}
-                accessibilityHint={t("wizard.details.contactForPriceHint")}
-                accessibilityRole="checkbox"
-                aria-checked={onRequest}
-                onPress={() => {
-                  const next = !onRequest;
-                  setOnRequest(next);
-                  setValue("price", next ? String(PRICE_ON_REQUEST) : "", { shouldValidate: next });
-                }}
-                style={styles.priceOnRequestRow}
-              >
-                <View style={[styles.priceOnRequestBox, onRequest && styles.priceOnRequestBoxOn]}>
-                  {onRequest ? <Check color={colorTokens.ink} size={14} strokeWidth={3} /> : null}
-                </View>
-                <Text style={styles.priceOnRequestText}>{priceOnRequestLabel(language)}</Text>
-              </Pressable>
-            )}
+            <Pressable
+              accessibilityLabel={priceOnRequestLabel(language)}
+              accessibilityHint={t("wizard.details.contactForPriceHint")}
+              accessibilityRole="checkbox"
+              aria-checked={onRequest}
+              onPress={() => {
+                const next = !onRequest;
+                setOnRequest(next);
+                setValue("price", next ? String(PRICE_ON_REQUEST) : "", { shouldValidate: next });
+              }}
+              style={styles.priceOnRequestRow}
+            >
+              <View style={[styles.priceOnRequestBox, onRequest && styles.priceOnRequestBoxOn]}>
+                {onRequest ? <Check color={colorTokens.ink} size={14} strokeWidth={3} /> : null}
+              </View>
+              <Text style={styles.priceOnRequestText}>{priceOnRequestLabel(language)}</Text>
+            </Pressable>
           </View>
         )}
 

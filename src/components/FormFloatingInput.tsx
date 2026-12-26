@@ -16,6 +16,7 @@ interface FormFloatingInputProps<T extends FieldValues> {
   icon?: LucideIcon;
   style?: StyleProp<ViewStyle>;
   editable?: boolean;
+  multiline?: boolean;
 }
 
 /**
@@ -38,6 +39,7 @@ export function FormFloatingInput<T extends FieldValues>({
   icon,
   style,
   editable,
+  multiline,
 }: FormFloatingInputProps<T>) {
   return (
     <Controller
@@ -56,6 +58,7 @@ export function FormFloatingInput<T extends FieldValues>({
           icon={icon}
           style={style}
           editable={editable}
+          multiline={multiline}
         />
       )}
     />

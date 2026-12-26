@@ -30,6 +30,8 @@ interface FloatingInputProps {
   icon?: LucideIcon;
   style?: StyleProp<ViewStyle>;
   editable?: boolean;
+  /** A taller box that keeps line breaks; a one-line box drops them on the web. */
+  multiline?: boolean;
 }
 
 export function FloatingInput({
@@ -44,6 +46,7 @@ export function FloatingInput({
   icon: Icon,
   style,
   editable = true,
+  multiline = false,
 }: FloatingInputProps) {
   const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
@@ -124,8 +127,10 @@ export function FloatingInput({
             autoCapitalize={autoCapitalize}
             autoCorrect={autoCorrect}
             editable={editable}
+            multiline={multiline}
             style={[
               styles.textInput,
+              multiline && styles.textInputMultiline,
               Icon ? styles.textInputWithIcon : undefined,
               isActive ? styles.textInputActive : styles.textInputInactive,
             ]}
@@ -334,6 +339,7 @@ const styles = StyleSheet.create({
     minHeight: 56,
     outlineStyle: "none",
   } as any,
+  textInputMultiline: { minHeight: 160, lineHeight: 20, textAlignVertical: "top" },
   textInputWithIcon: {
     paddingLeft: 10,
   },

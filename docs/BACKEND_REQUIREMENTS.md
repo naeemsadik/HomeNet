@@ -634,11 +634,11 @@ campus was asked for. Order by the sort, then `p.id`, so offset pages never repe
 ## 14. Billboards for rent
 
 **Nothing new is required: no table, no column, no route.** The module (`/billboards`) is built on
-the property API as it is on `staging`, and switched off behind `EXPO_PUBLIC_BILLBOARDS_ENABLED`.
+the property API, and switched on for the website by `EXPO_PUBLIC_BILLBOARDS_ENABLED` in `vercel.json`.
 The mapping is `src/features/billboard/billboard.ts`, and its tests are the contract.
 
 A billboard is a `Property` with `type: "commercial"`, `subtype: "billboard"`,
-`listing_type: "rent"`, `price` = rent per month, `area_size` = width × height and
+`listing_type: "rent"`, `price` = rent per month (1 = "Contact for price"), `area_size` = width × height and
 `area_unit: "sqft"`. The rest is in the existing `amenities` JSON:
 
 ```json

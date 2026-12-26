@@ -210,11 +210,12 @@ export const usePropertyWizardStore = create<WizardState>()(
       const wasBillboard = isBillboardForm(s);
       const next = { ...s, ...data };
       if (isBillboardForm(next)) {
-        // A billboard is only let, by the month, at a stated rent, however it was picked.
+        // A billboard is only let, by the month, however it was picked. A price choice made for
+        // another kind of listing is dropped; one made for the board stays.
         const beforeBillboard = wasBillboard
           ? s.beforeBillboard
           : { listingType: next.listingType, priceOnRequest: s.priceOnRequest };
-        return { ...next, beforeBillboard, listingType: "rent", priceOnRequest: false };
+        return { ...next, beforeBillboard, listingType: "rent", priceOnRequest: wasBillboard && next.priceOnRequest };
       }
       // Picked by mistake, or spelled on the way to another kind ("billboard frame").
       return wasBillboard ? { ...next, ...s.beforeBillboard, ...data, beforeBillboard: null } : next;

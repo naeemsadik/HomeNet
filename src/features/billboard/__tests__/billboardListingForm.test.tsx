@@ -104,7 +104,7 @@ describe("listing a billboard", () => {
 
   it("asks about the board and not about floors or lifts, and saves it as a property", async () => {
     await open(3);
-    expect(text()).not.toMatch(/floor|lifts|contact for price/i);
+    expect(text()).not.toMatch(/floor|lifts/i);
     await type("Monthly rent (৳)", "৮০০০০");
     await type("Width (ft)", "40");
     await type("Height (ft)", "20");
@@ -164,6 +164,16 @@ describe("listing a billboard", () => {
     });
     await press("Save");
     expect(mockCreate.mock.calls[0][0].amenities).toEqual({});
+  });
+
+  it("takes a rent left for the owner to tell, and keeps that choice when the title changes", async () => {
+    await open(3);
+    await press("Contact for price");
+    await type("Width (ft)", "40");
+    await type("Height (ft)", "20");
+    await act(async () => store().setBasics({ title: "Board at Rampura" }));
+    await press("Save");
+    expect(mockCreate.mock.calls[0][0]).toMatchObject({ subtype: "billboard", listing_type: "rent", price: 1 });
   });
 
   it("puts back the owner's sale and price choice when Billboard was only passed through", async () => {
@@ -310,7 +320,7 @@ describe("editing a billboard", () => {
 
   it("offers the board's own fields, checks them, and keeps what the form does not show", async () => {
     await act(async () => root.render(<PropertyForm mode="edit" initialData={saved} onSubmit={onSubmit} />));
-    expect(text()).not.toMatch(/contact for price|residential/i);
+    expect(text()).not.toMatch(/residential/i);
     await next();
     await next();
     expect(text()).not.toMatch(/bedroom/i);
@@ -330,6 +340,25 @@ describe("editing a billboard", () => {
       cctv: true,
       billboard: { width_ft: 30, height_ft: 20, lighting: "led" },
     });
+  });
+
+  it("can change a stated rent to contact for price, and keeps the description's line breaks", async () => {
+    const description = "On the ramp\n\nCall the owner";
+    await act(async () => root.render(<PropertyForm mode="edit" initialData={{ ...saved, description }} onSubmit={onSubmit} />));
+    // A one-line input would drop the breaks as soon as the text is edited.
+    const box = container.querySelector("textarea")!;
+    expect(box.value).toBe(description);
+    const setValue = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")!.set!;
+    await act(async () => {
+      setValue.call(box, `${description} today`);
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await press("Contact for price");
+    await next();
+    await next();
+    await next();
+    await press("Save Changes");
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ price: 1, description: `${description} today` });
   });
 
   it("keeps the ordinary form for one that is for sale", async () => {
