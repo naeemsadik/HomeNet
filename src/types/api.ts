@@ -95,6 +95,10 @@ export interface Area {
   division_id?: string | null;
   /** Alternative spellings or transliterations supported by search/matching. */
   aliases?: string[];
+  /** The area's name in Bangla, when the API has one. */
+  name_bn?: string | null;
+  /** A thana or upazila is a whole administrative unit; a neighbourhood is a place inside one. */
+  level?: "neighbourhood" | "thana" | "upazila" | null;
   /** Where the area is centred. Not every area has one yet; distance search needs it. */
   center_lat?: number | null;
   center_lng?: number | null;

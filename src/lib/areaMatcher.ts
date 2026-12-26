@@ -336,7 +336,7 @@ function areaCenterPoint(area: Area, allAreas: Area[]): GeoPoint | null {
 }
 
 function candidateLabels(area: Area): string[] {
-  return area.aliases?.length ? [area.name, ...area.aliases] : [area.name];
+  return [area.name, ...(area.name_bn ? [area.name_bn] : []), ...(area.aliases ?? [])];
 }
 
 function fuzzyScore(query: string, area: Area): number {

@@ -50,7 +50,6 @@ import {
   areaOptionsForCity,
   cityOptions as buildCityOptions,
   fallbackAreaOptionsForCity,
-  isCityName,
   resolveScope,
 } from "@/features/property/utils/areaScope";
 import {
@@ -272,9 +271,9 @@ export function BrowseScreen({
   const [searchStarted, setSearchStarted] = useState(false);
   if (hasSearchedNow && !searchStarted) setSearchStarted(true);
   const hasSearched = hasSearchedNow || searchStarted;
-  // A whole city is filtered by its district, which only the area list can name, so wait for it
-  // instead of asking for the city by name first and again once the list arrives.
-  const feedReady = hasSearched && (filters.area ? isCityName(filters.area) || areasReady : !filters.city || areasReady);
+  // A place is searched by its area or district id, which only the area list can name, so wait for
+  // it instead of asking by name first and again once the list arrives.
+  const feedReady = hasSearched && ((!filters.area && !filters.city) || areasReady);
 
   const {
     properties: apiProperties,
@@ -395,7 +394,7 @@ export function BrowseScreen({
       }).scope,
     [previewArea, previewCity, previewLat, previewLng, previewRadius, areas]
   );
-  const previewReady = !previewArea || isCityName(previewArea) || areasReady;
+  const previewReady = !previewArea || areasReady;
   const previewApiFilters = previewFilters ? toApiFilters(previewFilters) : null;
   const previewQuery = useQuery({
     queryKey: ["properties", "preview", previewApiFilters, previewScope],

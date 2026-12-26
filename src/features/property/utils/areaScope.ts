@@ -22,8 +22,11 @@ import type { Area } from "@/types/api";
 /** Lower-case letters and digits only, so "Gulshan 1", "Gulshan-1" and "gulshan1" agree. */
 export const squash = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
+const SADAR = /\bsadar\b/i;
+
 export function isCityName(name: string): boolean {
-  if (!name.trim() || isNationwideValue(name)) return false;
+  // "Sylhet Sadar" is one upazila of Sylhet, not the whole district.
+  if (!name.trim() || isNationwideValue(name) || SADAR.test(name)) return false;
   return isKnownBangladeshCity(name);
 }
 
@@ -143,8 +146,12 @@ export function resolveScope(input: {
   radiusKm: number;
   areas: Area[];
 }): ResolvedScope {
-  const name = input.name.trim();
-  const city = input.city && !isNationwideValue(input.city) ? normalizeCityName(input.city) ?? input.city.trim() : "";
+  // Savar is offered as a city but is an upazila of Dhaka: no district has its name, and an area does.
+  const isListedArea = (place: string) =>
+    !districtIdForCity(input.areas, place) && input.areas.some((area) => squash(area.name) === squash(place));
+  let name = input.name.trim();
+  let city = input.city && !isNationwideValue(input.city) ? normalizeCityName(input.city) ?? input.city.trim() : "";
+  if (city && (!name || squash(name) === squash(city)) && isListedArea(city)) [name, city] = [city, ""];
   const coords = toCentre(input.lat, input.lng);
   const radius = Math.min(Math.round(input.radiusKm), MAX_RADIUS_KM);
 
@@ -159,7 +166,7 @@ export function resolveScope(input: {
   }
 
   // City-level selection (no specific sub-area selected, or sub-area is the city name itself)
-  if ((!name && city) || (name && isCityName(name))) {
+  if ((!name && city) || (name && isCityName(name) && !isListedArea(name))) {
     const resolvedCity = city || normalizeCityName(name) || name;
     if (coords && radius >= 1) {
       return { scope: { kind: "radius", ...coords, radius }, radiusAvailable: true };
@@ -243,7 +250,7 @@ export function areaOptionsForCity(
 
   const byId = new Map(areas.map((a) => [a.id, a]));
   const scoped = scopeAreasToCity(areas, normalizedCity).filter(
-    (area) => (normalizeCityName(area.name)?.toLowerCase() ?? "") !== normalizedCity.toLowerCase(),
+    (area) => SADAR.test(area.name) || (normalizeCityName(area.name)?.toLowerCase() ?? "") !== normalizedCity.toLowerCase(),
   );
 
   const byName = (a: Area, b: Area) => a.name.localeCompare(b.name);
