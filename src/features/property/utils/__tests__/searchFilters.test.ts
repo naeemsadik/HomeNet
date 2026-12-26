@@ -53,10 +53,12 @@ describe("toPropertyTypeFilter", () => {
     expect(toPropertyTypeFilter("land")).toBe("land");
   });
 
-  it("folds legacy subtype links into residential", () => {
+  it("keeps flats and houses apart, whatever the link calls them", () => {
     // /buy?type=apartment is a live bookmark; the API 400s on it as a type.
-    for (const legacy of ["apartment", "flat", "house", "villa"]) {
-      expect(toPropertyTypeFilter(legacy)).toBe("residential");
+    for (const [link, choice] of [["apartment", "apartment"], ["flat", "apartment"], ["house", "house"], ["villa", "house"]]) {
+      expect(toPropertyTypeFilter(link)).toBe(choice);
+      const sent = toApiFilters(filtersFromParams({ type: link }, { mode: "buy" }));
+      expect(sent).toMatchObject({ type: "residential", subtype: choice });
     }
   });
 
@@ -97,7 +99,7 @@ describe("filtersFromParams", () => {
     });
 
     expect(filters.query).toBe("Gulshan");
-    expect(filters.propertyType).toBe("residential");
+    expect(filters.propertyType).toBe("apartment");
     // Prices normalise to plain numbers so the dropdowns can match them.
     expect(filters.minPrice).toBe("5000000");
     expect(filters.maxPrice).toBe("15000000");

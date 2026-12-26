@@ -81,6 +81,11 @@
             {
               "scheme": "https",
               "host": "www.homenetbd.com",
+              "path": "/billboards"
+            },
+            {
+              "scheme": "https",
+              "host": "www.homenetbd.com",
               "pathPrefix": "/guides"
             }
           ],

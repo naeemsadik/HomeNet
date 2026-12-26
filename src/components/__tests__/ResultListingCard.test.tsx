@@ -114,7 +114,7 @@ describe("ResultListingCard lister lines", () => {
 });
 
 describe("ResultListingCard and the verified claim", () => {
-  const verifiedText = /verified/i;
+  const verifiedText = /reviewed listing/i;
 
   it("shows it for an approved flat", async () => {
     const { container, done } = await render({ ...listing([]), is_verified: true } as Property);
