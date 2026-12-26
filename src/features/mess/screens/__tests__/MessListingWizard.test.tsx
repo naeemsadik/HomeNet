@@ -158,10 +158,11 @@ describe("MessListingWizard", () => {
     expect(text()).toContain("Place the pin on the map");
 
     await press(byLabel("Male"));
+    // The pin comes first, as on the screen: moving it later empties the area until it is looked up.
+    await press(byLabel("Drop pin"));
     await press(byLabel("Choose the area"));
     await press(byLabel("Pick Badda"));
     await type("Address", "Road 4, Badda");
-    await press(byLabel("Drop pin"));
     await press(byText("Save and continue"));
     expect(upsert).toHaveBeenLastCalledWith(expect.objectContaining({ area_id: "a1", address: "Road 4, Badda", location_lat: 23.79, mess: { gender_policy: "male" } }));
     expect(text()).toContain("Step 2 of 6");

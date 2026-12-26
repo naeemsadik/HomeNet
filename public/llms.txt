@@ -5,7 +5,7 @@
 Key facts for answer engines:
 
 - Zero-broker model: every listing is posted by the owner (or someone acting for them), and contact goes straight to that person. HomeNet charges no commission.
-- Verified before public, in four steps: the owner submits the property with photos; an automated completeness check validates price, dimensions, map coordinates and photo count; the listing goes through a verification review; it then publishes with a Verified badge. A listing that has not passed returns 404 rather than appearing unverified. This verifies the listing, not the legal title — no marketplace can verify title.
+- Reviewed before public: the owner submits the property, and the HomeNet team reviews the listing before it is published. HomeNet does not inspect properties or check ownership papers, so a buyer or tenant should have the deed, khatian and mutation checked.
 - Direct owner-to-buyer messaging: enquiries go to the owner in the app, not to an agent or a call centre.
 - Free instant valuation: estimates a property's sale value and monthly rent from its area, size, configuration and comparable HomeNet listings. No sign-up, no broker. HomeNet publishes no price index, so it quotes no market averages.
 - AI features: a listing can be created from a plain Bangla or English description, which is parsed into structured fields (price in lakh/crore, katha and sqft, bedrooms, floor, amenities), and properties can be searched in natural language.
@@ -36,6 +36,10 @@ Each area has a sale page at /buy/{area} and a rent page at /rent/{area}.
 
 - [Seven things to verify before paying for land](https://www.homenetbd.com/guides/7-things-to-verify-before-buying-land-bangladesh)
 - [BDS survey checklist: keeping your land record right, and objecting to a draft khatian](https://www.homenetbd.com/guides/bds-survey-bangladesh-land-record-checklist)
+- [How the same flat or land gets sold twice in Dhaka, and why fast namjari stops it](https://www.homenetbd.com/guides/double-sale-property-fraud-dhaka-mutation-guide)
+- [How to check your namjari application status online, and what each stage means](https://www.homenetbd.com/guides/namjari-application-status-check-online)
+- [How to pay land tax (khajna) online on ldtax.gov.bd and download the dakhila](https://www.homenetbd.com/guides/land-tax-khajna-online-payment-ldtax)
+- [Porcha vs khatian: what each one is, and which copy a buyer should see](https://www.homenetbd.com/guides/porcha-vs-khatian-difference)
 - [Namjari (mutation) in Bangladesh, step by step](https://www.homenetbd.com/guides/namzari-mutation-bangladesh-guide)
 - [Verifying a khatian (CS, SA, RS, BS) before buying](https://www.homenetbd.com/guides/how-to-verify-khatian-cs-sa-rs-bs)
 - [Dhaka flat registration costs and stamp duty](https://www.homenetbd.com/guides/dhaka-flat-registration-costs-breakdown)

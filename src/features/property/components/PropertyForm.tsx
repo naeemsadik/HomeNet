@@ -71,10 +71,13 @@ export function PropertyForm({
   const [step, setStep] = useState(0);
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [area, setArea] = useState<Area | null>(initialArea);
-  const [pin, setPin] = useState<MapPoint | null>(() => {
+  const [savedPin] = useState<MapPoint | null>(() => {
     const [lat, lng] = [initialData?.location_lat, initialData?.location_lng];
     return typeof lat === "number" && typeof lng === "number" && coordinateProblem(lat, lng) === null ? { lat, lng } : null;
   });
+  const [pin, setPin] = useState(savedPin);
+  // The API keeps the old spot when none is sent, so a cleared pin needs a new one.
+  const pinMissing = savedPin !== null && pin === null;
   const [images, setImages] = useState<{ uri: string; file?: Blob | File }[]>(initialImages);
   const [videos, setVideos] = useState<FormVideo[]>(initialVideos);
   // A billboard for rent; one already listed with board facts keeps its own form even if the feature is switched off.
@@ -110,6 +113,7 @@ export function PropertyForm({
       const valid = await trigger(stepFields);
       if (!valid) return;
     }
+    if (step === 1 && pinMissing) return;
     if (isBillboard && step === 2) {
       const problem = billboardProblem(board);
       setBoardProblem(problem);
@@ -280,12 +284,16 @@ export function PropertyForm({
               onFill={(patch, filledArea) => {
                 if (patch.areaId !== undefined) {
                   setArea(filledArea ?? null);
-                  setValue("area_id", patch.areaId, { shouldValidate: true });
+                  // Empty only until the moved pin is looked up: no error for that.
+                  setValue("area_id", patch.areaId, { shouldValidate: patch.areaId !== "" });
                 }
                 if (patch.address !== undefined) setValue("address", patch.address, { shouldValidate: true });
               }}
               areaField={
                 <>
+                  {pinMissing ? (
+                    <Text accessibilityRole="alert" style={styles.fieldError}>{t("wizard.validation.pinRequired")}</Text>
+                  ) : null}
                   <Text style={styles.fieldLabel}>{t("wizard.form.areaLabel")}</Text>
                   <Pressable onPress={() => setAreaPickerVisible(true)} style={styles.areaButton}>
                     <MapPin color={colorTokens.primary} size={18} />

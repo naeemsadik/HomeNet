@@ -251,8 +251,8 @@ export function BrowseScreen({
       }),
     [filters.area, filters.city, parsedLat, parsedLng, filters.radius, areas]
   );
-  // The page opens on the search card, as Rightmove's does, and only turns
-  // into results once a search has been made. A shared link, an area page or
+  // The page opens on the search card with every listing under it, and turns
+  // into the filtered results layout once a search has been made. A shared link, an area page or
   // any filter in the URL counts as a search already. Once a search has been
   // made it stays one, so Reset filters does not bounce back to the card.
   const searchedParam = [params.searched].flat()[0] === "1";
@@ -273,7 +273,7 @@ export function BrowseScreen({
   const hasSearched = hasSearchedNow || searchStarted;
   // A place is searched by its area or district id, which only the area list can name, so wait for
   // it instead of asking by name first and again once the list arrives.
-  const feedReady = hasSearched && ((!filters.area && !filters.city) || areasReady);
+  const feedReady = (!filters.area && !filters.city) || areasReady;
 
   const {
     properties: apiProperties,
@@ -401,13 +401,9 @@ export function BrowseScreen({
     queryFn: () => fetchBrowseTotal(previewApiFilters as PropertyFilters, previewScope),
     enabled: Boolean(previewFilters) && isFilterModalOpen && previewReady,
   });
-  // Before a search there is no feed to count, so the sheet has no number to
-  // show until it has asked for one.
   const previewCount = previewFilters
     ? previewQuery.data
-    : hasSearched
-    ? totalCount
-    : undefined;
+    : totalCount;
 
   const handleToggleSaved = useCallback(
     (property: (typeof results)[number] | string) => {
@@ -695,7 +691,8 @@ export function BrowseScreen({
 
   // ── Search card, before any search ───────────────────────────────────────
   const landingContent = (
-    <View style={[styles.landing, isMobile && styles.landingMobile]}>
+    <>
+      <View style={[styles.landing, isMobile && styles.landingMobile]}>
       <RightmoveFilterCard
         areaOptions={areaOptions}
         cityOptions={cityChoices}
@@ -707,7 +704,12 @@ export function BrowseScreen({
         onSearch={startSearch}
         radiusAvailable={radiusAvailable}
       />
-    </View>
+      </View>
+      <Text accessibilityRole="header" aria-level={2} style={styles.landingHeading}>
+        {resultsHeading}
+      </Text>
+      {resultsBody}
+    </>
   );
 
   // ── Desktop ──────────────────────────────────────────────────────────────
@@ -1013,7 +1015,14 @@ const styles = StyleSheet.create({
     maxWidth: 820,
     alignSelf: "center",
     paddingTop: 8,
-    paddingBottom: 48,
+    paddingBottom: 24,
+  },
+  landingHeading: {
+    color: colorTokens.ink,
+    fontFamily: fonts.bold,
+    fontSize: 20,
+    lineHeight: 28,
+    paddingBottom: 12,
   },
   landingMobile: {
     maxWidth: "100%",

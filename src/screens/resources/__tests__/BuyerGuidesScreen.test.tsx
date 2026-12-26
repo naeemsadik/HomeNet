@@ -279,3 +279,26 @@ describe("BuyerGuidesScreen readiness score in Bangla", () => {
     expect(text).not.toMatch(/[0-9] ?%/);
   });
 });
+
+describe("BuyerGuidesScreen with two video guides", () => {
+  afterEach(() => act(() => useLanguageStore.getState().setLanguage("en")));
+  const slugs = ["7-things-to-verify-before-buying-land-bangladesh", "double-sale-property-fraud-dhaka-mutation-guide"];
+
+  it("shows both guides, each with its own credit and a crawlable link, in both languages", () => {
+    for (const lang of ["en", "bn"] as const) {
+      act(() => useLanguageStore.getState().setLanguage(lang));
+      let tree!: renderer.ReactTestRenderer;
+      act(() => {
+        tree = renderer.create(<BuyerGuidesScreen />);
+      });
+      const hrefs = tree.root.findAllByType(AppLink).map((l) => l.props.href);
+      for (const slug of slugs) {
+        const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === slug)!;
+        expect(hrefs).toContain(g.href);
+        expect(hrefs).toContain(g.video!.originalUrl);
+        expect(textOf(tree.root)).toContain(lang === "bn" ? g.titleBn : g.title);
+      }
+      expect(tree.root.findAll((n) => (n.type as unknown) === "iframe")).toHaveLength(0);
+    }
+  });
+});

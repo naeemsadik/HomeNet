@@ -50,7 +50,7 @@ export function PlaceStep() {
     },
   });
   const setPin = (point: typeof location.value) => {
-    if (point) place.pinMoved();
+    if (point) place.pinMoved(point);
     location.onChange(point);
   };
 

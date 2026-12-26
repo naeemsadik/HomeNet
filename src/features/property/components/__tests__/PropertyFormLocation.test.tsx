@@ -83,3 +83,22 @@ it("saves a moved pin with the area it is in, and the map's address when the own
   await press("Use the address from the map");
   expect(await save()).toMatchObject({ area_id: "badda", address: "Road 3, Badda, Dhaka", location_lat: 23.781, location_lng: 90.427 });
 });
+
+it("does not go on with a moved pin until its area is known", async () => {
+  await act(async () => mockPicker.props!.onChange({ lat: 23.781, lng: 90.427 }));
+  await press("Next");
+  expect(container.textContent).toContain("Area is required");
+  await act(async () => void (await jest.advanceTimersByTimeAsync(900)));
+  expect(await save()).toMatchObject({ area_id: "badda", location_lat: 23.781 });
+});
+
+it("asks for a new pin when the saved one is cleared, as the old spot would be kept", async () => {
+  await act(async () => mockPicker.props!.onChange(null));
+  expect(container.textContent).toContain("Pin the property's exact spot");
+  await press("Next");
+  expect(container.textContent).toContain("Pin the property's exact spot");
+  await act(async () => mockPicker.props!.onChange({ lat: 23.781, lng: 90.427 }));
+  await act(async () => void (await jest.advanceTimersByTimeAsync(900)));
+  expect(container.textContent).not.toContain("Pin the property's exact spot");
+  expect(await save()).toMatchObject({ area_id: "badda", location_lat: 23.781, location_lng: 90.427 });
+});

@@ -55,16 +55,15 @@ interface PlaceFromPinOptions {
  * Fills a form's area and address from its map pin, however the pin was set: a
  * tap, a drag, the device's location, a pasted link or a place searched for.
  *
- * What the owner typed is never overwritten. The area follows the pin when the
- * owner moves it, since it has to describe where the pin is.
+ * What the owner typed is never overwritten. The area has to describe where the
+ * pin is, so moving the pin empties it until the lookup answers. The forms need an
+ * area to go on, so none of them can save the new pin with the old area, and an area
+ * chosen while the lookup runs is the owner's own and stays.
  */
 export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions) {
   const queryClient = useQueryClient();
   const areas = useAllAreas().data?.items;
 
-  // Set when the owner moves the pin, until that move is looked up. A pin restored
-  // from a draft does not count, so reopening the step keeps the area they chose.
-  const ownerMovedPin = useRef(false);
   // What this hook wrote itself, so that only its own values are ever replaced.
   const written = useRef<WrittenByPin>(NOTHING_WRITTEN);
   const [auto, setAuto] = useState<WrittenByPin>(NOTHING_WRITTEN);
@@ -102,8 +101,7 @@ export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions
         const address = (isChosen ? chosen.address : null) ?? (place?.address || null);
         const found = areaForPin(pin, place, atPoint, areas ?? []);
 
-        const filled = pinFillPatch(read(), written.current, found.area, address, ownerMovedPin.current);
-        ownerMovedPin.current = false;
+        const filled = pinFillPatch(read(), written.current, found.area, address);
         written.current = filled.written;
         if (Object.keys(filled.patch).length > 0) write(filled.patch, found.area);
         setAuto(filled.written);
@@ -138,13 +136,19 @@ export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions
     /** The map's address, when the box holds a different one. */
     mapAddress: lookup.address && value.address.trim() && !value.address.includes(lookup.address) ? lookup.address : null,
 
-    /** Call when the owner places or drags the pin. */
-    pinMoved: () => {
-      ownerMovedPin.current = true;
+    /**
+     * Call with the new pin when the owner places or drags it, but not for one
+     * restored from a draft: reopening the step keeps the area they chose.
+     */
+    pinMoved: (next: MapPoint) => {
+      // The same spot again (a link pasted twice) is not looked up again.
+      if (pin && pin.lat === next.lat && pin.lng === next.lng) return;
+      setLatest({ ...NO_LOOKUP, status: "looking" });
+      written.current = { ...written.current, areaId: null };
+      if (read().areaId !== "") write({ areaId: "", areaName: "", district: "" }, null);
     },
     /** A place picked in the map's search box: its own address is better than the one looked up at its pin. */
     placeSelected: (parsed: ParsedGooglePlace) => {
-      ownerMovedPin.current = true;
       chosenPlace.current = parsed.coordinates
         ? { at: parsed.coordinates, address: withoutPlusCode(parsed.formattedAddress) }
         : null;

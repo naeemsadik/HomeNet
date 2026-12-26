@@ -38,7 +38,7 @@ export function EditLocationFields({ area, areaId, address, pin, onPinChange, re
           value={pin}
           openAt={pin ?? areaCenterFor(areaId, area?.name ?? "", areas)}
           onChange={(next) => {
-            if (next) place.pinMoved();
+            if (next) place.pinMoved(next);
             setMoved(true);
             onPinChange(next);
           }}

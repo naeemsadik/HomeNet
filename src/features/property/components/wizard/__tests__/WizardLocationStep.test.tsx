@@ -132,3 +132,37 @@ it("uses the address of a place picked in the search box, without its map code",
   await pin(23.7926, 90.4079);
   expect(form()).toMatchObject({ areaId: "gulshan", address: "Gulshan Avenue, Dhaka 1212" });
 });
+
+it("empties the old area until a moved pin is looked up, even when the step is closed first", async () => {
+  await act(async () => form().setLocation({ areaId: "banani", areaName: "Banani", district: "Dhaka", address: "House 9" }));
+  await act(async () => mockPicker.props!.onChange({ lat: 23.7926, lng: 90.4079 }));
+  expect(form()).toMatchObject({ areaId: "", areaName: "", district: "", address: "House 9" });
+  const step = (shown: boolean) => root.render(<QueryClientProvider client={client}>{shown ? <WizardLocationStep onOpenAreaPicker={jest.fn()} /> : null}</QueryClientProvider>);
+  await act(async () => step(false));
+  await settle();
+  expect(form().areaId).toBe("");
+  await act(async () => step(true));
+  await settle();
+  expect(form()).toMatchObject({ areaId: "gulshan", address: "House 9" });
+});
+
+it("keeps an area the owner picks while the lookup is still running", async () => {
+  let answer: (value: unknown) => void = () => undefined;
+  atPoint = () => new Promise((resolve) => (answer = resolve));
+  await pin(23.7926, 90.4079);
+  await act(async () => form().setLocation({ areaId: "banani", areaName: "Banani", district: "Dhaka" }));
+  await act(async () => answer(ok({ inside_bangladesh: true, area: gulshan, match: "boundary", alternatives: [] })));
+  expect(form()).toMatchObject({ areaId: "banani", address: "Road 103, Gulshan, Dhaka" });
+});
+
+it("keeps the area when the same spot is set again", async () => {
+  await pin(23.7926, 90.4079);
+  await pin(23.7926, 90.4079);
+  expect(form().areaId).toBe("gulshan");
+});
+
+it("leaves the area of a saved draft alone when the step opens", async () => {
+  await act(async () => form().setLocation({ areaId: "banani", areaName: "Banani", district: "Dhaka", locationLat: 23.7926, locationLng: 90.4079 }));
+  await settle();
+  expect(form().areaId).toBe("banani");
+});

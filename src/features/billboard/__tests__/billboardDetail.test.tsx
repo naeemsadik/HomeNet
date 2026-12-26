@@ -105,8 +105,8 @@ describe("a billboard's own page", () => {
 
   // Approval sets is_verified, but nobody has checked who owns a board.
   it("never calls a billboard a verified property, though an approved office is", async () => {
-    expect(await show({ ...board, is_verified: true })).not.toContain(en.propertyDetail.verifiedBadge);
-    expect(await show({ ...board, subtype: "office", is_verified: true })).toContain(en.propertyDetail.verifiedBadge);
+    expect(await show({ ...board, is_verified: true, media: [{ id: "m1", url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg", media_type: "image", display_order: 0 }] })).not.toContain(en.propertyDetail.verifiedBadge);
+    expect(await show({ ...board, subtype: "office", is_verified: true, media: [{ id: "m1", url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg", media_type: "image", display_order: 0 }] })).toContain(en.propertyDetail.verifiedBadge);
   });
 
   it("changes nothing on another commercial listing", async () => {

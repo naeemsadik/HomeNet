@@ -14,12 +14,6 @@ const STEPS_CONFIG = [
   { stepKey: "professionals.verifiedAgency.step3Badge", titleKey: "professionals.verifiedAgency.step3Title", descKey: "professionals.verifiedAgency.step3Desc" },
 ] as const;
 
-const HIGHLIGHTS_CONFIG = [
-  { valKey: "professionals.verifiedAgency.h1Val", labelKey: "professionals.verifiedAgency.h1Label", noteKey: "professionals.verifiedAgency.h1Note" },
-  { valKey: "professionals.verifiedAgency.h2Val", labelKey: "professionals.verifiedAgency.h2Label", noteKey: "professionals.verifiedAgency.h2Note" },
-  { valKey: "professionals.verifiedAgency.h3Val", labelKey: "professionals.verifiedAgency.h3Label", noteKey: "professionals.verifiedAgency.h3Note" },
-] as const;
-
 export function VerifiedAgencyScreen() {
   const { t } = useTranslation();
 
@@ -43,23 +37,11 @@ export function VerifiedAgencyScreen() {
     [t]
   );
 
-  const highlights = React.useMemo(
-    () =>
-      HIGHLIGHTS_CONFIG.map((h) => ({
-        value: t(h.valKey as any),
-        label: t(h.labelKey as any),
-        note: t(h.noteKey as any),
-      })),
-    [t]
-  );
-
   return (
     <ProfessionalLandingTemplate
       badge={t("professionals.verifiedAgency.badge")}
       features={features}
       featuresTitle={t("professionals.verifiedAgency.featuresTitle")}
-      highlights={highlights}
-      highlightsTitle={t("professionals.verifiedAgency.highlightsTitle")}
       metaDescription={t("professionals.verifiedAgency.metaDescription")}
       metaTitle={t("professionals.verifiedAgency.metaTitle")}
       path="/professionals/verified-agency"

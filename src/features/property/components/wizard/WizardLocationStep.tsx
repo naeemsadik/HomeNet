@@ -55,7 +55,7 @@ export function WizardLocationStep({ onOpenAreaPicker }: { onOpenAreaPicker: () 
 
   /** The pin was placed, dragged or cleared on the map, or read from a link. */
   const handlePick = (next: MapPoint | null) => {
-    if (next) place.pinMoved();
+    if (next) place.pinMoved(next);
     store.setLocation({ locationLat: next?.lat ?? null, locationLng: next?.lng ?? null });
   };
 
