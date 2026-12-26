@@ -41,6 +41,7 @@ import { useSavedStore } from "@/stores/savedStore";
 import { listingCover, listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
+import { isBillboardSubtype, showsVerified } from "@/features/billboard/billboard";
 import { billboardCardText } from "@/features/billboard/billboardText";
 import { webImageProps } from "@/lib/webImageProps";
 
@@ -129,6 +130,7 @@ function PropertyCardComponent({
   // A board is bought by its sides, "40 × 20 ft", not by its area.
   const specs = board?.size ? { ...baseSpecs, area: board.size } : baseSpecs;
   const lister = listerDisplay(property.user, t("search.results.owner"));
+  const verified = showsVerified(property);
   const isFeature = variant === "feature";
 
   const open = () => {
@@ -157,7 +159,7 @@ function PropertyCardComponent({
       : null;
 
   const mediaBadges =
-    closedLabel || property.is_verified ? (
+    closedLabel || verified ? (
       <View style={styles.badgeRow} pointerEvents="none">
         {/* Ink, not the brand fill: this is a statement of fact about the
             listing, and it has to hold contrast over any photograph. */}
@@ -166,7 +168,7 @@ function PropertyCardComponent({
             <Text style={styles.closedBadgeText}>{closedLabel}</Text>
           </View>
         ) : null}
-        {property.is_verified ? (
+        {verified ? (
           <View style={styles.verifiedBadge}>
             <ShieldCheck color={colorTokens.info} size={13} strokeWidth={2.4} />
             <Text style={styles.verifiedText}>{t("propertyCard.verified")}</Text>
@@ -270,9 +272,10 @@ function PropertyCardComponent({
   // else what the lister is. A company is never called the direct owner.
   const ownerSub =
     (!isClosed ? sellerPhone : null) ??
-    (lister.isCompany
+    // A billboard may be listed by someone who does not own it, so it claims neither.
+    (lister.isCompany || isBillboardSubtype(property.subtype)
       ? null
-      : property.is_verified
+      : verified
       ? t("search.results.verifiedListing")
       : t("search.results.directOwner"));
 
@@ -433,17 +436,17 @@ function PropertyCardComponent({
             {/* 2. The price in a band under the photo, as on Rightmove's phone
                 results. A verified listing gets the dark brand band with its label
                 (Rightmove's "Featured property"); any other a light one. */}
-            <View style={[styles.priceBand, property.is_verified && styles.priceBandVerified]}>
-              {property.is_verified ? (
+            <View style={[styles.priceBand, verified && styles.priceBandVerified]}>
+              {verified ? (
                 <View style={styles.priceBandLabelRow}>
                   <ShieldCheck size={13} color={colorTokens.onInk} strokeWidth={2.4} />
                   <Text style={styles.priceBandLabel}>{t("propertyCard.verifiedFull")}</Text>
                 </View>
               ) : null}
-              <Text style={[styles.priceBandPrice, property.is_verified && styles.priceBandPriceVerified]}>
+              <Text style={[styles.priceBandPrice, verified && styles.priceBandPriceVerified]}>
                 {price}
                 {isRent && !isPriceOnRequest(property.price) ? (
-                  <Text style={[styles.priceBandSuffix, property.is_verified && styles.priceBandSuffixVerified]}>
+                  <Text style={[styles.priceBandSuffix, verified && styles.priceBandSuffixVerified]}>
                     {t("propertyCard.perMonth")}
                   </Text>
                 ) : null}

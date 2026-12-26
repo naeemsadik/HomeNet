@@ -51,7 +51,7 @@ import { contactPhone, listerDisplay, whatsappUrl } from "../utils/lister";
 import { NoTranslateText } from "@/components/NoTranslateText";
 import { trackContactOwner, trackPropertyView } from "@/lib/analytics";
 import { BILLBOARDS_ENABLED } from "@/lib/features";
-import { BILLBOARD_SUBTYPE, isBillboardListing } from "@/features/billboard/billboard";
+import { BILLBOARD_SUBTYPE, isBillboardListing, showsVerified } from "@/features/billboard/billboard";
 import { billboardCardText } from "@/features/billboard/billboardText";
 import { BillboardFacts } from "@/features/billboard/components/BillboardFacts";
 
@@ -185,7 +185,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
       priceText: isPriceOnRequest(apiDetail.price)
         ? priceOnRequestLabel(language)
         : `${apiDetail.price_currency === "BDT" ? "৳" : (apiDetail.price_currency || "৳")} ${typeof apiDetail.price === "number" ? apiDetail.price.toLocaleString("en-BD") : String(apiDetail.price || 0)}${isHoliday ? "" : apiDetail.listing_type === "rent" ? (language === "bn" ? "/মাস" : "/mo") : ""}`,
-      isVerified: Boolean(apiDetail.is_verified),
+      isVerified: showsVerified(apiDetail),
       isBoosted: false,
       score: (apiDetail as any).score ?? null,
       bedrooms: Number((apiDetail as any).bedrooms ?? rawAmenities.bedrooms ?? 0),
@@ -201,7 +201,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         // A company shows its own name and logo; its contact person is the byline.
         name: lister.isCompany ? apiDetail.user?.full_name || lister.name : lister.name,
         agency: lister.isCompany ? lister.name : (null as string | null),
-        isVerified: Boolean(apiDetail.is_verified),
+        isVerified: showsVerified(apiDetail),
         avatarUrl: lister.logoUrl,
         phone: contactPhone(apiDetail),
         whatsapp: apiDetail.whatsapp_number || null,

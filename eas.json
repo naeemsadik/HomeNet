@@ -12,6 +12,7 @@
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://api.homenetbd.com",
         "EXPO_PUBLIC_MESS_ENABLED": "true",
+        "EXPO_PUBLIC_BILLBOARDS_ENABLED": "true",
         "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "63352692878-eb3rpke5sn8ojmq2svkfpjrq3pgnpbjm.apps.googleusercontent.com"
       }
     },
@@ -23,6 +24,7 @@
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://api.homenetbd.com",
         "EXPO_PUBLIC_MESS_ENABLED": "true",
+        "EXPO_PUBLIC_BILLBOARDS_ENABLED": "true",
         "EXPO_PUBLIC_GOOGLE_CLIENT_ID": "63352692878-eb3rpke5sn8ojmq2svkfpjrq3pgnpbjm.apps.googleusercontent.com"
       }
     }

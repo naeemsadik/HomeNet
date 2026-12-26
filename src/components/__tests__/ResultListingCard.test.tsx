@@ -112,3 +112,21 @@ describe("ResultListingCard lister lines", () => {
     await done();
   });
 });
+
+describe("ResultListingCard and the verified claim", () => {
+  const verifiedText = /verified/i;
+
+  it("shows it for an approved flat", async () => {
+    const { container, done } = await render({ ...listing([]), is_verified: true } as Property);
+    expect(container.textContent).toMatch(verifiedText);
+    await done();
+  });
+
+  it("never shows it for a billboard, nor calls the lister its owner", async () => {
+    const billboard = { ...listing([]), type: "commercial", subtype: "billboard", listing_type: "rent", is_verified: true };
+    const { container, done } = await render(billboard as Property);
+    expect(container.textContent).not.toMatch(verifiedText);
+    expect(container.textContent).not.toMatch(/direct owner/i);
+    await done();
+  });
+});

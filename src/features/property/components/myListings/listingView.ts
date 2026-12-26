@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { showsVerified } from "@/features/billboard/billboard";
 import { listingTitle } from "@/features/mess/components/SeatListingTools";
 import type { MyMessListing } from "@/features/mess/types/mess";
 import { formatTakaRange } from "@/features/mess/utils/format";
@@ -134,7 +135,7 @@ function toView(row: MyListingRow, t: T, language: SupportedLanguage): ListingVi
     typeLabel: row.sharedLiving ? messSubtypeLabel(p.subtype, t) : translatePropertyType(listingTypeName(p) ?? "", language),
     badge: row.sharedLiving ? t("mess.nav") : listingTypeLabel(p.listing_type),
     price: propertyPrice(p, language),
-    isVerified: Boolean(p.is_verified),
+    isVerified: showsVerified(p),
     views: formatLocalizedNumber(p.view_count || 0, language),
     editLabel: t("seller.actions.edit"),
   };
