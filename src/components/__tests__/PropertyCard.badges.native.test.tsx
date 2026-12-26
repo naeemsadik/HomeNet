@@ -195,8 +195,8 @@ describe("the verified claim on a phone result card", () => {
   };
 
   it("is shown for an approved flat and never for a billboard", () => {
-    expect(texts({})).toMatch(/verified/i);
+    expect(texts({})).toMatch(/reviewed/i);
     const billboard = texts({ type: "commercial", subtype: "billboard", listing_type: "rent" });
-    expect(billboard).not.toMatch(/verified|direct owner/i);
+    expect(billboard).not.toMatch(/reviewed|verified|direct owner/i);
   });
 });

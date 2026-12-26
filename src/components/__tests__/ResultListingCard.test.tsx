@@ -114,19 +114,48 @@ describe("ResultListingCard lister lines", () => {
 });
 
 describe("ResultListingCard and the verified claim", () => {
-  const verifiedText = /verified/i;
+  const verifiedText = /reviewed listing/i;
+  const photo = [{ url: "https://res.cloudinary.com/demo/image/upload/v1/a.jpg", media_type: "image", display_order: 0 }];
 
   it("shows it for an approved flat", async () => {
-    const { container, done } = await render({ ...listing([]), is_verified: true } as Property);
+    const { container, done } = await render({ ...listing(photo), is_verified: true } as Property);
     expect(container.textContent).toMatch(verifiedText);
     await done();
   });
 
+  it("does not show it on an approved listing without a photo", async () => {
+    const { container, done } = await render({ ...listing([]), is_verified: true } as Property);
+    expect(container.textContent).not.toMatch(verifiedText);
+    await done();
+  });
+
   it("never shows it for a billboard, nor calls the lister its owner", async () => {
-    const billboard = { ...listing([]), type: "commercial", subtype: "billboard", listing_type: "rent", is_verified: true };
+    const billboard = { ...listing(photo), type: "commercial", subtype: "billboard", listing_type: "rent", is_verified: true };
     const { container, done } = await render(billboard as Property);
     expect(container.textContent).not.toMatch(verifiedText);
     expect(container.textContent).not.toMatch(/direct owner/i);
+    await done();
+  });
+});
+
+describe("the link a search engine follows", () => {
+  const press = (link: Element, init: MouseEventInit = {}) => {
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, ...init });
+    link.dispatchEvent(event);
+    return event;
+  };
+
+  it("is a real anchor to the listing, and a plain click does not reload the page", async () => {
+    const { container, done } = await render(listing([]));
+    const link = container.querySelector('a[href^="/property/"]')!;
+    expect(link.getAttribute("href")).toContain("p1");
+    expect(press(link).defaultPrevented).toBe(true);
+    await done();
+  });
+
+  it("leaves a ctrl click to the browser, which opens a new tab", async () => {
+    const { container, done } = await render(listing([]));
+    expect(press(container.querySelector('a[href^="/property/"]')!, { ctrlKey: true }).defaultPrevented).toBe(false);
     await done();
   });
 });

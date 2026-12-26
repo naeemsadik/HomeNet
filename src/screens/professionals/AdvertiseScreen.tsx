@@ -14,12 +14,6 @@ const STEPS_CONFIG = [
   { stepKey: "professionals.advertise.step3Badge", titleKey: "professionals.advertise.step3Title", descKey: "professionals.advertise.step3Desc" },
 ] as const;
 
-const HIGHLIGHTS_CONFIG = [
-  { valKey: "professionals.advertise.h1Val", labelKey: "professionals.advertise.h1Label", noteKey: "professionals.advertise.h1Note" },
-  { valKey: "professionals.advertise.h2Val", labelKey: "professionals.advertise.h2Label", noteKey: "professionals.advertise.h2Note" },
-  { valKey: "professionals.advertise.h3Val", labelKey: "professionals.advertise.h3Label", noteKey: "professionals.advertise.h3Note" },
-] as const;
-
 export function AdvertiseScreen() {
   const { t } = useTranslation();
 
@@ -43,23 +37,11 @@ export function AdvertiseScreen() {
     [t]
   );
 
-  const highlights = React.useMemo(
-    () =>
-      HIGHLIGHTS_CONFIG.map((h) => ({
-        value: t(h.valKey as any),
-        label: t(h.labelKey as any),
-        note: t(h.noteKey as any),
-      })),
-    [t]
-  );
-
   return (
     <ProfessionalLandingTemplate
       badge={t("professionals.advertise.badge")}
       features={features}
       featuresTitle={t("professionals.advertise.featuresTitle")}
-      highlights={highlights}
-      highlightsTitle={t("professionals.advertise.highlightsTitle")}
       metaDescription={t("professionals.advertise.metaDescription")}
       metaTitle={t("professionals.advertise.metaTitle")}
       path="/professionals/advertise"
