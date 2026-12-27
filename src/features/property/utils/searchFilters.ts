@@ -439,26 +439,30 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
   // "basa vara badda" is a type and an area, not text the API can match:
   // see searchQuery.ts. A type picked in the filters wins over one typed.
   const typed = parseSearchQuery(filters.query);
+  const isBillboardSearch = isBillboard || typed.unlisted === "billboard";
   const propertyType =
     !filters.propertyType || filters.propertyType === "all" ? (typed.propertyType ?? filters.propertyType) : filters.propertyType;
-  const search = typed.areaName ?? typed.text;
+  const areaMatchesFilter = Boolean(
+    typed.areaName && filters.area && typed.areaName.toLowerCase() === filters.area.trim().toLowerCase(),
+  );
+  const search = [areaMatchesFilter ? undefined : typed.areaName, typed.text].filter(Boolean).join(" ");
 
-  const residentialSubtype = isBillboard ? undefined : RESIDENTIAL_SUBTYPES[propertyType?.toLowerCase()];
+  const residentialSubtype = isBillboardSearch ? undefined : RESIDENTIAL_SUBTYPES[propertyType?.toLowerCase()];
   // A holiday stay is stored without "apartment" or "house", so asking for one would match none.
-  const subtypeParam = isBillboard ? BILLBOARD_SUBTYPE : isShortLet ? undefined : residentialSubtype;
+  const subtypeParam = isBillboardSearch ? BILLBOARD_SUBTYPE : isShortLet ? undefined : residentialSubtype;
 
   return {
     listing_type:
-      filters.purpose === "sale"
+      filters.purpose === "sale" && !isBillboardSearch
         ? ("sale" as const)
         : isShortLet
         ? ("short_let" as const)
-        : filters.purpose === "rent" || isBillboard
+        : filters.purpose === "rent" || isBillboardSearch
         ? ("rent" as const)
         : undefined,
     search: search || undefined,
     ...(subtypeParam ? { subtype: subtypeParam } : {}),
-    type: isBillboard
+    type: isBillboardSearch
       ? ("commercial" as const)
       : propertyType === "all" || !propertyType
         ? undefined

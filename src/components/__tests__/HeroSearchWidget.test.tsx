@@ -158,4 +158,29 @@ describe("HeroSearchWidget", () => {
       root.unmount();
     });
   });
+
+  it("keeps 'billboard' in the query when an area is also typed so Browse can filter billboards and show the guide", async () => {
+    mockUseResponsive.mockReturnValue({ isPhone: false, isDesktop: true, width: 1200 } as ReturnType<typeof useResponsive>);
+    (router.push as jest.Mock).mockClear();
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(<HeroSearchWidget />);
+    });
+    const input = container.querySelector("input") as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "billboard gulshan");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const button = container.querySelector('[aria-label="Search properties for sale"], [aria-label="Search"]');
+    await act(async () => {
+      button?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    const url = (router.push as jest.Mock).mock.calls.at(-1)?.[0] as string;
+    const params = new URLSearchParams(url.split("?")[1]);
+    expect(params.get("location")).toBe("Gulshan");
+    expect(params.get("query")).toBe("billboard");
+    await act(async () => {
+      root.unmount();
+    });
+  });
 });

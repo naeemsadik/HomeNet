@@ -129,15 +129,24 @@ export function HeroSearchWidget({
     const target = tab === "buy" ? "/buy" : "/rent";
     const pickedPlace = Boolean(selectedArea || selectedCity || customAreaName);
     const typedPlace = !pickedPlace && typed.areaName ? typed.areaName : null;
+    const resolvedPropertyType =
+      filters.propertyType === "all" && typed.propertyType ? typed.propertyType : filters.propertyType;
+    // Keep "billboard" in the query when an area was extracted so Browse filters
+    // for billboards and SpaceGuideNotice can show the billboard guide on empty results.
+    const nextQuery = typedPlace
+      ? typed.unlisted === "billboard"
+        ? ["billboard", typed.text].filter(Boolean).join(" ")
+        : typed.text
+      : query.trim();
     // Bug 2: the hero used to write only price, beds, baths and verified, so
     // amenities and size were counted on the badge and then dropped. One
     // serializer now writes every filter Browse knows how to read.
     const params = new URLSearchParams(
       filtersToParams({
         ...filters,
-        propertyType: filters.propertyType === "all" && typed.propertyType ? typed.propertyType : filters.propertyType,
+        propertyType: resolvedPropertyType,
         purpose: purposeForTab(tab),
-        query: typedPlace ? typed.text : query.trim(),
+        query: nextQuery,
         // The area goes in as city + location below, which is the pair Browse
         // has always read.
         area: "",
@@ -150,7 +159,7 @@ export function HeroSearchWidget({
     trackSearchFilter({
       purpose: purposeForTab(tab),
       location: typedPlace || query.trim() || undefined,
-      propertyType: filters.propertyType !== "all" ? filters.propertyType : undefined,
+      propertyType: resolvedPropertyType !== "all" ? resolvedPropertyType : undefined,
       minPrice: filters.minPrice || undefined,
       maxPrice: filters.maxPrice || undefined,
       beds: filters.minBedrooms || filters.maxBedrooms || undefined,
