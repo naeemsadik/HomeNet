@@ -10,6 +10,7 @@ import {
   HOMENET_LINKS,
   LEGAL_LINKS,
   LOCATION_LINKS,
+  PARKING_HREF,
   PROFESSIONAL_LINKS,
   RESOURCE_LINKS,
   STUDENT_ACCOMMODATION_HREF,
@@ -60,6 +61,7 @@ export function SitemapScreen() {
         { label: "Short-let & serviced apartments", labelBn: "স্বল্পমেয়াদি ও সার্ভিসড অ্যাপার্টমেন্ট", href: "/rent?subtype=short-let" },
         ...(STUDENT_ACCOMMODATION_HREF ? [{ label: t("mess.nav"), href: STUDENT_ACCOMMODATION_HREF }] : []),
         ...(BILLBOARDS_ENABLED ? [{ label: t("billboard.nav"), href: "/billboards" }] : []),
+        { label: t("parking.navLong"), href: PARKING_HREF },
       ],
     },
     {

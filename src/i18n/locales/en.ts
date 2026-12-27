@@ -2353,6 +2353,21 @@ export const en = {
     mailtoFallback:
       "Could not open mail client. Please send your resume directly to {{email}}",
   },
+  parking: {
+    nav: "Parking",
+    navLong: "Garage & parking",
+    homeTitle: "Garage & parking",
+    homeBody: "Find a parking space or garage to rent, or list your own.",
+    purposeRent: "Garages and parking spaces for rent",
+    purposeSale: "Garages and parking spaces for sale",
+    heading: "{{purpose}} in {{place}}",
+    headingCount: "{{purpose}} in {{place}} ({{count}})",
+    emptyTitle: "No parking spaces listed here yet",
+    noMatchTitle: "No parking spaces match your search",
+    emptyBody: "Have a garage or an empty parking space? List it, and drivers can contact you directly.",
+    listYours: "List your parking space",
+    showAll: "Show all parking spaces",
+  },
   billboard: {
     nav: "Billboards",
     meta: {

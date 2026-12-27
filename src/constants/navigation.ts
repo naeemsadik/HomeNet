@@ -9,6 +9,9 @@ export interface NavigationLinkItem {
 
 export type ResourceLinkItem = NavigationLinkItem;
 
+/** Garages and parking spaces for rent: the rent search with its type already chosen. */
+export const PARKING_HREF = "/rent?type=parking";
+
 export const RESOURCE_LINKS: readonly NavigationLinkItem[] = [
   {
     labelKey: "footer.stampDutyTaxGuide",
@@ -102,6 +105,7 @@ export const getSearchLinks = (): readonly NavigationLinkItem[] => {
     ...(BILLBOARDS_ENABLED
       ? [{ labelKey: "billboard.nav" as const, label: "Billboards", href: "/billboards" }]
       : []),
+    { labelKey: "parking.navLong", label: "Garage & parking", href: PARKING_HREF },
     {
       labelKey: "footer.verifiedListings",
       label: "Reviewed listings only",

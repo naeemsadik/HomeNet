@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { BrowseScreen } from "@/screens/BrowseScreen";
 import { getProperties, getPropertiesInAreas } from "@/services/propertyApi";
 import { fetchAreas } from "@/services/areaApi";
+import { useAuthModalStore } from "@/stores/useAuthModalStore";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -585,5 +586,40 @@ describe("a direct link to the closed listings", () => {
     await mount(mode);
 
     expect(feedCalls()).toContainEqual(expect.objectContaining({ status: "sold", listing_type: listingType }));
+  });
+});
+
+describe("the parking and garage link", () => {
+  beforeEach(() => {
+    mockParams = { type: "parking" };
+    getProps.mockResolvedValue({ data: { items: [], total: 0, page: 1, limit: 20 } });
+  });
+
+  it("asks for parking spaces for rent and highlights Parking in the menu", async () => {
+    const tree = await mount("rent");
+    expect(feedCalls().every((filters) => filters.type === "parking" && filters.listing_type === "rent")).toBe(true);
+    expect(mockActivePage).toBe("parking");
+    expect(textOf(tree.root)).toContain("Garages and parking spaces for rent");
+  });
+
+  it("invites owners to list one when there are none", async () => {
+    const tree = await mount("rent");
+    expect(textOf(tree.root)).toContain("No parking spaces listed here yet");
+    expect(textOf(tree.root)).not.toContain("Show all parking spaces");
+    act(() => pressableWithText(tree, "List your parking space")!.props.onPress());
+    // Signed out: the sign-in prompt opens first, then the form.
+    const afterSignIn = useAuthModalStore.getState().onSuccess;
+    act(() => afterSignIn?.());
+    expect(router.push).toHaveBeenCalledWith("/property/create?type=parking&listing_type=rent");
+  });
+
+  it("offers all parking spaces, not all properties, when a filter leaves none", async () => {
+    mockParams = { type: "parking", max_price: "3000" };
+    const tree = await mount("rent");
+    expect(textOf(tree.root)).toContain("No parking spaces match your search");
+    act(() => pressableWithText(tree, "Show all parking spaces")!.props.onPress());
+    const patch = (router.setParams as jest.Mock).mock.calls.at(-1)[0];
+    expect(patch.type).toBe("parking");
+    expect(patch.max_price).toBeFalsy();
   });
 });

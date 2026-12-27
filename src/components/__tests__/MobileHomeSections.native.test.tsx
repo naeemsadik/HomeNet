@@ -47,7 +47,7 @@ const cards = (tree: renderer.ReactTestRenderer) =>
 describe("MobileHomeSections", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it("shows the same six cards as the website, in the same order", () => {
+  it("shows the same six cards as the website, in the same order, then the parking link", () => {
     const tree = render();
     const photo = en.home.featureSections.photoCards;
     expect(cards(tree).map((n) => n.props.accessibilityLabel)).toEqual([
@@ -57,6 +57,7 @@ describe("MobileHomeSections", () => {
       photo.mortgage.title,
       photo.mess.title,
       photo.holiday.title,
+      en.parking.homeTitle,
     ]);
     const text = JSON.stringify(tree.toJSON());
     for (const card of [photo.listProperty, photo.mess]) {
@@ -72,7 +73,7 @@ describe("MobileHomeSections", () => {
   // same height, and the guides card, with a two-line title, lost its bottom padding.
   it("lets each stacked card take its own height", () => {
     const tree = render();
-    for (const card of cards(tree)) {
+    for (const card of cards(tree).slice(0, PHOTO_FEATURE_CARDS.length)) {
       expect(StyleSheet.flatten(card.props.style)).toMatchObject({ flexGrow: 0, flexShrink: 0, flexBasis: "auto" });
     }
     act(() => tree.unmount());
