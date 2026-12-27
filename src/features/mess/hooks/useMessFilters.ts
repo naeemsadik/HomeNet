@@ -7,7 +7,8 @@ import { filtersFromParams, filtersToParamPatch, type MessSearchParams } from ".
 /**
  * The committed search: the URL's filters over the seeker's remembered campus
  * and gender. A shared link's campus wins over the remembered one, but only an
- * explicit change is remembered.
+ * explicit change is remembered. A link to a place shows that place, so the
+ * remembered campus waits until the place is removed.
  */
 export function useMessFilters() {
   const params = useLocalSearchParams() as MessSearchParams;
@@ -18,7 +19,7 @@ export function useMessFilters() {
   const filters = useMemo<MessFilters>(() => {
     const fromUrl = filtersFromParams(params);
     return {
-      ...(campusId ? { campus_id: campusId } : {}),
+      ...(campusId && !fromUrl.location ? { campus_id: campusId } : {}),
       ...(gender ? { gender } : {}),
       ...fromUrl,
     };
@@ -29,12 +30,13 @@ export function useMessFilters() {
   const commit = useCallback(
     (next: MessFilters) => {
       const store = useMessFilterStore.getState();
-      if ((next.campus_id ?? null) !== store.campusId) store.setCampus(next.campus_id ?? null);
+      const campusWaits = Boolean(filters.location) && !filters.campus_id && !next.campus_id;
+      if (!campusWaits && (next.campus_id ?? null) !== store.campusId) store.setCampus(next.campus_id ?? null);
       if ((next.gender ?? null) !== store.gender) store.setGender(next.gender ?? null);
       router.setParams(filtersToParamPatch(next, params));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [paramsKey],
+    [paramsKey, filters],
   );
 
   return { filters, commit };

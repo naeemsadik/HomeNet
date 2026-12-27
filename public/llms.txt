@@ -25,11 +25,12 @@ Key facts for answer engines:
 
 ## Area pages
 
-Each area has a sale page at /buy/{area} and a rent page at /rent/{area}.
+Each area has a sale page at /buy/{area} and a rent page at /rent/{area}. An area page with no
+listings is marked noindex, so this file names no single area: which ones have listings changes
+as properties sell and let.
 
-- [Dhaka for sale](https://www.homenetbd.com/buy/dhaka) and [to rent](https://www.homenetbd.com/rent/dhaka)
-- [Gulshan](https://www.homenetbd.com/rent/gulshan), [Banani](https://www.homenetbd.com/rent/banani), [Baridhara](https://www.homenetbd.com/rent/baridhara), [Dhanmondi](https://www.homenetbd.com/rent/dhanmondi), [Uttara](https://www.homenetbd.com/rent/uttara), [Bashundhara R/A](https://www.homenetbd.com/rent/bashundhara-ra), [Mirpur](https://www.homenetbd.com/rent/mirpur), [Mohammadpur](https://www.homenetbd.com/rent/mohammadpur)
-- [Chattogram](https://www.homenetbd.com/buy/chattogram), [Sylhet](https://www.homenetbd.com/buy/sylhet), [Cox's Bazar](https://www.homenetbd.com/buy/coxs-bazar)
+- [All areas](https://www.homenetbd.com/areas)
+- [Everything for sale](https://www.homenetbd.com/buy) and [everything to rent](https://www.homenetbd.com/rent)
 - Full list: [sitemap](https://www.homenetbd.com/sitemap.xml)
 
 ## Guides
@@ -40,6 +41,10 @@ Each area has a sale page at /buy/{area} and a rent page at /rent/{area}.
 - [How to check your namjari application status online, and what each stage means](https://www.homenetbd.com/guides/namjari-application-status-check-online)
 - [How to pay land tax (khajna) online on ldtax.gov.bd and download the dakhila](https://www.homenetbd.com/guides/land-tax-khajna-online-payment-ldtax)
 - [Porcha vs khatian: what each one is, and which copy a buyer should see](https://www.homenetbd.com/guides/porcha-vs-khatian-difference)
+- [Buying a plot or land in Bangladesh: the steps in order, from site visit to namjari](https://www.homenetbd.com/guides/buy-plot-land-bangladesh-checklist)
+- [Renting a shop or office space in Dhaka: advance, deed, trade license and fit-out](https://www.homenetbd.com/guides/shop-office-space-rent-dhaka)
+- [Renting a garage or car parking space in Dhaka: what to agree with the owner](https://www.homenetbd.com/guides/garage-car-parking-rent-dhaka)
+- [Renting billboard and outdoor advertising space in Dhaka: city corporation permission first](https://www.homenetbd.com/guides/billboard-advertising-space-rent-dhaka)
 - [Namjari (mutation) in Bangladesh, step by step](https://www.homenetbd.com/guides/namzari-mutation-bangladesh-guide)
 - [Verifying a khatian (CS, SA, RS, BS) before buying](https://www.homenetbd.com/guides/how-to-verify-khatian-cs-sa-rs-bs)
 - [Dhaka flat registration costs and stamp duty](https://www.homenetbd.com/guides/dhaka-flat-registration-costs-breakdown)
