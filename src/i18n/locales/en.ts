@@ -2709,6 +2709,8 @@ export const en = {
     browse: {
       heading: "Shared living in Dhaka",
       headingCampus: "Shared living near {{campus}}",
+      headingArea: "Shared living in {{area}}",
+      unknownPlace: "We could not find an area called \"{{place}}\", so this list is not limited to it.",
       mapPlace: "Dhaka",
       mapShowing: "Showing {{pinned}} of {{count}} listings on the map",
       intro: "Every listing shows the all-in monthly cost, the walk to your campus and the house rules.",

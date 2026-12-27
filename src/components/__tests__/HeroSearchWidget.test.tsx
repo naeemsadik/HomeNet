@@ -183,4 +183,26 @@ describe("HeroSearchWidget", () => {
       root.unmount();
     });
   });
+
+  it.each([
+    ["mirpur mess", "/mess?location=Mirpur"],
+    ["shyamoli mess", "/mess?location=shyamoli"],
+    ["mess", "/mess"],
+  ])("opens %s at %s", async (words, url) => {
+    mockUseResponsive.mockReturnValue({ isPhone: false, isDesktop: true, width: 1200 } as ReturnType<typeof useResponsive>);
+    (router.push as jest.Mock).mockClear();
+    const root = createRoot(container);
+    await act(async () => root.render(<HeroSearchWidget />));
+    const input = container.querySelector("input") as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, words);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const button = container.querySelector('[aria-label="Search properties for sale"], [aria-label="Search"]');
+    await act(async () => {
+      button?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(router.push).toHaveBeenCalledWith(url);
+    await act(async () => root.unmount());
+  });
 });

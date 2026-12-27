@@ -1,4 +1,8 @@
-import { parseSearchQuery } from "../searchQuery";
+import { filtersFromParams, toApiFilters, typedPurposeElsewhere } from "../searchFilters";
+import { parseSearchQuery, textWithoutArea } from "../searchQuery";
+
+const typed = (query: string, mode: "buy" | "rent" = "rent", params: Record<string, string> = {}) =>
+  toApiFilters({ ...filtersFromParams(params, { mode }), query });
 
 describe("parseSearchQuery", () => {
   it("reads a Banglish rent search with an area", () => {
@@ -7,6 +11,7 @@ describe("parseSearchQuery", () => {
       propertyType: "residential",
       areaName: "Badda",
       text: "",
+      search: "Badda",
       shared: false,
     });
   });
@@ -81,16 +86,12 @@ describe("parseSearchQuery", () => {
   });
 
   it("returns an empty result for blank input", () => {
-    expect(parseSearchQuery("   ")).toEqual({ text: "", shared: false });
+    expect(parseSearchQuery("   ")).toEqual({ text: "", search: "", shared: false });
   });
 });
 
 describe("toApiFilters with a typed search", () => {
-  const { filtersFromParams, toApiFilters } = require("../searchFilters") as typeof import("../searchFilters");
-  const typed = (query: string, mode: "buy" | "rent" = "rent", params: Record<string, string> = {}) =>
-    toApiFilters({ ...filtersFromParams(params, { mode }), query });
-
-  it("sends the area as the text and the type as a filter", () => {
+it("sends the area as the text and the type as a filter", () => {
     expect(typed("basa vara badda")).toMatchObject({ search: "Badda", type: "residential", listing_type: "rent" });
   });
 
@@ -123,5 +124,64 @@ describe("parseSearchQuery: words that are also building names", () => {
     const parsed = parseSearchQuery("flat , মোহাম্মদপুর রোড়");
     expect(parsed.text).toBe(parsed.text.normalize("NFC"));
     expect(parsed.text).toContain("রোড়".normalize("NFC"));
+  });
+});
+
+describe("parseSearchQuery: addresses", () => {
+  it.each([
+    ["House 12 Road 5 Banani", "House 12 Road 5 Banani"],
+    ["House 12, Road 5, Banani", "House 12, Road 5, Banani"],
+    ["Banani, Road 5", "Banani, Road 5"],
+    ["house no 7 dhanmondi", "house no 7 Dhanmondi"],
+    ["Flat 4B Road 11 Banani", "Flat 4B Road 11 Banani"],
+    ["বাড়ি ১২ রোড ৫", "বাড়ি ১২ রোড ৫"],
+    ["Block E Banasree", "Block E Banasree"],
+    ["Block A Bashundhara", "Block A Bashundhara"],
+    ["A block mirpur", "A block Mirpur"],
+  ])("sends %s to the API as it is written", (query, search) => {
+    const parsed = parseSearchQuery(query);
+    expect(parsed.search.normalize("NFC")).toBe(search.normalize("NFC"));
+    expect(parsed.propertyType).toBeUndefined();
+  });
+
+  it("still takes the purpose out of an address", () => {
+    expect(parseSearchQuery("House 12 Road 5 Banani vara")).toMatchObject({ purpose: "rent", search: "House 12 Road 5 Banani" });
+  });
+
+  it.each([
+    ["flat 3 bed badda", "apartment"],
+    ["plot 5 katha", "land"],
+    ["flat 20000", "apartment"],
+    ["flat 50k mirpur", "apartment"],
+    ["house in gulshan 2", "house"],
+    ["bari vara", "house"],
+  ])("reads %s as a type, not an address", (query, type) => {
+    expect(parseSearchQuery(query).propertyType).toBe(type);
+  });
+
+  it("drops a letter that is only a filler word", () => {
+    expect(parseSearchQuery("need a flat in banani")).toMatchObject({ propertyType: "apartment", search: "Banani" });
+  });
+
+  it("leaves the area where it stands when it is in the middle of an address", () => {
+    expect(textWithoutArea(parseSearchQuery("House 12 Road 5 Banani"))).toBe("House 12 Road 5");
+    expect(textWithoutArea(parseSearchQuery("House 12 Banani Road 5"))).toBeNull();
+    expect(typed("House 12 Banani Road 5", "buy", { location: "Banani" }).search).toBe("House 12 Banani Road 5");
+    expect(typed("House 12 Road 5 Banani", "buy", { location: "Banani" }).search).toBe("House 12 Road 5");
+  });
+});
+
+describe("a typed purpose that disagrees with the page", () => {
+  it("is found, except for billboards, which are only rented", () => {
+    expect(typedPurposeElsewhere({ query: "flat vara", purpose: "sale" })).toBe("rent");
+    expect(typedPurposeElsewhere({ query: "jomi bikri", purpose: "rent" })).toBe("sale");
+    expect(typedPurposeElsewhere({ query: "flat vara", purpose: "rent" })).toBeNull();
+    expect(typedPurposeElsewhere({ query: "flat chai", purpose: "sale" })).toBeNull();
+    expect(typedPurposeElsewhere({ query: "billboard vara", purpose: "sale" })).toBeNull();
+  });
+
+  it("stays in the text on a shared link, so the page never answers with the wrong kind", () => {
+    expect(typed("flat vara", "buy")).toMatchObject({ listing_type: "sale", search: "flat vara" });
+    expect(typed("jomi bikri", "rent")).toMatchObject({ listing_type: "rent", search: "jomi bikri", type: undefined });
   });
 });

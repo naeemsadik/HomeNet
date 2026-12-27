@@ -59,11 +59,13 @@ import {
   FILTER_PARAM_KEYS,
   filtersFromParams,
   filtersToParamPatch,
+  filtersToParams,
   hasClientFilters,
   isFiltersModalRequested,
   isRentLikePurpose,
   resetSearchFilters,
   toApiFilters,
+  typedPurposeElsewhere,
   type SearchFilters,
 } from "@/features/property/utils/searchFilters";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -227,6 +229,14 @@ export function BrowseScreen({
   const [draftFilters, setDraftFilters] = useState<SearchFilters>(filters);
   const startSearch = useCallback(
     (next: SearchFilters) => {
+      const purpose = typedPurposeElsewhere(next);
+      if (purpose) {
+        // "flat vara" typed on Buy: open Rent with the same search. Prices for one are no use for the other.
+        const elsewhere = filtersToParams({ ...next, purpose, area: next.area || fixedLocation || "", minPrice: "", maxPrice: "" });
+        const search = new URLSearchParams({ ...elsewhere, searched: "1" });
+        router.push(`/${purpose === "rent" ? "rent" : "buy"}?${search}` as never);
+        return;
+      }
       setSearchStarted(true);
       router.setParams({
         ...filtersToParamPatch(next, { fixedLocation, current: params }),

@@ -21,8 +21,13 @@ export type ParsedSearchQuery = {
   shared: boolean;
   /** A kind of space few or no owners list yet, so an empty result can point to its guide. */
   unlisted?: "billboard" | "garage" | "warehouse";
-  /** Whatever was not understood, in the visitor's own words. */
+  /** Whatever was not understood, in the visitor's own words, without the area. */
   text: string;
+  /**
+   * The same words with the area in its place, to send to the API. It matches the whole text in
+   * order, so "House 12 Road 5 Banani" has to stay in the order an address is written.
+   */
+  search: string;
 };
 
 // Bangla letters with a nukta (ড়, য়) come in two encodings. Comparing in NFD
@@ -48,6 +53,31 @@ const FILLER = words(
   "chai chae lagbe lagbo koi kothay pabo pawa dorkar need want looking in at for near e te the a and space jayga jaiga car gari " +
     "চাই কই কোথায় লাগবে পাবো দরকার জায়গা গাড়ি এ তে ও",
 );
+
+// Words that number a place in an address. "House 12" and "Block E" are where it is, not what it is.
+const UNIT = words("house bari barhi flat flats apartment plot shop dokan office বাড়ি ফ্ল্যাট অ্যাপার্টমেন্ট প্লট দোকান অফিস");
+const PLACE_PART = words("block road sector lane avenue section ব্লক রোড সেক্টর লেন সেকশন");
+const NUMBER_SIGN = words("no number # নং নম্বর");
+// "flat 3 bed", "plot 5 katha": a size, not an address.
+const MEASURE = words(
+  "bed beds bedroom bedrooms bhk room rooms bath baths sqft sft sq katha kata decimal shotok shotangsho bigha acre " +
+    "k lac lakh lakhs crore tk taka বেড রুম কাঠা শতক শতাংশ বিঘা একর হাজার লাখ লাখে কোটি টাকা",
+);
+/** 12, #12, 12/A, 4B, B-3 or ১২, but not a price or a size such as 20000, 50k or 1200sqft. */
+const isUnitNumber = (word = "") => /^#?(?:[a-z][-/]?)?[0-9০-৯]{1,4}(?:[-/]?[a-jl-z])?(?:[-/][0-9০-৯]{1,3})?$/.test(word);
+const isLetter = (word = "") => /^[a-z]$/.test(word);
+
+/** The word at `i` names a numbered place: "House 12", "Flat B3", "house no 7", "বাড়ি নং ১২". */
+function isAddressUnit(tokens: string[], i: number): boolean {
+  if (!UNIT.has(tokens[i])) return false;
+  const at = NUMBER_SIGN.has(tokens[i + 1]) ? i + 2 : i + 1;
+  if (isLetter(tokens[at])) return true;
+  return isUnitNumber(tokens[at]) && !MEASURE.has(tokens[at + 1]);
+}
+
+/** A single letter that belongs to the word beside it: "Block E", "Flat A", "A Block". */
+const isPlaceLetter = (tokens: string[], i: number) =>
+  isLetter(tokens[i]) && (PLACE_PART.has(tokens[i - 1]) || UNIT.has(tokens[i - 1]) || tokens[i + 1] === "block");
 
 // Endings that attach to a place name: বাড্ডায়, মিরপুরে, উত্তরাতে, mirpure.
 const AREA_ENDINGS = ["য়", "তে", "ের", "ে", "র", "e"].map(fold);
@@ -81,13 +111,14 @@ function areaAt(tokens: string[], start: number): { name: string; length: number
 }
 
 export function parseSearchQuery(query: string): ParsedSearchQuery {
-  const result: ParsedSearchQuery = { text: "", shared: false };
+  const result: ParsedSearchQuery = { text: "", search: "", shared: false };
   const raw = query.trim().split(/\s+/).filter(Boolean);
   const tokens = tokenize(query);
   // Unknown words keep the visitor's spelling, so they are taken from `raw` where the two line up.
   // Tokens are folded to NFD; listings are stored composed, so fold back before sending.
   const original = raw.length === tokens.length ? raw : tokens.map((token) => token.normalize("NFC"));
   const left: string[] = [];
+  const inOrder: string[] = [];
   // A specific type ("flat") beats a general one ("basa") whatever the order.
   const setType = (type: string, specific: boolean) => {
     if (specific || !result.propertyType) result.propertyType = type;
@@ -98,10 +129,14 @@ export function parseSearchQuery(query: string): ParsedSearchQuery {
     if (area) {
       result.areaName = area.name;
       i += area.length - 1;
+      inOrder.push(area.name + (/[,;]$/.exec(original[i])?.[0] ?? ""));
       continue;
     }
     const word = tokens[i];
-    if (RENT.has(word)) result.purpose = "rent";
+    if (isAddressUnit(tokens, i) || isPlaceLetter(tokens, i)) {
+      left.push(original[i]);
+      inOrder.push(original[i]);
+    } else if (RENT.has(word)) result.purpose = "rent";
     else if (SALE.has(word)) result.purpose = "sale";
     else if (APARTMENT.has(word)) setType("apartment", true);
     else if (HOUSE.has(word)) setType("house", true);
@@ -116,9 +151,25 @@ export function parseSearchQuery(query: string): ParsedSearchQuery {
       result.unlisted = "warehouse";
     } else if (BILLBOARD.has(word)) result.unlisted = "billboard";
     else if (SHARED.has(word)) result.shared = true;
-    else if (!FILLER.has(word)) left.push(original[i]);
+    else if (!FILLER.has(word)) {
+      left.push(original[i]);
+      inOrder.push(original[i]);
+    }
   }
 
-  result.text = left.join(" ");
+  result.text = joined(left);
+  result.search = joined(inOrder);
   return result;
+}
+
+/** One string, without a comma left at either end by a word that was taken out. */
+const joined = (list: string[]) => list.join(" ").replace(/^[\s,;]+|[\s,;]+$/g, "");
+
+/**
+ * What to search for as text when the area goes in the area filter instead, or null when the area
+ * stands in the middle of an address and taking it out would leave words that are never written together.
+ */
+export function textWithoutArea(typed: ParsedSearchQuery): string | null {
+  if (!typed.areaName || typed.search === typed.areaName) return typed.text;
+  return typed.search.startsWith(typed.areaName) || typed.search.endsWith(typed.areaName) ? typed.text : null;
 }

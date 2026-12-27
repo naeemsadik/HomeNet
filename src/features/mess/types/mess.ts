@@ -302,6 +302,8 @@ export interface MessFilters {
   /** Metres. */
   radius?: number;
   area_id?: string;
+  /** A place by name, from the link. The page looks up its area_id; the API is never sent the name. */
+  location?: string;
   gender?: MessGenderPolicy;
   min_all_in?: number;
   max_all_in?: number;

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
-import { parseSearchQuery } from "@/features/property/utils/searchQuery";
+import { parseSearchQuery, textWithoutArea } from "@/features/property/utils/searchQuery";
 import {
   ChevronDown,
   MapPin,
@@ -121,14 +121,17 @@ export function HeroSearchWidget({
     // a search for flats to rent in Badda (see searchQuery.ts).
     const typed = parseSearchQuery(query);
     if (typed.shared && !typed.purpose && !typed.propertyType && activeTab !== "short-let") {
-      router.push("/mess" as never);
+      const place = selectedArea?.name || customAreaName || typed.areaName || typed.text;
+      router.push((place ? `/mess?location=${encodeURIComponent(place)}` : "/mess") as never);
       return;
     }
     const tab: HeroSearchTab =
       activeTab === "short-let" ? activeTab : typed.purpose === "rent" ? "rent" : typed.purpose === "sale" ? "buy" : activeTab;
     const target = tab === "buy" ? "/buy" : "/rent";
     const pickedPlace = Boolean(selectedArea || selectedCity || customAreaName);
-    const typedPlace = !pickedPlace && typed.areaName ? typed.areaName : null;
+    // An area in the middle of an address stays where it was typed, in the query.
+    const textBesideArea = textWithoutArea(typed);
+    const typedPlace = !pickedPlace && typed.areaName && textBesideArea !== null ? typed.areaName : null;
     const resolvedPropertyType =
       filters.propertyType === "all" && typed.propertyType ? typed.propertyType : filters.propertyType;
     // Keep "billboard" in the query when an area was extracted so Browse filters

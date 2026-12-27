@@ -18,7 +18,7 @@ export { filterAddedSince } from "./addedToSite";
 import type { Property, PropertyFilters } from "../types/property";
 import type { Area, PropertyType } from "@/types/api";
 import { BILLBOARD_SUBTYPE } from "@/features/billboard/billboard";
-import { parseSearchQuery } from "./searchQuery";
+import { parseSearchQuery, textWithoutArea } from "./searchQuery";
 
 export type SearchPurpose = "all" | "sale" | "rent" | "short-let" | "billboard";
 
@@ -427,6 +427,19 @@ export function hasClientFilters(filters: SearchFilters): boolean {
   );
 }
 
+/**
+ * The other kind of search the typed words ask for: "flat vara" on a page of homes for sale is
+ * a search for rent. null when the words agree with the page or say nothing about it.
+ */
+export function typedPurposeElsewhere(filters: Pick<SearchFilters, "query" | "purpose">): "rent" | "sale" | null {
+  const typed = parseSearchQuery(filters.query);
+  // Billboards are only rented, and are searched for from any page.
+  if (!typed.purpose || typed.unlisted === "billboard") return null;
+  if (filters.purpose === "sale" && typed.purpose === "rent") return "rent";
+  if ((filters.purpose === "rent" || filters.purpose === "short-let") && typed.purpose === "sale") return "sale";
+  return null;
+}
+
 export function toApiFilters(filters: SearchFilters): PropertyFilters {
   const [minPrice, maxPrice] = orderedPair(filters.minPrice, filters.maxPrice);
   const [minBedrooms] = orderedPair(filters.minBedrooms, filters.maxBedrooms);
@@ -438,14 +451,19 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
 
   // "basa vara badda" is a type and an area, not text the API can match:
   // see searchQuery.ts. A type picked in the filters wins over one typed.
-  const typed = parseSearchQuery(filters.query);
+  // Words that ask for the other kind of search stay as text: without them the page would show
+  // homes for sale to someone who typed "vara". The search box itself opens the right page.
+  const text = filters.query.trim();
+  const typed = typedPurposeElsewhere(filters)
+    ? { ...parseSearchQuery(""), text, search: text }
+    : parseSearchQuery(filters.query);
   const isBillboardSearch = isBillboard || typed.unlisted === "billboard";
   const propertyType =
     !filters.propertyType || filters.propertyType === "all" ? (typed.propertyType ?? filters.propertyType) : filters.propertyType;
   const areaMatchesFilter = Boolean(
     typed.areaName && filters.area && typed.areaName.toLowerCase() === filters.area.trim().toLowerCase(),
   );
-  const search = [areaMatchesFilter ? undefined : typed.areaName, typed.text].filter(Boolean).join(" ");
+  const search = (areaMatchesFilter ? textWithoutArea(typed) : null) ?? typed.search;
 
   const residentialSubtype = isBillboardSearch ? undefined : RESIDENTIAL_SUBTYPES[propertyType?.toLowerCase()];
   // A holiday stay is stored without "apartment" or "house", so asking for one would match none.
