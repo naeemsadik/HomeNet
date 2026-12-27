@@ -42,6 +42,18 @@ jest.mock("@/services/areaApi", () => ({
 const mockDeleteArea = deleteArea as jest.MockedFunction<typeof deleteArea>;
 const mockFetchArea = fetchArea as jest.MockedFunction<typeof fetchArea>;
 
+/** Runs pending work until `find` returns something: the area list and the delete answer arrive when they arrive. */
+async function waitFor<T>(find: () => T | null | undefined | false): Promise<T> {
+  for (let tries = 0; tries < 100; tries += 1) {
+    const found = find();
+    if (found) return found;
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+  }
+  throw new Error("Waited 1 second and it never appeared");
+}
+
 describe("AdminAreasScreen", () => {
   let container: HTMLDivElement;
   let root: { render: (node: React.ReactNode) => void; unmount: () => void };
@@ -73,17 +85,15 @@ describe("AdminAreasScreen", () => {
         </QueryClientProvider>,
       ),
     );
-    await act(async () => {});
 
-    const deleteBtn = container.querySelector('[aria-label*="Delete"]') as HTMLElement;
-    expect(deleteBtn).toBeTruthy();
+    const deleteBtn = await waitFor(() => container.querySelector<HTMLElement>('[aria-label*="Delete"]'));
     await act(async () => deleteBtn.click());
 
-    const confirmBtn = [...container.querySelectorAll("button")].find((b) => b.textContent === "Confirm Delete");
-    expect(confirmBtn).toBeTruthy();
-    await act(async () => confirmBtn!.click());
-    await act(async () => {});
+    const confirmBtn = await waitFor(() =>
+      [...container.querySelectorAll("button")].find((b) => b.textContent === "Confirm Delete"),
+    );
+    await act(async () => confirmBtn.click());
 
-    expect(container.textContent).toContain("Cannot delete an upazila or thana that is on the map.");
+    await waitFor(() => container.textContent?.includes("Cannot delete an upazila or thana that is on the map."));
   });
 });
