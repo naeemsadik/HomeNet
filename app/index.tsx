@@ -9,7 +9,7 @@ export default function IndexRoute() {
   return (
     <>
       <PageMeta
-        title="HomeNet BD | Property Marketplace in Bangladesh"
+        title="HomeNet BD - Property Marketplace in Bangladesh"
         description="A property marketplace for Bangladesh: flats, houses, plots and commercial space for sale or rent. List free and deal with owners directly, no broker."
       />
       {/* The hero is the LCP element and a CSS background image, which the

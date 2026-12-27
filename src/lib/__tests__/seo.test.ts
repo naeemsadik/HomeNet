@@ -96,12 +96,12 @@ describe("fallbackTitleForPath", () => {
   });
 
   it("names the page from its path", () => {
-    expect(fallbackTitleForPath("/admin/roles")).toBe("Admin Roles | HomeNet BD");
-    expect(fallbackTitleForPath("/profile/change-password")).toBe("Profile Change Password | HomeNet BD");
-    expect(fallbackTitleForPath("/users/[id]")).toBe("Users Details | HomeNet BD");
+    expect(fallbackTitleForPath("/admin/roles")).toBe("Admin Roles - HomeNet BD");
+    expect(fallbackTitleForPath("/profile/change-password")).toBe("Profile Change Password - HomeNet BD");
+    expect(fallbackTitleForPath("/users/[id]")).toBe("Users Details - HomeNet BD");
   });
 
   it("keeps the marketplace title for the home page", () => {
-    expect(fallbackTitleForPath("/")).toBe("HomeNet BD | Property Marketplace in Bangladesh");
+    expect(fallbackTitleForPath("/")).toBe("HomeNet BD - Property Marketplace in Bangladesh");
   });
 });

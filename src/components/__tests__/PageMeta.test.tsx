@@ -52,7 +52,7 @@ describe("PageMeta", () => {
     const { domCanonical, domOgUrl, domRobots, cleanup } = await renderHead(
       <>
         <PageMeta title="HomeNet BD" noCanonical />
-        <PageMeta title="3 Bed Flat for Sale in Gulshan | HomeNet BD" description="Active listing" />
+        <PageMeta title="3 Bed Flat for Sale in Gulshan - HomeNet BD" description="Active listing" />
       </>,
     );
 
@@ -66,7 +66,7 @@ describe("PageMeta", () => {
     const { domCanonical, domOgUrl, domRobots, cleanup } = await renderHead(
       <>
         <PageMeta title="HomeNet BD" noCanonical />
-        <PageMeta title="Listing not found | HomeNet BD" robots="noindex, follow" noCanonical />
+        <PageMeta title="Listing not found - HomeNet BD" robots="noindex, follow" noCanonical />
       </>,
     );
 
@@ -80,7 +80,7 @@ describe("PageMeta", () => {
     const { domCanonical, domOgUrl, domRobots, cleanup } = await renderHead(
       <>
         <PageMeta title="HomeNet BD" noCanonical />
-        <PageMeta title="Property for sale or rent in Bangladesh | HomeNet BD" noindex />
+        <PageMeta title="Property for sale or rent in Bangladesh - HomeNet BD" noindex />
       </>,
     );
 
@@ -95,7 +95,7 @@ describe("PageMeta", () => {
     const { domCanonical, domRobots, cleanup } = await renderHead(
       <>
         <PageMeta title="HomeNet BD" noCanonical />
-        <PageMeta canonicalPath="/buy" title="Buy Property | HomeNet BD" />
+        <PageMeta canonicalPath="/buy" title="Buy Property - HomeNet BD" />
       </>,
     );
 

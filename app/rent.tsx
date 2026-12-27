@@ -18,7 +18,7 @@ export default function RentRoute() {
         robots={isZero ? "noindex, follow" : undefined}
       />
       <JsonLd nodes={browsePageSchema({ path: "/rent", name: "Property to Rent", description: t("seo.rent.description") })} />
-      {/* title="Property to Rent in Dhaka | HomeNet BD" */}
+      {/* title="Property to Rent in Dhaka - HomeNet BD" */}
       {/* The build fetches this page's listings with the area pages' (see areaStaticParams). */}
       <BuildSnapshot<BrowseSnapshot>
         render={(snapshot) => (

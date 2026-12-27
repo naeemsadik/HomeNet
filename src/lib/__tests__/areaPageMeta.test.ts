@@ -13,7 +13,7 @@ describe("areaPageMeta", () => {
 
   it("names the area in the title and keeps its Bangla search term in the description", () => {
     const meta = areaPageMeta(seoAreaBySlug("gulshan")!, "rent");
-    expect(meta.title).toBe("Flats & Houses for Rent in Gulshan | HomeNet BD");
+    expect(meta.title).toBe("Flats & Houses for Rent in Gulshan - HomeNet BD");
     expect(meta.description).toContain("Gulshan, Dhaka");
     expect(meta.description).toContain("গুলশান বাসা ভাড়া");
   });
