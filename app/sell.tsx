@@ -12,7 +12,7 @@ export default function SellRoute() {
   return (
     <>
       <PageMeta
-        title="List Your Property | HomeNet BD"
+        title="List Your Property - HomeNet BD"
         description="List your flat, house, plot or commercial space on HomeNet BD for free."
         robots="noindex, follow"
         noCanonical

@@ -175,7 +175,7 @@ describe("the BDS survey video guide", () => {
   });
 
   it("keeps the search title and description inside what a result shows", () => {
-    expect(guide.seoTitle!.length + " | HomeNet BD".length).toBeLessThanOrEqual(60);
+    expect(guide.seoTitle!.length + " - HomeNet BD".length).toBeLessThanOrEqual(60);
     expect(guide.seoDescription!.length).toBeGreaterThanOrEqual(135);
     expect(guide.seoDescription!.length).toBeLessThanOrEqual(155);
   });
@@ -256,7 +256,7 @@ describe("the double sale fraud video guide", () => {
   });
 
   it("keeps the search title and description inside what a result shows", () => {
-    expect(guide.seoTitle!.length + " | HomeNet BD".length).toBeLessThanOrEqual(60);
+    expect(guide.seoTitle!.length + " - HomeNet BD".length).toBeLessThanOrEqual(60);
     expect(guide.seoDescription!.length).toBeGreaterThanOrEqual(135);
     expect(guide.seoDescription!.length).toBeLessThanOrEqual(155);
   });
@@ -302,7 +302,7 @@ describe("the three how-to guides people search for", () => {
     expect(g).toBeDefined();
     expect(g.href).toBe(`/guides/${slug}`);
     expect(g.titleBn && g.excerptBn && g.contentMarkdownBn).toBeTruthy();
-    expect(g.seoTitle!.length + " | HomeNet BD".length).toBeLessThanOrEqual(60);
+    expect(g.seoTitle!.length + " - HomeNet BD".length).toBeLessThanOrEqual(60);
     expect(g.seoDescription!.length).toBeGreaterThanOrEqual(135);
     expect(g.seoDescription!.length).toBeLessThanOrEqual(155);
     expect((g.faq ?? []).length).toBeGreaterThanOrEqual(4);

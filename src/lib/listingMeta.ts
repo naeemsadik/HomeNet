@@ -81,13 +81,13 @@ function clip(text: string, max: number): string {
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
 }
 
-/** "3 Bed Flat for Sale in Badda, ৳ 85 Lac | HomeNet BD", without the price if it will not fit. */
+/** "3 Bed Flat for Sale in Badda, ৳ 85 Lac - HomeNet BD", without the price if it will not fit. */
 export function listingMetaTitle(detail: PropertyDetail): string {
   const base = `${headline(detail)} in ${place(detail)}`;
   const amount = price(detail);
-  const withPrice = amount ? `${base}, ${amount} | ${SITE_NAME}` : null;
+  const withPrice = amount ? `${base}, ${amount} - ${SITE_NAME}` : null;
   if (withPrice && withPrice.length <= TITLE_MAX) return withPrice;
-  return `${base} | ${SITE_NAME}`;
+  return `${base} - ${SITE_NAME}`;
 }
 
 /**
