@@ -6,6 +6,7 @@ import { layout } from "@/theme";
 import { PHOTO_FEATURE_CARDS } from "@/content/homeFeatureSections";
 import { AccountPromptBanner } from "./AccountPromptBanner";
 import { FeaturePhotoCard } from "./FeaturePhotoCard";
+import { HomeParkingLink } from "./HomeParkingLink";
 import { ProductPreviewShowcase } from "./ProductPreviewShowcase";
 
 export const HomeFeatureSections = memo(function HomeFeatureSections() {
@@ -91,6 +92,8 @@ export const HomeFeatureSections = memo(function HomeFeatureSections() {
           ))}
         </View>
       </View>
+
+      <HomeParkingLink />
     </View>
   );
 });

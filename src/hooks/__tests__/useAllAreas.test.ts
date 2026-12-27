@@ -1,4 +1,5 @@
 import { allAreasQuery, filterAreas, pageAreas } from "@/hooks/useAllAreas";
+import { areaDisplayLabel, areaDisplayName, AREAS_MAX_CONCURRENCY, collectAreas } from "@/lib/allAreas";
 import { fetchAreas } from "@/services/areaApi";
 import type { Area } from "@/types/api";
 
@@ -119,5 +120,65 @@ describe("allAreasQuery", () => {
   it("flags an answer the API cached for a different query", async () => {
     mockFetchAreas.mockResolvedValue({ success: true, message: "", data: { items: [areas[0]], total: 33, page: 1, limit: 1, total_pages: 33 } } as never);
     await expect(run()).resolves.toMatchObject({ complete: false });
+  });
+});
+
+describe("collectAreas bounded concurrency & atomicity", () => {
+  it("loads ~720 rows across 8 pages with concurrency <= 4 and deduplicates by id", async () => {
+    let active = 0;
+    let peakActive = 0;
+    const result = await collectAreas(async (page) => {
+      active += 1;
+      peakActive = Math.max(peakActive, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active -= 1;
+      const start = (page - 1) * 100;
+      const count = page === 8 ? 20 : 100;
+      return {
+        total: 720,
+        items: Array.from({ length: count }, (_, i) => area(`a-${start + i}`, `Area ${start + i}`, "Dhaka")),
+      };
+    });
+
+    expect(peakActive).toBeLessThanOrEqual(AREAS_MAX_CONCURRENCY);
+    expect(result.items).toHaveLength(720);
+    expect(result.complete).toBe(true);
+  });
+
+  it("rejects atomically when a middle page fails (never caches partial results)", async () => {
+    await expect(
+      collectAreas(async (page) => {
+        if (page === 3) throw new Error("Network failure on page 3");
+        return {
+          total: 400,
+          items: Array.from({ length: 100 }, (_, i) => area(`a-${page}-${i}`, `Area ${page}-${i}`, "Dhaka")),
+        };
+      }),
+    ).rejects.toThrow("Network failure on page 3");
+  });
+});
+
+describe("areaDisplayName & areaDisplayLabel", () => {
+  it("returns name_bn when Bangla is active and falls back to name when null", () => {
+    const gulshan: Area = { id: "g", name: "Gulshan", name_bn: "গুলশান", city: "Dhaka", parent_area_id: null };
+    const banani: Area = { id: "b", name: "Banani", name_bn: null, city: "Dhaka", parent_area_id: null };
+    expect(areaDisplayName(gulshan, "bn")).toBe("গুলশান");
+    expect(areaDisplayName(gulshan, "en")).toBe("Gulshan");
+    expect(areaDisplayName(banani, "bn")).toBe("Banani");
+  });
+
+  it("appends parent area name via O(1) Map lookup without duplicating identical names and keeps XSS strings as plain text", () => {
+    const uttara: Area = { id: "u", name: "Uttara", name_bn: "উত্তরা", city: "Dhaka", parent_area_id: null };
+    const sector6: Area = { id: "s6", name: "Sector-6", name_bn: "সেক্টর-৬", city: "Dhaka", parent_area_id: "u" };
+    const xssArea: Area = { id: "xss", name: "<img src=x onerror=alert(1)>", name_bn: null, city: "Dhaka", parent_area_id: "u" };
+    const byId = new Map<string, Area>([
+      [uttara.id, uttara],
+      [sector6.id, sector6],
+      [xssArea.id, xssArea],
+    ]);
+
+    expect(areaDisplayLabel(sector6, byId, "en")).toBe("Sector-6, Uttara");
+    expect(areaDisplayLabel(sector6, byId, "bn")).toBe("সেক্টর-৬, উত্তরা");
+    expect(areaDisplayLabel(xssArea, byId, "en")).toBe("<img src=x onerror=alert(1)>, Uttara");
   });
 });

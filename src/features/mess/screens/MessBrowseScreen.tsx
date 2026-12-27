@@ -8,6 +8,9 @@ import { LiveText } from "@/components/LiveText";
 import { PageMeta } from "@/components/PageMeta";
 import { PropertyResultsMap } from "@/components/PropertyResultsMap";
 import { AppButton } from "@/components/ui";
+import { seoAreaForName } from "@/content/areas";
+import { findArea } from "@/features/property/utils/areaScope";
+import { useAllAreas } from "@/hooks/useAllAreas";
 import { useResponsive } from "@/hooks/useResponsive";
 import { formatLocalizedNumber, useTranslation, type TranslationKey } from "@/i18n";
 import { startSeatListing } from "@/lib/startListing";
@@ -48,7 +51,12 @@ export function MessBrowseScreen() {
   const queryClient = useQueryClient();
   const { filters, commit } = useMessFilters();
   const universities = useUniversities();
-  const feed = useMessFeed(filters);
+  // A place in the link ("mirpur mess" typed on the homepage) is searched by its area id.
+  const areaList = useAllAreas({ enabled: Boolean(filters.location) });
+  const area = filters.location ? findArea(filters.location, areaList.data?.items ?? [], seoAreaForName(filters.location)?.city) : null;
+  const findingArea = Boolean(filters.location) && areaList.isPending;
+  const unknownPlace = filters.location && !findingArea && !area ? filters.location : null;
+  const feed = useMessFeed(area ? { ...filters, area_id: area.id } : filters, { enabled: !findingArea });
   const savedIds = useSavedStore((s) => s.savedIds);
   const toggleSaved = useSavedStore((s) => s.toggleSaved);
   const [panel, setPanel] = useState<Panel>(null);
@@ -81,7 +89,11 @@ export function MessBrowseScreen() {
   useEffect(() => {
     if (!canMap) setView("list");
   }, [canMap]);
-  const heading = campusName ? t("mess.browse.headingCampus", { campus: campusName }) : t("mess.browse.heading");
+  const heading = campusName
+    ? t("mess.browse.headingCampus", { campus: campusName })
+    : area
+      ? t("mess.browse.headingArea", { area: (language === "bn" && area.name_bn) || area.name })
+      : t("mess.browse.heading");
   const count = feed.total ?? 0;
 
   return (
@@ -129,6 +141,8 @@ export function MessBrowseScreen() {
         </View>
 
         <ActiveFilterChips filters={filters} onChange={commit} />
+
+        {unknownPlace ? <Text style={styles.promptText}>{t("mess.browse.unknownPlace", { place: unknownPlace })}</Text> : null}
 
         {!filters.campus_id ? (
           <View style={styles.prompt}>

@@ -10,7 +10,7 @@ export default function EnquiriesRoute() {
   return (
     <RequireAuth active="enquiries">
       <PageMeta
-        title={`${t("nav.enquiries")} | HomeNet BD`}
+        title={`${t("nav.enquiries")} - HomeNet BD`}
         description="View your property enquiries, visit requests, and agent messages."
       />
       <NotificationScreen activePage="enquiries" />

@@ -41,22 +41,22 @@ const detail = (overrides: Partial<PropertyDetail> = {}): PropertyDetail => ({
 
 describe("listingMetaTitle", () => {
   it("says what, where and how much, in the words people search", () => {
-    expect(listingMetaTitle(detail())).toBe("3 Bed Flat for Sale in Badda, ৳ 85 Lac | HomeNet BD");
+    expect(listingMetaTitle(detail())).toBe("3 Bed Flat for Sale in Badda, ৳ 85 Lac - HomeNet BD");
   });
 
   it("prices a rental per month", () => {
     expect(listingMetaTitle(detail({ listing_type: "rent", price: 40_500 }))).toBe(
-      "3 Bed Flat for Rent in Badda, ৳ 40,500/mo | HomeNet BD",
+      "3 Bed Flat for Rent in Badda, ৳ 40,500/mo - HomeNet BD",
     );
   });
 
   it("leaves the price out when it is on request", () => {
-    expect(listingMetaTitle(detail({ price: 1 }))).toBe("3 Bed Flat for Sale in Badda | HomeNet BD");
+    expect(listingMetaTitle(detail({ price: 1 }))).toBe("3 Bed Flat for Sale in Badda - HomeNet BD");
   });
 
   it("drops the price rather than run past the length search results show", () => {
     const title = listingMetaTitle(detail({ subtype: "commercial-plot", type: "land", area: { id: "a", name: "Bashundhara Residential Area", city: "Dhaka", parent: null } }));
-    expect(title).toBe("Commercial Plot for Sale in Bashundhara Residential Area | HomeNet BD");
+    expect(title).toBe("Commercial Plot for Sale in Bashundhara Residential Area - HomeNet BD");
   });
 
   it("does not count bedrooms on land", () => {

@@ -14,6 +14,12 @@ export const MAP_ATTRIBUTION =
   process.env.EXPO_PUBLIC_MAP_ATTRIBUTION ||
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 
+/**
+ * How the app names itself to OpenStreetMap's servers, whose policy asks for it. Nominatim
+ * answers 403 to the name Android sends by itself ("okhttp/…"). A browser names itself.
+ */
+export const MAP_USER_AGENT = "HomenetBD-App";
+
 export const MAP_MAX_ZOOM = 19;
 /** Zoom when opening on an area, and when a pin is placed. */
 export const MAP_AREA_ZOOM = 14;

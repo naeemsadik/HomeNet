@@ -1,18 +1,30 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAllAreas } from "@/hooks/useAllAreas";
 import { inferAreaCity, type ParsedGooglePlace } from "@/lib/areaMatcher";
+import { isValidCoordinatePair, roundResolveCoord } from "@/lib/coordinates";
 import { GOOGLE_MAPS_API_KEY } from "@/lib/features";
-import { fetchAreaAtPoint } from "@/services/areaApi";
+import { fetchAreaAtPoint, type AreaAtPoint } from "@/services/areaApi";
 import { reverseGeocode, type GeocodedPlace } from "@/services/geocodeApi";
 import { googleReverseGeocode } from "@/services/googleGeocode";
 import type { Area } from "@/types/api";
 import type { MapPoint } from "../constants/areaCenters";
 import { areaForPin, pinFillPatch, type PinFillPatch, type WrittenByPin } from "../utils/placeFromPin";
 
+export type ResolveStatus =
+  | "idle"
+  | "resolving"
+  | "resolved"
+  | "outside_bangladesh"
+  | "unavailable"
+  | "rate_limited"
+  | "invalid_coords"
+  | "error";
+
 /** What the lookup of the pin has done so far. */
 interface PlaceLookup {
   status: "idle" | "looking" | "done" | "failed";
+  resolveStatus: ResolveStatus;
   /** Where the area came from, when the lookup set one. */
   areaFrom: "place" | "nearest" | null;
   /** Other areas around the pin, offered as one-tap corrections. */
@@ -21,7 +33,26 @@ interface PlaceLookup {
   address: string | null;
 }
 
-const NO_LOOKUP: PlaceLookup = { status: "idle", areaFrom: null, suggestions: [], address: null };
+const NO_LOOKUP: PlaceLookup = {
+  status: "idle",
+  resolveStatus: "idle",
+  areaFrom: null,
+  suggestions: [],
+  address: null,
+};
+
+function isAbortError(error: unknown): boolean {
+  const e = error as { code?: string; name?: string } | null;
+  return e?.code === "ERR_CANCELED" || e?.name === "AbortError";
+}
+
+function classifyResolveError(error: unknown): ResolveStatus {
+  const e = error as { status?: number | null; errorCode?: number | null } | null;
+  if (e?.status === 503 || e?.errorCode === 1406) return "unavailable";
+  if (e?.status === 429) return "rate_limited";
+  if (e?.status === 400 || e?.errorCode === 1001) return "invalid_coords";
+  return "error";
+}
 
 /** What the map says is at a pin: Google when it is set up and answers, OpenStreetMap otherwise. */
 async function geocode(pin: MapPoint): Promise<GeocodedPlace | null> {
@@ -63,6 +94,7 @@ interface PlaceFromPinOptions {
 export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions) {
   const queryClient = useQueryClient();
   const areas = useAllAreas().data?.items;
+  const areasById = useMemo(() => new Map((areas ?? []).map((a) => [a.id, a])), [areas]);
 
   // What this hook wrote itself, so that only its own values are ever replaced.
   const written = useRef<WrittenByPin>(NOTHING_WRITTEN);
@@ -70,34 +102,61 @@ export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions
   const chosenPlace = useRef<{ at: MapPoint; address: string | null } | null>(null);
   const [latest, setLatest] = useState<PlaceLookup>(NO_LOOKUP);
   const latestLookup = useRef(0);
+  const activeController = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!pin) return;
+    if (!isValidCoordinatePair(pin.lat, pin.lng)) {
+      setLatest({ ...NO_LOOKUP, status: "failed", resolveStatus: "invalid_coords" });
+      return;
+    }
+
     const attempt = ++latestLookup.current;
+    const roundedLat = roundResolveCoord(pin.lat);
+    const roundedLng = roundResolveCoord(pin.lng);
+
     // Wait for the pin to settle: dragging it around is one lookup, not dozens.
     const timer = setTimeout(() => {
+      const controller = new AbortController();
+      activeController.current?.abort();
+      activeController.current = controller;
+
       void (async () => {
-        setLatest({ ...NO_LOOKUP, status: "looking" });
-        let failed = false;
+        setLatest({ ...NO_LOOKUP, status: "looking", resolveStatus: "resolving" });
+        let geocodeFailed = false;
+        let resolveStatus: ResolveStatus = "resolved";
+
         const [place, atPoint] = await Promise.all([
           geocode(pin).catch(() => {
-            failed = true;
+            geocodeFailed = true;
             return null;
           }),
           // An API without this lookup, or one that is down, leaves the names and the nearest area to decide.
           queryClient
             .fetchQuery({
-              queryKey: ["areas", "at", pin.lat, pin.lng],
-              queryFn: () => fetchAreaAtPoint(pin),
+              queryKey: ["areas", "at", roundedLat, roundedLng],
+              queryFn: () => fetchAreaAtPoint(pin, { signal: controller.signal }),
               staleTime: 10 * 60_000,
               retry: false,
             })
-            .catch(() => null),
+            .catch((error: unknown): AreaAtPoint | null => {
+              if (isAbortError(error)) return null;
+              resolveStatus = classifyResolveError(error);
+              return null;
+            }),
         ]);
-        if (attempt !== latestLookup.current) return; // the pin has moved on
+
+        if (controller.signal.aborted || attempt !== latestLookup.current) return;
+
+        if (atPoint && atPoint.inside_bangladesh === false) {
+          resolveStatus = "outside_bangladesh";
+        }
 
         const chosen = chosenPlace.current;
-        const isChosen = chosen && Math.abs(chosen.at.lat - pin.lat) < 0.0002 && Math.abs(chosen.at.lng - pin.lng) < 0.0002;
+        const isChosen =
+          chosen &&
+          Math.abs(chosen.at.lat - pin.lat) < 0.0002 &&
+          Math.abs(chosen.at.lng - pin.lng) < 0.0002;
         const address = (isChosen ? chosen.address : null) ?? (place?.address || null);
         const found = areaForPin(pin, place, atPoint, areas ?? []);
 
@@ -106,16 +165,19 @@ export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions
         if (Object.keys(filled.patch).length > 0) write(filled.patch, found.area);
         setAuto(filled.written);
         setLatest({
-          status: failed && !address ? "failed" : "done",
+          status: geocodeFailed && !address ? "failed" : "done",
+          resolveStatus,
           areaFrom: found.from,
           suggestions: found.suggestions,
           address,
         });
       })();
     }, 700);
+
     return () => {
       clearTimeout(timer);
-      latestLookup.current += 1; // an answer for this pin is no longer wanted
+      latestLookup.current += 1;
+      activeController.current?.abort();
     };
     // The pin's two numbers and the area list are what a lookup depends on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,16 +187,26 @@ export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions
   const lookup = pin ? latest : NO_LOOKUP;
   const lookedUp = lookup.status === "done" || lookup.status === "failed";
 
+  const cancelInFlightResolve = () => {
+    latestLookup.current += 1;
+    activeController.current?.abort();
+  };
+
   return {
     status: lookup.status,
+    resolveStatus: lookup.resolveStatus,
     lookedUp,
+    areasById,
     areaFrom: lookup.areaFrom,
     /** The form still holds what the pin put there. */
     areaFilled: value.areaId !== "" && value.areaId === auto.areaId,
     addressFilled: value.address.trim() !== "" && value.address === auto.address,
     suggestions: lookup.suggestions.filter((area) => area.id !== value.areaId),
     /** The map's address, when the box holds a different one. */
-    mapAddress: lookup.address && value.address.trim() && !value.address.includes(lookup.address) ? lookup.address : null,
+    mapAddress:
+      lookup.address && value.address.trim() && !value.address.includes(lookup.address)
+        ? lookup.address
+        : null,
 
     /**
      * Call with the new pin when the owner places or drags it, but not for one
@@ -143,7 +215,7 @@ export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions
     pinMoved: (next: MapPoint) => {
       // The same spot again (a link pasted twice) is not looked up again.
       if (pin && pin.lat === next.lat && pin.lng === next.lng) return;
-      setLatest({ ...NO_LOOKUP, status: "looking" });
+      setLatest({ ...NO_LOOKUP, status: "looking", resolveStatus: "resolving" });
       written.current = { ...written.current, areaId: null };
       if (read().areaId !== "") write({ areaId: "", areaName: "", district: "" }, null);
     },
@@ -153,12 +225,29 @@ export function usePlaceFromPin({ pin, value, read, write }: PlaceFromPinOptions
         ? { at: parsed.coordinates, address: withoutPlusCode(parsed.formattedAddress) }
         : null;
     },
-    chooseArea: (area: Area) =>
-      write({ areaId: area.id, areaName: area.name, district: inferAreaCity(area) ?? area.city ?? "" }, area),
+    chooseArea: (area: Area) => {
+      cancelInFlightResolve();
+      written.current = { ...written.current, areaId: null };
+      setAuto((prev) => ({ ...prev, areaId: null }));
+      write(
+        {
+          areaId: area.id,
+          areaName: area.name,
+          district: inferAreaCity(area, areasById) ?? area.city ?? "",
+        },
+        area,
+      );
+    },
+    clearArea: () => {
+      cancelInFlightResolve();
+      written.current = { ...written.current, areaId: null };
+      setAuto((prev) => ({ ...prev, areaId: null }));
+      write({ areaId: "", areaName: "", district: "" }, null);
+    },
     applyMapAddress: () => {
       if (!lookup.address) return;
       written.current = { ...written.current, address: lookup.address };
-      setAuto(written.current);
+      setAuto((prev) => ({ ...prev, address: lookup.address }));
       write({ address: lookup.address });
     },
   };

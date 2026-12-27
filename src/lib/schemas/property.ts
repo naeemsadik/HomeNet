@@ -1,4 +1,5 @@
 import { z } from "@/lib/zod";
+import { isValidCoordinatePair } from "@/lib/coordinates";
 import type { PropertyType, ListingType } from "@/types/api";
 
 export const propertyTypes: [PropertyType, ...PropertyType[]] = [
@@ -98,6 +99,7 @@ export const upsertPropertyDtoSchema = z
       .min(1, "Area is required")
       .max(64)
       .regex(/^[a-zA-Z0-9_-]+$/)
+      .nullable()
       .optional(),
     title: z
       .string()
@@ -159,4 +161,24 @@ export const upsertPropertyDtoSchema = z
       .optional(),
   })
   .strict();
+
+/**
+ * Resolves the `area_id` payload value for listing create/edit:
+ * - Explicit clear -> `null`
+ * - Non-empty ID -> trimmed string
+ * - Blank with valid pin -> `undefined` (omitted so backend auto-fills from pin)
+ * - Blank without valid pin -> throws validation error (no locationless listings, never sends `""`)
+ */
+export function resolveListingAreaIdPayload(input: {
+  areaId?: string | null;
+  locationLat?: number | null;
+  locationLng?: number | null;
+  areaCleared?: boolean;
+}): string | null | undefined {
+  if (input.areaCleared) return null;
+  const trimmed = typeof input.areaId === "string" ? input.areaId.trim() : "";
+  if (trimmed.length > 0) return trimmed;
+  if (isValidCoordinatePair(input.locationLat, input.locationLng)) return undefined;
+  throw new Error("Area or valid map pin is required");
+}
 

@@ -25,6 +25,7 @@ import { useAreaPicker } from "@/hooks/useAreaPicker";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useWindowSize } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
+import { areaDisplayLabel, areaDisplayName } from "@/lib/allAreas";
 import { inferAreaCity, resolveAreaFromGooglePlace, type GeoPoint } from "@/lib/areaMatcher";
 import { fetchGooglePlaceSuggestions, type PlaceAutocompleteItem } from "@/services/googlePlaces";
 import type { Area } from "@/types/api";
@@ -106,7 +107,7 @@ export function AreaPicker({
   enableGooglePlaces = false,
   onSelectLocation,
 }: AreaPickerProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { width } = useWindowSize();
   const isPhone = width <= 600;
 
@@ -451,6 +452,7 @@ export function AreaPicker({
                 placeholder={t("areaPicker.searchPlaceholder")}
                 placeholderTextColor={colorTokens.subtle}
                 style={styles.searchInput}
+                maxLength={100}
                 autoCorrect={false}
                 clearButtonMode="while-editing"
                 // Typing is the fastest way through 33 areas on a keyboard. On a
@@ -518,7 +520,7 @@ export function AreaPicker({
                           index === navPath.length - 1 && styles.breadcrumbTextActive,
                         ]}
                       >
-                        {item.name}
+                        {areaDisplayName(item, language)}
                       </Text>
                     </Pressable>
                   </React.Fragment>
@@ -545,7 +547,7 @@ export function AreaPicker({
                 {navPath.length > 0 ? t("areaPicker.currentLevel") : t("areaPicker.searchCityAll")}{" "}
                 <Text style={styles.selectionBannerValue}>
                   {navPath.length > 0
-                    ? navPath[navPath.length - 1].name
+                    ? areaDisplayName(navPath[navPath.length - 1], language)
                     : selectedCity}
                 </Text>
               </Text>
@@ -594,6 +596,9 @@ export function AreaPicker({
                 ref={flatListRef}
                 data={areas}
                 keyExtractor={(item) => item.id}
+                initialNumToRender={20}
+                maxToRenderPerBatch={20}
+                windowSize={7}
                 showsVerticalScrollIndicator={true}
                 contentContainerStyle={{ paddingBottom: 32 }}
                 ListFooterComponent={
@@ -609,7 +614,7 @@ export function AreaPicker({
                             style={[styles.areaRow, webPointer]}
                           >
                             <View style={styles.areaTextContainer}>
-                              <Text style={styles.areaName}>{cand.name}</Text>
+                              <Text style={styles.areaName}>{areaDisplayLabel(cand, areasById, language)}</Text>
                               <Text style={styles.areaCity}>
                                 {inferAreaCity(cand, areasById) || t("areaPicker.areaFallback")}
                               </Text>
@@ -694,7 +699,7 @@ export function AreaPicker({
                               isSelected && styles.areaNameSelected,
                             ]}
                           >
-                            {item.name}
+                            {isSearching ? areaDisplayLabel(item, areasById, language) : areaDisplayName(item, language)}
                           </Text>
                           <Text style={styles.areaCity}>
                             {inferAreaCity(item, areasById) || t("areaPicker.areaFallback")}
@@ -715,7 +720,7 @@ export function AreaPicker({
                               webPointer,
                               pressed && { opacity: 0.8 },
                             ]}
-                            accessibilityLabel={t("areaPicker.selectArea", { name: item.name })}
+                            accessibilityLabel={t("areaPicker.selectArea", { name: areaDisplayLabel(item, areasById, language) })}
                           >
                             {isSelected ? (
                               <Check size={13} color={colorTokens.onBrand} strokeWidth={2.5} />
@@ -739,7 +744,7 @@ export function AreaPicker({
                               webPointer,
                               pressed && { opacity: 0.7 },
                             ]}
-                            accessibilityLabel={`View child locations in ${item.name}`}
+                            accessibilityLabel={`View child locations in ${areaDisplayName(item, language)}`}
                           >
                             <ChevronRight size={16} color={colorTokens.muted} />
                           </Pressable>

@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ChevronRight,
   ArrowRight,
+  Car,
   List,
   MapPin,
   RotateCcw,
@@ -39,6 +40,7 @@ import { ResultListingCard } from "@/components/ResultListingCard";
 import { SearchFilterBar } from "@/components/SearchFilterBar";
 import { SelectField } from "@/components/SelectField";
 import { AppButton } from "@/components/ui";
+import { SpaceGuideNotice } from "@/features/property/components/SpaceGuideNotice";
 import { AdvancedFiltersModal } from "@/components/AdvancedFiltersModal";
 import { PropertyResultsMap } from "@/features/property/components/PropertyResultsMap";
 import { PropertySkeletonFeed } from "@/features/property/components/PropertySkeleton";
@@ -58,11 +60,13 @@ import {
   FILTER_PARAM_KEYS,
   filtersFromParams,
   filtersToParamPatch,
+  filtersToParams,
   hasClientFilters,
   isFiltersModalRequested,
   isRentLikePurpose,
   resetSearchFilters,
   toApiFilters,
+  typedPurposeElsewhere,
   type SearchFilters,
 } from "@/features/property/utils/searchFilters";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -73,7 +77,7 @@ import { useTranslation, formatLocalizedNumber, type TranslationKey } from "@/i1
 import { showToast } from "@/lib/toast";
 import { ModalSafeView } from "@/components/ModalSafeView";
 import { safeGoBack } from "@/lib/navigation";
-import { startBillboardListing } from "@/lib/startListing";
+import { startBillboardListing, startParkingListing } from "@/lib/startListing";
 
 /**
  * Save search and Create alert need an API to store them and send the alerts,
@@ -226,6 +230,14 @@ export function BrowseScreen({
   const [draftFilters, setDraftFilters] = useState<SearchFilters>(filters);
   const startSearch = useCallback(
     (next: SearchFilters) => {
+      const purpose = typedPurposeElsewhere(next);
+      if (purpose) {
+        // "flat vara" typed on Buy: open Rent with the same search. Prices for one are no use for the other.
+        const elsewhere = filtersToParams({ ...next, purpose, area: next.area || fixedLocation || "", minPrice: "", maxPrice: "" });
+        const search = new URLSearchParams({ ...elsewhere, searched: "1" });
+        router.push(`/${purpose === "rent" ? "rent" : "buy"}?${search}` as never);
+        return;
+      }
       setSearchStarted(true);
       router.setParams({
         ...filtersToParamPatch(next, { fixedLocation, current: params }),
@@ -354,6 +366,8 @@ export function BrowseScreen({
       ? "browse.purposeShortLet"
       : "browse.purposeAll"
   );
+  /** The Parking & garage link, or that type picked in the filters. */
+  const isParking = !isBillboard && filters.propertyType === "parking";
   const headingPlace =
     (locationParam && filters.city
       ? `${locationParam}, ${filters.city}`
@@ -362,6 +376,12 @@ export function BrowseScreen({
     ? t(feedLoading || (isError && results.length === 0) ? "billboard.heading" : "billboard.headingCount", {
         count: formatLocalizedNumber(totalCount, language),
         purpose: t(isClosedView ? "billboard.purposeRented" : "billboard.purpose"),
+        place: headingPlace,
+      })
+    : isParking && !isClosedView
+    ? t(feedLoading || (isError && results.length === 0) ? "parking.heading" : "parking.headingCount", {
+        count: formatLocalizedNumber(totalCount, language),
+        purpose: t(filters.purpose === "sale" ? "parking.purposeSale" : "parking.purposeRent"),
         place: headingPlace,
       })
     : feedLoading
@@ -431,6 +451,12 @@ export function BrowseScreen({
         place: activeLocationTitle,
       });
     }
+    if (isParking && !isClosedView) {
+      return t("parking.heading", {
+        purpose: t(filters.purpose === "sale" ? "parking.purposeSale" : "parking.purposeRent"),
+        place: activeLocationTitle,
+      });
+    }
     const key: TranslationKey =
       isClosedView
         ? isRentLike
@@ -444,7 +470,7 @@ export function BrowseScreen({
         ? "search.rightmove.headingSale"
         : "search.rightmove.headingAll";
     return t(key, { location: activeLocationTitle });
-  }, [filters.purpose, activeLocationTitle, isBillboard, isClosedView, isRentLike, t]);
+  }, [filters.purpose, activeLocationTitle, isBillboard, isParking, isClosedView, isRentLike, t]);
 
   // Sale and rent link to each other for the same place, as the sidebar's
   // last card. Sold and holiday stays have no counterpart.
@@ -598,6 +624,10 @@ export function BrowseScreen({
   /** The person asked for less than everything on this page. */
   const isNarrowed = activeFilterCount > 0 || Boolean(filters.city || filters.area || filters.query);
 
+  /** More than the parking type itself is chosen, so another search may still find a space. */
+  const isParkingNarrowed = activeFilterCount > 1 || Boolean(filters.city || filters.area || filters.query);
+  const showAllParking = () => applyFilters({ ...resetSearchFilters(filters, { fixedLocation }), propertyType: "parking" });
+
   const resultsBody = feedLoading ? (
     <>
       {feedSlow ? <SlowNetworkNotice onRetry={() => void refresh()} /> : null}
@@ -658,11 +688,27 @@ export function BrowseScreen({
       <Text style={styles.emptySubtitle}>{t("billboard.emptyBody")}</Text>
       <AppButton label={t("billboard.listYours")} onPress={startBillboardListing} />
     </View>
+  ) : isParking ? (
+    <View style={styles.emptyContainer}>
+      <Car color={colorTokens.brandText} size={32} />
+      <Text style={styles.emptyTitle}>{t(isParkingNarrowed ? "parking.noMatchTitle" : "parking.emptyTitle")}</Text>
+      <Text style={styles.emptySubtitle}>{t("parking.emptyBody")}</Text>
+      <AppButton
+        label={t("parking.listYours")}
+        onPress={() => startParkingListing(filters.purpose === "sale" ? "sale" : "rent")}
+      />
+      {isParkingNarrowed ? (
+        <Pressable accessibilityRole="button" onPress={showAllParking} style={[styles.clearAllBtn, webPointer]}>
+          <Text style={styles.clearAllBtnText}>{t("parking.showAll")}</Text>
+        </Pressable>
+      ) : null}
+    </View>
   ) : (
     <View style={styles.emptyContainer}>
       <Search color={colorTokens.brand} size={32} />
       <Text style={styles.emptyTitle}>{t(isBillboard ? "billboard.noMatchTitle" : "browse.noMatchingTitle")}</Text>
       <Text style={styles.emptySubtitle}>{t(isBillboard ? "billboard.noMatchBody" : "browse.noMatchingSubtitle")}</Text>
+      {isBillboard ? null : <SpaceGuideNotice filters={filters} />}
       <Pressable onPress={handleResetFilters} style={[styles.clearAllBtn, webPointer]}>
         <Text style={styles.clearAllBtnText}>{t("browse.resetAllFilters")}</Text>
       </Pressable>
@@ -922,7 +968,7 @@ export function BrowseScreen({
 
   return (
     <AppChrome
-      active={isBillboard ? "billboards" : mode === "rent" && filters.purpose === "short-let" ? "holiday" : mode || "buy"}
+      active={isBillboard ? "billboards" : isParking && mode === "rent" ? "parking" : mode === "rent" && filters.purpose === "short-let" ? "holiday" : mode || "buy"}
       customTopBar={mobileTopBar}
     >
       <View style={[styles.container, isMobile && styles.containerMobile]}>
@@ -1448,6 +1494,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.headingBold,
     fontSize: 18,
     fontWeight: "700",
+    textAlign: "center",
   },
   emptySubtitle: {
     color: colorTokens.muted,

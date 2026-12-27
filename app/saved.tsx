@@ -11,7 +11,7 @@ export default function SavedRoute() {
         title={t("seo.saved.title")}
         description={t("seo.saved.description")}
       />
-      {/* title="Saved Properties | HomeNet BD" */}
+      {/* title="Saved Properties - HomeNet BD" */}
       <SavedScreen />
     </RequireAuth>
   );

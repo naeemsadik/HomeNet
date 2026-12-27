@@ -391,10 +391,11 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
         "/mortgage-calculator",
         "/mess",
         "/rent?subtype=short-let",
+        "/rent?type=parking",
       ]);
       // The sign-in control opens a dialog, so it is a button and not a link.
       expect(renderedHrefs).not.toContain("/saved");
-      expect(renderedHrefs).toHaveLength(7);
+      expect(renderedHrefs).toHaveLength(8);
     });
 
     it("enforces explicit 16:9 aspect ratio container on photo cards for CLS = 0", () => {
@@ -416,9 +417,9 @@ describe("HomeFeatureSections & 3-Tier Rightmove Architecture", () => {
 
     it("renders responsive layout seamlessly across desktop, tablet, and mobile viewports", () => {
       const viewports = [
-        { isPhone: false, isTablet: false, width: 1280, containerMaxWidth: 1200, expectedLinks: 7 },
-        { isPhone: false, isTablet: true, width: 800, containerMaxWidth: 800, expectedLinks: 7 },
-        { isPhone: true, isTablet: false, width: 375, containerMaxWidth: 375, expectedLinks: 6 },
+        { isPhone: false, isTablet: false, width: 1280, containerMaxWidth: 1200, expectedLinks: 8 },
+        { isPhone: false, isTablet: true, width: 800, containerMaxWidth: 800, expectedLinks: 8 },
+        { isPhone: true, isTablet: false, width: 375, containerMaxWidth: 375, expectedLinks: 7 },
       ];
 
       for (const vp of viewports) {

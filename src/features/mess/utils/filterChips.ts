@@ -25,6 +25,7 @@ function without<K extends keyof MessFilters>(key: K) {
 
 export function activeFilterChips(filters: MessFilters, t: Translate, lang: SupportedLanguage): FilterChip[] {
   const chips: FilterChip[] = [];
+  if (filters.location) chips.push({ key: "location", label: filters.location, remove: without("location") });
   if (filters.max_walk_min && filters.campus_id) {
     chips.push({ key: "walk", label: t("mess.chips.walk", { count: filters.max_walk_min }), remove: without("max_walk_min") });
   }

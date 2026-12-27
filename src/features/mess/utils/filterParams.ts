@@ -16,6 +16,7 @@ export type MessSearchParams = Record<string, ParamValue>;
 /** Every URL param this module owns, so a patch can blank the ones a change removed. */
 export const MESS_PARAM_KEYS = [
   "campus_id",
+  "location",
   "max_walk_min",
   "gender",
   "min_all_in",
@@ -72,6 +73,8 @@ export function filtersFromParams(params: MessSearchParams): MessFilters {
   const filters: MessFilters = {};
   const campus = one(params.campus_id);
   if (campus) filters.campus_id = campus;
+  const location = one(params.location);
+  if (location) filters.location = location;
   const walk = positiveInt(params.max_walk_min, 60);
   if (walk !== undefined && walk >= 5) filters.max_walk_min = walk;
   const gender = oneOf(params.gender, ["male", "female"] as const);
@@ -110,6 +113,7 @@ export function filtersFromParams(params: MessSearchParams): MessFilters {
 export function filtersToParams(filters: MessFilters): Record<string, string> {
   const params: Record<string, string> = {};
   if (filters.campus_id) params.campus_id = filters.campus_id;
+  if (filters.location) params.location = filters.location;
   if (filters.max_walk_min) params.max_walk_min = String(filters.max_walk_min);
   if (filters.gender) params.gender = filters.gender;
   if (filters.min_all_in) params.min_all_in = String(filters.min_all_in);
@@ -142,7 +146,7 @@ export function filtersToParamPatch(filters: MessFilters, current: MessSearchPar
  * filter only with a campus (the API requires one).
  */
 export function toApiParams(filters: MessFilters, page: number, limit: number): Record<string, string | number | boolean> {
-  const { meal_system, guest_policy, max_walk_min, ...rest } = filters;
+  const { meal_system, guest_policy, max_walk_min, location: _name, ...rest } = filters;
   const query: Record<string, string | number | boolean> = { page, limit };
   for (const [key, value] of Object.entries(rest)) {
     if (value === undefined || value === false || value === "") continue;
@@ -161,6 +165,7 @@ export function countActiveFilters(filters: MessFilters): number {
   let count = 0;
   // The walk limit is not applied without a campus, so it does not count either.
   if (filters.max_walk_min && filters.campus_id) count += 1;
+  if (filters.location) count += 1;
   if (filters.gender) count += 1;
   if (filters.min_all_in || filters.max_all_in) count += 1;
   if (filters.seat_type) count += 1;

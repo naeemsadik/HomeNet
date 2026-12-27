@@ -495,7 +495,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
       <AppChrome active="property">
         {/* A listing the build could not fetch exports as this state. A spinner
             has nothing to index, so it stays out until the next build. */}
-        <PageMeta title="Property for sale or rent in Bangladesh | HomeNet BD" noindex noCanonical />
+        <PageMeta title="Property for sale or rent in Bangladesh - HomeNet BD" noindex noCanonical />
         <View style={styles.requestState}>
           {detailSlow && !messPage ? <SlowNetworkNotice onRetry={() => void refetch()} /> : null}
           <ActivityIndicator color={colorTokens.brand} size="large" />
@@ -537,7 +537,7 @@ export function PropertyDetailScreen({ initialDetail }: { initialDetail?: Proper
         {/* A removed or mistyped listing answers 200 with this message: keep it
             out of the index with noindex, follow and omit the self-referencing
             canonical so Google does not flag deleted URLs as duplicates. */}
-        <PageMeta title="Listing not found | HomeNet BD" robots="noindex, follow" noCanonical />
+        <PageMeta title="Listing not found - HomeNet BD" robots="noindex, follow" noCanonical />
         <View style={styles.requestState}>
           <Text style={styles.requestError}>{error ? toApiError(error).message : t("propertyDetail.notFound")}</Text>
           <Pressable

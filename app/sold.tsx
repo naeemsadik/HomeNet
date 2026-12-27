@@ -15,7 +15,7 @@ export default function SoldRoute() {
   return (
     <>
       <PageMeta
-        title="Sold properties | HomeNet BD"
+        title="Sold properties - HomeNet BD"
         description="Sold and rented listings now live alongside the properties they belong with."
         robots="noindex, follow"
         noCanonical

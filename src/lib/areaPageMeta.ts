@@ -20,12 +20,12 @@ export function areaPageMeta(area: SeoArea, intent: ListingIntent, lang: Support
   if (lang === "bn") {
     if (intent === "rent") {
       return {
-        title: `${area.nameBn}-এ বাসা ও ফ্ল্যাট ভাড়া (টু-লেট) | HomeNet BD`,
+        title: `${area.nameBn}-এ বাসা ও ফ্ল্যাট ভাড়া (টু-লেট) - HomeNet BD`,
         description: `${place}-এ ফ্যামিলি বাসা, ব্যাচেলর ফ্ল্যাট, টু-লেট ও সাবলেট। কোনো ব্রোকার ছাড়া সরাসরি মালিকের সাথে কথা বলুন HomeNet-এ। ${area.nameBn} বাসা ভাড়া, টু-লেট ও সাবলেট।`,
       };
     }
     return {
-      title: `${area.nameBn}-এ ফ্ল্যাট ও প্রোপার্টি বিক্রয় | HomeNet BD`,
+      title: `${area.nameBn}-এ ফ্ল্যাট ও প্রোপার্টি বিক্রয় - HomeNet BD`,
       description: `${place}-এ রেডি ফ্ল্যাট ও নির্মাণাধীন ফ্ল্যাট, বাড়ি এবং প্লট বিক্রয়। ০% ব্রোকার কমিশনে সরাসরি মালিকের সাথে চুক্তি করুন HomeNet-এ। ${area.nameBn} ফ্ল্যাট ও জমি বিক্রয়।`,
     };
   }
@@ -37,12 +37,12 @@ export function areaPageMeta(area: SeoArea, intent: ListingIntent, lang: Support
   };
   if (intent === "rent") {
     return {
-      title: `Flats & Houses for Rent in ${area.name} | HomeNet BD`,
+      title: `Flats & Houses for Rent in ${area.name} - HomeNet BD`,
       description: fit(`Family flats, bachelor flats and sublets to rent in ${place}. Contact owners directly on HomeNet BD.`, `${area.nameBn} বাসা ভাড়া ও টু-লেট।`),
     };
   }
   return {
-    title: `Flats & Houses for Sale in ${area.name} | HomeNet BD`,
+    title: `Flats & Houses for Sale in ${area.name} - HomeNet BD`,
     description: fit(`Flats, houses and plots for sale in ${place}. Deal directly with owners on HomeNet BD.`, `${area.nameBn} ফ্ল্যাট ও জমি বিক্রয়।`),
   };
 }
