@@ -1,5 +1,5 @@
 import apiClient from "@/services/apiClient";
-import { fetchArea, fetchAreaChildren, fetchAreas, normalizeArea } from "@/services/areaApi";
+import { fetchArea, fetchAreaAtPoint, fetchAreaChildren, fetchAreas, normalizeArea } from "@/services/areaApi";
 import { collectAvailableCities, inferAreaCity, scopeAreasToCity } from "@/lib/areaMatcher";
 
 jest.mock("@/services/apiClient", () => ({ __esModule: true, default: { get: jest.fn() } }));
@@ -104,4 +104,13 @@ describe("with the city read from the district", () => {
   it("offers the districts the API has as cities", () => {
     expect(collectAvailableCities(areas)).toEqual(expect.arrayContaining(["Dhaka", "Bogura"]));
   });
+});
+
+it("reads the area at a point, and treats a missing one as none", async () => {
+  get.mockResolvedValueOnce({ data: { success: true, message: "OK", data: { inside_bangladesh: true, area: apiArea(), match: "boundary", alternatives: [apiArea({ id: "a2" })] } } });
+  const found = await fetchAreaAtPoint({ lat: 23.79, lng: 90.41 });
+  expect(get).toHaveBeenCalledWith("/v1/areas/resolve", expect.objectContaining({ params: { lat: 23.79, lng: 90.41 } }));
+  expect(found).toMatchObject({ area: { id: "a1", city: "Dhaka" }, match: "boundary", alternatives: [{ id: "a2", city: "Dhaka" }] });
+  get.mockResolvedValueOnce({ data: { success: true, message: "OK", data: { inside_bangladesh: false, area: null, match: "none", alternatives: [] } } });
+  expect(await fetchAreaAtPoint({ lat: 20, lng: 90 })).toEqual({ area: null, match: "none", alternatives: [] });
 });

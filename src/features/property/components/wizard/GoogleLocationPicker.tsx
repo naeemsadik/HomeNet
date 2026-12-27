@@ -17,6 +17,7 @@ export function GoogleLocationPicker({
   openAt,
   onChange,
   onPlaceSelected,
+  clearable = true,
   onUnavailable,
 }: LocationPickerProps & { /** Google could not be used; the caller shows the OpenStreetMap map instead. */ onUnavailable: () => void }) {
   const { t } = useTranslation();
@@ -247,7 +248,7 @@ export function GoogleLocationPicker({
             <LocateFixed color={colorTokens.muted} size={14} />
             <Text style={styles.subtypePillText}>{locating ? t("wizard.mapPicker.locating") : t("wizard.mapPicker.useMyLocation")}</Text>
           </Pressable>
-          {value ? (
+          {value && clearable ? (
             <Pressable
               accessibilityLabel={t("wizard.mapPicker.removePin")}
               accessibilityRole="button"

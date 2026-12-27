@@ -39,13 +39,14 @@ export const RADIUS_OPTIONS: FilterOption[] = [
   { value: "20", labelKey: "filters.radiusOptions.km20" },
 ];
 
-// Values are the API's `PropertyType` enum. "Apartment" and "house" are
-// subtypes, not types: sending them as `type` makes the API reject the whole
-// search with a 400. They come back as their own options once the API can
-// filter by subtype (docs/BACKEND_REQUIREMENTS.md).
+// Values are the API's `PropertyType` enum, plus "apartment" and "house". Those
+// two are subtypes: toApiFilters sends them as `subtype`, because the API
+// rejects them as a `type`.
 export const PROPERTY_TYPE_OPTIONS: FilterOption[] = [
   { value: "all", labelKey: "filters.typeOptions.any" },
   { value: "residential", labelKey: "filters.typeOptions.residential" },
+  { value: "apartment", labelKey: "filters.typeOptions.apartment" },
+  { value: "house", labelKey: "filters.typeOptions.house" },
   { value: "commercial", labelKey: "filters.typeOptions.commercial" },
   { value: "land", labelKey: "filters.typeOptions.land" },
   { value: "parking", labelKey: "filters.typeOptions.parking" },
@@ -125,6 +126,28 @@ export const MAX_SIZE_OPTIONS: RangeOption[] = [
   ...SIZE_LADDER.slice(1).map((amount) => ({ value: String(amount), amount })),
   { value: "5000", amount: 5000, plus: true },
 ];
+
+// A billboard is let by the month and measured face on, so neither the sale
+// prices above nor the flat sizes fit it.
+const BILLBOARD_RENT_LADDER = [10000, 25000, 50000, 100000, 200000, 300000, 500000, 1000000];
+const BILLBOARD_SIZE_LADDER = [100, 200, 400, 600, 800, 1200, 1800, 2400];
+
+const ladder = (amounts: number[]): RangeOption[] => [
+  { value: "", amount: null },
+  ...amounts.map((amount) => ({ value: String(amount), amount })),
+];
+
+/** The price and size ladders for what is being searched. */
+export function rangeLadders(isBillboard: boolean) {
+  return isBillboard
+    ? {
+        minPrice: ladder(BILLBOARD_RENT_LADDER),
+        maxPrice: ladder(BILLBOARD_RENT_LADDER),
+        minSize: ladder(BILLBOARD_SIZE_LADDER),
+        maxSize: ladder(BILLBOARD_SIZE_LADDER),
+      }
+    : { minPrice: MIN_PRICE_OPTIONS, maxPrice: MAX_PRICE_OPTIONS, minSize: MIN_SIZE_OPTIONS, maxSize: MAX_SIZE_OPTIONS };
+}
 
 /** Minimal shape of `t` from useTranslation, so this file needs no React. */
 type Translate = (key: TranslationKey, vars?: Record<string, string | number>) => string;

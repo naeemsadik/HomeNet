@@ -11,6 +11,8 @@ import {
   LucideIcon,
 } from "@/components/icons";
 import type { PropertyType } from "@/types/api";
+import { BILLBOARDS_ENABLED } from "@/lib/features";
+import { BILLBOARD_SUBTYPE } from "@/features/billboard/billboard";
 import { HOLIDAY_STAY_LABEL } from "./holidayStay";
 
 export { HOLIDAY_STAY_LABEL, displaySubtype } from "./holidayStay";
@@ -98,6 +100,9 @@ export const PROPERTY_TYPE_CONFIGS: Record<PropertyType, PropertyTypeConfig> = {
       { value: "shop", label: "Shop / Retail", description: "Retail store, showroom, or market stall" },
       { value: "warehouse", label: "Warehouse", description: "Storage or logistics depot" },
       { value: "building", label: "Commercial Building", description: "Full commercial building" },
+      ...(BILLBOARDS_ENABLED
+        ? [{ value: BILLBOARD_SUBTYPE, label: "Billboard", description: "One face of an advertising board, let by the month" }]
+        : []),
     ],
     allowsCustomSubtype: true,
     allowedUnits: ["sqft", "sqm"],

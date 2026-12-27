@@ -1,8 +1,8 @@
 import type { Area } from "@/types/api";
 import {
   areaCentre,
-  areaIdsWithChildren,
   areaOptions,
+  areaOptionsForCity,
   districtIdForCity,
   findArea,
   isCityName,
@@ -58,15 +58,6 @@ describe("findArea", () => {
   });
 });
 
-describe("areaIdsWithChildren", () => {
-  it("includes the sub-areas, so Gulshan covers Gulshan-1 and Gulshan-2", () => {
-    expect(areaIdsWithChildren(areas[0], areas)).toEqual(["g", "g1", "g2"]);
-  });
-  it("is just the area when it has none", () => {
-    expect(areaIdsWithChildren(areas[3], areas)).toEqual(["b"]);
-  });
-});
-
 describe("areaCentre", () => {
   it("uses the area's own centre", () => {
     expect(areaCentre(areas[3], areas)).toEqual({ lat: 23.7903, lng: 90.4077 });
@@ -95,8 +86,9 @@ describe("resolveScope", () => {
     expect(scope("Dhaka", 5)).toEqual({ scope: { kind: "city", city: "Dhaka" }, radiusAvailable: false });
   });
 
-  it("asks for an area and its sub-areas by id, not by city", () => {
-    expect(scope("Gulshan")).toEqual({ scope: { kind: "areas", ids: ["g", "g1", "g2"] }, radiusAvailable: true });
+  // Uttara has 14 sub-areas: an id for each made one search 15 requests. The API includes them.
+  it("asks for an area by its own id only, not one id per sub-area", () => {
+    expect(scope("Gulshan")).toEqual({ scope: { kind: "areas", ids: ["g"], name: "Gulshan" }, radiusAvailable: true });
   });
 
   it.each([1, 3, 5, 10, 20])("measures + %i km from the area's centre", (km) => {
@@ -111,7 +103,7 @@ describe("resolveScope", () => {
   });
 
   it("keeps the area filter, and says distance is unavailable, when the area has no centre", () => {
-    expect(scope("Mirpur", 5)).toEqual({ scope: { kind: "areas", ids: ["m"] }, radiusAvailable: false });
+    expect(scope("Mirpur", 5)).toEqual({ scope: { kind: "areas", ids: ["m"], name: "Mirpur" }, radiusAvailable: false });
   });
 
   it("falls back to a text search for a place the list does not know", () => {
@@ -170,7 +162,7 @@ describe("fallbackAreaOptions", () => {
 });
 
 describe("nationwide hierarchy & transliteration resolution", () => {
-  const { areaOptionsForCity, cityOptions } = require("../areaScope") as typeof import("../areaScope");
+  const { cityOptions } = require("../areaScope") as typeof import("../areaScope");
 
   it("scopes sub-areas strictly to the chosen city and resolves transliteration spellings", () => {
     const richAreas: Area[] = [
@@ -193,10 +185,12 @@ describe("nationwide hierarchy & transliteration resolution", () => {
     expect(resolveScope({ name: "Adabor", city: "Dhaka", radiusKm: 0, areas: richAreas }).scope).toEqual({
       kind: "areas",
       ids: ["adabar"],
+      name: "Adabor",
     });
     expect(resolveScope({ name: "Shahjahanpur", city: "Bogura", radiusKm: 0, areas: richAreas }).scope).toEqual({
       kind: "areas",
       ids: ["bgr-shaj"],
+      name: "Shahjahanpur",
     });
     // Coordinate fallback when unmapped area name is supplied with lat/lng
     expect(
@@ -211,6 +205,7 @@ describe("nationwide hierarchy & transliteration resolution", () => {
     ).toEqual({
       kind: "areas",
       ids: ["adabar"],
+      name: "Unmapped Road",
     });
     // Beyond 3km from mapped DB areas: gracefully falls back to radius search around lat/lng
     expect(
@@ -268,5 +263,25 @@ describe("a whole city is filtered by its district", () => {
     const filters = withScope({}, { kind: "city", city: "Dhaka" });
     expect(filters.district_id).toBeUndefined();
     expect(filters.search).toBe("Dhaka");
+  });
+});
+
+describe("upazilas that sound like a city", () => {
+  const areas: Area[] = [
+    area("savar", "Savar", { city: "Dhaka District", district_id: "d-dhaka" }),
+    area("sadar", "Sylhet Sadar", { city: "Sylhet District", district_id: "d-sylhet" }),
+    area("beani", "Beanibazar", { city: "Sylhet District", district_id: "d-sylhet" }),
+  ];
+
+  it("searches Savar as the area it is, not as a district that does not exist", () => {
+    const savar = { kind: "areas", ids: ["savar"], name: "Savar" };
+    expect(resolveScope({ name: "Savar", radiusKm: 0, areas }).scope).toEqual(savar);
+    expect(resolveScope({ name: "", city: "Savar", radiusKm: 0, areas }).scope).toEqual(savar);
+  });
+
+  it("keeps Sylhet Sadar apart from Sylhet", () => {
+    expect(resolveScope({ name: "Sylhet Sadar", city: "Sylhet", radiusKm: 0, areas }).scope).toMatchObject({ kind: "areas", ids: ["sadar"] });
+    expect(resolveScope({ name: "Sylhet", radiusKm: 0, areas }).scope).toEqual({ kind: "city", city: "Sylhet", districtId: "d-sylhet" });
+    expect(areaOptionsForCity(areas, "Sylhet", "All").map((option) => option.value)).toEqual(["", "Beanibazar", "Sylhet Sadar"]);
   });
 });

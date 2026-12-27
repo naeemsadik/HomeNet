@@ -11,6 +11,7 @@ import {
   Camera,
   Heart,
   LandPlot,
+  Lightbulb,
   Mail,
   Maximize2,
   MessageSquare,
@@ -19,6 +20,7 @@ import {
 } from "@/components/icons";
 import { colorTokens, fonts, radius, webPointer } from "@/theme";
 import { cdnImage } from "@/lib/cloudinaryImage";
+import { ListingLinkText } from "@/components/ListingLinkText";
 import { isMessSubtype, listingPath } from "@/lib/listingPath";
 import { isSafeLinkUrl, openExternalUrl } from "@/lib/safeUrl";
 import {
@@ -34,6 +36,8 @@ import { contactPhone, listerDisplay, listerInitials, whatsappUrl } from "@/feat
 import { listingPhotos } from "@/features/property/utils/listingMedia";
 import { listingAddress, localizedListingTypeName } from "@/features/property/utils/typeName";
 import { trackContactOwner } from "@/lib/analytics";
+import { isBillboardSubtype, showsVerified } from "@/features/billboard/billboard";
+import { billboardCardText } from "@/features/billboard/billboardText";
 import { webImageProps } from "@/lib/webImageProps";
 
 export interface ResultListingCardProps {
@@ -81,9 +85,10 @@ function ResultListingCardComponent({
   };
   const beds = positive(property.bedrooms ?? amenities.bedrooms);
   const baths = positive(property.bathrooms ?? amenities.bathrooms);
-  const size = property.area_size
+  const board = billboardCardText(property, t, language);
+  const size = board?.size ?? (property.area_size
     ? `${formatLocalizedNumber(property.area_size.toLocaleString("en-BD"), language)} ${translateAreaUnit(property.area_unit, language)}`
-    : null;
+    : null);
   const typeName = localizedListingTypeName(property, language);
 
   const address = listingAddress(property) ?? t("propertyCard.locationUnavailable");
@@ -105,6 +110,7 @@ function ResultListingCardComponent({
   }, [property.published_at, property.created_at, t, language]);
 
   const lister = listerDisplay(property.user, t("search.results.owner"));
+  const verified = showsVerified(property);
   const ownerName = lister.name;
   // A mess lister's number is shown only after a signed-in, rate-limited reveal on
   // the listing's own page (PRD D6), never on a search card.
@@ -118,9 +124,10 @@ function ResultListingCardComponent({
   // never called the owner.
   const ownerSub =
     ownerPhone ??
-    (lister.isCompany
+    // A billboard may be listed by someone who does not own it, so it claims neither.
+    (lister.isCompany || isBillboardSubtype(property.subtype)
       ? null
-      : property.is_verified
+      : verified
       ? t("search.results.verifiedListing")
       : t("search.results.directOwner"));
 
@@ -160,7 +167,7 @@ function ResultListingCardComponent({
   // A verified listing is the featured kind: its photos make a collage (one
   // large, two stacked beside it) over a dark price band. Every other listing
   // shows two photos side by side over a light band.
-  const featured = Boolean(property.is_verified);
+  const featured = verified;
   const collage = featured && images.length >= 3 && !compact;
   const pair = !collage && images.length >= 2 && !compact;
   const media = (
@@ -218,7 +225,7 @@ function ResultListingCardComponent({
       ) : null}
 
       {/* Verified listings get a strip across the top, the way a promoted one would. */}
-      {!closedLabel && property.is_verified ? (
+      {!closedLabel && verified ? (
         <View style={styles.ribbon}>
           <ShieldCheck color={colorTokens.onBrand} size={14} strokeWidth={2.4} />
           <Text style={styles.ribbonText}>{t("search.results.verifiedListing").toUpperCase()}</Text>
@@ -256,9 +263,9 @@ function ResultListingCardComponent({
             onPress={open}
             style={({ hovered }: any) => [styles.detailBody, webPointer, hovered && styles.detailHover]}
           >
-            <Text numberOfLines={2} style={styles.address}>
+            <ListingLinkText href={listingPath(property)} numberOfLines={2} style={styles.address}>
               {address}
-            </Text>
+            </ListingLinkText>
 
             <View style={styles.factsRow}>
               {typeName ? <Text style={styles.typeText}>{typeName}</Text> : null}
@@ -278,6 +285,12 @@ function ResultListingCardComponent({
                 <View style={styles.fact}>
                   <Maximize2 color={colorTokens.body} size={15} strokeWidth={1.9} />
                   <Text style={styles.factText}>{size}</Text>
+                </View>
+              ) : null}
+              {board?.lighting ? (
+                <View style={styles.fact}>
+                  <Lightbulb color={colorTokens.body} size={16} strokeWidth={1.9} />
+                  <Text style={styles.factText}>{board.lighting}</Text>
                 </View>
               ) : null}
             </View>

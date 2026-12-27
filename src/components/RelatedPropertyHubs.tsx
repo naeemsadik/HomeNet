@@ -54,7 +54,7 @@ export function RelatedPropertyHubs() {
           <Text style={styles.subtitle}>
             {language === "bn"
               ? "সরাসরি মালিকের ভেরিফাইড প্রোপার্টি খুঁজুন বা বাজারদর মূল্যায়ন করুন।"
-              : "Browse verified listings directly from owners or check live neighborhood market rates."}
+              : "Browse listings directly from owners or check live neighborhood market rates."}
           </Text>
         </View>
       </View>

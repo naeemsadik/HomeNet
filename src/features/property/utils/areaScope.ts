@@ -22,8 +22,11 @@ import type { Area } from "@/types/api";
 /** Lower-case letters and digits only, so "Gulshan 1", "Gulshan-1" and "gulshan1" agree. */
 export const squash = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
+const SADAR = /\bsadar\b/i;
+
 export function isCityName(name: string): boolean {
-  if (!name.trim() || isNationwideValue(name)) return false;
+  // "Sylhet Sadar" is one upazila of Sylhet, not the whole district.
+  if (!name.trim() || isNationwideValue(name) || SADAR.test(name)) return false;
   return isKnownBangladeshCity(name);
 }
 
@@ -68,11 +71,6 @@ export function findArea(
   return best;
 }
 
-/** The area's own id and the ids of its sub-areas, so "Gulshan" includes Gulshan-1 and Gulshan-2. */
-export function areaIdsWithChildren(area: Area, areas: Area[]): string[] {
-  return [area.id, ...areas.filter((other) => other.parent_area_id === area.id).map((other) => other.id)];
-}
-
 export interface Centre {
   lat: number;
   lng: number;
@@ -101,12 +99,19 @@ export type AreaScope =
    * API filters on it; without one, a text search for the name.
    */
   | { kind: "city"; city: string; districtId?: string }
-  /** A neighbourhood (or disambiguated set): its listings, by area id. */
-  | { kind: "areas"; ids: string[] }
+  /**
+   * A neighbourhood (or disambiguated set): its listings, by area id. The API includes an area's
+   * sub-areas, so Gulshan alone also finds Gulshan 1 and 2. `name` is what to search for when
+   * nothing is filed there.
+   */
+  | { kind: "areas"; ids: string[]; name: string }
   /** A neighbourhood or pin plus a distance around its centre. */
   | { kind: "radius"; lat: number; lng: number; radius: number }
   /** A place the area list does not know: fall back to a text search for the name. */
   | { kind: "text"; text: string };
+
+/** A place's name as a text search, along with whatever the visitor typed. */
+export const placeSearch = (place: string, typed?: string) => (typed ? `${place} ${typed}`.trim() : place);
 
 export interface ResolvedScope {
   scope: AreaScope;
@@ -141,8 +146,12 @@ export function resolveScope(input: {
   radiusKm: number;
   areas: Area[];
 }): ResolvedScope {
-  const name = input.name.trim();
-  const city = input.city && !isNationwideValue(input.city) ? normalizeCityName(input.city) ?? input.city.trim() : "";
+  // Savar is offered as a city but is an upazila of Dhaka: no district has its name, and an area does.
+  const isListedArea = (place: string) =>
+    !districtIdForCity(input.areas, place) && input.areas.some((area) => squash(area.name) === squash(place));
+  let name = input.name.trim();
+  let city = input.city && !isNationwideValue(input.city) ? normalizeCityName(input.city) ?? input.city.trim() : "";
+  if (city && (!name || squash(name) === squash(city)) && isListedArea(city)) [name, city] = [city, ""];
   const coords = toCentre(input.lat, input.lng);
   const radius = Math.min(Math.round(input.radiusKm), MAX_RADIUS_KM);
 
@@ -157,7 +166,7 @@ export function resolveScope(input: {
   }
 
   // City-level selection (no specific sub-area selected, or sub-area is the city name itself)
-  if ((!name && city) || (name && isCityName(name))) {
+  if ((!name && city) || (name && isCityName(name) && !isListedArea(name))) {
     const resolvedCity = city || normalizeCityName(name) || name;
     if (coords && radius >= 1) {
       return { scope: { kind: "radius", ...coords, radius }, radiusAvailable: true };
@@ -179,16 +188,14 @@ export function resolveScope(input: {
       return { scope: { kind: "radius", ...centre, radius }, radiusAvailable: true };
     }
     return {
-      scope: { kind: "areas", ids: areaIdsWithChildren(resolution.matchedArea, input.areas) },
+      scope: { kind: "areas", ids: [resolution.matchedArea.id], name },
       radiusAvailable: centre !== null,
     };
   }
 
   if (resolution.matchType === "ambiguous" && resolution.candidates.length > 0) {
-    const ids = Array.from(
-      new Set(resolution.candidates.flatMap((candidate) => areaIdsWithChildren(candidate, input.areas))),
-    );
-    return { scope: { kind: "areas", ids }, radiusAvailable: coords !== null };
+    const ids = [...new Set(resolution.candidates.map((candidate) => candidate.id))];
+    return { scope: { kind: "areas", ids, name }, radiusAvailable: coords !== null };
   }
 
   // Fallback for prefix-matched area names (e.g. "Bashundhara R/A" -> "Bashundhara")
@@ -199,7 +206,7 @@ export function resolveScope(input: {
       return { scope: { kind: "radius", ...centre, radius }, radiusAvailable: true };
     }
     return {
-      scope: { kind: "areas", ids: areaIdsWithChildren(prefixMatch, input.areas) },
+      scope: { kind: "areas", ids: [prefixMatch.id], name },
       radiusAvailable: centre !== null,
     };
   }
@@ -243,7 +250,7 @@ export function areaOptionsForCity(
 
   const byId = new Map(areas.map((a) => [a.id, a]));
   const scoped = scopeAreasToCity(areas, normalizedCity).filter(
-    (area) => (normalizeCityName(area.name)?.toLowerCase() ?? "") !== normalizedCity.toLowerCase(),
+    (area) => SADAR.test(area.name) || (normalizeCityName(area.name)?.toLowerCase() ?? "") !== normalizedCity.toLowerCase(),
   );
 
   const byName = (a: Area, b: Area) => a.name.localeCompare(b.name);

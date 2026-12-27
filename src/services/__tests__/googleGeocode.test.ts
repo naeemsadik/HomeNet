@@ -1,3 +1,4 @@
+import { GOOGLE_ANSWERS } from "./googleAnswers.fixture";
 import { parseGoogleGeocode, type GoogleGeocodeResult } from "../googleGeocode";
 
 jest.mock("@/lib/googleMapsLoader", () => ({ loadGoogleMaps: jest.fn() }));
@@ -17,7 +18,7 @@ describe("parseGoogleGeocode", () => {
         ["Bangladesh", ["country", "political"]],
       ]),
     ]);
-    expect(place).toEqual({
+    expect(place).toMatchObject({
       address: "12, Road 103, Gulshan 2, Dhaka",
       areaNames: ["Gulshan 2", "Dhaka"],
     });
@@ -45,12 +46,21 @@ describe("parseGoogleGeocode", () => {
     expect(place?.address).toBe("Banani");
   });
 
-  it("uses only the most specific result", () => {
-    const place = parseGoogleGeocode([
-      result([["Uttara", ["sublocality_level_1"]]]),
-      result([["Dhaka", ["locality"]]]),
-    ]);
-    expect(place?.areaNames).toEqual(["Uttara"]);
+  it("reads past a first answer that is a shop with no road and a Bangla area name", () => {
+    const place = parseGoogleGeocode(GOOGLE_ANSWERS.uttara);
+    expect(place?.address).toBe("Road-6, Sector 7, Uttara, Dhaka");
+    expect(place?.areaNames.slice(0, 3)).toEqual(["Sector 7", "Uttara", "Dhaka"]);
+  });
+
+  it("gives the upazila and district, which are all Google knows of a village", () => {
+    const place = parseGoogleGeocode(GOOGLE_ANSWERS.village);
+    expect(place).toMatchObject({ upazila: "Kapasia Upazila", district: "Gazipur District" });
+    expect(place?.address).toBe("Sarkar Bari Road, Arabari");
+  });
+
+  it("takes the building from the closest answer only, and never a road code", () => {
+    expect(parseGoogleGeocode(GOOGLE_ANSWERS.agrabad)?.address).toMatch(/^C & F Tower, Sheikh Mujib Road, /);
+    expect(parseGoogleGeocode(GOOGLE_ANSWERS.keraniganj)?.address).not.toContain("R820");
   });
 
   it("returns null when there is nothing usable", () => {

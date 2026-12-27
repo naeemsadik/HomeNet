@@ -35,7 +35,7 @@ export function LocationPicker(props: LocationPickerProps) {
  * adjust, or use the device location. Leaflet is loaded only when this step
  * opens, so it adds nothing to the rest of the app.
  */
-function LeafletLocationPicker({ value, openAt, onChange }: LocationPickerProps) {
+function LeafletLocationPicker({ value, openAt, onChange, clearable = true }: LocationPickerProps) {
   const { t } = useTranslation();
   const { lat: openLat, lng: openLng } = openAt;
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -196,7 +196,7 @@ function LeafletLocationPicker({ value, openAt, onChange }: LocationPickerProps)
             <LocateFixed color="#5C6B66" size={14} />
             <Text style={styles.subtypePillText}>{locating ? t("wizard.mapPicker.locating") : t("wizard.mapPicker.useMyLocation")}</Text>
           </Pressable>
-          {value ? (
+          {value && clearable ? (
             <Pressable
               accessibilityLabel={t("wizard.mapPicker.removePin")}
               accessibilityRole="button"

@@ -10,6 +10,9 @@ import { FormSelectField } from "@/components/FormSelectField";
 import { ErrorBanner, AuthButton } from "@/components/AuthFormFields";
 import { AreaPicker } from "@/components/AreaPicker";
 import { ToggleRow } from "@/components/ToggleRow";
+import type { MapPoint } from "../constants/areaCenters";
+import { coordinateProblem } from "../utils/coordinates";
+import { EditLocationFields } from "./EditLocationFields";
 import { ImageUploader } from "./ImageUploader";
 import { VideoUploader, type FormVideo } from "./VideoUploader";
 import { MAX_PHOTOS } from "../utils/removedPhotos";
@@ -21,6 +24,15 @@ import {
 } from "@/lib/schemas/property";
 import type { Area, UpsertPropertyDto } from "@/types/api";
 import { goLivePatch } from "../utils/goLivePatch";
+import { BILLBOARDS_ENABLED } from "@/lib/features";
+import {
+  billboardDraftFrom,
+  billboardListingFields,
+  billboardProblem,
+  isBillboardListing,
+  type BillboardProblem,
+} from "@/features/billboard/billboard";
+import { BillboardFields } from "@/features/billboard/components/BillboardFields";
 
 interface PropertyFormProps {
   mode: "create" | "edit";
@@ -59,10 +71,20 @@ export function PropertyForm({
   const [step, setStep] = useState(0);
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [area, setArea] = useState<Area | null>(initialArea);
+  const [savedPin] = useState<MapPoint | null>(() => {
+    const [lat, lng] = [initialData?.location_lat, initialData?.location_lng];
+    return typeof lat === "number" && typeof lng === "number" && coordinateProblem(lat, lng) === null ? { lat, lng } : null;
+  });
+  const [pin, setPin] = useState(savedPin);
   const [images, setImages] = useState<{ uri: string; file?: Blob | File }[]>(initialImages);
   const [videos, setVideos] = useState<FormVideo[]>(initialVideos);
+  // A billboard for rent; one already listed with board facts keeps its own form even if the feature is switched off.
+  const isBillboard =
+    isBillboardListing(initialData) && (BILLBOARDS_ENABLED || Boolean(initialData?.amenities?.billboard));
+  const [board, setBoard] = useState(() => billboardDraftFrom({ amenities: initialData?.amenities }));
+  const [boardProblem, setBoardProblem] = useState<BillboardProblem | null>(null);
 
-  const { control, handleSubmit, trigger, setValue, formState: { errors } } = useForm<PropertyFormData>({
+  const { control, handleSubmit, trigger, setValue, getValues, watch, formState: { errors } } = useForm<PropertyFormData>({
     resolver: zodResolver(propertyFormSchema) as Resolver<PropertyFormData>,
     defaultValues: {
       title: initialData?.title ?? "",
@@ -89,7 +111,18 @@ export function PropertyForm({
       const valid = await trigger(stepFields);
       if (!valid) return;
     }
+    if (isBillboard && step === 2) {
+      const problem = billboardProblem(board);
+      setBoardProblem(problem);
+      if (problem) return;
+    }
     setStep((s) => s + 1);
+  };
+
+  /** The board's fields over whatever else the listing carries. */
+  const boardPatch = () => {
+    const { amenities, ...size } = billboardListingFields(board);
+    return { ...size, amenities: { ...initialData?.amenities, facing: undefined, ...amenities } };
   };
 
   const onFormSubmit = (data: PropertyFormData) => {
@@ -105,13 +138,14 @@ export function PropertyForm({
       address: data.address?.trim() || undefined,
       area_size: data.area_size ? Number(data.area_size) : undefined,
       area_unit: initialData?.area_unit || "sqft",
-      location_lat: initialData?.location_lat,
-      location_lng: initialData?.location_lng,
+      location_lat: pin?.lat ?? initialData?.location_lat,
+      location_lng: pin?.lng ?? initialData?.location_lng,
       amenities: {
         ...initialData?.amenities,
         bedrooms: data.bedrooms ? Number(data.bedrooms) : undefined,
         bathrooms: data.bathrooms ? Number(data.bathrooms) : undefined,
       },
+      ...(isBillboard ? boardPatch() : {}),
       virtual_tour_url: initialData?.virtual_tour_url,
       ...goLivePatch(mode, goLiveOnApproval, initialGoLive),
     };
@@ -178,26 +212,29 @@ export function PropertyForm({
               control={control}
               name="description"
               label={t("wizard.form.descLabel")}
+              multiline
             />
-            <View style={styles.row}>
-              <View style={styles.halfField}>
-                <Text style={styles.fieldLabel}>{t("wizard.form.typeLabel")}</Text>
-                <FormSelectField
-                  control={control}
-                  name="type"
-                  options={["residential", "commercial", "land", "parking"]}
-                />
+            {isBillboard ? null : (
+              <View style={styles.row}>
+                <View style={styles.halfField}>
+                  <Text style={styles.fieldLabel}>{t("wizard.form.typeLabel")}</Text>
+                  <FormSelectField
+                    control={control}
+                    name="type"
+                    options={["residential", "commercial", "land", "parking"]}
+                  />
+                </View>
+                <View style={styles.halfField}>
+                  <Text style={styles.fieldLabel}>{t("wizard.form.listingLabel")}</Text>
+                  <FormSelectField
+                    control={control}
+                    name="listing_type"
+                    options={["sale", "rent", "short_let"]}
+                    formatOption={(option) => (option === "short_let" ? HOLIDAY_STAY_LABEL : option)}
+                  />
+                </View>
               </View>
-              <View style={styles.halfField}>
-                <Text style={styles.fieldLabel}>{t("wizard.form.listingLabel")}</Text>
-                <FormSelectField
-                  control={control}
-                  name="listing_type"
-                  options={["sale", "rent", "short_let"]}
-                  formatOption={(option) => (option === "short_let" ? HOLIDAY_STAY_LABEL : option)}
-                />
-              </View>
-            </View>
+            )}
             {onRequest ? (
               <View aria-disabled={true} style={styles.priceLocked}>
                 <Text style={styles.priceLockedLabel}>{t("wizard.form.priceLabel")}</Text>
@@ -207,7 +244,7 @@ export function PropertyForm({
               <FormFloatingInput
                 control={control}
                 name="price"
-                label={t("wizard.form.priceLabel")}
+                label={t(isBillboard ? "billboard.form.rent" : "wizard.form.priceLabel")}
                 keyboardType="numeric"
               />
             )}
@@ -234,50 +271,86 @@ export function PropertyForm({
         {step === 1 && (
           <View style={styles.stepContent}>
             <Text style={styles.sectionTitle}>{t("wizard.form.locationTitle")}</Text>
-            <Text style={styles.fieldLabel}>{t("wizard.form.areaLabel")}</Text>
-            <Pressable onPress={() => setAreaPickerVisible(true)} style={styles.areaButton}>
-              <MapPin color={colorTokens.primary} size={18} />
-              <Text style={styles.areaButtonText}>{area?.name || initialArea?.name || t("wizard.form.selectArea")}</Text>
-            </Pressable>
-            {errors.area_id && (
-              <Text style={styles.fieldError}>{errors.area_id.message}</Text>
-            )}
-            <FormFloatingInput
-              control={control}
-              name="address"
-              label={t("wizard.form.addressLabel")}
-              autoCapitalize="words"
+            <EditLocationFields
+              area={area}
+              areaId={watch("area_id")}
+              address={watch("address") ?? ""}
+              pin={pin}
+              canClearPin={savedPin === null}
+              onPinChange={setPin}
+              read={() => ({ areaId: getValues("area_id"), address: getValues("address") ?? "" })}
+              onFill={(patch, filledArea) => {
+                if (patch.areaId !== undefined) {
+                  setArea(filledArea ?? null);
+                  // Empty only until the moved pin is looked up: no error for that.
+                  setValue("area_id", patch.areaId, { shouldValidate: patch.areaId !== "" });
+                }
+                if (patch.address !== undefined) setValue("address", patch.address, { shouldValidate: true });
+              }}
+              areaField={
+                <>
+                  <Text style={styles.fieldLabel}>{t("wizard.form.areaLabel")}</Text>
+                  <Pressable onPress={() => setAreaPickerVisible(true)} style={styles.areaButton}>
+                    <MapPin color={colorTokens.primary} size={18} />
+                    <Text style={styles.areaButtonText}>{area?.name || t("wizard.form.selectArea")}</Text>
+                  </Pressable>
+                  {errors.area_id && (
+                    <Text style={styles.fieldError}>{errors.area_id.message}</Text>
+                  )}
+                </>
+              }
+              addressField={
+                <FormFloatingInput
+                  control={control}
+                  name="address"
+                  label={t("wizard.form.addressLabel")}
+                  autoCapitalize="words"
+                />
+              }
             />
           </View>
         )}
 
         {step === 2 && (
           <View style={styles.stepContent}>
-            <Text style={styles.sectionTitle}>{t("wizard.form.featuresTitle")}</Text>
-            <View style={styles.row}>
-              <View style={styles.halfField}>
+            <Text style={styles.sectionTitle}>{t(isBillboard ? "billboard.facts.heading" : "wizard.form.featuresTitle")}</Text>
+            {isBillboard ? (
+              <BillboardFields
+                draft={board}
+                onChange={(patch) => {
+                  setBoard((prev) => ({ ...prev, ...patch }));
+                  setBoardProblem(null);
+                }}
+                problem={boardProblem}
+              />
+            ) : (
+              <>
+                <View style={styles.row}>
+                  <View style={styles.halfField}>
+                    <FormFloatingInput
+                      control={control}
+                      name="bedrooms"
+                      label={t("wizard.form.bedrooms")}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                  <View style={styles.halfField}>
+                    <FormFloatingInput
+                      control={control}
+                      name="bathrooms"
+                      label={t("wizard.form.bathrooms")}
+                      keyboardType="numeric"
+                    />
+                  </View>
+                </View>
                 <FormFloatingInput
                   control={control}
-                  name="bedrooms"
-                  label={t("wizard.form.bedrooms")}
+                  name="area_size"
+                  label={t("wizard.form.areaSizeSqft")}
                   keyboardType="numeric"
                 />
-              </View>
-              <View style={styles.halfField}>
-                <FormFloatingInput
-                  control={control}
-                  name="bathrooms"
-                  label={t("wizard.form.bathrooms")}
-                  keyboardType="numeric"
-                />
-              </View>
-            </View>
-            <FormFloatingInput
-              control={control}
-              name="area_size"
-              label={t("wizard.form.areaSizeSqft")}
-              keyboardType="numeric"
-            />
+              </>
+            )}
           </View>
         )}
 

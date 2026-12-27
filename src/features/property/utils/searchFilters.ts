@@ -17,8 +17,13 @@ import { inferAreaCity, isKnownBangladeshCity, isNationwideValue, normalizeCityN
 export { filterAddedSince } from "./addedToSite";
 import type { Property, PropertyFilters } from "../types/property";
 import type { Area, PropertyType } from "@/types/api";
+import { BILLBOARD_SUBTYPE } from "@/features/billboard/billboard";
 
-export type SearchPurpose = "all" | "sale" | "rent" | "short-let";
+export type SearchPurpose = "all" | "sale" | "rent" | "short-let" | "billboard";
+
+/** Purposes whose closed listings were let, not sold. */
+export const isRentLikePurpose = (purpose: SearchPurpose): boolean =>
+  purpose === "rent" || purpose === "short-let" || purpose === "billboard";
 
 /**
  * Whether a search wants listings that are still open, ones that have closed,
@@ -92,20 +97,17 @@ export const defaultSearchFilters: SearchFilters = {
 };
 
 /**
- * Maps a `?type=` URL value onto the API's PropertyType enum. Older links and
- * bookmarks carry the subtype names "apartment" and "house", which the API
- * rejects as a type; they are folded into "residential" so those links still
- * open a working search instead of an error.
+ * Maps a `?type=` URL value onto a property type choice: the API's PropertyType
+ * enum, or "apartment" or "house", which toApiFilters sends as a subtype.
  */
 const API_PROPERTY_TYPES = ["residential", "commercial", "land", "parking"];
-const LEGACY_RESIDENTIAL_TYPES = ["apartment", "flat", "house", "villa"];
+const RESIDENTIAL_SUBTYPES: Record<string, string> = { apartment: "apartment", flat: "apartment", house: "house", villa: "house" };
 
 export function toPropertyTypeFilter(raw?: string): string {
   const value = raw?.toLowerCase();
   if (!value) return "all";
   if (API_PROPERTY_TYPES.includes(value)) return value;
-  if (LEGACY_RESIDENTIAL_TYPES.includes(value)) return "residential";
-  return "all";
+  return RESIDENTIAL_SUBTYPES[value] ?? "all";
 }
 
 /**
@@ -150,8 +152,8 @@ function one(value: ParamValue): string | undefined {
 }
 
 export interface ParamContext {
-  /** The route's own intent: /buy, /rent or /sold. */
-  mode?: "buy" | "rent";
+  /** The route's own intent: /buy, /rent or /billboards. */
+  mode?: "buy" | "rent" | "billboard";
   /** Pins the area, for the /buy/<area> and /rent/<area> landing pages. */
   fixedLocation?: string;
   /**
@@ -194,8 +196,11 @@ export function filtersFromParams(
   const listingType = one(params.listing_type);
   const subtype = one(params.subtype);
 
-  const purpose: SearchPurpose =
-    subtype === "short-let" || listingType === "short_let"
+  // /billboards is one kind of listing, so nothing in the link changes it.
+  const isBillboard = mode === "billboard";
+  const purpose: SearchPurpose = isBillboard
+    ? "billboard"
+    : subtype === "short-let" || listingType === "short_let"
       ? "short-let"
       : listingType === "rent" || mode === "rent"
       ? "rent"
@@ -203,7 +208,7 @@ export function filtersFromParams(
       ? "sale"
       : "all";
 
-  const amenities = (one(params.amenities) ?? "")
+  const amenities = (isBillboard ? "" : one(params.amenities) ?? "")
     .split(",")
     .map((key) => key.trim())
     .filter(Boolean);
@@ -265,17 +270,17 @@ export function filtersFromParams(
     lat: one(params.lat) || "",
     lng: one(params.lng) || "",
     radius: one(params.radius) || "",
-    propertyType: toPropertyTypeFilter(one(params.type) || one(params.category)),
+    propertyType: isBillboard ? "all" : toPropertyTypeFilter(one(params.type) || one(params.category)),
     addedToSite: one(params.added) || "",
     availability,
     verifiedOnly: one(params.is_verified) === "true",
     minPrice: normalizePrice(one(params.min_price)),
     maxPrice: normalizePrice(one(params.max_price)),
     // The hero sends `bedrooms=4` meaning "4 or more".
-    minBedrooms: normalizeCount(one(params.bedrooms)),
-    maxBedrooms: normalizeCount(one(params.max_bedrooms)),
-    minBathrooms: normalizeCount(one(params.bathrooms)),
-    maxBathrooms: normalizeCount(one(params.max_bathrooms)),
+    minBedrooms: isBillboard ? "" : normalizeCount(one(params.bedrooms)),
+    maxBedrooms: isBillboard ? "" : normalizeCount(one(params.max_bedrooms)),
+    minBathrooms: isBillboard ? "" : normalizeCount(one(params.bathrooms)),
+    maxBathrooms: isBillboard ? "" : normalizeCount(one(params.max_bathrooms)),
     minSize: normalizeCount(one(params.min_area)),
     maxSize: normalizeCount(one(params.max_area)),
     amenities,
@@ -320,7 +325,7 @@ export function filtersToParams(
   // reader sees on the page. Both mean status=sold to the API.
   if (filters.availability === "closed") {
     params.status =
-      filters.purpose === "rent" || filters.purpose === "short-let" ? "rented" : "sold";
+      isRentLikePurpose(filters.purpose) ? "rented" : "sold";
   } else if (filters.availability === "any") {
     params.include_sold = "true";
   }
@@ -428,6 +433,11 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
   const [minSize, maxSize] = orderedPair(filters.minSize, filters.maxSize);
 
   const isShortLet = filters.purpose === "short-let";
+  const isBillboard = filters.purpose === "billboard";
+
+  const residentialSubtype = isBillboard ? undefined : RESIDENTIAL_SUBTYPES[filters.propertyType?.toLowerCase()];
+  // A holiday stay is stored without "apartment" or "house", so asking for one would match none.
+  const subtypeParam = isBillboard ? BILLBOARD_SUBTYPE : isShortLet ? undefined : residentialSubtype;
 
   return {
     listing_type:
@@ -435,13 +445,17 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
         ? ("sale" as const)
         : isShortLet
         ? ("short_let" as const)
-        : filters.purpose === "rent"
+        : filters.purpose === "rent" || isBillboard
         ? ("rent" as const)
         : undefined,
     search: filters.query.trim() || undefined,
-    type:
-      filters.propertyType === "all" || !filters.propertyType
+    ...(subtypeParam ? { subtype: subtypeParam } : {}),
+    type: isBillboard
+      ? ("commercial" as const)
+      : filters.propertyType === "all" || !filters.propertyType
         ? undefined
+        : residentialSubtype
+        ? ("residential" as const)
         : (filters.propertyType.toLowerCase() as PropertyType),
     bedrooms: minBedrooms,
     bathrooms: minBathrooms,

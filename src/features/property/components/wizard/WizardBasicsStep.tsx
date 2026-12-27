@@ -6,6 +6,7 @@ import { useTranslation } from "@/i18n";
 import { useResponsive } from "@/hooks/useResponsive";
 import { colorTokens, webPointer } from "@/theme";
 import type { PropertyType } from "@/types/api";
+import { BILLBOARD_SUBTYPE, isBillboardForm } from "@/features/billboard/billboard";
 import {
   CUSTOM_SUBTYPE_MAX_LENGTH,
   PROPERTY_TYPE_CONFIGS,
@@ -21,6 +22,7 @@ export function WizardBasicsStep({ activeTypeConfig }: { activeTypeConfig: Prope
   const { t } = useTranslation();
   const { isPhone } = useResponsive();
   const store = usePropertyWizardStore();
+  const isBillboard = isBillboardForm(store);
   const [descFocused, setDescFocused] = useState(false);
 
   // "Other": the owner types a subtype that isn't listed. It is also shown when
@@ -48,13 +50,13 @@ export function WizardBasicsStep({ activeTypeConfig }: { activeTypeConfig: Prope
         <Text style={styles.formLabel}>{t("wizard.basics.titleLabel")}</Text>
         <TextInput
           onChangeText={(v) => store.setBasics({ title: v })}
-          placeholder={t("wizard.basics.titlePlaceholder")}
+          placeholder={t(isBillboard ? "billboard.form.titlePlaceholder" : "wizard.basics.titlePlaceholder")}
           placeholderTextColor="#899790"
           style={styles.formInput}
           value={store.title}
         />
         <Text style={styles.formHelperText}>
-          {t("wizard.basics.titleHelper")}
+          {t(isBillboard ? "billboard.form.titleHelper" : "wizard.basics.titleHelper")}
         </Text>
       </View>
 
@@ -135,8 +137,9 @@ export function WizardBasicsStep({ activeTypeConfig }: { activeTypeConfig: Prope
             return (
               <Pressable
                 key={sub.value}
-                accessibilityLabel={sub.label}
+                accessibilityLabel={sub.value === BILLBOARD_SUBTYPE ? t("billboard.form.subtype") : sub.label}
                 accessibilityRole="button"
+                {...pressedState(isSelected)}
                 onPress={() => {
                   setOtherPicked(false);
                   store.setBasics({ subtype: sub.value });
@@ -154,7 +157,7 @@ export function WizardBasicsStep({ activeTypeConfig }: { activeTypeConfig: Prope
                     isSelected && styles.subtypePillTextSelected,
                   ]}
                 >
-                  {sub.label}
+                  {sub.value === BILLBOARD_SUBTYPE ? t("billboard.form.subtype") : sub.label}
                 </Text>
               </Pressable>
             );
@@ -213,81 +216,88 @@ export function WizardBasicsStep({ activeTypeConfig }: { activeTypeConfig: Prope
       </View>
 
       {/* Listing Purpose */}
-      <View style={[styles.formRow, isPhone && styles.formRowPhone]}>
-        <View style={[styles.formGroup, { flex: 1 }]}>
-          <Text style={styles.formLabel}>{t("wizard.basics.purposeLabel")}</Text>
-          <View style={styles.toggleRow}>
-            <Pressable
-              onPress={() => {
-                store.setBasics({
-                  listingType: "sale",
-                  ...(store.subtype === "short-let" ? { subtype: "apartment" } : {}),
-                });
-              }}
-              style={[
-                styles.toggleBtn,
-                store.listingType === "sale" && store.subtype !== "short-let" && styles.toggleBtnActive,
-                webPointer,
-              ]}
-            >
-              <Text
+      {isBillboard ? (
+        <View style={styles.formGroup}>
+          <Text style={styles.formLabel}>{t("billboard.form.rentOnly")}</Text>
+          <Text style={styles.formHelperText}>{t("billboard.form.oneFace")}</Text>
+        </View>
+      ) : (
+        <View style={[styles.formRow, isPhone && styles.formRowPhone]}>
+          <View style={[styles.formGroup, { flex: 1 }]}>
+            <Text style={styles.formLabel}>{t("wizard.basics.purposeLabel")}</Text>
+            <View style={styles.toggleRow}>
+              <Pressable
+                onPress={() => {
+                  store.setBasics({
+                    listingType: "sale",
+                    ...(store.subtype === "short-let" ? { subtype: "apartment" } : {}),
+                  });
+                }}
                 style={[
-                  styles.toggleBtnText,
-                  store.listingType === "sale" && store.subtype !== "short-let" && styles.toggleBtnTextActive,
+                  styles.toggleBtn,
+                  store.listingType === "sale" && store.subtype !== "short-let" && styles.toggleBtnActive,
+                  webPointer,
                 ]}
               >
-                {t("wizard.basics.forSale")}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                store.setBasics({
-                  listingType: "rent",
-                  ...(store.subtype === "short-let" ? { subtype: "apartment" } : {}),
-                });
-              }}
-              style={[
-                styles.toggleBtn,
-                store.listingType === "rent" && store.subtype !== "short-let" && styles.toggleBtnActive,
-                webPointer,
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    styles.toggleBtnText,
+                    store.listingType === "sale" && store.subtype !== "short-let" && styles.toggleBtnTextActive,
+                  ]}
+                >
+                  {t("wizard.basics.forSale")}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  store.setBasics({
+                    listingType: "rent",
+                    ...(store.subtype === "short-let" ? { subtype: "apartment" } : {}),
+                  });
+                }}
                 style={[
-                  styles.toggleBtnText,
-                  store.listingType === "rent" && store.subtype !== "short-let" && styles.toggleBtnTextActive,
+                  styles.toggleBtn,
+                  store.listingType === "rent" && store.subtype !== "short-let" && styles.toggleBtnActive,
+                  webPointer,
                 ]}
               >
-                {t("wizard.basics.forRent")}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => {
-                setOtherPicked(false);
-                store.setBasics({
-                  listingType: "rent",
-                  type: "residential",
-                  subtype: "short-let",
-                });
-              }}
-              style={[
-                styles.toggleBtn,
-                store.subtype === "short-let" && styles.toggleBtnActive,
-                webPointer,
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    styles.toggleBtnText,
+                    store.listingType === "rent" && store.subtype !== "short-let" && styles.toggleBtnTextActive,
+                  ]}
+                >
+                  {t("wizard.basics.forRent")}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setOtherPicked(false);
+                  store.setBasics({
+                    listingType: "rent",
+                    type: "residential",
+                    subtype: "short-let",
+                  });
+                }}
                 style={[
-                  styles.toggleBtnText,
-                  store.subtype === "short-let" && styles.toggleBtnTextActive,
+                  styles.toggleBtn,
+                  store.subtype === "short-let" && styles.toggleBtnActive,
+                  webPointer,
                 ]}
               >
-                {t("wizard.basics.shortLet")}
-              </Text>
-            </Pressable>
+                <Text
+                  style={[
+                    styles.toggleBtnText,
+                    store.subtype === "short-let" && styles.toggleBtnTextActive,
+                  ]}
+                >
+                  {t("wizard.basics.shortLet")}
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
-      </View>
+      )}
 
       {/* Description */}
       <View style={styles.formGroup}>
@@ -308,7 +318,7 @@ export function WizardBasicsStep({ activeTypeConfig }: { activeTypeConfig: Prope
           onBlur={() => setDescFocused(false)}
           onFocus={() => setDescFocused(true)}
           onChangeText={(v) => store.setBasics({ description: v })}
-          placeholder={t("wizard.basics.descriptionPlaceholder")}
+          placeholder={t(isBillboard ? "billboard.form.descriptionPlaceholder" : "wizard.basics.descriptionPlaceholder")}
           placeholderTextColor="#899790"
           style={[styles.formTextarea, descFocused && styles.formTextareaFocused]}
           value={store.description}

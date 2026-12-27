@@ -14,12 +14,6 @@ const STEPS_CONFIG = [
   { stepKey: "professionals.whatsappInquiries.step3Badge", titleKey: "professionals.whatsappInquiries.step3Title", descKey: "professionals.whatsappInquiries.step3Desc" },
 ] as const;
 
-const HIGHLIGHTS_CONFIG = [
-  { valKey: "professionals.whatsappInquiries.h1Val", labelKey: "professionals.whatsappInquiries.h1Label", noteKey: "professionals.whatsappInquiries.h1Note" },
-  { valKey: "professionals.whatsappInquiries.h2Val", labelKey: "professionals.whatsappInquiries.h2Label", noteKey: "professionals.whatsappInquiries.h2Note" },
-  { valKey: "professionals.whatsappInquiries.h3Val", labelKey: "professionals.whatsappInquiries.h3Label", noteKey: "professionals.whatsappInquiries.h3Note" },
-] as const;
-
 export function WhatsappInquiriesScreen() {
   const { t } = useTranslation();
 
@@ -43,23 +37,11 @@ export function WhatsappInquiriesScreen() {
     [t]
   );
 
-  const highlights = React.useMemo(
-    () =>
-      HIGHLIGHTS_CONFIG.map((h) => ({
-        value: t(h.valKey as any),
-        label: t(h.labelKey as any),
-        note: t(h.noteKey as any),
-      })),
-    [t]
-  );
-
   return (
     <ProfessionalLandingTemplate
       badge={t("professionals.whatsappInquiries.badge")}
       features={features}
       featuresTitle={t("professionals.whatsappInquiries.featuresTitle")}
-      highlights={highlights}
-      highlightsTitle={t("professionals.whatsappInquiries.highlightsTitle")}
       metaDescription={t("professionals.whatsappInquiries.metaDescription")}
       metaTitle={t("professionals.whatsappInquiries.metaTitle")}
       path="/professionals/whatsapp-inquiries"
