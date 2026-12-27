@@ -107,3 +107,21 @@ describe("toApiFilters with a typed search", () => {
     expect(typed("shyamoli basa").search).toBe("shyamoli");
   });
 });
+
+describe("parseSearchQuery: words that are also building names", () => {
+  it("does not read 'park' in a building name as a parking search", () => {
+    // "Lake Park Residence" used to filter to parking and find nothing.
+    const parsed = parseSearchQuery("Lake Park Residence");
+    expect(parsed.propertyType).toBeUndefined();
+    expect(parsed.unlisted).toBeUndefined();
+    expect(parsed.text).toBe("Lake Park Residence");
+    expect(parseSearchQuery("car parking mirpur").propertyType).toBe("parking");
+  });
+
+  it("sends leftover Bangla text in the composed form the listings are stored in", () => {
+    // A lone comma makes the tokens and the typed words differ in count.
+    const parsed = parseSearchQuery("flat , মোহাম্মদপুর রোড়");
+    expect(parsed.text).toBe(parsed.text.normalize("NFC"));
+    expect(parsed.text).toContain("রোড়".normalize("NFC"));
+  });
+});

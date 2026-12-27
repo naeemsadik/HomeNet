@@ -38,7 +38,8 @@ const APARTMENT = words("flat flats apartment apartments ফ্ল্যাট �
 const HOUSE = words("bari barhi house villa বাড়ি");
 const LAND = words("jomi jomin land plot plots জমি প্লট");
 const COMMERCIAL = words("dokan shop office commercial দোকান অফিস");
-const PARKING = words("parking park পার্কিং");
+// Not "park": it is part of many building and area names ("Lake Park Residence").
+const PARKING = words("parking পার্কিং");
 const GARAGE = words("garage গ্যারেজ");
 const WAREHOUSE = words("warehouse godown gudam গুদাম ওয়্যারহাউস");
 const BILLBOARD = words("billboard bilboard billboards বিলবোর্ড");
@@ -84,7 +85,8 @@ export function parseSearchQuery(query: string): ParsedSearchQuery {
   const raw = query.trim().split(/\s+/).filter(Boolean);
   const tokens = tokenize(query);
   // Unknown words keep the visitor's spelling, so they are taken from `raw` where the two line up.
-  const original = raw.length === tokens.length ? raw : tokens;
+  // Tokens are folded to NFD; listings are stored composed, so fold back before sending.
+  const original = raw.length === tokens.length ? raw : tokens.map((token) => token.normalize("NFC"));
   const left: string[] = [];
   // A specific type ("flat") beats a general one ("basa") whatever the order.
   const setType = (type: string, specific: boolean) => {
