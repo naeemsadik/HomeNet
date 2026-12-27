@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { PRICE_ON_REQUEST, isPriceOnRequest, priceOnRequestLabel, useTranslation } from "@/i18n";
+import { areaDisplayName } from "@/lib/allAreas";
 import { Send, ArrowRight, ArrowLeft, Check, MapPin } from "@/components/icons";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,6 +21,7 @@ import { HOLIDAY_STAY_LABEL } from "../constants/holidayStay";
 import {
   propertyFormSchema,
   PROPERTY_STEP_FIELDS,
+  resolveListingAreaIdPayload,
   type PropertyFormData,
 } from "@/lib/schemas/property";
 import type { Area, UpsertPropertyDto } from "@/types/api";
@@ -71,6 +73,7 @@ export function PropertyForm({
   const [step, setStep] = useState(0);
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [area, setArea] = useState<Area | null>(initialArea);
+  const [areaCleared, setAreaCleared] = useState(false);
   const [savedPin] = useState<MapPoint | null>(() => {
     const [lat, lng] = [initialData?.location_lat, initialData?.location_lng];
     return typeof lat === "number" && typeof lng === "number" && coordinateProblem(lat, lng) === null ? { lat, lng } : null;
@@ -126,6 +129,14 @@ export function PropertyForm({
   };
 
   const onFormSubmit = (data: PropertyFormData) => {
+    const locationLat = pin?.lat ?? initialData?.location_lat;
+    const locationLng = pin?.lng ?? initialData?.location_lng;
+    const resolvedAreaId = resolveListingAreaIdPayload({
+      areaId: data.area_id,
+      locationLat,
+      locationLng,
+      areaCleared,
+    });
     const dto: UpsertPropertyDto = {
       title: data.title.trim(),
       description: data.description?.trim() || undefined,
@@ -134,12 +145,12 @@ export function PropertyForm({
       listing_type: data.listing_type as UpsertPropertyDto["listing_type"],
       price: Number(data.price),
       price_currency: initialData?.price_currency || "BDT",
-      area_id: data.area_id.trim(),
+      ...(resolvedAreaId !== undefined ? { area_id: resolvedAreaId } : {}),
       address: data.address?.trim() || undefined,
       area_size: data.area_size ? Number(data.area_size) : undefined,
       area_unit: initialData?.area_unit || "sqft",
-      location_lat: pin?.lat ?? initialData?.location_lat,
-      location_lng: pin?.lng ?? initialData?.location_lng,
+      location_lat: locationLat,
+      location_lng: locationLng,
       amenities: {
         ...initialData?.amenities,
         bedrooms: data.bedrooms ? Number(data.bedrooms) : undefined,
@@ -281,6 +292,7 @@ export function PropertyForm({
               read={() => ({ areaId: getValues("area_id"), address: getValues("address") ?? "" })}
               onFill={(patch, filledArea) => {
                 if (patch.areaId !== undefined) {
+                  setAreaCleared(false);
                   setArea(filledArea ?? null);
                   // Empty only until the moved pin is looked up: no error for that.
                   setValue("area_id", patch.areaId, { shouldValidate: patch.areaId !== "" });
@@ -292,7 +304,7 @@ export function PropertyForm({
                   <Text style={styles.fieldLabel}>{t("wizard.form.areaLabel")}</Text>
                   <Pressable onPress={() => setAreaPickerVisible(true)} style={styles.areaButton}>
                     <MapPin color={colorTokens.primary} size={18} />
-                    <Text style={styles.areaButtonText}>{area?.name || t("wizard.form.selectArea")}</Text>
+                    <Text style={styles.areaButtonText}>{area ? areaDisplayName(area, language) : t("wizard.form.selectArea")}</Text>
                   </Pressable>
                   {errors.area_id && (
                     <Text style={styles.fieldError}>{errors.area_id.message}</Text>
@@ -432,7 +444,14 @@ export function PropertyForm({
         visible={areaPickerVisible}
         onClose={() => setAreaPickerVisible(false)}
         onSelect={(selected) => {
-          if (!selected) return;
+          if (!selected) {
+            setAreaCleared(true);
+            setArea(null);
+            setValue("area_id", "", { shouldValidate: !pin });
+            setAreaPickerVisible(false);
+            return;
+          }
+          setAreaCleared(false);
           setArea(selected);
           setValue("area_id", selected.id, { shouldValidate: true });
           setAreaPickerVisible(false);

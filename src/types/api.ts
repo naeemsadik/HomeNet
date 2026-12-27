@@ -102,6 +102,8 @@ export interface Area {
   /** Where the area is centred. Not every area has one yet; distance search needs it. */
   center_lat?: number | null;
   center_lng?: number | null;
+  /** Number of active listings in this area (returned when `with_listings=true`). */
+  listing_count?: number;
   created_at?: string;
   updated_at?: string;
   _count?: { children: number };
@@ -142,7 +144,7 @@ export type PropertyStatus = "draft" | "pending" | "active" | "sold" | "archived
 
 export interface UpsertPropertyDto {
   property_id?: string;
-  area_id?: string;
+  area_id?: string | null;
   title?: string;
   description?: string;
   type?: PropertyType;

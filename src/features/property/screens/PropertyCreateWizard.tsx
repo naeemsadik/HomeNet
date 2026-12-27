@@ -248,9 +248,11 @@ export function PropertyCreateWizard() {
     { num: 5, title: t("wizard.steps.review") },
   ];
 
-  const buildDto = (): UpsertPropertyDto => ({
-    area_id: store.areaId || undefined,
-    title: store.title.trim() || undefined,
+  const buildDto = (): UpsertPropertyDto => {
+    const trimmedAreaId = store.areaId?.trim() || "";
+    return {
+      ...(trimmedAreaId ? { area_id: trimmedAreaId } : {}),
+      title: store.title.trim() || undefined,
     description: store.description.trim() || undefined,
     type: store.type,
     subtype: cleanCustomSubtype(store.subtype) || undefined,
@@ -277,7 +279,8 @@ export function PropertyCreateWizard() {
     status: "draft",
     // Its own size and facts replace the area, floor and amenities above.
     ...(isBillboardForm(store) ? { subtype: BILLBOARD_SUBTYPE, ...billboardListingFields(store.billboard) } : {}),
-  });
+    };
+  };
 
   /** Writes the listing to the API: the first time it creates it, after that it updates it. */
   const saveListing = async () => {

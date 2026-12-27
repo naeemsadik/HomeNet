@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -25,6 +25,7 @@ import type { Area, AreaDetail, CreateAreaDto } from "@/types/api";
 import { colorTokens, fontTokens, webPointer } from "@/theme";
 import { LiveText } from "@/components/LiveText";
 import { allAreasQuery, filterAreas, pageAreas } from "@/hooks/useAllAreas";
+import { areaDisplayLabel, areaDisplayName } from "@/lib/allAreas";
 import { SEARCH_DEBOUNCE_MS, useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useTranslation } from "@/i18n";
 import { parseCoordinate } from "@/lib/coordinates";
@@ -44,6 +45,7 @@ interface AreaFormProps {
 function areaErrorMessage(error: unknown, t: (key: any) => string) {
   const apiError = toApiError(error);
   if (apiError.errorCode === 1402) return t("admin.areas.cannotDeleteWithListings");
+  if (apiError.errorCode === 1407) return t("admin.areas.cannotDeleteMappedUnit");
   if (apiError.status === 409) return apiError.message || t("admin.areas.nameExists");
   if (apiError.status === 403) return apiError.message || t("admin.areas.permissionDenied");
   if (apiError.status === 404) return apiError.message || t("admin.areas.notFound");
@@ -51,7 +53,7 @@ function areaErrorMessage(error: unknown, t: (key: any) => string) {
 }
 
 function AreaForm({ visible, initial, loading, error, onClose, onSubmit }: AreaFormProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [name, setName] = useState("");
   const [city, setCity] = useState("Dhaka");
   const [boundary, setBoundary] = useState("");
@@ -222,7 +224,7 @@ function AreaForm({ visible, initial, loading, error, onClose, onSubmit }: AreaF
 }
 
 export function AdminAreasScreen() {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -289,6 +291,11 @@ export function AdminAreasScreen() {
     }
   }
 
+  const allAreasCatalogQuery = useQuery(allAreasQuery);
+  const areasById = useMemo(
+    () => new Map((allAreasCatalogQuery.data?.items ?? []).map((a) => [a.id, a])),
+    [allAreasCatalogQuery.data?.items],
+  );
   const data = areasQuery.data?.items ?? [];
   const totalPages = areasQuery.data?.total_pages ?? 1;
 
@@ -321,6 +328,7 @@ export function AdminAreasScreen() {
           }}
           placeholder={t("admin.areas.searchPlaceholder")}
           placeholderTextColor={colorTokens.textMuted}
+          maxLength={100}
           style={styles.searchInput}
         />
       </View>
@@ -328,11 +336,19 @@ export function AdminAreasScreen() {
       {path.length > 0 && !search ? (
         <Pressable onPress={() => setPath((items) => items.slice(0, -1))} style={styles.backButton}>
           <ChevronLeft color={colorTokens.primary} size={16} />
-          <Text style={styles.backText}>{path.map((area) => area.name).join(" / ")}</Text>
+          <Text style={styles.backText}>{path.map((area) => areaDisplayName(area, language)).join(" / ")}</Text>
         </Pressable>
       ) : null}
 
-      {formError && !formOpen ? <Text style={styles.errorText}>{formError}</Text> : null}
+      {formError ? (
+        <View
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={styles.errorBanner}
+        >
+          <Text style={styles.errorText}>{formError}</Text>
+        </View>
+      ) : null}
 
       {areasQuery.isLoading ? (
         <View style={styles.center}><ActivityIndicator color={colorTokens.primary} size="large" /></View>
@@ -358,19 +374,19 @@ export function AdminAreasScreen() {
               >
                 <MapPinned color={colorTokens.primary} size={18} />
                 <View style={styles.areaCopy}>
-                  <Text style={styles.areaName}>{item.name}</Text>
+                  <Text style={styles.areaName}>{areaDisplayLabel(item, areasById, language)}</Text>
                   <Text style={styles.areaMeta}>{item.city || t("admin.areas.noCity")} · {t("admin.areas.childrenCount", { count: item._count?.children ?? 0 })}</Text>
                 </View>
                 {item._count?.children ? <ChevronRight color={colorTokens.textMuted} size={16} /> : null}
               </Pressable>
-              <Pressable disabled={detailLoadingId === item.id} onPress={() => void openEdit(item)} style={styles.iconButton} accessibilityLabel={t("admin.areas.editAria", { name: item.name })}>
+              <Pressable disabled={detailLoadingId === item.id} onPress={() => void openEdit(item)} style={styles.iconButton} accessibilityLabel={t("admin.areas.editAria", { name: areaDisplayName(item, language) })}>
                 {detailLoadingId === item.id ? (
                   <ActivityIndicator color={colorTokens.primary} size="small" />
                 ) : (
                   <Pencil color={colorTokens.primary} size={15} />
                 )}
               </Pressable>
-              <Pressable onPress={() => setDeleteTarget(item)} style={styles.iconButton} accessibilityLabel={t("admin.areas.deleteAria", { name: item.name })}>
+              <Pressable onPress={() => setDeleteTarget(item)} style={styles.iconButton} accessibilityLabel={t("admin.areas.deleteAria", { name: areaDisplayName(item, language) })}>
                 <Trash2 color={colorTokens.error} size={15} />
               </Pressable>
             </View>
@@ -435,6 +451,7 @@ const styles = StyleSheet.create({
   iconButton: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: colorTokens.backgroundAlt },
   center: { alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 40 },
   emptyText: { color: colorTokens.textMuted, fontFamily: fontTokens.semiBold },
+  errorBanner: { borderRadius: 10, borderWidth: 1, borderColor: colorTokens.error, backgroundColor: colorTokens.backgroundAlt, paddingHorizontal: 12, paddingVertical: 8 },
   errorText: { color: colorTokens.error, fontFamily: fontTokens.regular, fontSize: 12 },
   pagination: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12 },
   pageText: { color: colorTokens.textSecondary, fontFamily: fontTokens.semiBold },

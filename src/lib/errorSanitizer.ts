@@ -179,6 +179,8 @@ export const ERROR_CODE_MESSAGES: Readonly<Record<number, TranslationKey>> = {
   1403: "errors.areaCentre",
   1404: "errors.areaHasChildren",
   1405: "errors.areaParent",
+  1406: "errors.areaResolveNotReady",
+  1407: "errors.areaOnMapCannotDelete",
   1410: "errors.divisionNotFound",
   1420: "errors.districtNotFound",
   // Listings and media

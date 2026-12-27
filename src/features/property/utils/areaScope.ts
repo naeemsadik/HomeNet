@@ -85,9 +85,10 @@ function toCentre(lat: unknown, lng: unknown): Centre | null {
 
 /** The area's own centre, else its parent's, else null (distance search is not possible). */
 export function areaCentre(area: Area, areas: Area[]): Centre | null {
+  const byId = new Map(areas.map((a) => [a.id, a]));
   const own = toCentre(area.center_lat, area.center_lng);
   if (own) return own;
-  const parent = area.parent_area_id ? areas.find((other) => other.id === area.parent_area_id) : undefined;
+  const parent = area.parent_area_id ? byId.get(area.parent_area_id) : undefined;
   return parent ? toCentre(parent.center_lat, parent.center_lng) : null;
 }
 
@@ -254,6 +255,13 @@ export function areaOptionsForCity(
   );
 
   const byName = (a: Area, b: Area) => a.name.localeCompare(b.name);
+  const childrenByParent = new Map<string, Area[]>();
+  for (const area of scoped) {
+    if (!area.parent_area_id) continue;
+    const list = childrenByParent.get(area.parent_area_id);
+    if (list) list.push(area);
+    else childrenByParent.set(area.parent_area_id, [area]);
+  }
   const topLevel = scoped.filter((area) => !area.parent_area_id || !byId.has(area.parent_area_id)).sort(byName);
   const seen = new Set<string>();
 
@@ -262,7 +270,8 @@ export function areaOptionsForCity(
       options.push({ label: area.name, value: area.name });
       seen.add(area.name);
     }
-    for (const child of scoped.filter((other) => other.parent_area_id === area.id).sort(byName)) {
+    const children = (childrenByParent.get(area.id) ?? []).slice().sort(byName);
+    for (const child of children) {
       if (!seen.has(child.name)) {
         options.push({ label: `  ${child.name}`, value: child.name });
         seen.add(child.name);
@@ -301,10 +310,18 @@ export function areaOptions(areas: Area[], allAreasLabel: string): AreaOption[] 
   for (const city of cities) options.push({ label: city, value: city });
 
   const byName = (a: Area, b: Area) => a.name.localeCompare(b.name);
+  const childrenByParent = new Map<string, Area[]>();
+  for (const area of areas) {
+    if (!area.parent_area_id) continue;
+    const list = childrenByParent.get(area.parent_area_id);
+    if (list) list.push(area);
+    else childrenByParent.set(area.parent_area_id, [area]);
+  }
   const topLevel = areas.filter((area) => !area.parent_area_id).sort(byName);
   for (const area of topLevel) {
     options.push({ label: area.name, value: area.name });
-    for (const child of areas.filter((other) => other.parent_area_id === area.id).sort(byName)) {
+    const children = (childrenByParent.get(area.id) ?? []).slice().sort(byName);
+    for (const child of children) {
       options.push({ label: `  ${child.name}`, value: child.name });
     }
   }
