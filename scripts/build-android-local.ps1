@@ -1,7 +1,7 @@
 <#
   Builds the Play Store bundle (.aab) on this PC instead of the EAS queue.
 
-    .\scripts\build-android-local.ps1 -VersionCode 8
+    .\scripts\build-android-local.ps1 -VersionCode 12
 
   Needs, set in the same PowerShell window (take them from the password
   manager; never write them into a file or paste them into chat):
@@ -43,7 +43,7 @@ function Fail($text) { Write-Host "STOP: $text" -ForegroundColor Red; exit 1 }
 
 # 1. Preconditions -----------------------------------------------------------
 Step 'Checking inputs'
-if ($VersionCode -lt 8) { Fail "VersionCode $VersionCode is already used on Play (7 is the last one built). Use 8 or higher." }
+if ($VersionCode -lt 12) { Fail "VersionCode $VersionCode is already used on Play (11 is the highest, on closed testing). Use 12 or higher." }
 foreach ($name in 'HOMENET_KEYSTORE_PASSWORD', 'HOMENET_KEY_ALIAS', 'HOMENET_KEY_PASSWORD') {
   if (-not (Get-Item -Path "Env:$name" -ErrorAction SilentlyContinue)) { Fail "$name is not set in this window." }
 }
