@@ -403,6 +403,25 @@ export const en = {
     noMatchingTitle: "No matching properties",
     noMatchingSubtitle: "Try broadening your search query, adjusting your budget, or clearing some filters.",
     resetAllFilters: "Reset all filters",
+    spaceGuide: {
+      listYours: "List your space",
+      billboard: {
+        body: "Few billboards are listed yet. The guide covers rent, permits and what to check before you sign.",
+        link: "Billboard rent guide",
+      },
+      parking: {
+        body: "Few garages and parking spaces are listed yet. The guide covers what to agree with the owner.",
+        link: "Garage and parking rent guide",
+      },
+      commercial: {
+        body: "Few shops and offices are listed yet. The guide covers advance, the deed and what to check.",
+        link: "Shop and office rent guide",
+      },
+      land: {
+        body: "Few plots are listed yet. The guide covers the papers to check before you pay.",
+        link: "Plot buying checklist",
+      },
+    },
     resetFilters: "Reset filters",
   },
   listingMedia: {
@@ -789,6 +808,7 @@ export const en = {
       deleteMessage: "Delete {{name}}? Areas with active listings cannot be deleted.",
       thisArea: "this area",
       cannotDeleteWithListings: "This area cannot be deleted while it has active listings.",
+      cannotDeleteMappedUnit: "Cannot delete an upazila or thana that is on the map.",
       nameExists: "An area with this name already exists.",
       permissionDenied: "You do not have permission to manage areas.",
       notFound: "The requested area no longer exists.",
@@ -1508,6 +1528,24 @@ export const en = {
     },
   },
   home: {
+    browseHub: {
+      title: "Browse by type and area",
+      byType: "By type",
+      byArea: "Areas with listings",
+      buy: "For sale",
+      rent: "To rent",
+      buyLabel: "Properties for sale in {{area}}",
+      rentLabel: "Properties to rent in {{area}}",
+      allAreas: "All areas",
+      types: {
+        sale: "Flats and houses for sale",
+        rent: "Flats and houses to rent",
+        commercial: "Shop and office rent",
+        parking: "Garage and parking rent",
+        land: "Buying a plot or land",
+        billboard: "Billboard space rent",
+      },
+    },
     featureSections: {
       accountBanner: {
         title: "Stay organised. Sign in or create an account",
@@ -1807,6 +1845,10 @@ export const en = {
       areaNearby: "Also near your pin:",
       useMapAddress: "Use the address from the map: {{address}}",
       areaUndetermined: "We couldn't tell the area from your pin. Choose the closest one.",
+      areaUnavailable: "Automatic area lookup isn't ready yet. Please select the area manually.",
+      areaRateLimited: "Too many area lookups right now. Please select the area manually.",
+      areaOutsideBangladesh: "This pin is outside Bangladesh. Move the pin inside Bangladesh or pick an area manually.",
+      areaInvalidCoords: "The pin coordinates are invalid. Adjust the pin or select an area manually.",
     },
     media: {
       imagesLabel: "Property images",
@@ -2687,6 +2729,8 @@ export const en = {
     browse: {
       heading: "Shared living in Dhaka",
       headingCampus: "Shared living near {{campus}}",
+      headingArea: "Shared living in {{area}}",
+      unknownPlace: "We could not find an area called \"{{place}}\", so this list is not limited to it.",
       mapPlace: "Dhaka",
       mapShowing: "Showing {{pinned}} of {{count}} listings on the map",
       intro: "Every listing shows the all-in monthly cost, the walk to your campus and the house rules.",
@@ -3943,6 +3987,8 @@ export const en = {
     areaCentre: "Set both the latitude and the longitude of the area's centre.",
     areaHasChildren: "This area has smaller areas inside it, so it can't be deleted.",
     areaParent: "The parent area must be in the same district.",
+    areaResolveNotReady: "Area lookup isn't ready yet. Please select the area manually.",
+    areaOnMapCannotDelete: "Cannot delete an upazila or thana that is on the map.",
     divisionNotFound: "We couldn't find that division.",
     districtNotFound: "We couldn't find that district.",
     listingNotFound: "We couldn't find that listing. It may have been removed.",

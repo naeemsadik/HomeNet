@@ -161,5 +161,16 @@ describe("errorSanitizer", () => {
       const safe = "Title must be between 5 and 150 characters";
       expect(sanitizeErrorMessage(safe, 400)).toBe(safe);
     });
+
+    it("maps PR #174 error codes 1406 and 1407 before technical-word scrubbing in EN and BN", () => {
+      useLanguageStore.getState().setLanguage("en");
+      expect(sanitizeErrorMessage("area_id lookup not ready", 503, undefined, 1406)).toContain("select the area manually");
+      expect(sanitizeErrorMessage("Cannot delete area_id on map", 400, undefined, 1407)).toContain("upazila or thana");
+
+      useLanguageStore.getState().setLanguage("bn");
+      expect(sanitizeErrorMessage("area_id lookup not ready", 503, undefined, 1406)).toContain("এলাকা নির্বাচন করুন");
+      expect(sanitizeErrorMessage("Cannot delete area_id on map", 400, undefined, 1407)).toContain("উপজেলা বা থানা");
+      useLanguageStore.getState().setLanguage("en");
+    });
   });
 });

@@ -623,3 +623,25 @@ describe("the parking and garage link", () => {
     expect(patch.max_price).toBeFalsy();
   });
 });
+
+describe("words typed in the search card that ask for the other page", () => {
+  const search = (tree: ReactTestRenderer, query: string) => {
+    const card = tree.root.find((node) => typeof node.type !== "string" && typeof node.props.onSearch === "function" && node.props.filters);
+    act(() => card.props.onSearch({ ...card.props.filters, query }));
+  };
+
+  it("opens Rent for 'flat vara badda' typed on Buy", async () => {
+    mockParams = {};
+    search(await mount("buy"), "flat vara badda");
+    const [path, query] = String((router.push as jest.Mock).mock.calls.at(-1)?.[0]).split("?");
+    expect(path).toBe("/rent");
+    expect(Object.fromEntries(new URLSearchParams(query))).toEqual({ query: "flat vara badda", listing_type: "rent", searched: "1" });
+  });
+
+  it("stays on Buy when the words agree with it", async () => {
+    mockParams = {};
+    search(await mount("buy"), "flat badda");
+    expect(router.push).not.toHaveBeenCalled();
+    expect(router.setParams).toHaveBeenCalledWith(expect.objectContaining({ query: "flat badda", searched: "1" }));
+  });
+});

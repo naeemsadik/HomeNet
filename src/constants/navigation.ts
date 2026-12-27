@@ -117,18 +117,13 @@ export const getSearchLinks = (): readonly NavigationLinkItem[] => {
 export const SEARCH_LINKS: readonly NavigationLinkItem[] = getSearchLinks();
 
 /**
- * High-intent geographic landing pages for Dhaka, Chattogram, and Sylhet.
+ * The footer's areas column. Single area pages are left out: most have no
+ * listings yet and are noindexed, and a link from every page kept sending
+ * Google to them (Search Console's soft 404s). The homepage's browse section
+ * (BrowseHubSection) links the area pages that do have listings.
  */
 export const LOCATION_LINKS: readonly NavigationLinkItem[] = [
   { labelKey: "footer.allAreas", label: "All areas", href: "/areas" },
-  { labelKey: "footer.gulshan", label: "Gulshan", href: "/buy/gulshan" },
-  { labelKey: "footer.banani", label: "Banani", href: "/buy/banani" },
-  { labelKey: "footer.dhanmondi", label: "Dhanmondi", href: "/buy/dhanmondi" },
-  { labelKey: "footer.uttara", label: "Uttara", href: "/buy/uttara" },
-  { labelKey: "footer.bashundharaRa", label: "Bashundhara R/A", href: "/buy/bashundhara-ra" },
-  { labelKey: "footer.mirpur", label: "Mirpur", href: "/buy/mirpur" },
-  { labelKey: "footer.chattogram", label: "Chittagong", href: "/buy/chattogram" },
-  { labelKey: "footer.sylhet", label: "Sylhet", href: "/buy/sylhet" },
 ] as const;
 
 /**

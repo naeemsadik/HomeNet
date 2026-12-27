@@ -560,3 +560,20 @@ describe("a place typed into the search box", () => {
     expect(patch.query).toBe("");
   });
 });
+
+describe("toApiFilters with parsed search queries", () => {
+  it("keeps remaining search keywords alongside a typed area name instead of dropping them", () => {
+    const api = toApiFilters({ ...defaultSearchFilters, query: "Badda south facing" });
+    expect(api.search).toBe("Badda south facing");
+
+    const withArea = toApiFilters({ ...defaultSearchFilters, area: "Badda", query: "Badda south facing" });
+    expect(withArea.search).toBe("south facing");
+  });
+
+  it("filters for billboards when the user types 'billboard' on /buy or /rent", () => {
+    const api = toApiFilters({ ...defaultSearchFilters, purpose: "sale", query: "billboard" });
+    expect(api.type).toBe("commercial");
+    expect(api.subtype).toBe("billboard");
+    expect(api.listing_type).toBe("rent");
+  });
+});

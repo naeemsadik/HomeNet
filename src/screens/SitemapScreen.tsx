@@ -97,6 +97,10 @@ export function SitemapScreen() {
         { label: "Pay Land Tax (Khajna) Online", labelBn: "অনলাইনে খাজনা দেওয়ার নিয়ম", href: "/guides/land-tax-khajna-online-payment-ldtax" },
         { label: "Porcha vs Khatian: The Difference", labelBn: "পর্চা আর খতিয়ানের পার্থক্য", href: "/guides/porcha-vs-khatian-difference" },
         { label: "How to Verify Khatian", labelBn: "খতিয়ান যাচাই", href: "/guides/how-to-verify-khatian-cs-sa-rs-bs" },
+        { label: "Buying a Plot or Land: The Steps in Order", labelBn: "প্লট বা জমি কেনার ধাপ", href: "/guides/buy-plot-land-bangladesh-checklist" },
+        { label: "Shop and Office Space Rent in Dhaka", labelBn: "ঢাকায় দোকান ও অফিস ভাড়া", href: "/guides/shop-office-space-rent-dhaka" },
+        { label: "Garage and Car Parking Rent in Dhaka", labelBn: "ঢাকায় গ্যারেজ ও পার্কিং ভাড়া", href: "/guides/garage-car-parking-rent-dhaka" },
+        { label: "Billboard and Outdoor Ad Space Rent", labelBn: "বিলবোর্ড ও আউটডোর বিজ্ঞাপনের জায়গা ভাড়া", href: "/guides/billboard-advertising-space-rent-dhaka" },
       ],
     },
     {
@@ -118,7 +122,7 @@ export function SitemapScreen() {
         </Text>
 
         <View style={styles.sections}>
-          {sections.map((section) => (
+          {sections.filter((section) => section.links.length > 0).map((section) => (
             <View key={section.titleKey} style={{ width: `${100 / columns}%`, paddingRight: isPhone ? 0 : 32 }}>
               <Text accessibilityRole="header" aria-level={2} style={styles.sectionTitle}>
                 {t(section.titleKey as never)}

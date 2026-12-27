@@ -40,6 +40,7 @@ import { ResultListingCard } from "@/components/ResultListingCard";
 import { SearchFilterBar } from "@/components/SearchFilterBar";
 import { SelectField } from "@/components/SelectField";
 import { AppButton } from "@/components/ui";
+import { SpaceGuideNotice } from "@/features/property/components/SpaceGuideNotice";
 import { AdvancedFiltersModal } from "@/components/AdvancedFiltersModal";
 import { PropertyResultsMap } from "@/features/property/components/PropertyResultsMap";
 import { PropertySkeletonFeed } from "@/features/property/components/PropertySkeleton";
@@ -59,11 +60,13 @@ import {
   FILTER_PARAM_KEYS,
   filtersFromParams,
   filtersToParamPatch,
+  filtersToParams,
   hasClientFilters,
   isFiltersModalRequested,
   isRentLikePurpose,
   resetSearchFilters,
   toApiFilters,
+  typedPurposeElsewhere,
   type SearchFilters,
 } from "@/features/property/utils/searchFilters";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -227,6 +230,14 @@ export function BrowseScreen({
   const [draftFilters, setDraftFilters] = useState<SearchFilters>(filters);
   const startSearch = useCallback(
     (next: SearchFilters) => {
+      const purpose = typedPurposeElsewhere(next);
+      if (purpose) {
+        // "flat vara" typed on Buy: open Rent with the same search. Prices for one are no use for the other.
+        const elsewhere = filtersToParams({ ...next, purpose, area: next.area || fixedLocation || "", minPrice: "", maxPrice: "" });
+        const search = new URLSearchParams({ ...elsewhere, searched: "1" });
+        router.push(`/${purpose === "rent" ? "rent" : "buy"}?${search}` as never);
+        return;
+      }
       setSearchStarted(true);
       router.setParams({
         ...filtersToParamPatch(next, { fixedLocation, current: params }),
@@ -697,6 +708,7 @@ export function BrowseScreen({
       <Search color={colorTokens.brand} size={32} />
       <Text style={styles.emptyTitle}>{t(isBillboard ? "billboard.noMatchTitle" : "browse.noMatchingTitle")}</Text>
       <Text style={styles.emptySubtitle}>{t(isBillboard ? "billboard.noMatchBody" : "browse.noMatchingSubtitle")}</Text>
+      {isBillboard ? null : <SpaceGuideNotice filters={filters} />}
       <Pressable onPress={handleResetFilters} style={[styles.clearAllBtn, webPointer]}>
         <Text style={styles.clearAllBtnText}>{t("browse.resetAllFilters")}</Text>
       </Pressable>
