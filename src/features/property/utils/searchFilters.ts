@@ -18,6 +18,7 @@ export { filterAddedSince } from "./addedToSite";
 import type { Property, PropertyFilters } from "../types/property";
 import type { Area, PropertyType } from "@/types/api";
 import { BILLBOARD_SUBTYPE } from "@/features/billboard/billboard";
+import { parseSearchQuery } from "./searchQuery";
 
 export type SearchPurpose = "all" | "sale" | "rent" | "short-let" | "billboard";
 
@@ -435,7 +436,14 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
   const isShortLet = filters.purpose === "short-let";
   const isBillboard = filters.purpose === "billboard";
 
-  const residentialSubtype = isBillboard ? undefined : RESIDENTIAL_SUBTYPES[filters.propertyType?.toLowerCase()];
+  // "basa vara badda" is a type and an area, not text the API can match:
+  // see searchQuery.ts. A type picked in the filters wins over one typed.
+  const typed = parseSearchQuery(filters.query);
+  const propertyType =
+    !filters.propertyType || filters.propertyType === "all" ? (typed.propertyType ?? filters.propertyType) : filters.propertyType;
+  const search = typed.areaName ?? typed.text;
+
+  const residentialSubtype = isBillboard ? undefined : RESIDENTIAL_SUBTYPES[propertyType?.toLowerCase()];
   // A holiday stay is stored without "apartment" or "house", so asking for one would match none.
   const subtypeParam = isBillboard ? BILLBOARD_SUBTYPE : isShortLet ? undefined : residentialSubtype;
 
@@ -448,15 +456,15 @@ export function toApiFilters(filters: SearchFilters): PropertyFilters {
         : filters.purpose === "rent" || isBillboard
         ? ("rent" as const)
         : undefined,
-    search: filters.query.trim() || undefined,
+    search: search || undefined,
     ...(subtypeParam ? { subtype: subtypeParam } : {}),
     type: isBillboard
       ? ("commercial" as const)
-      : filters.propertyType === "all" || !filters.propertyType
+      : propertyType === "all" || !propertyType
         ? undefined
         : residentialSubtype
         ? ("residential" as const)
-        : (filters.propertyType.toLowerCase() as PropertyType),
+        : (propertyType.toLowerCase() as PropertyType),
     bedrooms: minBedrooms,
     bathrooms: minBathrooms,
     min_price: minPrice,

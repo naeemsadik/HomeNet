@@ -39,6 +39,7 @@ import { ResultListingCard } from "@/components/ResultListingCard";
 import { SearchFilterBar } from "@/components/SearchFilterBar";
 import { SelectField } from "@/components/SelectField";
 import { AppButton } from "@/components/ui";
+import { SpaceGuideNotice } from "@/features/property/components/SpaceGuideNotice";
 import { AdvancedFiltersModal } from "@/components/AdvancedFiltersModal";
 import { PropertyResultsMap } from "@/features/property/components/PropertyResultsMap";
 import { PropertySkeletonFeed } from "@/features/property/components/PropertySkeleton";
@@ -663,6 +664,7 @@ export function BrowseScreen({
       <Search color={colorTokens.brand} size={32} />
       <Text style={styles.emptyTitle}>{t(isBillboard ? "billboard.noMatchTitle" : "browse.noMatchingTitle")}</Text>
       <Text style={styles.emptySubtitle}>{t(isBillboard ? "billboard.noMatchBody" : "browse.noMatchingSubtitle")}</Text>
+      {isBillboard ? null : <SpaceGuideNotice filters={filters} />}
       <Pressable onPress={handleResetFilters} style={[styles.clearAllBtn, webPointer]}>
         <Text style={styles.clearAllBtnText}>{t("browse.resetAllFilters")}</Text>
       </Pressable>

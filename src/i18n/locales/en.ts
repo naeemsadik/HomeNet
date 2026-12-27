@@ -403,6 +403,25 @@ export const en = {
     noMatchingTitle: "No matching properties",
     noMatchingSubtitle: "Try broadening your search query, adjusting your budget, or clearing some filters.",
     resetAllFilters: "Reset all filters",
+    spaceGuide: {
+      listYours: "List your space",
+      billboard: {
+        body: "Few billboards are listed yet. The guide covers rent, permits and what to check before you sign.",
+        link: "Billboard rent guide",
+      },
+      parking: {
+        body: "Few garages and parking spaces are listed yet. The guide covers what to agree with the owner.",
+        link: "Garage and parking rent guide",
+      },
+      commercial: {
+        body: "Few shops and offices are listed yet. The guide covers advance, the deed and what to check.",
+        link: "Shop and office rent guide",
+      },
+      land: {
+        body: "Few plots are listed yet. The guide covers the papers to check before you pay.",
+        link: "Plot buying checklist",
+      },
+    },
     resetFilters: "Reset filters",
   },
   listingMedia: {
@@ -1508,6 +1527,24 @@ export const en = {
     },
   },
   home: {
+    browseHub: {
+      title: "Browse by type and area",
+      byType: "By type",
+      byArea: "Areas with listings",
+      buy: "For sale",
+      rent: "To rent",
+      buyLabel: "Properties for sale in {{area}}",
+      rentLabel: "Properties to rent in {{area}}",
+      allAreas: "All areas",
+      types: {
+        sale: "Flats and houses for sale",
+        rent: "Flats and houses to rent",
+        commercial: "Shop and office rent",
+        parking: "Garage and parking rent",
+        land: "Buying a plot or land",
+        billboard: "Billboard space rent",
+      },
+    },
     featureSections: {
       accountBanner: {
         title: "Stay organised. Sign in or create an account",

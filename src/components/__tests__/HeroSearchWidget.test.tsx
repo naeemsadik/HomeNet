@@ -131,4 +131,31 @@ describe("HeroSearchWidget", () => {
       root.unmount();
     });
   });
+
+  it("reads a Banglish search: 'basa vara badda' on the Buy tab opens flats to rent in Badda", async () => {
+    mockUseResponsive.mockReturnValue({ isPhone: false, isDesktop: true, width: 1200 } as ReturnType<typeof useResponsive>);
+    (router.push as jest.Mock).mockClear();
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(<HeroSearchWidget />);
+    });
+    const input = container.querySelector("input") as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "basa vara badda");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const button = container.querySelector('[aria-label="Search properties for sale"], [aria-label="Search"]');
+    await act(async () => {
+      button?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    const url = (router.push as jest.Mock).mock.calls.at(-1)?.[0] as string;
+    expect(url.startsWith("/rent?")).toBe(true);
+    const params = new URLSearchParams(url.split("?")[1]);
+    expect(params.get("location")).toBe("Badda");
+    expect(params.get("type")).toBe("residential");
+    expect(params.get("query") ?? "").toBe("");
+    await act(async () => {
+      root.unmount();
+    });
+  });
 });

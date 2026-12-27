@@ -18,6 +18,7 @@ import {
   type ListingIntent,
 } from "@/lib/schema";
 import { SITE_URL } from "@/lib/seo";
+import { hubAreas, recordAreaTotal } from "@/lib/browseHub";
 import { BrowseScreen } from "@/screens/BrowseScreen";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 
@@ -27,10 +28,17 @@ export function areaStaticParams(intent: ListingIntent): Promise<{ area: string 
     // /buy and /rent have no params of their own, so their listings are fetched here too.
     setBuildSnapshot(`/${intent}`, await browseSnapshot(intent));
     await Promise.all(
-      SEO_AREAS.map(async (area) =>
-        setBuildSnapshot(`/${intent}/${area.slug}`, await browseSnapshot(intent, area.filter ?? area.name)),
-      ),
+      SEO_AREAS.map(async (area) => {
+        const snapshot = await browseSnapshot(intent, area.filter ?? area.name);
+        setBuildSnapshot(`/${intent}/${area.slug}`, snapshot);
+        recordAreaTotal(intent, area.slug, snapshot?.total);
+      }),
     );
+    // The homepage links the area pages that have listings (see browseHub.ts).
+    // Both intents run this, and each leaves the combined list.
+    setBuildSnapshot("/", { areas: hubAreas() });
+    // The guides archive links the same areas (RelatedPropertyHubs).
+    setBuildSnapshot("/guides", { areas: hubAreas() });
     return SEO_AREAS.map((area) => ({ area: area.slug }));
   });
 }
