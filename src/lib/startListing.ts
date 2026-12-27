@@ -21,6 +21,15 @@ export function startBillboardListing() {
   openSignedIn(LIST_BILLBOARD_PATH);
 }
 
+/** The same form, opened on a parking space or garage, to rent out or to sell. */
+export const listParkingPath = (listingType: "rent" | "sale") =>
+  `/property/create?type=parking&listing_type=${listingType}`;
+
+/** Starts listing a parking space, signing in first when needed. */
+export function startParkingListing(listingType: "rent" | "sale" = "rent") {
+  openSignedIn(listParkingPath(listingType));
+}
+
 /** Where "List a vacant seat" leads: the mess listing wizard. */
 export const LIST_SEAT_PATH = "/mess/create";
 
