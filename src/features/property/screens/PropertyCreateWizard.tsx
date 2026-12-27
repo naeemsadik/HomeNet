@@ -119,10 +119,13 @@ export function PropertyCreateWizard() {
     const cfg = PROPERTY_TYPE_CONFIGS[typeKey];
     const subtype = params.listing_type === "short_let" ? "short-let" : initialSubtype(cfg, params.subtype);
     const wizard = usePropertyWizardStore.getState();
-    if (isBillboardForm({ type: typeKey, subtype }) && !isBillboardForm(wizard)) {
+    const isAnotherKind =
+      (isBillboardForm({ type: typeKey, subtype }) && !isBillboardForm(wizard)) ||
+      (typeKey === "parking" && wizard.type !== "parking");
+    if (isAnotherKind) {
       if (wizard.propertyId) {
         // Another kind of listing, already on the server. With edits not sent yet it stays in the
-        // form, and stays what it is: made a billboard here, the next save would overwrite it.
+        // form, and stays what it is: made a billboard or a garage here, the next save would overwrite it.
         // "Start fresh" on the notice applies the link.
         if (hasUnsavedEdits(wizard)) {
           usePropertyWizardStore.setState({ restoredDraft: true });

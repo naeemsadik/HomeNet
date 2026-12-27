@@ -2,6 +2,7 @@ import { memo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { FeaturePhotoCard } from "@/components/landing/FeaturePhotoCard";
+import { HomeParkingLink } from "@/components/landing/HomeParkingLink";
 import { PHOTO_FEATURE_CARDS } from "@/content/homeFeatureSections";
 import { LIST_PROPERTY_PATH, startListing } from "@/lib/startListing";
 import { AppLink } from "@/components/ui";
@@ -87,6 +88,7 @@ export function MobileHomeSections() {
           onOpen={item.href === LIST_PROPERTY_PATH ? startListing : undefined}
         />
       ))}
+      <HomeParkingLink />
       <NewsStrip />
     </View>
   );

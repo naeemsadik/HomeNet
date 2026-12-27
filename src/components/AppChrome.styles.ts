@@ -332,16 +332,14 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 20,
+    // Eight links, with parking and billboards: any wider and the English ones run into the logo.
+    gap: 4,
     minWidth: 0,
-    paddingHorizontal: 8,
   },
-  // With the billboards link there are seven: at 1280 the usual gap pushes them against the logo.
-  topNavCenterTight: { gap: 10 },
   topNavLink: {
     position: "relative",
     paddingVertical: 10,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     borderRadius: 8,
     flexShrink: 0,
     ...(Platform.select({
