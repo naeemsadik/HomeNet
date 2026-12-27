@@ -10,7 +10,7 @@ export default function AiFinderRoute() {
   return (
     <>
       <PageMeta
-        title="AI Property Finder | HomeNet BD"
+        title="AI Property Finder - HomeNet BD"
         description="Describe the home you want in your own words, and the HomeNet AI finder matches it to listings across Dhaka and Bangladesh."
         canonicalPath="/buy"
       />

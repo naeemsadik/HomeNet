@@ -18,7 +18,7 @@ export default function BuyRoute() {
         robots={isZero ? "noindex, follow" : undefined}
       />
       <JsonLd nodes={browsePageSchema({ path: "/buy", name: "Property for Sale", description: t("seo.buy.description") })} />
-      {/* title="Property for Sale in Dhaka | HomeNet BD" */}
+      {/* title="Property for Sale in Dhaka - HomeNet BD" */}
       {/* The build fetches this page's listings with the area pages' (see areaStaticParams). */}
       <BuildSnapshot<BrowseSnapshot>
         render={(snapshot) => (

@@ -65,7 +65,7 @@ describe("/mess route", () => {
 
     expect(mockPageMeta).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: "Mess & Shared Living Near Your Campus | HomeNet BD",
+        title: "Mess & Shared Living Near Your Campus - HomeNet BD",
         description: expect.stringContaining("Find a seat in a mess or a shared room near your university in Dhaka"),
       }),
     );

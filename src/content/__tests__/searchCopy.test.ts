@@ -2,7 +2,7 @@ import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
 import { en, bn } from "@/i18n";
 
 // Google cuts titles at roughly 60 characters and descriptions at roughly 160.
-const SUFFIX = " | HomeNet BD";
+const SUFFIX = " - HomeNet BD";
 
 describe("search result copy", () => {
   it.each(CURATED_PROPERTY_GUIDES.map((g) => [g.slug, g] as const))(
@@ -31,5 +31,18 @@ describe("search result copy", () => {
       expect(d.length).toBeGreaterThanOrEqual(120);
       expect(d.length).toBeLessThanOrEqual(160);
     }
+  });
+});
+
+describe("page titles", () => {
+  const titlesOf = (node: unknown, key = ""): string[] =>
+    typeof node === "string"
+      ? /title$/i.test(key) && node.includes("HomeNet") ? [node] : []
+      : Object.entries(node as object).flatMap(([name, child]) => titlesOf(child, name));
+
+  it.each([["English", en], ["Bangla", bn]])("separate the site name with a hyphen in %s", (_name, locale) => {
+    const titles = titlesOf(locale);
+    expect(titles.length).toBeGreaterThan(20);
+    expect(titles.filter((title) => title.includes("|"))).toEqual([]);
   });
 });

@@ -5,7 +5,7 @@ import { MarketScreen } from "@/screens/MarketScreen";
 export default function MarketRoute() {
   return (
     <>
-      <PageMeta title="Market Data | HomeNet BD" noindex />
+      <PageMeta title="Market Data - HomeNet BD" noindex />
       <MarketScreen />
     </>
   );
