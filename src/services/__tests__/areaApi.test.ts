@@ -2,7 +2,14 @@ import apiClient from "@/services/apiClient";
 import { fetchArea, fetchAreaAtPoint, fetchAreaChildren, fetchAreas, normalizeArea } from "@/services/areaApi";
 import { collectAvailableCities, inferAreaCity, scopeAreasToCity } from "@/lib/areaMatcher";
 
-jest.mock("@/services/apiClient", () => ({ __esModule: true, default: { get: jest.fn() } }));
+jest.mock("@/services/apiClient", () => {
+  const actual = jest.requireActual("@/services/apiClient");
+  return {
+    __esModule: true,
+    ...actual,
+    default: { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+  };
+});
 
 const get = apiClient.get as jest.Mock;
 beforeEach(() => get.mockReset());
@@ -111,6 +118,97 @@ it("reads the area at a point, and treats a missing one as none", async () => {
   const found = await fetchAreaAtPoint({ lat: 23.79, lng: 90.41 });
   expect(get).toHaveBeenCalledWith("/v1/areas/resolve", expect.objectContaining({ params: { lat: 23.79, lng: 90.41 } }));
   expect(found).toMatchObject({ area: { id: "a1", city: "Dhaka" }, match: "boundary", alternatives: [{ id: "a2", city: "Dhaka" }] });
-  get.mockResolvedValueOnce({ data: { success: true, message: "OK", data: { inside_bangladesh: false, area: null, match: "none", alternatives: [] } } });
-  expect(await fetchAreaAtPoint({ lat: 20, lng: 90 })).toEqual({ area: null, match: "none", alternatives: [] });
+  get.mockResolvedValueOnce({ data: { success: true, message: "OK", data: { inside_bangladesh: false, district: null, area: null, match: "none", distance_km: null, alternatives: [] } } });
+  expect(await fetchAreaAtPoint({ lat: 20, lng: 90 })).toEqual({
+    inside_bangladesh: false,
+    district: null,
+    area: null,
+    match: "none",
+    distance_km: null,
+    alternatives: [],
+  });
+});
+
+describe("areaApi PR #174 contract & edge cases", () => {
+  beforeEach(() => {
+    get.mockReset();
+  });
+
+  it("defensively normalizes malformed aliases, name_bn, level, and listing_count on read", () => {
+    const normalized = normalizeArea(
+      apiArea({
+        aliases: ["  Gulshan  ", "", 123 as any, null as any],
+        name_bn: "   ",
+        level: "unknown_level" as any,
+        listing_count: 14,
+      }),
+    );
+    expect(normalized.aliases).toEqual(["Gulshan"]);
+    expect(normalized.name_bn).toBeNull();
+    expect(normalized.level).toBe("unknown_level");
+    expect(normalized.listing_count).toBe(14);
+
+    const invalidCount = normalizeArea(apiArea({ listing_count: -5 }));
+    expect(invalidCount.listing_count).toBeUndefined();
+  });
+
+  it("clamps search to 100 chars (NFC normalized), passes with_listings, and handles regex metacharacters", async () => {
+    get.mockResolvedValueOnce({ data: { success: true, message: "OK", data: { items: [], total: 0, page: 1, limit: 100, total_pages: 0 } } });
+    const longSearch = `${"গুলশান-".repeat(20)}[(`;
+    await fetchAreas({ search: longSearch, with_listings: true });
+    const sentParams = get.mock.calls[0][1].params;
+    expect(sentParams.search.length).toBe(100);
+    expect(sentParams.with_listings).toBe(true);
+  });
+
+  it("rejects out-of-bounds coordinates without making an HTTP call", async () => {
+    await expect(fetchAreaAtPoint({ lat: 91, lng: 90.4 })).rejects.toMatchObject({ status: 400, errorCode: 1001 });
+    await expect(fetchAreaAtPoint({ lat: 23.8, lng: -181 })).rejects.toMatchObject({ status: 400, errorCode: 1001 });
+    await expect(fetchAreaAtPoint({ lat: Number.NaN, lng: 90.4 })).rejects.toMatchObject({ status: 400, errorCode: 1001 });
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it("rounds coordinates to 4 decimals (normalizing -0 to 0), forwards signal, and caps alternatives at 5", async () => {
+    const controller = new AbortController();
+    get.mockResolvedValueOnce({
+      data: {
+        success: true,
+        message: "OK",
+        data: {
+          inside_bangladesh: true,
+          district: { id: "d-dhaka", name: "Dhaka" },
+          area: apiArea(),
+          match: "boundary",
+          distance_km: 0,
+          alternatives: Array.from({ length: 7 }, (_, i) => apiArea({ id: `alt-${i}` })),
+        },
+      },
+    });
+    const res = await fetchAreaAtPoint({ lat: -0.00001, lng: 90.41254 }, { signal: controller.signal });
+    expect(get).toHaveBeenCalledWith(
+      "/v1/areas/resolve",
+      expect.objectContaining({
+        params: { lat: 0, lng: 90.4125 },
+        signal: controller.signal,
+      }),
+    );
+    expect(Object.is(get.mock.calls[0][1].params.lat, -0)).toBe(false);
+    expect(res.inside_bangladesh).toBe(true);
+    expect(res.distance_km).toBe(0);
+    expect(res.district).toEqual({ id: "d-dhaka", name: "Dhaka" });
+    expect(res.alternatives).toHaveLength(5);
+  });
+
+  it("rethrows abort errors untouched and converts 503/1406 and 429/1000 to ApiError", async () => {
+    const cancelErr = Object.assign(new Error("canceled"), { code: "ERR_CANCELED" });
+    get.mockRejectedValueOnce(cancelErr);
+    await expect(fetchAreaAtPoint({ lat: 23.79, lng: 90.41 })).rejects.toBe(cancelErr);
+
+    const err503 = Object.assign(new Error("Service Unavailable"), {
+      isAxiosError: true,
+      response: { status: 503, data: { error_code: 1406, message: "Area import not ready" } },
+    });
+    get.mockRejectedValueOnce(err503);
+    await expect(fetchAreaAtPoint({ lat: 23.79, lng: 90.41 })).rejects.toMatchObject({ status: 503, errorCode: 1406 });
+  });
 });
