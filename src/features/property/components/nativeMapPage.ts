@@ -1,6 +1,6 @@
 import { SITE_URL } from "@/lib/seo";
 import { DHAKA_CENTER } from "../constants/areaCenters";
-import { MAP_ATTRIBUTION, MAP_MAX_ZOOM, MAP_TILE_URL } from "../constants/map";
+import { MAP_ATTRIBUTION, MAP_MAX_ZOOM, MAP_TILE_URL, MAP_USER_AGENT } from "../constants/map";
 import { MARKER_CSS } from "./HomeMapCanvas.markers";
 import type { HomeMapCanvasProps } from "./HomeMapCanvas.types";
 import {
@@ -18,7 +18,7 @@ import {
  * app's name to its User-Agent: OpenStreetMap's tile policy asks apps to identify themselves.
  */
 export const MAP_PAGE_BASE_URL = `${SITE_URL}/`;
-export const MAP_USER_AGENT_SUFFIX = "HomenetBD-App";
+export const MAP_USER_AGENT_SUFFIX = MAP_USER_AGENT;
 
 /** A pin as the page draws it: its HTML is built by the app (HomeMapCanvas.markers.ts) and escaped there. */
 export interface PageMarker {
