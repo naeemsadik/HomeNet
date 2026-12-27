@@ -56,9 +56,11 @@ describe("the phone home hero in the Android app", () => {
       );
     });
 
-    const headline = tree.root.find(
+    // The hero's headline is the page's first header; the browse links
+    // section near the bottom has its own.
+    const headline = tree.root.findAll(
       (n) => n.type === Text && n.props.accessibilityRole === "header",
-    );
+    )[0];
 
     // Every box around the headline must be at least as tall as the photo,
     // or the outer one cuts off the bottom, where the headline is.
@@ -87,7 +89,7 @@ describe("the home hero headline's letter spacing", () => {
         </QueryClientProvider>,
       );
     });
-    const headline = tree.root.find((n) => n.type === Text && n.props.accessibilityRole === "header");
+    const headline = tree.root.findAll((n) => n.type === Text && n.props.accessibilityRole === "header")[0];
     return flat(headline.props.style).letterSpacing as number;
   };
 

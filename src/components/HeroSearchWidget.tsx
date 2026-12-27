@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
+import { parseSearchQuery, textWithoutArea } from "@/features/property/utils/searchQuery";
 import {
   ChevronDown,
   MapPin,
@@ -116,27 +117,52 @@ export function HeroSearchWidget({
       onSearch(query, activeTab, selectedArea);
       return;
     }
-    const target = activeTab === "buy" ? "/buy" : "/rent";
+    // What the words say wins over the tab: "basa vara badda" typed on Buy is
+    // a search for flats to rent in Badda (see searchQuery.ts).
+    const typed = parseSearchQuery(query);
+    if (typed.shared && !typed.purpose && !typed.propertyType && activeTab !== "short-let") {
+      const place = selectedArea?.name || customAreaName || typed.areaName || typed.text;
+      router.push((place ? `/mess?location=${encodeURIComponent(place)}` : "/mess") as never);
+      return;
+    }
+    const tab: HeroSearchTab =
+      activeTab === "short-let" ? activeTab : typed.purpose === "rent" ? "rent" : typed.purpose === "sale" ? "buy" : activeTab;
+    const target = tab === "buy" ? "/buy" : "/rent";
+    const pickedPlace = Boolean(selectedArea || selectedCity || customAreaName);
+    // An area in the middle of an address stays where it was typed, in the query.
+    const textBesideArea = textWithoutArea(typed);
+    const typedPlace = !pickedPlace && typed.areaName && textBesideArea !== null ? typed.areaName : null;
+    const resolvedPropertyType =
+      filters.propertyType === "all" && typed.propertyType ? typed.propertyType : filters.propertyType;
+    // Keep "billboard" in the query when an area was extracted so Browse filters
+    // for billboards and SpaceGuideNotice can show the billboard guide on empty results.
+    const nextQuery = typedPlace
+      ? typed.unlisted === "billboard"
+        ? ["billboard", typed.text].filter(Boolean).join(" ")
+        : typed.text
+      : query.trim();
     // Bug 2: the hero used to write only price, beds, baths and verified, so
     // amenities and size were counted on the badge and then dropped. One
     // serializer now writes every filter Browse knows how to read.
     const params = new URLSearchParams(
       filtersToParams({
         ...filters,
-        purpose: purposeForTab(activeTab),
-        query: query.trim(),
+        propertyType: resolvedPropertyType,
+        purpose: purposeForTab(tab),
+        query: nextQuery,
         // The area goes in as city + location below, which is the pair Browse
         // has always read.
         area: "",
       })
     );
     locationParams(params);
+    if (typedPlace) params.set("location", typedPlace);
     // Without it Browse opens on its own search card and the visitor has to search again.
     params.set("searched", "1");
     trackSearchFilter({
-      purpose: purposeForTab(activeTab),
-      location: query.trim() || undefined,
-      propertyType: filters.propertyType !== "all" ? filters.propertyType : undefined,
+      purpose: purposeForTab(tab),
+      location: typedPlace || query.trim() || undefined,
+      propertyType: resolvedPropertyType !== "all" ? resolvedPropertyType : undefined,
       minPrice: filters.minPrice || undefined,
       maxPrice: filters.maxPrice || undefined,
       beds: filters.minBedrooms || filters.maxBedrooms || undefined,

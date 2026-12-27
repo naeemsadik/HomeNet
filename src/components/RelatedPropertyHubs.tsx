@@ -1,44 +1,31 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { AppLink } from "@/components/ui";
-import { ArrowRight, Building2, Calculator, Home, KeyRound, MapPin, PlusCircle } from "@/components/icons";
+import { ArrowRight, Building2, Calculator, Home, KeyRound, PlusCircle } from "@/components/icons";
 import { colorTokens, fonts, radius } from "@/theme";
 import { useTranslation } from "@/i18n";
+import { SEO_AREAS } from "@/content/areas";
+import type { HubArea } from "@/lib/browseHub";
 
-export function RelatedPropertyHubs() {
+const AREA_NAMES = new Map(SEO_AREAS.map((area) => [area.slug, area]));
+
+export function RelatedPropertyHubs({ areas }: { areas?: HubArea[] }) {
   const { language } = useTranslation();
 
+  // Only area pages that had listings at build time (browseHub.ts): an empty
+  // area page is noindexed, and linking it sent Google to soft 404s.
   const hubs = [
-    {
-      title: language === "bn" ? "গুলশানে ফ্ল্যাট বিক্রয়" : "Flats for Sale in Gulshan",
-      href: "/buy/gulshan",
-      desc: language === "bn" ? "প্রিমিয়াম ও কূটনৈতিক এলাকা" : "Diplomatic & prime residential zone",
-      icon: MapPin,
-    },
-    {
-      title: language === "bn" ? "ধানমন্ডিতে ফ্ল্যাট বিক্রয়" : "Flats for Sale in Dhanmondi",
-      href: "/buy/dhanmondi",
-      desc: language === "bn" ? "কেন্দ্রীয় ও প্রতিষ্ঠিত আবাসিক এলাকা" : "Central lakeside residential hub",
-      icon: MapPin,
-    },
-    {
-      title: language === "bn" ? "উত্তরায় অ্যাপার্টমেন্ট" : "Properties in Uttara",
-      href: "/buy/uttara",
-      desc: language === "bn" ? "পরিকল্পিত ও মেট্রো রেল সংযুক্ত এলাকা" : "Planned modern metro-connected sector",
-      icon: MapPin,
-    },
-    {
-      title: language === "bn" ? "বসুন্ধরায় প্লট ও ফ্ল্যাট" : "Homes in Bashundhara R/A",
-      href: "/buy/bashundhara-ra",
-      desc: language === "bn" ? "প্রশস্ত ও শান্ত আবাসিক এলাকা" : "Spacious master-planned community",
-      icon: MapPin,
-    },
-    {
-      title: language === "bn" ? "মিরপুরে ফ্ল্যাট বিক্রয়" : "Flats for Sale in Mirpur",
-      href: "/buy/mirpur",
-      desc: language === "bn" ? "সাশ্রয়ী ও দ্রুত বর্ধনশীল এলাকা" : "Accessible & high-demand zone",
-      icon: MapPin,
-    },
+    ...(areas ?? [])
+      .filter((area) => AREA_NAMES.has(area.slug))
+      .map((area) => {
+        const info = AREA_NAMES.get(area.slug)!;
+        const name = language === "bn" ? info.nameBn : info.name;
+        return {
+          href: area.href,
+          title: area.intent === "buy" ? (language === "bn" ? `${name}-এ বিক্রি` : `For sale in ${name}`) : language === "bn" ? `${name}-এ ভাড়া` : `To rent in ${name}`,
+        };
+      }),
+    { href: "/areas", title: language === "bn" ? "সব এলাকা" : "All areas" },
   ];
 
   return (
@@ -117,7 +104,7 @@ export function RelatedPropertyHubs() {
       {/* Top Dhaka Neighborhood Hubs */}
       <View style={styles.neighborhoodsBlock}>
         <Text style={styles.neighborhoodsTitle}>
-          {language === "bn" ? "জনপ্রিয় আবাসিক এলাকা হাবসমূহ" : "Top Dhaka Neighborhood Hubs"}
+          {language === "bn" ? "যেসব এলাকায় লিস্টিং আছে" : "Areas with listings"}
         </Text>
         <View style={styles.chipsRow}>
           {hubs.map((hub) => (

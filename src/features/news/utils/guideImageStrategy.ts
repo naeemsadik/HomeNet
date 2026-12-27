@@ -86,6 +86,11 @@ const SPECIFIC_GUIDE_EDITORIAL_IMAGES: Record<string, string> = {
     "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=85",
   "land-tax-khajna-online-payment-ldtax":
     "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=1200&q=85",
+  // Plot buying steps -> the same land photo as the other land guides
+  "guide-buy-plot-land-checklist":
+    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
+  "buy-plot-land-bangladesh-checklist":
+    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85",
   "guide-porcha-vs-khatian":
     "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=85",
   "porcha-vs-khatian-difference":

@@ -327,3 +327,54 @@ describe("the three how-to guides people search for", () => {
     expect(g.contentMarkdownBn).not.toContain("trap");
   });
 });
+
+describe("the four space guides behind the empty search results", () => {
+  const SLUGS = [
+    "shop-office-space-rent-dhaka",
+    "garage-car-parking-rent-dhaka",
+    "buy-plot-land-bangladesh-checklist",
+    "billboard-advertising-space-rent-dhaka",
+  ];
+  const SLOP =
+    /—|furthermore|crucial|navigat|ensure|landscape|seamless|vibrant|pivotal|delve|পরিশেষে|অত্যন্ত গুরুত্বপূর্ণ|সচেতন থাকা জরুরি|নিশ্চিত করতে হবে|সর্বোপরি|\p{Extended_Pictographic}/iu;
+
+  it.each(SLUGS)("%s is a complete bilingual guide with a way to list a space", (slug) => {
+    const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === slug)!;
+    expect(g).toBeDefined();
+    expect(g.href).toBe(`/guides/${slug}`);
+    expect(g.titleBn && g.excerptBn && g.contentMarkdownBn).toBeTruthy();
+    expect(g.seoTitle!.length + " | HomeNet BD".length).toBeLessThanOrEqual(60);
+    expect(g.seoTitle!.length).toBeGreaterThanOrEqual(35);
+    expect(g.seoDescription!.length).toBeGreaterThanOrEqual(135);
+    expect(g.seoDescription!.length).toBeLessThanOrEqual(155);
+    expect((g.faq ?? []).length).toBeGreaterThanOrEqual(4);
+    expect((g.faq ?? []).every((f) => f.questionBn && f.answerBn)).toBe(true);
+    for (const body of [g.contentMarkdown, g.contentMarkdownBn]) {
+      expect(body).toContain("](/property/create)");
+      expect(body).toMatch(/\]\(\/(buy|rent)[)?/]/);
+      expect(body).toContain("](/guides/");
+    }
+    expect(g.contentMarkdown).toMatch(/not legal advice/i);
+    expect(g.contentMarkdownBn).toContain("আইনি পরামর্শ নয়");
+    const faq = (g.faq ?? []).flatMap((f) => [f.question, f.answer, f.questionBn, f.answerBn]);
+    const copy = [g.title, g.titleBn, g.excerpt, g.excerptBn, g.contentMarkdown, g.contentMarkdownBn, ...faq].join("\n");
+    expect(copy).not.toMatch(SLOP);
+    expect(copy).not.toMatch(/\+?880|01[3-9]\d{8}|whatsapp/i);
+  });
+
+  it("sends plot buyers to the land checks and the survey record guide instead of repeating them", () => {
+    const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === "buy-plot-land-bangladesh-checklist")!;
+    for (const body of [g.contentMarkdown, g.contentMarkdownBn]) {
+      expect(body).toContain("/guides/7-things-to-verify-before-buying-land-bangladesh");
+      expect(body).toContain("/guides/bds-survey-bangladesh-land-record-checklist");
+    }
+  });
+
+  it("names no billboard fee, size or rule it cannot source, and sends readers to the city corporation", () => {
+    const g = CURATED_PROPERTY_GUIDES.find((x) => x.slug === "billboard-advertising-space-rent-dhaka")!;
+    const copy = [g.contentMarkdown, g.contentMarkdownBn, ...(g.faq ?? []).flatMap((f) => [f.answer, f.answerBn])].join("\n");
+    expect(copy).not.toMatch(/\d\s*(tk|taka|৳|টাকা|sq ?ft|square f|বর্গফুট)|৳\s*\d/i);
+    expect(g.contentMarkdown).toMatch(/Dhaka North City Corporation[\s\S]*Dhaka South City Corporation/);
+    expect(g.contentMarkdownBn).toMatch(/উত্তর সিটি কর্পোরেশন[\s\S]*দক্ষিণ সিটি কর্পোরেশন/);
+  });
+});

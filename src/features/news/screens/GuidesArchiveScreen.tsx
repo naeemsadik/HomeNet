@@ -22,6 +22,8 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
 import { RelatedPropertyHubs } from "@/components/RelatedPropertyHubs";
+import { BuildSnapshot } from "@/lib/buildSnapshot";
+import type { HubArea } from "@/lib/browseHub";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
 import { colors, fonts, layout, radius, shadow, webPointer } from "@/theme";
@@ -352,7 +354,7 @@ export function GuidesArchiveScreen() {
 
         {/* Internal links from the content hub to the pages that matter:
             search, valuation, listing, and the busiest area pages. */}
-        <RelatedPropertyHubs />
+        <BuildSnapshot<{ areas: HubArea[] }> render={(snapshot) => <RelatedPropertyHubs areas={snapshot?.areas} />} />
       </View>
     </AppChrome>
   );

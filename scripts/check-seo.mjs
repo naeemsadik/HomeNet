@@ -89,6 +89,29 @@ for (const file of htmlFiles(DIST)) {
   }
 }
 
+// The homepage links area pages from the build's own counts (BrowseHubSection).
+// An area page it links must be one the sitemap lists: an empty, noindexed one
+// linked from the homepage is how Search Console's soft 404s started.
+for (const page of ["index.html", "guides/index.html"]) {
+  const homepage = join(DIST, page);
+  if (!existsSync(homepage) || !listed.size) continue;
+  const areaLinks = new Set([...readFileSync(homepage, "utf8").matchAll(/href="(\/(?:buy|rent)\/[a-z0-9-]+)"/g)].map((match) => match[1]));
+  for (const path of areaLinks) {
+    if (!listed.has(`${SITE}${path}`)) {
+      errors.push(`${page}: links ${path}, which the sitemap does not list (empty or noindexed area page)`);
+    }
+  }
+}
+
+// Answer engines read llms.txt as a map of the site: no area page in it may
+// be one the sitemap leaves out.
+const llms = join(DIST, "llms.txt");
+if (existsSync(llms) && listed.size) {
+  for (const match of readFileSync(llms, "utf8").matchAll(/https:\/\/www\.homenetbd\.com(\/(?:buy|rent)\/[a-z0-9-]+)/g)) {
+    if (!listed.has(`${SITE}${match[1]}`)) errors.push(`llms.txt: links ${match[1]}, which the sitemap does not list`);
+  }
+}
+
 if (warnings.length) {
   console.warn(`check-seo: ${warnings.length} warnings:`);
   for (const warning of warnings) console.warn(`  ${warning}`);
