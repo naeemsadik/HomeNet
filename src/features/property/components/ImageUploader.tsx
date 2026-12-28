@@ -3,14 +3,19 @@ import { View, Text, Pressable, ScrollView, Image, StyleSheet } from "react-nati
 import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { notify } from "@/lib/alert";
 import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
+import { isLowResolution } from "@/lib/photoResolution";
+import { LowResHint, LowResNote } from "./LowResNote";
 import { showToast } from "@/lib/toast";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Trash2, Plus } from "@/components/icons";
 import { colorTokens, fonts, layout, webPointer } from "@/theme";
 
+/** `lowRes`: picked under 800px on its longest side; the photo still uploads. */
+export type UploaderImage = { uri: string; file?: Blob | File; lowRes?: boolean };
+
 interface ImageUploaderProps {
-  images: { uri: string; file?: Blob | File }[];
-  onAdd: (images: { uri: string; file?: Blob | File }[]) => void;
+  images: UploaderImage[];
+  onAdd: (images: UploaderImage[]) => void;
   onRemove: (index: number) => void;
   maxImages?: number;
   /** The last photo cannot be removed: a live listing must keep one while it is reviewed. */
@@ -52,18 +57,19 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
       accepted.map(async (asset) => {
         const prepared = await prepareImageForUpload({ ...asset, file: asset.file ?? undefined });
         if (isTooLargeAfterPrep(prepared)) return null;
-        if (prepared instanceof Blob) return { uri: asset.uri, file: prepared };
+        const lowRes = isLowResolution(asset.width, asset.height);
+        if (prepared instanceof Blob) return { uri: asset.uri, file: prepared, lowRes };
         // The phone gives a file path; the edit flow uploads a Blob.
         try {
           const blob = await (await fetch(prepared.uri)).blob();
-          return { uri: asset.uri, file: blob };
+          return { uri: asset.uri, file: blob, lowRes };
         } catch {
-          return { uri: asset.uri, file: undefined };
+          return { uri: asset.uri, file: undefined, lowRes };
         }
       }),
     );
 
-    const ready = newImages.filter((image): image is { uri: string; file: Blob | undefined } => image !== null);
+    const ready = newImages.filter((image): image is NonNullable<typeof image> => image !== null);
     // Still over the limit after scaling down (very rare): say so rather than drop it silently.
     if (ready.length < newImages.length) {
       showToast(t("wizard.upload.skippedInvalid", { count: newImages.length - ready.length }));
@@ -85,6 +91,7 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
           {images.map((img, index) => (
             <View key={`${img.uri}-${index}`} style={styles.imageWrap}>
               <Image source={{ uri: img.uri }} style={styles.image} />
+              {img.lowRes ? <LowResNote index={index + 1} /> : null}
               {lastIsLocked ? null : (
                 <Pressable
                   onPress={() => onRemove(index)}
@@ -112,6 +119,7 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
           ) : null}
         </View>
       </ScrollView>
+      <LowResHint show={images.some((image) => image.lowRes)} />
     </View>
   );
 }

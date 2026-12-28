@@ -35,6 +35,7 @@ import { getMyProperties } from "@/services/propertyApi";
 import { inferAreaCity } from "@/lib/areaMatcher";
 import { isTimeoutError } from "@/lib/queryClient";
 import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
+import { isLowResolution } from "@/lib/photoResolution";
 import { confirmAction, notify } from "@/lib/alert";
 import type { UploadInput } from "@/services/upload";
 import { colorTokens, webPointer } from "@/theme";
@@ -551,6 +552,7 @@ export function PropertyCreateWizard() {
       mediaType,
       file,
       name: asset.fileName ?? undefined,
+      lowRes: mediaType === "image" && isLowResolution(asset.width, asset.height),
     });
   };
 

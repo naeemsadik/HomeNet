@@ -15,6 +15,7 @@ import type { MapPoint } from "../constants/areaCenters";
 import { coordinateProblem } from "../utils/coordinates";
 import { EditLocationFields } from "./EditLocationFields";
 import { ImageUploader } from "./ImageUploader";
+import { MediaQualityTips } from "./MediaQualityTips";
 import { VideoUploader, type FormVideo } from "./VideoUploader";
 import { MAX_PHOTOS } from "../utils/removedPhotos";
 import { HOLIDAY_STAY_LABEL } from "../constants/holidayStay";
@@ -369,6 +370,7 @@ export function PropertyForm({
         {step === 3 && (
           <View style={styles.stepContent}>
             <Text style={styles.sectionTitle}>{t("wizard.form.imagesTitle")}</Text>
+            <MediaQualityTips showVideo={mode === "edit"} />
             <ImageUploader
               images={images}
               onAdd={(newImgs) => setImages((prev) => [...prev, ...newImgs])}

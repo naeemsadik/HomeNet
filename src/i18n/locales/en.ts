@@ -3390,6 +3390,23 @@ export const en = {
     noteBody:
       "For news on policy, interest rates or new projects, use official sources such as Bangladesh Bank, the National Board of Revenue and RAJUK.",
   },
+  mediaTips: {
+    title: "Get photos buyers can trust",
+    summary: "Clear, bright photos get more calls. Two minutes of prep is enough.",
+    photosHeading: "Photos",
+    videosHeading: "Video",
+    photoLight: "Open the curtains and switch on the lights. Daylight looks clearest.",
+    photoSteady: "Wipe the camera lens and hold still for a second so nothing blurs.",
+    photoLandscape: "Hold your phone sideways to fit the whole room, corners and windows in.",
+    photoOriginal: "Upload the original photo, not a screenshot or a photo forwarded on WhatsApp.",
+    videoSlow: "Walk slowly from room to room and keep your hand steady. Don't swing the camera.",
+    videoShort: "Keep it short: the main rooms, kitchen, balcony and entrance, in good light.",
+    showAll: "See all photo & video tips",
+    showLess: "Show fewer tips",
+    lowResShort: "Low resolution",
+    lowRes: "Low resolution, may look blurry. Swap in the original if you have it.",
+    lowResAria: "Photo {{index}} is low resolution and may look blurry",
+  },
   phaseCard: {
     docs: "Essential docs",
     risk: "Watch out:",

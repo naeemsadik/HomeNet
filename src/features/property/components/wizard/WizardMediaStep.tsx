@@ -3,6 +3,8 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View 
 import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { colorTokens, fonts, layout, radius, webPointer } from "@/theme";
 import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
+import { MediaQualityTips } from "../MediaQualityTips";
+import { LowResHint, LowResNote } from "../LowResNote";
 import { styles } from "../../screens/PropertyCreateWizard.styles";
 
 type WizardMediaStepProps = {
@@ -18,6 +20,7 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
 
   return (
     <View style={styles.stepFormBody}>
+      <MediaQualityTips />
       <Text style={styles.formLabel}>{t("wizard.media.imagesLabel")}</Text>
       <View style={styles.mediaGrid}>
         {store.media.filter((media) => media.mediaType === "image").map((media, idx) => (
@@ -28,9 +31,12 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
                 <AlertCircle color={colorTokens.onDanger} size={12} strokeWidth={2.5} />
                 <Text style={failedStyles.badgeText}>{t("wizard.upload.failedBadge")}</Text>
               </View>
+            ) : media.lowRes ? (
+              <LowResNote index={idx + 1} />
             ) : null}
             {idx === 0 ? (
-              <View style={styles.coverBadge}>
+              // Above the low-resolution strip, which spans the foot of the photo.
+              <View style={[styles.coverBadge, media.lowRes && !media.failed && coverAboveNote]}>
                 <Text style={styles.coverBadgeText}>{t("wizard.media.coverBadge")}</Text>
               </View>
             ) : null}
@@ -58,6 +64,7 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
           <Text style={styles.addMediaText}>{t("wizard.media.addImage")}</Text>
         </Pressable>
       </View>
+      <LowResHint show={store.media.some((media) => media.mediaType === "image" && media.lowRes)} />
       <Text style={styles.uploadHint}>{t("wizard.media.uploadHintImages")}</Text>
 
       <View style={{ marginTop: 16 }}>
@@ -104,6 +111,8 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
     </View>
   );
 }
+
+const coverAboveNote = { bottom: 28 };
 
 const videoStyles = StyleSheet.create({
   label: { marginBottom: 8 },
