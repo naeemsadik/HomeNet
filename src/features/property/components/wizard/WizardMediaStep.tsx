@@ -5,23 +5,28 @@ import { colorTokens, fonts, layout, radius, webPointer } from "@/theme";
 import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
 import { MediaQualityTips } from "../MediaQualityTips";
 import { LowResHint, LowResNote } from "../LowResNote";
+import { MediaLabel, PhotoRequiredNote } from "../PhotoRequirement";
 import { styles } from "../../screens/PropertyCreateWizard.styles";
 
 type WizardMediaStepProps = {
   isUploading: boolean;
   onPickMedia: (mediaType: "image" | "video") => Promise<void>;
   onDeleteMedia: (mediaId: string) => Promise<void>;
+  /** Next or Submit was pressed with no photo: say why under the photos. */
+  photoMissing?: boolean;
+  /** Counts those presses, so each one scrolls back to the note. */
+  photoPrompt?: number;
 };
 
 /** Step 4: photos and video. */
-export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: WizardMediaStepProps) {
+export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia, photoMissing = false, photoPrompt = 0 }: WizardMediaStepProps) {
   const { t, language } = useTranslation();
   const store = usePropertyWizardStore();
 
   return (
     <View style={styles.stepFormBody}>
       <MediaQualityTips />
-      <Text style={styles.formLabel}>{t("wizard.media.imagesLabel")}</Text>
+      <MediaLabel kind="photos" style={styles.formLabel} />
       <View style={styles.mediaGrid}>
         {store.media.filter((media) => media.mediaType === "image").map((media, idx) => (
           <View key={media.id} style={[styles.mediaCard, media.failed && failedStyles.card]}>
@@ -64,11 +69,12 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
           <Text style={styles.addMediaText}>{t("wizard.media.addImage")}</Text>
         </Pressable>
       </View>
+      <PhotoRequiredNote attempt={photoPrompt} show={photoMissing} />
       <LowResHint show={store.media.some((media) => media.mediaType === "image" && media.lowRes)} />
       <Text style={styles.uploadHint}>{t("wizard.media.uploadHintImages")}</Text>
 
       <View style={{ marginTop: 16 }}>
-        <Text style={[styles.formLabel, videoStyles.label]}>{t("wizard.media.videoLabel")}</Text>
+        <MediaLabel kind="video" style={[styles.formLabel, videoStyles.label]} />
         {store.media.filter((media) => media.mediaType === "video").map((media, idx) => (
           <View key={media.id} style={[styles.uploadedVideoRow, videoStyles.row]}>
             <Video color="#04cf92" size={20} />

@@ -5,6 +5,7 @@ import { notify } from "@/lib/alert";
 import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { isLowResolution } from "@/lib/photoResolution";
 import { LowResHint, LowResNote } from "./LowResNote";
+import { MediaLabel } from "./PhotoRequirement";
 import { showToast } from "@/lib/toast";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Trash2, Plus } from "@/components/icons";
@@ -79,7 +80,7 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{t("wizard.media.imagesLabel")}</Text>
+      <MediaLabel kind="photos" style={styles.label} />
       <Text style={styles.hint}>{t("wizard.media.imagesCountHint", {
         max: formatLocalizedNumber(maxImages, language),
         current: formatLocalizedNumber(images.length, language),

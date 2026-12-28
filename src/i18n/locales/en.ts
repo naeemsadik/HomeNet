@@ -3390,6 +3390,12 @@ export const en = {
     noteBody:
       "For news on policy, interest rates or new projects, use official sources such as Bangladesh Bank, the National Board of Revenue and RAJUK.",
   },
+  photoRule: {
+    required: "Required, at least 1",
+    optional: "Optional",
+    videoLabel: "Property video",
+    missing: "Add at least 1 clear photo so buyers and renters can see the place. A video on its own isn't enough.",
+  },
   mediaTips: {
     title: "Get photos buyers can trust",
     summary: "Clear, bright photos get more calls. Two minutes of prep is enough.",

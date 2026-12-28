@@ -36,6 +36,7 @@ import { inferAreaCity } from "@/lib/areaMatcher";
 import { isTimeoutError } from "@/lib/queryClient";
 import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { isLowResolution } from "@/lib/photoResolution";
+import { hasEnoughPhotos, photoCount } from "../utils/photoRule";
 import { confirmAction, notify } from "@/lib/alert";
 import type { UploadInput } from "@/services/upload";
 import { colorTokens, webPointer } from "@/theme";
@@ -104,6 +105,16 @@ export function PropertyCreateWizard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  /** How many times Next or Submit was pressed with no photo; the media step says so under the photos. */
+  const [photoMissing, setPhotoMissing] = useState(0);
+  const photos = photoCount(store.media);
+  // A photo answers the note; forget the presses, so deleting it later does not raise
+  // the note (and scroll to it) before Next or Submit is pressed again.
+  const [photosSeen, setPhotosSeen] = useState(photos);
+  if (photos !== photosSeen) {
+    setPhotosSeen(photos);
+    if (hasEnoughPhotos(photos)) setPhotoMissing(0);
+  }
   const scrollRef = useRef<ScrollView>(null);
   /** Photos that failed in the last save: how many went, how many did not. */
   const [uploadIssue, setUploadIssue] = useState<{ uploaded: number; failed: number; total: number } | null>(null);
@@ -230,6 +241,11 @@ export function PropertyCreateWizard() {
   useEffect(() => {
     if (localError) scrollRef.current?.scrollTo({ y: 0, animated: true });
   }, [localError]);
+  // In the app the photos sit near the top of the media step, so the note under them is
+  // in view. The web scrolls to the note itself (PhotoRequiredNote).
+  useEffect(() => {
+    if (photoMissing > 0 && Platform.OS !== "web") scrollRef.current?.scrollTo({ y: 0, animated: true });
+  }, [photoMissing]);
 
   const activeTypeConfig = PROPERTY_TYPE_CONFIGS[store.type] || PROPERTY_TYPE_CONFIGS.residential;
 
@@ -438,6 +454,11 @@ export function PropertyCreateWizard() {
 
 
   const handleNext = async () => {
+    if (store.currentStep === 4 && !hasEnoughPhotos(photos)) {
+      setLocalError(null);
+      setPhotoMissing((presses) => presses + 1);
+      return;
+    }
     const validationError = validateStep(store.currentStep);
     if (validationError) {
       setLocalError(validationError);
@@ -572,9 +593,15 @@ export function PropertyCreateWizard() {
 
   const handleSubmit = async () => {
     const errors = [validateStep(1), validateStep(2), validateStep(3)].filter(Boolean);
-    if (!store.media.some((media) => media.mediaType === "image")) errors.push(t("wizard.validation.oneImageRequired"));
     if (errors.length) {
       setLocalError(errors[0] as string);
+      return;
+    }
+    // A video alone does not count. Take the seller to the photos and say why there.
+    if (!hasEnoughPhotos(photoCount(usePropertyWizardStore.getState().media))) {
+      setLocalError(null);
+      store.setCurrentStep(4);
+      setPhotoMissing((presses) => presses + 1);
       return;
     }
     // Read live: a second tap can land before the disabled button re-renders.
@@ -751,6 +778,9 @@ export function PropertyCreateWizard() {
                 isUploading={store.isSubmitting || preparingMedia}
                 onDeleteMedia={handleDeleteMedia}
                 onPickMedia={handlePickMedia}
+                // Adding a photo answers the note.
+                photoMissing={photoMissing > 0 && !hasEnoughPhotos(photos)}
+                photoPrompt={photoMissing}
               />
             )}
 

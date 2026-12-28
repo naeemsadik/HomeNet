@@ -7,6 +7,9 @@ import { fetchAreaAtPoint } from "@/services/areaApi";
 import { PropertyForm } from "../PropertyForm";
 import type { LocationPickerProps } from "../wizard/LocationPicker.types";
 
+// A saved listing has a photo: Save is refused without one (photoRule.ts).
+const PHOTO = [{ uri: "https://x/photo.jpg" }];
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const mockPicker: { props?: LocationPickerProps } = {};
 const mockAreas = [
@@ -51,7 +54,7 @@ beforeEach(async () => {
   await act(async () =>
     root.render(
       <QueryClientProvider client={new QueryClient()}>
-        <PropertyForm mode="edit" initialData={saved} initialArea={mockAreas[0]} onSubmit={onSubmit} />
+        <PropertyForm mode="edit" initialImages={PHOTO} initialData={saved} initialArea={mockAreas[0]} onSubmit={onSubmit} />
       </QueryClientProvider>,
     ),
   );
