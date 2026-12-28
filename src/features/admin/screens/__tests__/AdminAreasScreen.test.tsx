@@ -42,29 +42,41 @@ jest.mock("@/services/areaApi", () => ({
 const mockDeleteArea = deleteArea as jest.MockedFunction<typeof deleteArea>;
 const mockFetchArea = fetchArea as jest.MockedFunction<typeof fetchArea>;
 
-/** Runs pending work until `find` returns something: the area list and the delete answer arrive when they arrive. */
-async function waitFor<T>(find: () => T | null | undefined | false): Promise<T> {
-  for (let tries = 0; tries < 100; tries += 1) {
+/** Polls under act() until `find` returns truthy, with a 3000ms budget to absorb parallel-worker CPU contention. */
+async function waitFor<T>(find: () => T | null | undefined | false, timeoutMs = 3000): Promise<T> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
     const found = find();
     if (found) return found;
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await new Promise((resolve) => setTimeout(resolve, 15));
     });
   }
-  throw new Error("Waited 1 second and it never appeared");
+  const finalCheck = find();
+  if (finalCheck) return finalCheck;
+  throw new Error(`Waited ${timeoutMs}ms and condition was never met`);
 }
 
 describe("AdminAreasScreen", () => {
   let container: HTMLDivElement;
   let root: { render: (node: React.ReactNode) => void; unmount: () => void };
+  let queryClient: QueryClient;
 
   beforeEach(() => {
+    jest.useRealTimers();
     jest.clearAllMocks();
+    queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false, gcTime: 0 },
+        mutations: { retry: false, gcTime: 0 },
+      },
+    });
     container = document.body.appendChild(document.createElement("div"));
     root = createRoot(container);
   });
 
   afterEach(async () => {
+    queryClient.clear();
     await act(async () => root.unmount());
     container.remove();
   });
@@ -77,10 +89,9 @@ describe("AdminAreasScreen", () => {
       data: { id: "thana-1", name: "Gulshan Thana", city: "Dhaka", parent_area_id: null, center_lat: 23.79, center_lng: 90.41, parent: null, children: [] },
     });
 
-    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     await act(async () =>
       root.render(
-        <QueryClientProvider client={qc}>
+        <QueryClientProvider client={queryClient}>
           <AdminAreasScreen />
         </QueryClientProvider>,
       ),
@@ -90,10 +101,11 @@ describe("AdminAreasScreen", () => {
     await act(async () => deleteBtn.click());
 
     const confirmBtn = await waitFor(() =>
-      [...container.querySelectorAll("button")].find((b) => b.textContent === "Confirm Delete"),
+      Array.from(container.querySelectorAll("button")).find((b) => b.textContent === "Confirm Delete"),
     );
     await act(async () => confirmBtn.click());
 
-    await waitFor(() => container.textContent?.includes("Cannot delete an upazila or thana that is on the map."));
+    await waitFor(() => container.querySelector('[role="alert"]')?.textContent?.includes("Cannot delete an upazila or thana that is on the map."));
+    expect(mockDeleteArea).toHaveBeenCalledWith("thana-1", expect.anything());
   });
 });

@@ -1,12 +1,12 @@
 import axios from "axios";
 import { toApiError } from "@/services/apiClient";
 
-function httpError(status: number, body: Record<string, unknown>) {
-  return new axios.AxiosError("Request failed", "ERR_BAD_REQUEST", undefined, undefined, {
+function httpError(status: number, body: Record<string, unknown>, config?: Record<string, unknown>) {
+  return new axios.AxiosError("Request failed", "ERR_BAD_REQUEST", config as never, undefined, {
     status,
     statusText: "",
     headers: {},
-    config: {} as never,
+    config: (config ?? {}) as never,
     data: body,
   });
 }
@@ -56,6 +56,47 @@ describe("toApiError", () => {
       expect(errorSpy).not.toHaveBeenCalled();
     } finally {
       warnSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("skips reportError for expected 401 auth probes while still returning a typed ApiError", () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const error = toApiError(
+        httpError(
+          401,
+          { success: false, message: "Unauthorized", error_code: 1002, data: null },
+          { url: "/v1/auth/me", expectedStatuses: [401] },
+        ),
+      );
+      expect(error.status).toBe(401);
+      expect(error.errorCode).toBe(1002);
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("still calls reportError for unexpected 401s without expectedStatuses and for 500s on auth probes", () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const unexpected401 = toApiError(
+        httpError(401, { success: false, message: "Unauthorized", error_code: 1002, data: null }, { url: "/v1/properties" }),
+      );
+      expect(unexpected401.status).toBe(401);
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+
+      const probe500 = toApiError(
+        httpError(
+          500,
+          { success: false, message: "Internal Server Error", error_code: 1000, data: null },
+          { url: "/v1/auth/me", expectedStatuses: [401] },
+        ),
+      );
+      expect(probe500.status).toBe(500);
+      expect(errorSpy).toHaveBeenCalledTimes(2);
+    } finally {
       errorSpy.mockRestore();
     }
   });

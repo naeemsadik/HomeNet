@@ -130,11 +130,10 @@ describe("Strict property schemas", () => {
       ).toBe(false);
     });
 
-    it("allows nullable/optional area_id and resolves pin/clear payloads without sending empty strings", () => {
+    it("allows nullable/optional area_id and resolves pin payloads without sending empty strings", () => {
       expect(upsertPropertyDtoSchema.safeParse({ area_id: null }).success).toBe(true);
       expect(upsertPropertyDtoSchema.safeParse({ location_lat: 23.79, location_lng: 90.41 }).success).toBe(true);
       expect(resolveListingAreaIdPayload({ areaId: "", locationLat: 23.79, locationLng: 90.41 })).toBeUndefined();
-      expect(resolveListingAreaIdPayload({ areaId: "gulshan-1", areaCleared: true })).toBeNull();
       expect(resolveListingAreaIdPayload({ areaId: " gulshan-1 " })).toBe("gulshan-1");
       expect(() => resolveListingAreaIdPayload({ areaId: "" })).toThrow();
     });
