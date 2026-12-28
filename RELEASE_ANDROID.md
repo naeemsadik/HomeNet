@@ -65,9 +65,23 @@ The store build (an app bundle, `.aab`):
 npm run android:aab        # eas build --platform android --profile production
 ```
 
-`versionCode` goes up by itself on every production build (`appVersionSource: remote`,
-`autoIncrement`). `version` (the 1.0.0 people see) is in `app.json`: raise it for
-each release you announce.
+**Check the version code before every build.** Android only installs a higher
+`versionCode` than the one on the phone, and Play shows no error when a release is lower
+than another track's. On 24 December 2026 production got version code 8 while the testers
+had 11, so none of them received the update.
+
+1. Play Console, *Test and release* → *Latest releases and bundles* → *View all app
+   bundles*: note the highest version code, on any track (11 on 28 December 2026).
+2. EAS counts only its own builds, so its number falls behind when a bundle is built on a
+   PC. See it with `eas build:version:get --platform android --profile production`. If it
+   is lower than the highest one on Play, run
+   `eas build:version:set --platform android --profile production` and enter Play's
+   highest number. The next build adds one (`autoIncrement`).
+3. After the build, check that the bundle's version code is higher than every one on Play
+   before you roll it out.
+
+`version` (the 1.1.0 people see in the phone's app settings) is in `app.json`: raise it for
+every release, so anyone can tell which build they have.
 
 The production profile points the app at `https://api.homenetbd.com`. A debug-signed
 local build (`cd android && ./gradlew bundleRelease`) is useful to prove the code

@@ -144,6 +144,11 @@ export const EARLIER_GUIDES: Record<string, GuideCredits> = {
     confirmWith: OFFICES.subreg,
     related: ["land-deed-registration-time-limit-bangladesh", "property-fraud-bangladesh-how-to-avoid", "selling-property-bangladesh-documents-checklist"],
   },
+  "buy-plot-land-bangladesh-checklist": {
+    sources: [SOURCES.regact],
+    confirmWith: OFFICES.subreg,
+    related: ["baina-nama-agreement-to-sell-bangladesh", "unapproved-housing-project-plot-check", "land-deed-registration-time-limit-bangladesh"],
+  },
   "heba-gift-deed-vs-sale-deed-bangladesh": {
     sources: [SOURCES.regact, SOURCES.tpa, SOURCES.tpa26],
     confirmWith: OFFICES.subreg,

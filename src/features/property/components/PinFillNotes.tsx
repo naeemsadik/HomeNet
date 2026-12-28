@@ -1,11 +1,24 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "@/i18n";
+import { areaDisplayLabel } from "@/lib/allAreas";
 import { colorTokens, fonts, radius, webPointer } from "@/theme";
 import type { PlaceFromPin } from "../hooks/usePlaceFromPin";
 
 /** Under the area box: where the area came from, and one-tap corrections. */
 export function AreaFromPinNotes({ place, hasArea }: { place: PlaceFromPin; hasArea: boolean }) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+
+  const fallbackMessage =
+    place.resolveStatus === "outside_bangladesh"
+      ? t("wizard.location.areaOutsideBangladesh")
+      : place.resolveStatus === "unavailable"
+        ? t("wizard.location.areaUnavailable")
+        : place.resolveStatus === "rate_limited"
+          ? t("wizard.location.areaRateLimited")
+          : place.resolveStatus === "invalid_coords"
+            ? t("wizard.location.areaInvalidCoords")
+            : t("wizard.location.areaUndetermined");
+
   return (
     <>
       {place.areaFilled ? (
@@ -13,22 +26,25 @@ export function AreaFromPinNotes({ place, hasArea }: { place: PlaceFromPin; hasA
           {place.areaFrom === "nearest" ? t("wizard.location.areaNearest") : t("wizard.location.areaFromPin")}
         </Text>
       ) : place.lookedUp && !hasArea ? (
-        <Text style={styles.note}>{t("wizard.location.areaUndetermined")}</Text>
+        <Text style={styles.note}>{fallbackMessage}</Text>
       ) : null}
       {place.suggestions.length > 0 ? (
         <View style={styles.choices}>
           <Text style={styles.note}>{t("wizard.location.areaNearby")}</Text>
-          {place.suggestions.map((area) => (
-            <Pressable
-              accessibilityLabel={t("areaPicker.selectArea", { name: area.name })}
-              accessibilityRole="button"
-              key={area.id}
-              onPress={() => place.chooseArea(area)}
-              style={[styles.choice, webPointer]}
-            >
-              <Text style={styles.choiceText}>{area.name}</Text>
-            </Pressable>
-          ))}
+          {place.suggestions.map((area) => {
+            const label = areaDisplayLabel(area, place.areasById, language);
+            return (
+              <Pressable
+                accessibilityLabel={t("areaPicker.selectArea", { name: label })}
+                accessibilityRole="button"
+                key={area.id}
+                onPress={() => place.chooseArea(area)}
+                style={[styles.choice, webPointer]}
+              >
+                <Text style={styles.choiceText}>{label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </>

@@ -71,6 +71,12 @@ describe("the credits of the earlier guides", () => {
     }
   });
 
+  it("say a baina must be registered wherever a guide tells the buyer to sign one", () => {
+    const guide = CURATED_PROPERTY_GUIDES.find(({ slug }) => slug === "buy-plot-land-bangladesh-checklist")!;
+    expect(guide.contentMarkdown).toMatch(/requires this agreement to be registered, within 60 days/);
+    expect(guide.contentMarkdownBn).toMatch(/৬০ দিনের মধ্যে রেজিস্ট্রির/);
+  });
+
   it("answers null for a guide with nothing more to load, or no such guide", async () => {
     await expect(loadGuideBody("understanding-katha-bigha-decimal-sqft")).resolves.toBeNull();
     await expect(loadGuideBody("toString")).resolves.toBeNull();

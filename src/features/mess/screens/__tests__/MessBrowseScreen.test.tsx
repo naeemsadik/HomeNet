@@ -32,7 +32,10 @@ jest.mock("../../hooks/useUniversities", () => ({
   findCampus: () => null,
   campusLabel: () => "",
 }));
-jest.mock("../../hooks/useMessFilters", () => ({ useMessFilters: () => ({ filters: {}, commit: jest.fn() }) }));
+let mockFilters: { location?: string } = {};
+jest.mock("../../hooks/useMessFilters", () => ({ useMessFilters: () => ({ filters: mockFilters, commit: jest.fn() }) }));
+let mockAreas: { data?: { items: unknown[] }; isPending: boolean } = { isPending: true };
+jest.mock("@/hooks/useAllAreas", () => ({ useAllAreas: () => mockAreas }));
 jest.mock("../../hooks/useMessQueries", () => ({ useMessFeed: jest.fn(), prefetchMessDetail: jest.fn() }));
 
 const { useMessFeed } = jest.requireMock("../../hooks/useMessQueries") as { useMessFeed: jest.Mock };
@@ -83,6 +86,7 @@ const switchButton = () =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockFilters = {};
   useLanguageStore.getState().setLanguage("en");
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -130,5 +134,35 @@ describe("Shared living results map", () => {
     useMessFeed.mockReturnValue(feed([card("a", true)]));
     await render();
     expect(container.querySelector('[data-testid="results-map"]')).toBeNull();
+  });
+});
+
+describe("a link to a place, such as /mess?location=Mirpur", () => {
+  const mirpur = { id: "a1", name: "Mirpur", name_bn: "মিরপুর", city: "Dhaka", parent_area_id: null };
+
+  it("searches that area and names it in the heading", async () => {
+    mockFilters = { location: "Mirpur" };
+    mockAreas = { data: { items: [mirpur] }, isPending: false };
+    useMessFeed.mockReturnValue(feed([card("1", false)]));
+    await render();
+    expect(useMessFeed).toHaveBeenLastCalledWith({ location: "Mirpur", area_id: "a1" }, { enabled: true });
+    expect(container.textContent).toContain("Shared living in Mirpur");
+  });
+
+  it("waits for the area list instead of showing every area first", async () => {
+    mockFilters = { location: "Mirpur" };
+    mockAreas = { isPending: true };
+    useMessFeed.mockReturnValue({ ...feed([]), loading: true });
+    await render();
+    expect(useMessFeed).toHaveBeenLastCalledWith({ location: "Mirpur" }, { enabled: false });
+    expect(container.textContent).not.toContain("could not find an area");
+  });
+
+  it("says so when it does not know the place", async () => {
+    mockFilters = { location: "Zzyzx" };
+    mockAreas = { data: { items: [mirpur] }, isPending: false };
+    useMessFeed.mockReturnValue(feed([card("1", false)]));
+    await render();
+    expect(container.textContent).toContain('could not find an area called "Zzyzx"');
   });
 });

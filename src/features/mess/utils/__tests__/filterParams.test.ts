@@ -93,3 +93,10 @@ describe("countActiveFilters and clearedFilters", () => {
     expect(clearedFilters(FULL)).toEqual({ campus_id: "c-uiu", sort_by: "all_in_asc" });
   });
 });
+
+it("keeps a place from the link in the URL but never sends its name to the API", () => {
+  const filters = filtersFromParams({ location: "Mirpur" });
+  expect(filters).toEqual({ location: "Mirpur" });
+  expect(filtersToParams(filters)).toEqual({ location: "Mirpur" });
+  expect(toApiParams({ ...filters, area_id: "a1" }, 1, 20)).toEqual({ page: 1, limit: 20, area_id: "a1" });
+});

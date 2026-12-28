@@ -71,7 +71,10 @@ describe("MobileFooter", () => {
     await act(async () => root.unmount());
   });
 
-  it("links the area names to their own pages and to the all-areas page", async () => {
+  // Area pages without listings are noindexed: linking them from every page
+  // sent Google to them (the soft 404s). The homepage's browse section links
+  // the areas that have listings; the footer keeps the index.
+  it("links the all-areas page and no single area page", async () => {
     const root = createRoot(container);
     await act(async () => {
       root.render(<MobileFooter />);
@@ -79,7 +82,7 @@ describe("MobileFooter", () => {
     await open("Locations");
 
     const hrefs = Array.from(container.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(hrefs).toContain("/buy/gulshan");
+    expect(hrefs.some((href) => /^\/(buy|rent)\/./.test(href ?? ""))).toBe(false);
     expect(hrefs).toContain("/areas");
     expect(hrefs.some((href) => href?.includes("location="))).toBe(false);
 

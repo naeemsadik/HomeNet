@@ -1,4 +1,5 @@
-import { GEOCODER_URL } from "@/features/property/constants/map";
+import { Platform } from "react-native";
+import { GEOCODER_URL, MAP_USER_AGENT } from "@/features/property/constants/map";
 import type { MapPoint } from "@/features/property/constants/areaCenters";
 
 /** What a pin turned out to be: a readable address and the neighbourhood names around it. */
@@ -53,6 +54,11 @@ export function parseGeocode(body: unknown): GeocodedPlace | null {
 
 const cache = new Map<string, GeocodedPlace | null>();
 const TIMEOUT_MS = 6_000;
+// Not on the web: there the header would only add a CORS preflight.
+const HEADERS: Record<string, string> =
+  Platform.OS === "web"
+    ? { Accept: "application/json" }
+    : { Accept: "application/json", "User-Agent": MAP_USER_AGENT };
 
 /**
  * Looks up what is at a pin. Plain fetch on purpose: the app's API client would
@@ -70,7 +76,7 @@ export async function reverseGeocode(point: MapPoint): Promise<GeocodedPlace | n
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
+    const response = await fetch(url, { signal: controller.signal, headers: HEADERS });
     if (!response.ok) throw new Error(`The address service answered ${response.status}.`);
     const place = parseGeocode(await response.json());
     cache.set(key, place);

@@ -75,7 +75,7 @@ export interface PropertyGuide {
   /**
    * A shorter title for the <title> tag, when the editorial headline is too
    * long for a search result. Google truncates around 60 characters, and
-   * " | HomeNet BD" costs 13 of them. The on-page heading still uses `title`.
+   * " - HomeNet BD" costs 13 of them. The on-page heading still uses `title`.
    */
   seoTitle?: string;
   /**

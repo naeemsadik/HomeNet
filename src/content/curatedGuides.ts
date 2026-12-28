@@ -3069,6 +3069,525 @@ commit. Not sure what the property is worth? Run a free
       },
     ],
   },
+  {
+    id: "guide-shop-office-rent-dhaka",
+    slug: "shop-office-space-rent-dhaka",
+    category: "Renting",
+    title: "Renting a Shop or Office Space in Dhaka: What to Check Before You Sign",
+    seoTitle: "Shop and Office Rent in Dhaka: What to Check",
+    seoDescription:
+      "Renting a shop or office in Dhaka? What to agree on advance, the rent deed, trade license and fit-out before you pay, plus how to list your own space free.",
+    titleBn: "ঢাকায় দোকান বা অফিস ভাড়া: চুক্তির আগে যা দেখবেন",
+    excerpt:
+      "A commercial let is not a flat let. The advance is bigger, the deed runs longer and the license is yours to get. Here is what to settle in writing first.",
+    excerptBn:
+      "দোকান বা অফিস ভাড়া বাসা ভাড়ার মতো নয়। অ্যাডভান্স বেশি, চুক্তি লম্বা, আর ট্রেড লাইসেন্স আপনাকেই করতে হয়। লিখিতভাবে আগে যা ঠিক করবেন, এখানে আছে।",
+    readTime: "5 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-27T10:00:00.000Z",
+    updatedAt: "2026-12-27T00:00:00.000Z",
+    href: "/guides/shop-office-space-rent-dhaka",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    tags: ["Commercial", "Shop Rent", "Office Rent", "Dhaka", "Renting"],
+    tagsBn: ["বাণিজ্যিক", "দোকান ভাড়া", "অফিস ভাড়া", "ঢাকা", "ভাড়া"],
+    contentMarkdown: `
+# Renting a shop or office space in Dhaka
+
+People search for this as "dokan vara" or "office space rent", and the listings are thinner
+than for flats. That makes it tempting to pay the first owner who answers. Slow down: a
+commercial let ties up more money for longer, and most of the trouble comes from things
+nobody wrote down.
+
+> **This is a general guide, not legal advice.** Rent, advance and the length of a lease
+> are agreed between you and the owner. For a long lease or a large advance, have a lawyer
+> read the deed before you sign.
+
+## Before you view
+
+- **Know what the space is approved for.** A unit in a residential building may not be
+  allowed to run as a shop or office. Ask the owner, and ask what the building's other
+  tenants run.
+- **Check the frontage and access.** Footfall, a loading point, stairs or a lift, and where
+  your customers or staff will park.
+- **Ask about utilities.** Is the electricity meter separate and in whose name? Is there
+  enough load for your equipment? Who pays the service charge, and what does it cover?
+
+## What to agree in writing
+
+- **The advance.** How much, what it covers, and exactly when and how it comes back. Keep a
+  receipt for every payment.
+- **The term and the rent increase.** How long the lease runs and how much the rent can
+  rise at each renewal.
+- **Fit-out.** Who pays for partitions, signage and wiring, and what you may take with you
+  when you leave.
+- **Notice.** How many months' notice either side must give.
+
+A lease for more than a year generally has to be registered. Ask a lawyer whether yours does
+before you rely on an unregistered deed.
+
+## The license is yours
+
+To run a business from the space you will normally need a trade license from the city
+corporation for that area, and the owner may ask to see it. Budget the time for it before
+opening day.
+
+## Looking or letting
+
+Browse what owners have listed to [rent](/rent?type=commercial) or to [buy](/buy?type=commercial).
+If you have a shop, office or godown standing empty, [list your space](/property/create)
+free and deal with tenants directly. Comparing areas first? See
+[Gulshan vs Banani vs Bashundhara](/guides/gulshan-vs-banani-vs-bashundhara-dhaka) and
+[going direct vs using a broker](/guides/direct-owner-vs-broker-bangladesh).
+`,
+    contentMarkdownBn: `
+# ঢাকায় দোকান বা অফিস ভাড়া
+
+অনেকে খোঁজেন "দোকান ভাড়া" বা "অফিস স্পেস ভাড়া" লিখে, আর এমন লিস্টিং ফ্ল্যাটের চেয়ে কম। তাই প্রথম যে মালিক উত্তর দেন, তাঁকেই টাকা দিয়ে দেওয়ার ঝোঁক থাকে। একটু থামুন: বাণিজ্যিক ভাড়ায় বেশি টাকা বেশি দিনের জন্য আটকে থাকে, আর বেশির ভাগ ঝামেলা হয় যা লেখা হয়নি তা নিয়ে।
+
+> **এটি সাধারণ গাইড, আইনি পরামর্শ নয়।** ভাড়া, অ্যাডভান্স আর চুক্তির মেয়াদ আপনি আর মালিক মিলে ঠিক করেন। লম্বা চুক্তি বা বড় অ্যাডভান্স হলে সই করার আগে আইনজীবীকে দিয়ে চুক্তিপত্র পড়িয়ে নিন।
+
+## দেখতে যাওয়ার আগে
+
+- **জায়গাটা কীসের জন্য অনুমোদিত, জানুন।** আবাসিক ভবনের ইউনিটে দোকান বা অফিস চালানোর অনুমতি না-ও থাকতে পারে। মালিককে জিজ্ঞেস করুন, আর ভবনের অন্য ভাড়াটিয়ারা কী চালান, দেখুন।
+- **সামনের অংশ আর যাতায়াত দেখুন।** মানুষের চলাচল, মাল ওঠানামার জায়গা, সিঁড়ি বা লিফট, আর ক্রেতা বা কর্মীরা কোথায় গাড়ি রাখবেন।
+- **বিদ্যুৎ-পানির খোঁজ নিন।** বিদ্যুতের মিটার আলাদা কি না, কার নামে? আপনার যন্ত্রপাতির জন্য যথেষ্ট লোড আছে কি না? সার্ভিস চার্জ কে দেবেন, তাতে কী কী ধরা?
+
+## যা লিখিতভাবে ঠিক করবেন
+
+- **অ্যাডভান্স।** কত টাকা, কীসের জন্য, আর ঠিক কবে কীভাবে ফেরত আসবে। প্রতিটি টাকার রসিদ রাখুন।
+- **মেয়াদ আর ভাড়া বাড়ানো।** চুক্তি কত দিনের, আর প্রতিবার নবায়নে ভাড়া কতটা বাড়তে পারে।
+- **সাজসজ্জা।** পার্টিশন, সাইনবোর্ড আর ওয়্যারিংয়ের খরচ কে দেবেন, আর ছেড়ে যাওয়ার সময় কী সঙ্গে নিতে পারবেন।
+- **নোটিশ।** দুই পক্ষকে কত মাস আগে জানাতে হবে।
+
+এক বছরের বেশি মেয়াদের ভাড়ার চুক্তি সাধারণত রেজিস্ট্রি করতে হয়। রেজিস্ট্রি ছাড়া চুক্তির ওপর ভরসা করার আগে আপনারটা রেজিস্ট্রি লাগবে কি না, আইনজীবীকে জিজ্ঞেস করুন।
+
+## লাইসেন্স আপনার দায়িত্ব
+
+ওই জায়গায় ব্যবসা চালাতে সাধারণত সেই এলাকার সিটি কর্পোরেশন থেকে ট্রেড লাইসেন্স লাগে, আর মালিকও সেটা দেখতে চাইতে পারেন। দোকান খোলার আগেই এর সময় হাতে রাখুন।
+
+## খুঁজছেন, না ভাড়া দিচ্ছেন
+
+মালিকেরা যা দিয়েছেন, দেখুন [ভাড়ার](/rent?type=commercial) বা [বিক্রির](/buy?type=commercial) তালিকায়। আপনার দোকান, অফিস বা গুদাম খালি পড়ে থাকলে বিনা খরচে [আপনার প্রপার্টি বা স্পেস লিস্ট করুন](/property/create), ভাড়াটিয়ার সঙ্গে সরাসরি কথা বলুন। আগে এলাকা মেলাতে চাইলে পড়ুন [গুলশান, বনানী না বসুন্ধরা](/guides/gulshan-vs-banani-vs-bashundhara-dhaka) আর [সরাসরি মালিক নাকি দালাল](/guides/direct-owner-vs-broker-bangladesh)।
+`,
+    faq: [
+      {
+        question: "How much advance do Dhaka shop owners ask for?",
+        answer:
+          "There is no fixed rule. The advance is agreed between tenant and owner and is often larger for shops than for flats. Whatever you agree, write down the amount, what it covers and how it is returned, and keep a receipt.",
+        questionBn: "ঢাকায় দোকানের মালিকেরা কত অ্যাডভান্স চান?",
+        answerBn:
+          "নির্দিষ্ট কোনো নিয়ম নেই। ভাড়াটিয়া আর মালিক মিলে ঠিক করেন, আর দোকানে সাধারণত ফ্ল্যাটের চেয়ে বেশি চাওয়া হয়। যা-ই ঠিক করুন, টাকার পরিমাণ, কীসের জন্য আর কীভাবে ফেরত, লিখে রাখুন এবং রসিদ নিন।",
+      },
+      {
+        question: "Do I need a trade license to rent a shop?",
+        answer:
+          "Renting the space does not need one, but running a business from it normally does. The trade license comes from the city corporation or municipality for that area.",
+        questionBn: "দোকান ভাড়া নিতে কি ট্রেড লাইসেন্স লাগে?",
+        answerBn:
+          "জায়গা ভাড়া নিতে লাগে না, কিন্তু সেখানে ব্যবসা চালাতে সাধারণত লাগে। ট্রেড লাইসেন্স দেয় ওই এলাকার সিটি কর্পোরেশন বা পৌরসভা।",
+      },
+      {
+        question: "Can I run an office from a residential flat?",
+        answer:
+          "Only if the building is approved for it and its own rules allow it. Ask the owner and the flat owners' association before you sign, not after you move in.",
+        questionBn: "আবাসিক ফ্ল্যাটে কি অফিস চালানো যায়?",
+        answerBn:
+          "শুধু তখনই, যদি ভবনটি এর জন্য অনুমোদিত হয় আর ভবনের নিজের নিয়মে বাধা না থাকে। উঠে যাওয়ার পরে নয়, সই করার আগেই মালিক আর ফ্ল্যাট মালিক সমিতিকে জিজ্ঞেস করুন।",
+      },
+      {
+        question: "How do I list my shop or office on HomeNet?",
+        answer:
+          "Post it free from the listing form, choose Commercial as the type, and add clear photos of the frontage and the inside. Tenants contact you directly.",
+        questionBn: "হোমনেটে আমার দোকান বা অফিস কীভাবে লিস্ট করব?",
+        answerBn:
+          "লিস্টিং ফর্ম থেকে বিনা খরচে দিন, ধরন হিসেবে বাণিজ্যিক বেছে নিন, আর সামনের দিক ও ভেতরের পরিষ্কার ছবি দিন। ভাড়াটিয়ারা সরাসরি আপনার সঙ্গে যোগাযোগ করবেন।",
+      },
+    ],
+  },
+  {
+    id: "guide-garage-parking-rent-dhaka",
+    slug: "garage-car-parking-rent-dhaka",
+    category: "Renting",
+    title: "Renting a Garage or Car Parking Space in Dhaka",
+    seoTitle: "Garage and Car Parking Rent in Dhaka",
+    seoDescription:
+      "Need a garage or car parking space in Dhaka? What to agree with the owner on access, the gate, the guard and building rules, and how to list your spot.",
+    titleBn: "ঢাকায় গ্যারেজ বা গাড়ি পার্কিং ভাড়া",
+    excerpt:
+      "A parking spot looks simple until the gate is locked at night or the building committee objects. What to settle with the owner before you pay.",
+    excerptBn:
+      "পার্কিংয়ের জায়গা সহজ মনে হয়, যতক্ষণ না রাতে গেট বন্ধ থাকে বা ভবন কমিটি আপত্তি তোলে। টাকা দেওয়ার আগে মালিকের সঙ্গে যা ঠিক করবেন।",
+    readTime: "4 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-27T10:00:00.000Z",
+    updatedAt: "2026-12-27T00:00:00.000Z",
+    href: "/guides/garage-car-parking-rent-dhaka",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    tags: ["Parking", "Garage", "Car Parking", "Dhaka", "Renting"],
+    tagsBn: ["পার্কিং", "গ্যারেজ", "গাড়ি পার্কিং", "ঢাকা", "ভাড়া"],
+    contentMarkdown: `
+# Renting a garage or car parking space in Dhaka
+
+Many Dhaka buildings have more cars than parking, and many flat owners have a space they do
+not use. The two rarely find each other, so people ask around the building or post on
+Facebook. If you are renting a spot, these are the questions that save an argument later.
+
+> **This is a general guide, not legal advice.** The rent and terms are agreed between you
+> and the owner of the space.
+
+## Who can rent it out
+
+In most apartment buildings each parking space belongs to a particular flat. Make sure the
+person you pay is that flat's owner, or has the owner's written permission, and that the
+building committee allows outside cars. A space rented without the committee's knowledge can
+end with a locked gate.
+
+## What to agree
+
+- **Size.** Will your car or microbus actually fit, with room to open the doors? Measure it.
+- **Hours.** Can you get in and out at night and early morning? Who opens the gate?
+- **Guard and keys.** Is there a guard, and do you pay towards them? Does the guard keep your key?
+- **Damage.** Who is responsible if the car is scratched, and what happens during repairs or flooding?
+- **Notice and payment.** Monthly rent, the advance if any, and how much notice either side gives.
+
+Write it down, even on one page, and keep receipts.
+
+## Looking or letting
+
+Garage and parking listings are still few. Check what is listed to [rent](/rent?type=parking),
+or if you have a space standing empty, [list your space](/property/create) free. Renting the
+flat as well? See [renting vs buying in Dhaka](/guides/buying-vs-renting-apartment-dhaka).
+`,
+    contentMarkdownBn: `
+# ঢাকায় গ্যারেজ বা গাড়ি পার্কিং ভাড়া
+
+ঢাকার অনেক ভবনে পার্কিংয়ের চেয়ে গাড়ি বেশি, আবার অনেক ফ্ল্যাট মালিকের পার্কিং খালি পড়ে থাকে। দুই পক্ষ খুব কমই একে অপরকে খুঁজে পান, তাই লোকে ভবনে জিজ্ঞেস করে বা ফেসবুকে পোস্ট দেয়। জায়গা ভাড়া নিলে এই প্রশ্নগুলো পরের ঝগড়া বাঁচায়।
+
+> **এটি সাধারণ গাইড, আইনি পরামর্শ নয়।** ভাড়া আর শর্ত আপনি আর জায়গার মালিক মিলে ঠিক করেন।
+
+## কে ভাড়া দিতে পারেন
+
+বেশির ভাগ অ্যাপার্টমেন্ট ভবনে প্রতিটি পার্কিং কোনো একটি ফ্ল্যাটের। যাঁকে টাকা দিচ্ছেন, তিনি ওই ফ্ল্যাটের মালিক কি না, বা মালিকের লিখিত অনুমতি আছে কি না, আর ভবন কমিটি বাইরের গাড়ি রাখতে দেয় কি না, দেখে নিন। কমিটিকে না জানিয়ে ভাড়া নিলে একদিন গেট বন্ধ পেতে পারেন।
+
+## যা ঠিক করবেন
+
+- **মাপ।** আপনার গাড়ি বা মাইক্রোবাস আসলেই ঢুকবে, দরজা খোলার জায়গা থাকবে? মেপে দেখুন।
+- **সময়।** রাতে আর ভোরে ঢোকা-বের হওয়া যাবে? গেট কে খুলবেন?
+- **দারোয়ান আর চাবি।** দারোয়ান আছেন? তাঁর বেতনে আপনাকে কিছু দিতে হবে? গাড়ির চাবি কি তাঁর কাছে থাকবে?
+- **ক্ষতি।** গাড়িতে দাগ পড়লে বা মেরামত বা পানি জমার সময় দায় কার?
+- **নোটিশ আর টাকা।** মাসিক ভাড়া, অ্যাডভান্স থাকলে কত, আর কত দিন আগে জানাতে হবে।
+
+এক পাতায় হলেও লিখে রাখুন, আর রসিদ নিন।
+
+## খুঁজছেন, না ভাড়া দিচ্ছেন
+
+গ্যারেজ আর পার্কিংয়ের লিস্টিং এখনো কম। [ভাড়ার তালিকায়](/rent?type=parking) দেখুন, আর আপনার জায়গা খালি থাকলে বিনা খরচে [আপনার প্রপার্টি বা স্পেস লিস্ট করুন](/property/create)। ফ্ল্যাটও ভাড়া নিচ্ছেন? পড়ুন [ঢাকায় ভাড়া নাকি কেনা](/guides/buying-vs-renting-apartment-dhaka)।
+`,
+    faq: [
+      {
+        question: "Can a flat owner rent out their parking space to someone outside the building?",
+        answer:
+          "Often yes, but it depends on the building's rules. Ask the building committee before you pay, because they control the gate.",
+        questionBn: "ফ্ল্যাট মালিক কি ভবনের বাইরের কাউকে পার্কিং ভাড়া দিতে পারেন?",
+        answerBn:
+          "প্রায়ই পারেন, তবে ভবনের নিয়মের ওপর নির্ভর করে। টাকা দেওয়ার আগে ভবন কমিটিকে জিজ্ঞেস করুন, কারণ গেট তাঁদের হাতে।",
+      },
+      {
+        question: "Do I need a written agreement for a parking space?",
+        answer:
+          "It is worth one page: the space, the monthly rent, access hours, who pays the guard and how much notice either side gives. Keep receipts for every payment.",
+        questionBn: "পার্কিংয়ের জন্য কি লিখিত চুক্তি লাগে?",
+        answerBn:
+          "এক পাতা লিখে রাখা ভালো: কোন জায়গা, মাসিক ভাড়া, কখন ঢোকা যাবে, দারোয়ানের খরচ কে দেবেন, আর কত দিন আগে জানাতে হবে। প্রতিটি টাকার রসিদ রাখুন।",
+      },
+      {
+        question: "Who is responsible if my car is damaged in a rented garage?",
+        answer:
+          "Only what you agreed. Unless the owner accepts responsibility in writing, assume the risk is yours and check your car insurance.",
+        questionBn: "ভাড়া করা গ্যারেজে গাড়ির ক্ষতি হলে দায় কার?",
+        answerBn:
+          "যা ঠিক করেছেন, শুধু সেটুকু। মালিক লিখিতভাবে দায় না নিলে ধরে নিন ঝুঁকি আপনার, আর গাড়ির বিমা দেখে নিন।",
+      },
+      {
+        question: "How do I list a parking space on HomeNet?",
+        answer:
+          "Post it free from the listing form and choose Parking as the type. Say the size, the access hours and whether there is a guard.",
+        questionBn: "হোমনেটে পার্কিং কীভাবে লিস্ট করব?",
+        answerBn:
+          "লিস্টিং ফর্ম থেকে বিনা খরচে দিন, ধরন হিসেবে পার্কিং বেছে নিন। মাপ, কখন ঢোকা যাবে আর দারোয়ান আছেন কি না, লিখে দিন।",
+      },
+    ],
+  },
+  {
+    id: "guide-buy-plot-land-checklist",
+    slug: "buy-plot-land-bangladesh-checklist",
+    category: "Buying",
+    title: "Buying a Plot or Land in Bangladesh: The Steps in Order",
+    seoTitle: "Buying a Plot or Land in Bangladesh: The Steps",
+    seoDescription:
+      "Buying a plot or land in Bangladesh? The steps in order, from shortlisting and the survey record to the deed and namjari, with a link to each check.",
+    titleBn: "বাংলাদেশে প্লট বা জমি কেনা: ধাপগুলো ক্রমানুসারে",
+    excerpt:
+      "The order matters more than any single check. Pay too early and every later step happens under pressure. This is the sequence, with a link to the guide for each step.",
+    excerptBn:
+      "কোনো একটি যাচাইয়ের চেয়ে ক্রমটাই বেশি জরুরি। আগে টাকা দিলে পরের সব ধাপ চাপের মধ্যে হয়। এখানে ধাপগুলো ক্রমানুসারে, প্রতিটির বিস্তারিত গাইডের লিংকসহ।",
+    readTime: "5 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-27T10:00:00.000Z",
+    updatedAt: "2026-12-27T00:00:00.000Z",
+    href: "/guides/buy-plot-land-bangladesh-checklist",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    tags: ["Land", "Plot", "Buying", "Bangladesh", "Mutation"],
+    tagsBn: ["জমি", "প্লট", "কেনা", "বাংলাদেশ", "নামজারি"],
+    contentMarkdown: `
+# Buying a plot or land in Bangladesh: the steps in order
+
+"Jomi kinbo" is one of the most common searches we see, and most land trouble starts with
+money paid before the papers were checked. The checks themselves are covered in detail in
+other guides. This one puts them in order, so you know what comes before the advance and
+what comes after the deed.
+
+> **This is a general guide, not legal advice.** Land law and local practice vary. Use a
+> lawyer you choose, not one the seller suggests, before any money changes hands.
+
+## 1. Shortlist on the ground
+
+Visit at different times of day. Look at the road access, whether the land floods, what is
+being built around it, and whether anyone is living on or farming it. A plot someone else
+occupies is a plot you may not be able to take.
+
+## 2. Check the papers before the advance
+
+This is the step people skip. Before you pay anything, go through the
+[seven things to verify before buying land](/guides/7-things-to-verify-before-buying-land-bangladesh):
+the deed chain, the khatian, the mutation, land tax receipts and the rest. Then match the plot
+to the latest survey record using the
+[BDS survey checklist](/guides/bds-survey-bangladesh-land-record-checklist). If the
+[porcha and khatian](/guides/porcha-vs-khatian-difference) confuse you, start there.
+
+## 3. Agree in writing
+
+Only once the papers are clean, sign an agreement to sell (baina nama) that says the price,
+the advance, the date for the sale deed and what happens if either side backs out. The law
+also requires this agreement to be registered, within 60 days of signing:
+see [the baina nama guide](/guides/baina-nama-agreement-to-sell-bangladesh).
+
+## 4. Register, then mutate quickly
+
+The sale deed is registered at the sub-registry office. Registration does not finish the job:
+apply for mutation (namjari) in your name and pay the land tax. You can
+[check the namjari status online](/guides/namjari-application-status-check-online) and
+[pay khajna online](/guides/land-tax-khajna-online-payment-ldtax). Slow mutation is how
+[the same land gets sold twice](/guides/double-sale-property-fraud-dhaka-mutation-guide).
+
+## Looking or selling
+
+See plots and land listed [for sale](/buy?type=land). If you own land you want to sell,
+[list your plot](/property/create) free and talk to buyers directly.
+`,
+    contentMarkdownBn: `
+# বাংলাদেশে প্লট বা জমি কেনা: ধাপগুলো ক্রমানুসারে
+
+"জমি কিনব" আমাদের কাছে সবচেয়ে বেশি আসা খোঁজের একটি, আর জমির বেশির ভাগ ঝামেলা শুরু হয় কাগজ দেখার আগেই টাকা দিয়ে। যাচাইগুলোর বিস্তারিত অন্য গাইডে আছে। এই গাইড সেগুলো ক্রমানুসারে সাজায়, যাতে বোঝেন বায়নার আগে কী আর দলিলের পরে কী।
+
+> **এটি সাধারণ গাইড, আইনি পরামর্শ নয়।** জমির আইন আর স্থানীয় রীতি জায়গাভেদে আলাদা। টাকা লেনদেনের আগে নিজের পছন্দের আইনজীবী নিন, বিক্রেতার সুপারিশ করা কাউকে নয়।
+
+## ১. সরেজমিনে বাছাই
+
+দিনের আলাদা আলাদা সময়ে যান। রাস্তা আছে কি না, জমিতে পানি ওঠে কি না, চারপাশে কী তৈরি হচ্ছে, আর কেউ জমিতে থাকেন বা চাষ করেন কি না, দেখুন। অন্য কেউ দখলে থাকলে সেই জমি হাতে পাওয়া কঠিন হতে পারে।
+
+## ২. বায়নার আগে কাগজ যাচাই
+
+এই ধাপটাই লোকে বাদ দেয়। কোনো টাকা দেওয়ার আগে [জমি কেনার আগে যাচাইয়ের সাতটি বিষয়](/guides/7-things-to-verify-before-buying-land-bangladesh) মিলিয়ে নিন: দলিলের ধারাবাহিকতা, খতিয়ান, নামজারি, খাজনার রসিদ আর বাকিগুলো। তারপর [বিডিএস জরিপের চেকলিস্ট](/guides/bds-survey-bangladesh-land-record-checklist) দিয়ে জমিটা সর্বশেষ জরিপের রেকর্ডের সঙ্গে মেলান। [পর্চা আর খতিয়ান](/guides/porcha-vs-khatian-difference) নিয়ে গোলমাল লাগলে সেখান থেকে শুরু করুন।
+
+## ৩. লিখিত চুক্তি
+
+কাগজ ঠিক থাকলে তবেই বায়নানামা করুন: দাম, অগ্রিম, সাফ কবলা দলিলের তারিখ, আর কোনো পক্ষ সরে গেলে কী হবে, সব লিখে।
+আইন অনুযায়ী এই চুক্তি সই করার ৬০ দিনের মধ্যে রেজিস্ট্রির জন্য জমাও দিতে হয়।
+বিস্তারিত আছে [বায়নানামার গাইডে](/guides/baina-nama-agreement-to-sell-bangladesh)।
+
+## ৪. রেজিস্ট্রি, তারপর দ্রুত নামজারি
+
+সাব-রেজিস্ট্রি অফিসে বিক্রয় দলিল রেজিস্ট্রি হয়। রেজিস্ট্রিতে কাজ শেষ নয়: নিজের নামে নামজারির আবেদন করুন আর খাজনা দিন। [নামজারির অবস্থা অনলাইনে দেখুন](/guides/namjari-application-status-check-online) আর [খাজনা অনলাইনে দিন](/guides/land-tax-khajna-online-payment-ldtax)। নামজারি দেরিতে হলেই [একই জমি দুবার বিক্রি](/guides/double-sale-property-fraud-dhaka-mutation-guide) হওয়ার সুযোগ তৈরি হয়।
+
+## খুঁজছেন, না বিক্রি করছেন
+
+[বিক্রির তালিকায়](/buy?type=land) প্লট আর জমি দেখুন। নিজের জমি বিক্রি করতে চাইলে বিনা খরচে [আপনার প্রপার্টি বা স্পেস লিস্ট করুন](/property/create), ক্রেতার সঙ্গে সরাসরি কথা বলুন।
+`,
+    faq: [
+      {
+        question: "When should I pay the advance (bayna) for land?",
+        answer:
+          "Only after a lawyer has checked the deed chain, khatian, mutation and land tax receipts, and the plot matches the survey record. Then pay it against a written baina nama that you also register, never in cash without a receipt.",
+        questionBn: "জমির বায়না কখন দেব?",
+        answerBn:
+          "আইনজীবী দলিলের ধারাবাহিকতা, খতিয়ান, নামজারি আর খাজনার রসিদ দেখার পরে, আর জমি জরিপের রেকর্ডের সঙ্গে মেলার পরে। তখনো লিখিত বায়নানামা করে দিন, সেটা রেজিস্ট্রিও করান, রসিদ ছাড়া নগদে কখনো নয়।",
+      },
+      {
+        question: "Is the registered deed enough to prove I own the land?",
+        answer:
+          "Not on its own. Apply for mutation (namjari) in your name and keep paying the land tax. Until the record is in your name, the seller still appears as the owner.",
+        questionBn: "রেজিস্ট্রি দলিলই কি মালিকানার প্রমাণ হিসেবে যথেষ্ট?",
+        answerBn:
+          "শুধু দলিল যথেষ্ট নয়। নিজের নামে নামজারির আবেদন করুন আর খাজনা দিতে থাকুন। রেকর্ড আপনার নামে না আসা পর্যন্ত কাগজে বিক্রেতাই মালিক থাকেন।",
+      },
+      {
+        question: "What should I check on a site visit to a plot?",
+        answer:
+          "Road access, flooding, who occupies or farms it, and what is being built around it. Visit more than once and talk to neighbours.",
+        questionBn: "প্লট দেখতে গেলে কী দেখব?",
+        answerBn:
+          "রাস্তা আছে কি না, পানি ওঠে কি না, কে দখলে বা চাষ করছেন, আর চারপাশে কী তৈরি হচ্ছে। একাধিকবার যান, আর প্রতিবেশীদের সঙ্গে কথা বলুন।",
+      },
+      {
+        question: "How do I sell my plot on HomeNet?",
+        answer:
+          "Post it free from the listing form, choose Land as the type, and say the area, the size and the road access. Buyers will ask for the papers, so keep copies ready.",
+        questionBn: "হোমনেটে আমার প্লট কীভাবে বিক্রি করব?",
+        answerBn:
+          "লিস্টিং ফর্ম থেকে বিনা খরচে দিন, ধরন হিসেবে জমি বেছে নিন, আর এলাকা, মাপ ও রাস্তার কথা লিখুন। ক্রেতারা কাগজ দেখতে চাইবেন, তাই কপি হাতে রাখুন।",
+      },
+    ],
+  },
+  {
+    id: "guide-billboard-space-rent-dhaka",
+    slug: "billboard-advertising-space-rent-dhaka",
+    category: "Renting",
+    title: "Renting Billboard and Outdoor Advertising Space in Dhaka",
+    seoTitle: "Billboard and Outdoor Ad Space Rent in Dhaka",
+    seoDescription:
+      "Renting a rooftop, wall or roadside spot for a billboard in Dhaka? Why city corporation permission comes first and what owners and advertisers must agree.",
+    titleBn: "ঢাকায় বিলবোর্ড ও আউটডোর বিজ্ঞাপনের জায়গা ভাড়া",
+    excerpt:
+      "A billboard needs a spot, an owner who agrees and permission from the city corporation. The first two are easy to find. Get the third before anyone builds anything.",
+    excerptBn:
+      "বিলবোর্ডের জন্য লাগে জায়গা, রাজি মালিক আর সিটি কর্পোরেশনের অনুমতি। প্রথম দুটি পাওয়া সহজ। কিছু বানানোর আগে তৃতীয়টি নিন।",
+    readTime: "4 min read",
+    imageUrl: null,
+    publishedAt: "2026-12-27T10:00:00.000Z",
+    updatedAt: "2026-12-27T00:00:00.000Z",
+    href: "/guides/billboard-advertising-space-rent-dhaka",
+    sourceType: "internal",
+    sourceName: "HomeNet Team",
+    sourceUrl: null,
+    tags: ["Billboard", "Outdoor Advertising", "Commercial", "Dhaka", "Renting"],
+    tagsBn: ["বিলবোর্ড", "আউটডোর বিজ্ঞাপন", "বাণিজ্যিক", "ঢাকা", "ভাড়া"],
+    contentMarkdown: `
+# Renting billboard and outdoor advertising space in Dhaka
+
+Building owners get asked to rent a rooftop, a wall or a corner of land to an advertising
+firm, and advertisers go looking for a spot on a busy road. Both sides tend to talk rent
+first. Permission should come first, because a billboard put up without it can be taken
+down, and the money spent on the structure goes with it.
+
+> **This is a general guide, not legal advice.** We do not state permit fees, size limits
+> or placement rules here, because they are set and changed by each city corporation. Get
+> the current rules from the city corporation itself.
+
+## Permission comes first
+
+The High Court has required anyone putting up a billboard in Dhaka to get prior permission
+from the city corporation. In Dhaka that is Dhaka North City Corporation or Dhaka South City Corporation,
+depending on which side of the city the spot is in; outside Dhaka it is the
+local city corporation or municipality. City corporations have removed large numbers of
+unauthorised billboards, so ask before you build:
+
+- whether a billboard is allowed at that spot at all, and of what size and type;
+- what the permit costs and how long it runs;
+- whether a rooftop structure needs anything more, such as an engineer's report.
+
+## If you own the spot
+
+- **Check the building can carry it.** A rooftop frame adds weight and catches wind. Get a
+  structural engineer to look before you agree.
+- **Check you can decide alone.** On a shared roof or wall, the flat owners' association
+  may need to agree.
+- **Agree who holds the permit**, who pays for it, who maintains the structure and who takes
+  it down when the deal ends.
+
+## If you are the advertiser
+
+Ask the owner for proof of ownership and the permit, or agree in writing that no payment
+is due until the permit is issued. Write down the term, the rent, access for installation
+and repairs, and what happens if the city corporation orders removal.
+
+## Listing a spot
+
+Billboard listings are few so far. If you own a rooftop, wall or roadside plot suitable for
+outdoor advertising, [list your space](/property/create) as a commercial property and say
+where it faces. Looking for other commercial space? Browse [shops and offices to rent](/rent?type=commercial)
+or read the [shop and office rent guide](/guides/shop-office-space-rent-dhaka).
+`,
+    contentMarkdownBn: `
+# ঢাকায় বিলবোর্ড ও আউটডোর বিজ্ঞাপনের জায়গা ভাড়া
+
+ভবন মালিকদের কাছে বিজ্ঞাপন সংস্থা ছাদ, দেয়াল বা জমির কোনা ভাড়া চায়, আর বিজ্ঞাপনদাতারা ব্যস্ত রাস্তার পাশে জায়গা খোঁজেন। দুই পক্ষই আগে ভাড়া নিয়ে কথা বলেন। আগে আসা উচিত অনুমতি, কারণ অনুমতি ছাড়া লাগানো বিলবোর্ড সরিয়ে ফেলা হতে পারে, আর কাঠামোর পেছনে খরচ করা টাকাও তার সঙ্গে যায়।
+
+> **এটি সাধারণ গাইড, আইনি পরামর্শ নয়।** অনুমতির ফি, মাপের সীমা বা কোথায় বসানো যাবে, তা আমরা এখানে বলছি না, কারণ প্রতিটি সিটি কর্পোরেশন এগুলো ঠিক করে ও বদলায়। হালনাগাদ নিয়ম সিটি কর্পোরেশন থেকেই জেনে নিন।
+
+## আগে অনুমতি
+
+হাইকোর্ট বলেছে, ঢাকায় বিলবোর্ড লাগাতে হলে আগে সিটি কর্পোরেশনের অনুমতি নিতে হবে। ঢাকায় জায়গাটি শহরের কোন অংশে, তার ওপর নির্ভর করে সেটা ঢাকা উত্তর সিটি কর্পোরেশন বা ঢাকা দক্ষিণ সিটি কর্পোরেশন; ঢাকার বাইরে স্থানীয় সিটি কর্পোরেশন বা পৌরসভা। সিটি কর্পোরেশন বহু অননুমোদিত বিলবোর্ড সরিয়েছে, তাই বানানোর আগে জিজ্ঞেস করুন:
+
+- ওই জায়গায় আদৌ বিলবোর্ড বসানো যাবে কি না, কোন মাপের আর কোন ধরনের;
+- অনুমতির খরচ কত, আর কত দিনের জন্য;
+- ছাদের কাঠামোর জন্য প্রকৌশলীর প্রতিবেদনের মতো আর কিছু লাগবে কি না।
+
+## জায়গা যদি আপনার হয়
+
+- **ভবন ভার নিতে পারবে কি না, দেখুন।** ছাদের ফ্রেম ওজন বাড়ায় আর বাতাসের ধাক্কা নেয়। রাজি হওয়ার আগে স্ট্রাকচারাল প্রকৌশলীকে দেখান।
+- **একা সিদ্ধান্ত নিতে পারেন কি না, দেখুন।** ছাদ বা দেয়াল যৌথ হলে ফ্ল্যাট মালিক সমিতির সম্মতি লাগতে পারে।
+- **ঠিক করুন অনুমতি কার নামে**, খরচ কে দেবেন, কাঠামো কে দেখভাল করবেন, আর চুক্তি শেষে কে খুলে নেবেন।
+
+## আপনি যদি বিজ্ঞাপনদাতা হন
+
+মালিকের কাছে মালিকানার কাগজ আর অনুমতিপত্র দেখতে চান, অথবা লিখে নিন যে অনুমতি না পাওয়া পর্যন্ত কোনো টাকা দিতে হবে না। মেয়াদ, ভাড়া, বসানো আর মেরামতের জন্য যাতায়াত, আর সিটি কর্পোরেশন সরাতে বললে কী হবে, লিখে রাখুন।
+
+## জায়গা লিস্ট করা
+
+বিলবোর্ডের লিস্টিং এখনো কম। আপনার ছাদ, দেয়াল বা রাস্তার পাশের জমি আউটডোর বিজ্ঞাপনের উপযোগী হলে বাণিজ্যিক প্রপার্টি হিসেবে [আপনার প্রপার্টি বা স্পেস লিস্ট করুন](/property/create), আর জায়গাটি কোন দিকে মুখ করা, লিখে দিন। অন্য বাণিজ্যিক জায়গা খুঁজছেন? দেখুন [ভাড়ার দোকান ও অফিস](/rent?type=commercial), বা পড়ুন [দোকান ও অফিস ভাড়ার গাইড](/guides/shop-office-space-rent-dhaka)।
+`,
+    faq: [
+      {
+        question: "Do I need permission to put a billboard on my own roof in Dhaka?",
+        answer:
+          "Yes. The High Court has required prior permission from the city corporation for billboards in Dhaka, and that applies on private buildings too. Ask Dhaka North or Dhaka South City Corporation, whichever covers your area.",
+        questionBn: "ঢাকায় নিজের ছাদে বিলবোর্ড লাগাতে কি অনুমতি লাগে?",
+        answerBn:
+          "হ্যাঁ। হাইকোর্ট ঢাকায় বিলবোর্ডের জন্য আগে সিটি কর্পোরেশনের অনুমতি নেওয়া বাধ্যতামূলক করেছে, ব্যক্তিগত ভবনেও। আপনার এলাকা যে সিটি কর্পোরেশনের, ঢাকা উত্তর বা দক্ষিণ, সেখানে জিজ্ঞেস করুন।",
+      },
+      {
+        question: "How much does a billboard permit cost?",
+        answer:
+          "We do not quote it, because the city corporation sets it and changes it. Ask the city corporation for the current fee and term before you sign anything with an advertiser.",
+        questionBn: "বিলবোর্ডের অনুমতিতে কত খরচ?",
+        answerBn:
+          "আমরা অঙ্ক বলছি না, কারণ সিটি কর্পোরেশন এটা ঠিক করে ও বদলায়। বিজ্ঞাপনদাতার সঙ্গে কিছু সই করার আগে সিটি কর্পোরেশনে হালনাগাদ ফি আর মেয়াদ জেনে নিন।",
+      },
+      {
+        question: "Who should hold the permit, the owner or the advertiser?",
+        answer:
+          "Either can, but agree it in writing, along with who pays, who maintains the structure and who removes it at the end.",
+        questionBn: "অনুমতি কার নামে থাকবে, মালিক না বিজ্ঞাপনদাতা?",
+        answerBn:
+          "যে-কারও নামে হতে পারে, তবে লিখে রাখুন, সঙ্গে খরচ কে দেবেন, কাঠামো কে দেখভাল করবেন আর শেষে কে খুলবেন।",
+      },
+      {
+        question: "Can I list billboard space on HomeNet?",
+        answer:
+          "Yes. Post it free as a commercial property, say where the spot is and which road it faces, and add a photo taken from the road.",
+        questionBn: "হোমনেটে কি বিলবোর্ডের জায়গা লিস্ট করা যায়?",
+        answerBn:
+          "যায়। বাণিজ্যিক প্রপার্টি হিসেবে বিনা খরচে দিন, জায়গাটি কোথায় আর কোন রাস্তার দিকে মুখ করা, লিখুন, আর রাস্তা থেকে তোলা একটি ছবি দিন।",
+      },
+    ],
+  },
 ];
 
 /**

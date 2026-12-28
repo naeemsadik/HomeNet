@@ -15,6 +15,9 @@ import { FitText } from "@/components/FitText";
 import { NoTranslateText } from "@/components/NoTranslateText";
 import { HomeFeatureSections } from "@/components/landing/HomeFeatureSections";
 import { HomeNetExplainerSection } from "@/components/landing/HomeNetExplainerSection";
+import { BrowseHubSection } from "@/components/landing/BrowseHubSection";
+import { BuildSnapshot } from "@/lib/buildSnapshot";
+import type { HubArea } from "@/lib/browseHub";
 import { LiveVisitors } from "@/features/presence/LiveVisitors";
 import { PropertyGuidesSection } from "@/features/news/components/PropertyGuidesSection";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -243,6 +246,11 @@ export function HomeScreen() {
           </View>
         </>
       )}
+
+      {/* Plain links to every browse page, guide and area page with listings,
+          at every width: the hero's tabs are buttons, so without this Google's
+          mobile crawler found no way from the homepage to /buy or /rent. */}
+      <BuildSnapshot<{ areas: HubArea[] }> render={(snapshot) => <BrowseHubSection areas={snapshot?.areas} />} />
     </AppChrome>
   );
 }

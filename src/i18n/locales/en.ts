@@ -185,7 +185,7 @@ export const en = {
       "It depends on the bank, your income and the loan size. Bangladesh Bank publishes the rates that banks announce: for October 2026 its table lists home loan rates for 56 banks, from 4% at the lowest to 16% at the highest, and 45 of them quote within 9% to 15%. A very low figure may apply only to a particular scheme or borrower, so ask what you would actually be offered. The table covers banks only. The state-owned Bangladesh House Building Finance Corporation (BHBFC) and housing finance companies also lend for homes. Bangladesh Bank dropped its SMART reference rate formula in May 2024.",
     quickNote:
       "Rates move over time. The bank figures above are announced rates for October 2026. Get a written quote from the lender before you budget.",
-    metaTitle: "Mortgage Calculator for Bangladesh | HomeNet BD",
+    metaTitle: "Mortgage Calculator for Bangladesh - HomeNet BD",
     metaDescription: "Work out the monthly instalment on a home loan, or the property price your income can carry. You enter the interest rate and term your bank offers.",
     eyebrow: "Mortgage calculator",
     headline: "What will a home loan cost each month?",
@@ -407,6 +407,25 @@ export const en = {
     noMatchingTitle: "No matching properties",
     noMatchingSubtitle: "Try broadening your search query, adjusting your budget, or clearing some filters.",
     resetAllFilters: "Reset all filters",
+    spaceGuide: {
+      listYours: "List your space",
+      billboard: {
+        body: "Few billboards are listed yet. The guide covers rent, permits and what to check before you sign.",
+        link: "Billboard rent guide",
+      },
+      parking: {
+        body: "Few garages and parking spaces are listed yet. The guide covers what to agree with the owner.",
+        link: "Garage and parking rent guide",
+      },
+      commercial: {
+        body: "Few shops and offices are listed yet. The guide covers advance, the deed and what to check.",
+        link: "Shop and office rent guide",
+      },
+      land: {
+        body: "Few plots are listed yet. The guide covers the papers to check before you pay.",
+        link: "Plot buying checklist",
+      },
+    },
     resetFilters: "Reset filters",
   },
   listingMedia: {
@@ -793,6 +812,7 @@ export const en = {
       deleteMessage: "Delete {{name}}? Areas with active listings cannot be deleted.",
       thisArea: "this area",
       cannotDeleteWithListings: "This area cannot be deleted while it has active listings.",
+      cannotDeleteMappedUnit: "Cannot delete an upazila or thana that is on the map.",
       nameExists: "An area with this name already exists.",
       permissionDenied: "You do not have permission to manage areas.",
       notFound: "The requested area no longer exists.",
@@ -1538,6 +1558,24 @@ export const en = {
     },
   },
   home: {
+    browseHub: {
+      title: "Browse by type and area",
+      byType: "By type",
+      byArea: "Areas with listings",
+      buy: "For sale",
+      rent: "To rent",
+      buyLabel: "Properties for sale in {{area}}",
+      rentLabel: "Properties to rent in {{area}}",
+      allAreas: "All areas",
+      types: {
+        sale: "Flats and houses for sale",
+        rent: "Flats and houses to rent",
+        commercial: "Shop and office rent",
+        parking: "Garage and parking rent",
+        land: "Buying a plot or land",
+        billboard: "Billboard space rent",
+      },
+    },
     featureSections: {
       accountBanner: {
         title: "Stay organised. Sign in or create an account",
@@ -1835,6 +1873,10 @@ export const en = {
       areaNearby: "Also near your pin:",
       useMapAddress: "Use the address from the map: {{address}}",
       areaUndetermined: "We couldn't tell the area from your pin. Choose the closest one.",
+      areaUnavailable: "Automatic area lookup isn't ready yet. Please select the area manually.",
+      areaRateLimited: "Too many area lookups right now. Please select the area manually.",
+      areaOutsideBangladesh: "This pin is outside Bangladesh. Move the pin inside Bangladesh or pick an area manually.",
+      areaInvalidCoords: "The pin coordinates are invalid. Adjust the pin or select an area manually.",
     },
     media: {
       imagesLabel: "Property images",
@@ -2356,7 +2398,7 @@ export const en = {
     contactBtn: "Contact HomeNet",
   },
   careers: {
-    metaTitle: "Careers | HomeNet BD",
+    metaTitle: "Careers - HomeNet BD",
     metaDescription: "Explore careers at HomeNet BD. Join our team to transform real estate in Bangladesh with zero-brokerage, transparent listings and direct contact with owners.",
     eyebrow: "Careers at HomeNet",
     headline: "Build the Future of Real Estate with HomeNet",
@@ -2381,10 +2423,25 @@ export const en = {
     mailtoFallback:
       "Could not open mail client. Please send your resume directly to {{email}}",
   },
+  parking: {
+    nav: "Parking",
+    navLong: "Garage & parking",
+    homeTitle: "Garage & parking",
+    homeBody: "Find a parking space or garage to rent, or list your own.",
+    purposeRent: "Garages and parking spaces for rent",
+    purposeSale: "Garages and parking spaces for sale",
+    heading: "{{purpose}} in {{place}}",
+    headingCount: "{{purpose}} in {{place}} ({{count}})",
+    emptyTitle: "No parking spaces listed here yet",
+    noMatchTitle: "No parking spaces match your search",
+    emptyBody: "Have a garage or an empty parking space? List it, and drivers can contact you directly.",
+    listYours: "List your parking space",
+    showAll: "Show all parking spaces",
+  },
   billboard: {
     nav: "Billboards",
     meta: {
-      title: "Billboards for Rent in Bangladesh | HomeNet BD",
+      title: "Billboards for Rent in Bangladesh - HomeNet BD",
       description: "Find billboards for rent by area, size and monthly rent. See photos, lighting and location, then contact the owner directly on HomeNet BD.",
     },
     purpose: "Billboards for rent",
@@ -2470,12 +2527,12 @@ export const en = {
       contact: "This is a sample listing, so there is no real number to call.",
     },
     meta: {
-      browseTitle: "Mess & Shared Living Near Your Campus | HomeNet BD",
+      browseTitle: "Mess & Shared Living Near Your Campus - HomeNet BD",
       browseDescription: "Find a seat in a mess or a shared room near your university in Dhaka. See the all-in monthly cost, walking time to campus and house rules before you call.",
-      detailTitle: "{{title}} | HomeNet",
+      detailTitle: "{{title}} - HomeNet",
       detailDescription: "{{title}}: all-in cost from {{price}} a month, with walking time to campus, roommates and house rules.",
-      createTitle: "List a vacant seat | HomeNet",
-      editTitle: "Edit your seat listing | HomeNet",
+      createTitle: "List a vacant seat - HomeNet",
+      editTitle: "Edit your seat listing - HomeNet",
     },
     subtype: {
       mess: "Mess",
@@ -2700,6 +2757,8 @@ export const en = {
     browse: {
       heading: "Shared living in Dhaka",
       headingCampus: "Shared living near {{campus}}",
+      headingArea: "Shared living in {{area}}",
+      unknownPlace: "We could not find an area called \"{{place}}\", so this list is not limited to it.",
       mapPlace: "Dhaka",
       mapShowing: "Showing {{pinned}} of {{count}} listings on the map",
       intro: "Every listing shows the all-in monthly cost, the walk to your campus and the house rules.",
@@ -3079,7 +3138,7 @@ export const en = {
     quick3Q: "When do I pay stamp duty on a property?",
     quick3A:
       "Before or at the time the sale deed is executed, which section 17 of the Stamp Act 1899 requires, so it is not a bill that arrives later. Ask the Sub-Registry office how to pay it and which receipts to bring with the deed.",
-    metaTitle: "Property Registration Steps, Stamp Duty & Fees | HomeNet BD",
+    metaTitle: "Property Registration Steps, Stamp Duty & Fees - HomeNet BD",
     metaDescription:
       "How to register a flat or property in Bangladesh: the steps, the documents to bring, fees such as stamp duty and registration, and where to check rates.",
     eyebrow: "Tax & Legal Guide",
@@ -3188,7 +3247,7 @@ export const en = {
   },
   propertyPriceIndex: {
     metaTitle:
-      "Dhaka Property Price Index | HomeNet BD",
+      "Dhaka Property Price Index - HomeNet BD",
     metaDescription:
       "Asking prices per square foot for apartments in Dhaka areas, worked out from listings on property sites. Shows how many listings each figure rests on.",
     eyebrow:
@@ -3239,7 +3298,7 @@ export const en = {
       "Use these figures to compare areas. For a loan or a sale, a surveyor or an agent who visits the property may value it differently.",
   },
   propertyValuationGuide: {
-    metaTitle: "Property Valuation in Bangladesh | HomeNet BD",
+    metaTitle: "Property Valuation in Bangladesh - HomeNet BD",
     metaDescription:
       "How a home appraisal works in Bangladesh: what raises or lowers a price, how the Mouza rate differs from market value, and what a bank surveyor checks.",
     eyebrow:
@@ -3329,7 +3388,7 @@ export const en = {
   },
   propertyNewsTrends: {
     metaTitle:
-      "Property News & New Laws | HomeNet BD",
+      "Property News & New Laws - HomeNet BD",
     metaDescription:
       "New property laws, rent rules and tax changes in Bangladesh, explained in simple words with links to the sources, plus our Dhaka price index and guides.",
     eyebrow:
@@ -3367,7 +3426,7 @@ export const en = {
     risk: "Watch out:",
   },
   buyerGuides: {
-    metaTitle: "Bangladesh Property Buyer's Guide 2026 | HomeNet BD",
+    metaTitle: "Bangladesh Property Buyer's Guide 2026 - HomeNet BD",
     metaDescription:
       "Complete property buying guide for Bangladesh. Verify Khatian, Namzari, RAJUK approvals, Baina-nama, and Saf-Kabala deeds to prevent real estate fraud.",
     eyebrow: "Legal & Acquisition Due Diligence",
@@ -3496,7 +3555,7 @@ export const en = {
     videosSubtitle: "Watch the short video first. Then read the full guide for the steps and the rules behind them.",
     videosCta: "Read the full guide",
     videosCtaAria: "Read the full guide: {{title}}",
-    metaTitle: "Bangladesh Property Seller's Guide 2026 | HomeNet BD",
+    metaTitle: "Bangladesh Property Seller's Guide 2026 - HomeNet BD",
     metaDescription:
       "Complete seller guide for Bangladesh property. Prepare e-Namjari, clear land taxes, calculate Section 53H AIT, and execute registered Saf-Kabala deeds safely.",
     eyebrow: "Sales Execution & Legal Cleanliness",
@@ -3613,7 +3672,7 @@ export const en = {
       "This guide provides educational insight into real estate sales procedures under Bangladesh laws. Property transactions involve critical tax liabilities, inheritance verifications, and contractual commitments. HomeNet BD strongly recommends engaging an advocate or licensed deed writer (সনদপ্রাপ্ত দলিল লেখক) to review all title instruments and verify government receipts prior to execution.",
   },
   renterGuides: {
-    metaTitle: "Bangladesh Tenant & Renter's Guide 2026 | HomeNet BD",
+    metaTitle: "Bangladesh Tenant & Renter's Guide 2026 - HomeNet BD",
     metaDescription:
       "Complete tenant guide for Bangladesh. Master Rent Control Act 1991, ৳300 stamp rent agreements, advance deposit limits, and DMP police verification compliance.",
     eyebrow: "Tenant Rights & Tenancy Legislation",
@@ -3758,7 +3817,7 @@ export const en = {
     browseVerified: "Browse listings",
   },
   notFound: {
-    metaTitle: "Page not found | HomeNet",
+    metaTitle: "Page not found - HomeNet",
     code: "404",
     title: "Page not found",
     copy: "The page you're looking for doesn't exist or has moved.",
@@ -3852,31 +3911,31 @@ export const en = {
   },
   seo: {
     areas: {
-      title: "Property by Area in Bangladesh | HomeNet BD",
+      title: "Property by Area in Bangladesh - HomeNet BD",
       description: "Browse flats, houses and plots for sale and to rent, area by area, across Dhaka, Chattogram, Sylhet and Cox's Bazar. Contact owners directly on HomeNet BD.",
     },
     buy: {
-      title: "Property for Sale in Dhaka | HomeNet BD",
+      title: "Property for Sale in Dhaka - HomeNet BD",
       description: "Flats, houses, plots and commercial space for sale in Dhaka, Chattogram and across Bangladesh. See photos, prices and maps, then contact owners directly.",
     },
     rent: {
-      title: "Property to Rent in Dhaka | HomeNet BD",
+      title: "Property to Rent in Dhaka - HomeNet BD",
       description: "Family flats, bachelor flats, sublets and offices to rent in Dhaka and across Bangladesh. Compare rents, photos and locations, and contact landlords directly.",
     },
     sold: {
-      title: "Recently Sold Property Prices | HomeNet BD",
+      title: "Recently Sold Property Prices - HomeNet BD",
       description: "Sale prices of flats, houses and plots sold through HomeNet BD in Dhaka and across Bangladesh, published once each sale has completed and been confirmed.",
     },
     saved: {
-      title: "Saved Properties | HomeNet BD",
+      title: "Saved Properties - HomeNet BD",
       description: "View and compare your saved favorite apartments, houses and plots across Bangladesh.",
     },
     area: {
-      propertiesForSaleIn: "Properties for Sale in {{area}} | HomeNet BD",
-      propertiesForRentIn: "Properties for Rent in {{area}} | HomeNet BD",
-      saleTitle: "Flats, Houses & Land for Sale in {{place}} | {{areaBn}} ফ্ল্যাট বিক্রয় | HomeNet BD",
+      propertiesForSaleIn: "Properties for Sale in {{area}} - HomeNet BD",
+      propertiesForRentIn: "Properties for Rent in {{area}} - HomeNet BD",
+      saleTitle: "Flats, Houses & Land for Sale in {{place}} - {{areaBn}} ফ্ল্যাট বিক্রয় - HomeNet BD",
       saleDesc: "Ready and under-construction flats, houses, plots and commercial space for sale in {{place}}. Deal directly with owners on HomeNet, with no broker fee. {{areaBn}} ফ্ল্যাট ও জমি বিক্রয়।",
-      rentTitle: "Flat & House Rent in {{place}} | {{areaBn}} বাসা ভাড়া | HomeNet BD",
+      rentTitle: "Flat & House Rent in {{place}} - {{areaBn}} বাসা ভাড়া - HomeNet BD",
       rentDesc: "Family flats, bachelor flats, sublets and furnished apartments to rent in {{place}}. Contact owners directly on HomeNet, with no broker. {{areaBn}} বাসা ভাড়া, টু-লেট ও সাবলেট।",
     },
   },
@@ -3959,6 +4018,8 @@ export const en = {
     areaCentre: "Set both the latitude and the longitude of the area's centre.",
     areaHasChildren: "This area has smaller areas inside it, so it can't be deleted.",
     areaParent: "The parent area must be in the same district.",
+    areaResolveNotReady: "Area lookup isn't ready yet. Please select the area manually.",
+    areaOnMapCannotDelete: "Cannot delete an upazila or thana that is on the map.",
     divisionNotFound: "We couldn't find that division.",
     districtNotFound: "We couldn't find that district.",
     listingNotFound: "We couldn't find that listing. It may have been removed.",
@@ -3979,7 +4040,7 @@ export const en = {
   contact: {
     phoneCopied: "Phone number copied: {phone}",
     callThisNumber: "Call {phone}",
-    metaTitle: "Contact Us | HomeNet BD Support & Office",
+    metaTitle: "Contact Us - HomeNet BD Support & Office",
     metaDescription: "Get in touch with HomeNet BD. Contact customer support, listing verification team, or visit our office in Gulshan, Dhaka.",
     eyebrow: "GET IN TOUCH",
     title: "Contact HomeNet BD",
@@ -4005,7 +4066,7 @@ export const en = {
     safetyNotice: "Important: HomeNet staff never ask for passwords or upfront advance fees before property visits.",
   },
   helpCenter: {
-    metaTitle: "Help Center & FAQs | HomeNet BD",
+    metaTitle: "Help Center & FAQs - HomeNet BD",
     metaDescription: "Answers on listing a property, searching, verification, saved homes and your account on HomeNet BD, and how to reach our support team.",
     eyebrow: "SUPPORT & FAQS",
     title: "HomeNet Help Center",
@@ -4030,7 +4091,7 @@ export const en = {
     ctaContact: "Need more help? Talk to our Dhaka support team.",
   },
   safety: {
-    metaTitle: "Trust, Safety & Security | HomeNet BD",
+    metaTitle: "Trust, Safety & Security - HomeNet BD",
     metaDescription: "How HomeNet reviews property listings in Bangladesh, how to report a suspicious one, and what to check yourself before you visit or pay.",
     eyebrow: "SAFETY FIRST",
     title: "Trust, Safety & Anti-Fraud Standards",
@@ -4051,7 +4112,7 @@ export const en = {
     contactSupport: "If you feel unsafe or detect fraud, contact our security team immediately at support@homenetbd.com.",
   },
   accessibility: {
-    metaTitle: "Accessibility Statement | HomeNet BD",
+    metaTitle: "Accessibility Statement - HomeNet BD",
     metaDescription: "HomeNet's commitment to digital accessibility, WCAG 2.1 AA compliance, bilingual screen-reader support, and inclusive property discovery.",
     eyebrow: "INCLUSIVE DESIGN",
     title: "Accessibility Statement",
@@ -4089,7 +4150,7 @@ export const en = {
   },
 
   sitemap: {
-    metaTitle: "Site Map | HomeNet BD",
+    metaTitle: "Site Map - HomeNet BD",
     metaDescription: "Every page on HomeNet BD in one place: browse homes to buy or rent by area, read property guides, use our tools and find help and policies.",
     eyebrow: "PAGE DIRECTORY",
     title: "HomeNet BD Site Map",
@@ -4103,7 +4164,7 @@ export const en = {
     companySection: "Company & Trust",
   },
   press: {
-    metaTitle: "Press & Media Centre | HomeNet BD",
+    metaTitle: "Press & Media Centre - HomeNet BD",
     metaDescription: "Official press releases, market data briefings, and brand guidelines from HomeNet BD, Bangladesh's transparent property marketplace.",
     eyebrow: "PRESS & MEDIA",
     title: "HomeNet BD Press & Media Centre",
@@ -4132,7 +4193,7 @@ export const en = {
     contactLinkText: "Visit Contact Us Page",
   },
   investors: {
-    metaTitle: "Investor Relations & PropTech Thesis | HomeNet BD",
+    metaTitle: "Investor Relations & PropTech Thesis - HomeNet BD",
     metaDescription: "Explore HomeNet BD's PropTech investment thesis, urbanization drivers in Bangladesh, revenue model, and corporate governance standards.",
     eyebrow: "INVESTOR RELATIONS",
     title: "PropTech Investment Thesis & Growth",
@@ -4163,7 +4224,7 @@ export const en = {
     contactLinkText: "View Office Directory",
   },
   techBlog: {
-    metaTitle: "Engineering & AI Models Hub | HomeNet BD Tech",
+    metaTitle: "Engineering & AI Models Hub - HomeNet BD Tech",
     metaDescription: "Inside HomeNet BD's engineering: automated valuation models, listing review, and trilingual semantic property search.",
     eyebrow: "ENGINEERING & AI",
     title: "Engineering & AI Models Hub",
@@ -4194,7 +4255,7 @@ export const en = {
   },
   professionals: {
     boosting: {
-      metaTitle: "Property Boosting & Featured Spotlight | HomeNet BD",
+      metaTitle: "Property Boosting & Featured Spotlight - HomeNet BD",
       metaDescription: "Boost your residential and commercial listings to the top of search results across Gulshan, Banani, Uttara, and Chattogram on HomeNet BD.",
       badge: "PROPERTY BOOSTING",
       title: "Amplify Listing Reach Across Bangladesh",
@@ -4231,7 +4292,7 @@ export const en = {
       supportNotice: "Bulk agency boosting discounts available. Contact commercial support: Sat–Thu, 9:00 AM – 7:00 PM BST.",
     },
     priorityAlerts: {
-      metaTitle: "Priority Notice & Instant Buyer Alerts | HomeNet BD",
+      metaTitle: "Priority Notice & Instant Buyer Alerts - HomeNet BD",
       metaDescription: "Send instant property match alerts via WhatsApp, push, and SMS to qualified buyers and tenants searching in targeted Bangladesh neighborhoods.",
       badge: "PRIORITY ALERTS",
       title: "Direct-to-Buyer Instant Match Notifications",
@@ -4258,7 +4319,7 @@ export const en = {
       supportNotice: "Alert delivery supported across Grameenphone, Robi, Banglalink, and Teletalk networks.",
     },
     analytics: {
-      metaTitle: "Listing Analytics & Price Intelligence | HomeNet BD",
+      metaTitle: "Listing Analytics & Price Intelligence - HomeNet BD",
       metaDescription: "Track real-time listing views, inquiries, save rates, and local price-per-square-foot benchmarks across Dhaka and Chattogram micro-markets.",
       badge: "LISTING ANALYTICS",
       title: "Data-Driven Property Intelligence & Insights",
@@ -4285,7 +4346,7 @@ export const en = {
       supportNotice: "API integrations available for enterprise REHAB developers managing 50+ units.",
     },
     verifiedAgency: {
-      metaTitle: "Verified Agency & Developer Badge | HomeNet BD",
+      metaTitle: "Verified Agency & Developer Badge - HomeNet BD",
       metaDescription: "Earn trusted REHAB developer and verified agency status with Trade License, TIN, and signatory NID verification to win serious buyer trust.",
       badge: "VERIFIED AGENCY",
       title: "Build Unmatched Buyer Trust Across Bangladesh",
@@ -4312,7 +4373,7 @@ export const en = {
       supportNotice: "In-person document pickup available for corporate developer offices in Gulshan, Banani, and Motijheel.",
     },
     whatsappInquiries: {
-      metaTitle: "Direct WhatsApp Lead Routing | HomeNet BD",
+      metaTitle: "Direct WhatsApp Lead Routing - HomeNet BD",
       metaDescription: "Buyers and tenants reach you with a 1-tap WhatsApp message pre-filled with Property ID, price, and location.",
       badge: "WHATSAPP LEADS",
       title: "1-Tap Direct WhatsApp Connections",
@@ -4339,7 +4400,7 @@ export const en = {
       supportNotice: "End-to-end encrypted messaging via official WhatsApp Business API protocol.",
     },
     accountSupport: {
-      metaTitle: "Dedicated Account Support & Onboarding | HomeNet BD",
+      metaTitle: "Dedicated Account Support & Onboarding - HomeNet BD",
       metaDescription: "Dedicated Dhaka account managers providing bulk inventory upload, RAJUK layout verification, and professional photo optimization support.",
       badge: "ACCOUNT SUPPORT",
       title: "Personalized Relationship Management in Dhaka",
@@ -4376,7 +4437,7 @@ export const en = {
       supportNotice: "Corporate office: Level 7, Plot 14, Bir Uttam AK Khandakar Road, Gulshan-1, Dhaka 1212.",
     },
     advertise: {
-      metaTitle: "Advertise on HomeNet BD | Commercial Sponsorships",
+      metaTitle: "Advertise on HomeNet BD - Commercial Sponsorships",
       metaDescription: "Reach millions of active property seekers with developer project takeovers, targeted area page sponsorships, and home finance brand campaigns.",
       badge: "ADVERTISE WITH US",
       title: "Target High-Intent Property Buyers in Bangladesh",
