@@ -93,5 +93,16 @@ describe("errorLogger", () => {
     expect(report.message).not.toContain("secret123");
     expect(report.message).toContain("Bearer [REDACTED]");
     expect(report.message).toContain("refresh_token=[REDACTED]");
+    // The stack repeats the message.
+    expect(report.stack).toContain("Bearer [REDACTED]");
+    expect(report.stack).not.toContain("eyJhbGciOiJIUzI1NiJ9");
+    expect(report.stack).not.toContain("secret123");
+  });
+
+  it("redacts tokens inside JSON", () => {
+    const report = reportError(new Error('Bad body {"refresh_token":"secret123","device":"web"}'));
+
+    expect(report.message).not.toContain("secret123");
+    expect(report.message).toContain('"device":"web"');
   });
 });

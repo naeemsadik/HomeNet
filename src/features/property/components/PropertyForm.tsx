@@ -447,6 +447,8 @@ export function PropertyForm({
           setAreaPickerVisible(false);
         }}
         selectedArea={area ?? initialArea}
+        // A listing keeps its area until another is picked, so there is nothing to clear.
+        clearable={false}
         initialCity={area?.city ?? initialArea?.city ?? undefined}
       />
     </KeyboardAvoidingView>

@@ -19,7 +19,8 @@ export interface DetailedErrorReport {
 function redactAuthSecrets(text: string): string {
   return text
     .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, "Bearer [REDACTED]")
-    .replace(/(authorization|cookie|refresh_token|access_token)\s*[:=]\s*[^\s,;]+/gi, "$1=[REDACTED]");
+    // "key=value", "key: value" and JSON ("key":"value").
+    .replace(/(authorization|cookie|refresh_token|access_token)["']?\s*[:=]\s*["']?[^\s,;"'}]+/gi, "$1=[REDACTED]");
 }
 
 export function reportError(
@@ -39,7 +40,8 @@ export function reportError(
     timestamp: new Date().toISOString(),
     name: isErr ? error.name : "UnknownError",
     message: redactAuthSecrets(rawMessage),
-    stack: isErr ? error.stack : undefined,
+    // The stack starts with the message, so it needs the same treatment.
+    stack: isErr && error.stack ? redactAuthSecrets(error.stack) : undefined,
     status,
     // An AxiosError carries none of these at the top level: the API's code
     // lives at `response.data.error_code`. Reading only the top level logged

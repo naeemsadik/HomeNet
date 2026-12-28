@@ -41,10 +41,14 @@ interface AuthState {
   resetSession: () => void;
 }
 
-/** 401/403: the refresh in apiClient failed or session is forbidden. 404: the account is gone. */
+/**
+ * 401: the refresh in apiClient failed too. 404: the account is gone. Not 403: the API
+ * never answers /v1/auth/me with it, so it comes from a proxy or firewall in between and
+ * says nothing about the session.
+ */
 function isSessionGone(error: unknown) {
   const status = toApiError(error).status;
-  return status === 401 || status === 403 || status === 404;
+  return status === 401 || status === 404;
 }
 
 const RESTORE_RETRY_DELAYS_MS = [1_000, 3_000];

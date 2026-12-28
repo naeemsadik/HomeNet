@@ -9,15 +9,16 @@ import type { LocationPickerProps } from "../wizard/LocationPicker.types";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const mockPicker: { props?: LocationPickerProps } = {};
-const mockAreaPicker: { onSelect?: (area: any, path: any[]) => void } = {};
+const mockAreaPicker: { onSelect?: (area: any, path: any[]) => void; clearable?: boolean } = {};
 const mockAreas = [
   { id: "banani", name: "Banani", city: "Dhaka District", parent_area_id: null, center_lat: 23.7937, center_lng: 90.4043 },
   { id: "badda", name: "Badda", city: "Dhaka District", parent_area_id: null, center_lat: 23.7805, center_lng: 90.4267 },
 ];
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 jest.mock("@/components/AreaPicker", () => ({
-  AreaPicker: (props: { onSelect: (area: any, path: any[]) => void }) => {
+  AreaPicker: (props: { onSelect: (area: any, path: any[]) => void; clearable?: boolean }) => {
     mockAreaPicker.onSelect = props.onSelect;
+    mockAreaPicker.clearable = props.clearable;
     return null;
   },
 }));
@@ -100,6 +101,10 @@ it("does not go on with a moved pin until its area is known", async () => {
 
 it("lets the saved pin be moved but not cleared, as the API would keep the old spot", () => {
   expect(mockPicker.props?.clearable).toBe(false);
+});
+
+it("offers no Clear button for the area, as a listing keeps its area until another is picked", () => {
+  expect(mockAreaPicker.clearable).toBe(false);
 });
 
 it("keeps the existing area_id and stays submittable when Clear selected passes null on Edit", async () => {

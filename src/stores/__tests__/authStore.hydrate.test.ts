@@ -58,19 +58,17 @@ describe("useAuthStore.hydrate", () => {
     }
   });
 
-  it("does not retry 403 forbidden responses during hydrate", async () => {
-    (tokenStorage.getAccessToken as jest.Mock).mockResolvedValue("revoked-token");
+  it("keeps the session on a 403, which comes from a proxy and not from the API", async () => {
+    jest.useFakeTimers();
+    (tokenStorage.getAccessToken as jest.Mock).mockResolvedValue("valid-token");
     (authApi.getCurrentUser as jest.Mock).mockRejectedValue(new ApiError("Forbidden", 403));
 
-    await useAuthStore.getState().hydrate();
+    const hydratePromise = useAuthStore.getState().hydrate();
+    await jest.advanceTimersByTimeAsync(4_000);
+    await hydratePromise;
 
-    expect(authApi.getCurrentUser).toHaveBeenCalledTimes(1);
-    expect(tokenStorage.clearTokens).toHaveBeenCalledTimes(1);
-    expect(useAuthStore.getState()).toMatchObject({
-      user: null,
-      hydrated: true,
-      loading: false,
-    });
+    expect(tokenStorage.clearTokens).not.toHaveBeenCalled();
+    expect(useAuthStore.getState()).toMatchObject({ hydrated: true, loading: false });
   });
 
   it("retries transient 500 responses with backoff during hydrate", async () => {
