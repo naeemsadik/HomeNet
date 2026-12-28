@@ -79,7 +79,6 @@ export function PropertyForm({
   const [step, setStep] = useState(0);
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [area, setArea] = useState<Area | null>(initialArea);
-  const [areaCleared, setAreaCleared] = useState(false);
   const [savedPin] = useState<MapPoint | null>(() => {
     const [lat, lng] = [initialData?.location_lat, initialData?.location_lng];
     return typeof lat === "number" && typeof lng === "number" && coordinateProblem(lat, lng) === null ? { lat, lng } : null;
@@ -164,7 +163,6 @@ export function PropertyForm({
       areaId: data.area_id,
       locationLat,
       locationLng,
-      areaCleared,
     });
     const dto: UpsertPropertyDto = {
       title: data.title.trim(),
@@ -321,7 +319,6 @@ export function PropertyForm({
               read={() => ({ areaId: getValues("area_id"), address: getValues("address") ?? "" })}
               onFill={(patch, filledArea) => {
                 if (patch.areaId !== undefined) {
-                  setAreaCleared(false);
                   setArea(filledArea ?? null);
                   // Empty only until the moved pin is looked up: no error for that.
                   setValue("area_id", patch.areaId, { shouldValidate: patch.areaId !== "" });
@@ -476,19 +473,14 @@ export function PropertyForm({
         visible={areaPickerVisible}
         onClose={() => setAreaPickerVisible(false)}
         onSelect={(selected) => {
-          if (!selected) {
-            setAreaCleared(true);
-            setArea(null);
-            setValue("area_id", "", { shouldValidate: !pin });
-            setAreaPickerVisible(false);
-            return;
-          }
-          setAreaCleared(false);
+          if (!selected) return;
           setArea(selected);
           setValue("area_id", selected.id, { shouldValidate: true });
           setAreaPickerVisible(false);
         }}
         selectedArea={area ?? initialArea}
+        // A listing keeps its area until another is picked, so there is nothing to clear.
+        clearable={false}
         initialCity={area?.city ?? initialArea?.city ?? undefined}
       />
     </KeyboardAvoidingView>
