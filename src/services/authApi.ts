@@ -1,4 +1,4 @@
-import apiClient from "./apiClient";
+import apiClient, { type ApiRequestConfig } from "./apiClient";
 import {
   changePasswordDtoSchema,
   googleLoginSchema,
@@ -46,8 +46,11 @@ export async function refreshSession(refreshToken: string) {
   return data;
 }
 
-export async function getCurrentUser() {
-  const { data } = await apiClient.get<ApiResponse<AuthMeResponse>>("/v1/auth/me");
+export async function getCurrentUser(options?: { expectedStatuses?: number[] }) {
+  const config: ApiRequestConfig | undefined = options?.expectedStatuses
+    ? { expectedStatuses: options.expectedStatuses }
+    : undefined;
+  const { data } = await apiClient.get<ApiResponse<AuthMeResponse>>("/v1/auth/me", config);
   return data;
 }
 

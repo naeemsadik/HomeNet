@@ -82,4 +82,27 @@ describe("errorLogger", () => {
       warnSpy.mockRestore();
     }
   });
+
+  it("redacts bearer JWTs and sensitive auth tokens from error messages", () => {
+    const error = new Error(
+      "Failed with Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig and refresh_token=secret123 cookie: sid=abc",
+    );
+    const report = reportError(error, { endpoint: "/v1/auth/me" });
+
+    expect(report.message).not.toContain("eyJhbGciOiJIUzI1NiJ9");
+    expect(report.message).not.toContain("secret123");
+    expect(report.message).toContain("Bearer [REDACTED]");
+    expect(report.message).toContain("refresh_token=[REDACTED]");
+    // The stack repeats the message.
+    expect(report.stack).toContain("Bearer [REDACTED]");
+    expect(report.stack).not.toContain("eyJhbGciOiJIUzI1NiJ9");
+    expect(report.stack).not.toContain("secret123");
+  });
+
+  it("redacts tokens inside JSON", () => {
+    const report = reportError(new Error('Bad body {"refresh_token":"secret123","device":"web"}'));
+
+    expect(report.message).not.toContain("secret123");
+    expect(report.message).toContain('"device":"web"');
+  });
 });

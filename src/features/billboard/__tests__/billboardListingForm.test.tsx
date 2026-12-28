@@ -7,6 +7,9 @@ import { PropertyForm } from "@/features/property/components/PropertyForm";
 import { PropertyCreateWizard } from "@/features/property/screens/PropertyCreateWizard";
 import { usePropertyWizardStore } from "@/features/property/stores/propertyWizardStore";
 
+// A saved listing has a photo: Save is refused without one (photoRule.ts).
+const PHOTO = [{ uri: "https://x/photo.jpg" }];
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let mockParams: Record<string, string> = {};
 const mockCreate = jest.fn();
@@ -321,7 +324,7 @@ describe("editing a billboard", () => {
   const next = () => press("Next");
 
   it("offers the board's own fields, checks them, and keeps what the form does not show", async () => {
-    await act(async () => root.render(<PropertyForm mode="edit" initialData={saved} onSubmit={onSubmit} />));
+    await act(async () => root.render(<PropertyForm mode="edit" initialImages={PHOTO} initialData={saved} onSubmit={onSubmit} />));
     expect(text()).not.toMatch(/residential/i);
     await next();
     await next();
@@ -346,7 +349,7 @@ describe("editing a billboard", () => {
 
   it("can change a stated rent to contact for price, and keeps the description's line breaks", async () => {
     const description = "On the ramp\n\nCall the owner";
-    await act(async () => root.render(<PropertyForm mode="edit" initialData={{ ...saved, description }} onSubmit={onSubmit} />));
+    await act(async () => root.render(<PropertyForm mode="edit" initialImages={PHOTO} initialData={{ ...saved, description }} onSubmit={onSubmit} />));
     // A one-line input would drop the breaks as soon as the text is edited.
     const box = container.querySelector("textarea")!;
     expect(box.value).toBe(description);
@@ -364,7 +367,7 @@ describe("editing a billboard", () => {
   });
 
   it("keeps the ordinary form for one that is for sale", async () => {
-    await act(async () => root.render(<PropertyForm mode="edit" initialData={{ ...saved, listing_type: "sale", price: 2000000 }} onSubmit={onSubmit} />));
+    await act(async () => root.render(<PropertyForm mode="edit" initialImages={PHOTO} initialData={{ ...saved, listing_type: "sale", price: 2000000 }} onSubmit={onSubmit} />));
     expect(text()).not.toContain("Monthly rent");
     await next();
     await next();

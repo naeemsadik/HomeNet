@@ -1,25 +1,36 @@
+import type { RefObject } from "react";
 import { AlertCircle, Camera, Trash2, Video } from "@/components/icons";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { colorTokens, fonts, layout, radius, webPointer } from "@/theme";
 import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
+import { MediaQualityTips } from "../MediaQualityTips";
+import { LowResHint, LowResNote } from "../LowResNote";
+import { MediaLabel, PhotoRequiredNote } from "../PhotoRequirement";
 import { styles } from "../../screens/PropertyCreateWizard.styles";
 
 type WizardMediaStepProps = {
   isUploading: boolean;
   onPickMedia: (mediaType: "image" | "video") => Promise<void>;
   onDeleteMedia: (mediaId: string) => Promise<void>;
+  /** Next or Submit was pressed with no photo: say why under the photos. */
+  photoMissing?: boolean;
+  /** Counts those presses, so each one scrolls back to the note. */
+  photoPrompt?: number;
+  /** The note, so the app can scroll to it. */
+  photoNoteRef?: RefObject<View | null>;
 };
 
 /** Step 4: photos and video. */
-export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: WizardMediaStepProps) {
+export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia, photoMissing = false, photoPrompt = 0, photoNoteRef }: WizardMediaStepProps) {
   const { t, language } = useTranslation();
   const store = usePropertyWizardStore();
 
   return (
     <View style={styles.stepFormBody}>
-      <Text style={styles.formLabel}>{t("wizard.media.imagesLabel")}</Text>
+      <MediaQualityTips />
+      <MediaLabel kind="photos" style={styles.formLabel} />
       <View style={styles.mediaGrid}>
         {store.media.filter((media) => media.mediaType === "image").map((media, idx) => (
           <View key={media.id} style={[styles.mediaCard, media.failed && failedStyles.card]}>
@@ -29,9 +40,12 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
                 <AlertCircle color={colorTokens.onDanger} size={12} strokeWidth={2.5} />
                 <Text style={failedStyles.badgeText}>{t("wizard.upload.failedBadge")}</Text>
               </View>
+            ) : media.lowRes ? (
+              <LowResNote index={idx + 1} />
             ) : null}
             {idx === 0 ? (
-              <View style={styles.coverBadge}>
+              // Above the low-resolution strip, which spans the foot of the photo.
+              <View style={[styles.coverBadge, media.lowRes && !media.failed && coverAboveNote]}>
                 <Text style={styles.coverBadgeText}>{t("wizard.media.coverBadge")}</Text>
               </View>
             ) : null}
@@ -59,10 +73,12 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
           <Text style={styles.addMediaText}>{t("wizard.media.addImage")}</Text>
         </Pressable>
       </View>
+      <PhotoRequiredNote attempt={photoPrompt} noteRef={photoNoteRef} show={photoMissing} />
+      <LowResHint show={store.media.some((media) => media.mediaType === "image" && media.lowRes)} />
       <Text style={styles.uploadHint}>{t("wizard.media.uploadHintImages")}</Text>
 
       <View style={{ marginTop: 16 }}>
-        <Text style={[styles.formLabel, videoStyles.label]}>{t("wizard.media.videoLabel")}</Text>
+        <MediaLabel kind="video" style={[styles.formLabel, videoStyles.label]} />
         {store.media.filter((media) => media.mediaType === "video").map((media, idx) => (
           <View key={media.id} style={[styles.uploadedVideoRow, videoStyles.row]}>
             <Video color="#04cf92" size={20} />
@@ -105,6 +121,8 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia }: Wiz
     </View>
   );
 }
+
+const coverAboveNote = { bottom: 28 };
 
 const videoStyles = StyleSheet.create({
   label: { marginBottom: 8 },

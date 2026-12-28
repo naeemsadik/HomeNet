@@ -1,5 +1,6 @@
 import axios, {
   type AxiosError,
+  type AxiosRequestConfig,
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from "axios";
@@ -48,10 +49,31 @@ export async function notifyUnauthorized() {
   await unauthorizedHandler?.();
 }
 
-export function toApiError(error: unknown): ApiError {
+export interface ApiRequestConfig<D = unknown> extends AxiosRequestConfig<D> {
+  /** HTTP status codes that are expected and handled by the caller (skips `reportError` console.error). */
+  expectedStatuses?: number[];
+  /** Explicitly suppress `reportError` for this request when handled by the caller. */
+  skipErrorReport?: boolean;
+}
+
+function shouldSkipErrorReport(error: unknown, explicitSkip?: boolean): boolean {
+  if (explicitSkip) return true;
+  if (!axios.isAxiosError(error)) return false;
+  const config = error.config as ApiRequestConfig | undefined;
+  if (!config) return false;
+  if (config.skipErrorReport) return true;
+  const status = error.response?.status;
+  return typeof status === "number" && Array.isArray(config.expectedStatuses)
+    ? config.expectedStatuses.includes(status)
+    : false;
+}
+
+export function toApiError(error: unknown, options?: { skipErrorReport?: boolean }): ApiError {
   if (error instanceof ApiError) return error;
 
-  reportError(error);
+  if (!shouldSkipErrorReport(error, options?.skipErrorReport)) {
+    reportError(error);
+  }
 
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<ApiResponse<unknown>>;
@@ -235,7 +257,7 @@ apiClient.interceptors.response.use(
   },
   async (error: AxiosError<ApiResponse<unknown>>) => {
     const originalRequest = error.config as
-      | (InternalAxiosRequestConfig & { _retry?: boolean; _fallbackTried?: boolean })
+      | (InternalAxiosRequestConfig & ApiRequestConfig & { _retry?: boolean; _fallbackTried?: boolean })
       | undefined;
 
     // Auto-failover: if localhost:3000 is unreachable, switch to the production API.
@@ -303,7 +325,13 @@ apiClient.interceptors.response.use(
       originalRequest.headers.Authorization = `Bearer ${freshAccessToken}`;
       return apiClient(originalRequest);
     } catch (refreshError) {
-      const normalized = toApiError(refreshError);
+      const refreshStatus = axios.isAxiosError(refreshError)
+        ? refreshError.response?.status
+        : (refreshError as { status?: number | null } | null)?.status;
+      const expectedSilentAuthFailure =
+        Boolean(originalRequest.skipErrorReport || originalRequest.expectedStatuses?.includes(401)) &&
+        (refreshStatus === 401 || refreshStatus === 403);
+      const normalized = toApiError(refreshError, { skipErrorReport: expectedSilentAuthFailure });
       // Only a rejected refresh token ends the session. /v1/auth/refresh is rate
       // limited, so a 429, a 5xx or a dropped connection must keep the tokens.
       if (normalized.status === 400 || normalized.status === 401 || normalized.status === 403) {

@@ -52,6 +52,8 @@ export interface AreaPickerProps {
   enableGooglePlaces?: boolean;
   /** Structured callback carrying city, resolved sub-area, and coordinates. */
   onSelectLocation?: (selection: AreaLocationSelection) => void;
+  /** False hides "Clear selected", where the caller keeps an area once it has one. */
+  clearable?: boolean;
 }
 
 // ─── Skeleton Loading Placeholder ──────────────────────────────────────────
@@ -106,6 +108,7 @@ export function AreaPicker({
   allowCitySelection = false,
   enableGooglePlaces = false,
   onSelectLocation,
+  clearable = true,
 }: AreaPickerProps) {
   const { t, language } = useTranslation();
   const { width } = useWindowSize();
@@ -369,7 +372,7 @@ export function AreaPicker({
               <Text style={styles.headerTitle}>{t("areaPicker.title")}</Text>
             </View>
             <View style={styles.headerActions}>
-              {selectedArea ? (
+              {selectedArea && clearable ? (
                 <Pressable
                   accessibilityRole="button"
                   onPress={handleClearSelection}

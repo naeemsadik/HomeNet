@@ -21,6 +21,8 @@ export interface WizardMediaItem {
   name?: string;
   /** The last upload of this local file failed; it is still on the device for a retry. */
   failed?: boolean;
+  /** Under 800px on its longest side (photoResolution.ts): flagged softly, never blocked. */
+  lowRes?: boolean;
 }
 
 export interface WizardState {
@@ -242,7 +244,8 @@ export const usePropertyWizardStore = create<WizardState>()(
 
   replaceMedia: (id, item) =>
     set((s) => ({
-      media: s.media.map((m) => (m.id === id ? item : m)),
+      // The uploaded photo is the same picture: keep its low-resolution note.
+      media: s.media.map((m) => (m.id === id ? { ...item, lowRes: item.lowRes ?? m.lowRes } : m)),
     })),
 
   setPrimaryMedia: (index) => set({ primaryMediaIndex: index }),
