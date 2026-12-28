@@ -111,8 +111,12 @@ function LeafletLocationPicker({ value, openAt, onChange, clearable = true }: Lo
         leafletRef.current = L;
         mapRef.current = map;
         if (value) showPin(value);
-        // The card has laid out by now; Leaflet needs to be told its real size.
-        requestAnimationFrame(() => map.invalidateSize());
+        // The card has laid out by now; Leaflet needs to be told its real size. Not if the
+        // step closed first (a quick Next, or a background tab holding the frame back):
+        // resizing a removed map throws.
+        requestAnimationFrame(() => {
+          if (!cancelled) map.invalidateSize();
+        });
         setStatus("ready");
       } catch (error) {
         // The form still works without the map; say why it didn't load (silenced in production).

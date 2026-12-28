@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Trash2, Video } from "@/components/icons";
 import { formatLocalizedNumber, useTranslation } from "@/i18n";
+import { MediaLabel } from "./PhotoRequirement";
 import { videoPoster } from "@/lib/cloudinaryImage";
 import { checkPickedMedia } from "@/lib/imagePrep";
 import type { UploadInput } from "@/services/upload";
@@ -45,7 +46,7 @@ export function VideoUploader({ videos, onAdd, onRemove, keepLast = false }: Vid
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>{t("wizard.media.videoLabel")}</Text>
+      <MediaLabel kind="video" style={styles.label} />
       <Text style={styles.hint}>{t("wizard.media.uploadHintVideos")}</Text>
       {videos.map((video, index) => {
         const number = formatLocalizedNumber(index + 1, language);

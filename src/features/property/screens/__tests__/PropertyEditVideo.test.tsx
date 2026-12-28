@@ -31,10 +31,11 @@ const SAVED = [
   { id: "i1", media_type: "image", url: PHOTO, display_order: 1 },
 ];
 let mockMedia: typeof SAVED = SAVED;
+let mockStatus = "draft";
 jest.mock("../../hooks/usePropertyDetail", () => ({
-  fetchPropertyForViewer: async () => ({ id: "p1", user_id: "u1", status: "draft", title: "Flat", media: mockMedia }),
+  fetchPropertyForViewer: async () => ({ id: "p1", user_id: "u1", status: mockStatus, title: "Flat", media: mockMedia }),
 }));
-let mockForm: { initialVideos: { uri: string }[]; initialImages: { uri: string }[]; onSubmit: (...args: unknown[]) => Promise<void> };
+let mockForm: { initialVideos: { uri: string }[]; initialImages: { uri: string }[]; photoOptional?: boolean; onSubmit: (...args: unknown[]) => Promise<void> };
 jest.mock("../../components/PropertyForm", () => ({ PropertyForm: (props: typeof mockForm) => ((mockForm = props), null) }));
 
 const upload = uploadPropertyMedia as jest.Mock;
@@ -53,6 +54,7 @@ async function openForm(media = SAVED) {
 }
 
 beforeEach(() => {
+  mockStatus = "draft";
   upload.mockReset().mockResolvedValue({});
   remove.mockReset().mockResolvedValue({});
   useAuthStore.setState({ hydrated: true, user: { id: "u1" } } as never);
@@ -169,4 +171,20 @@ it("counts the files in Bangla digits when the app is in Bangla", async () => {
   await save([{ uri: PHOTO }], [{ uri: VIDEO }, pick("new.mp4")]);
   await act(async () => useLanguageStore.setState({ language: "en", currentLanguage: "en" }));
   expect(shown).toBe("ছবি ও ভিডিও আপলোড হচ্ছে: ১টির মধ্যে ০টি");
+});
+
+it("lets a draft be saved without a photo, also after its first save moved it to review", async () => {
+  await openForm([]);
+  expect(mockForm.photoOptional).toBe(true);
+  mockStatus = "pending";
+  mockMedia = SAVED;
+  await act(async () => client.refetchQueries());
+  await settle();
+  expect(mockForm.photoOptional).toBe(true);
+});
+
+it("asks a live listing for a photo", async () => {
+  mockStatus = "active";
+  await openForm([]);
+  expect(mockForm.photoOptional).toBe(false);
 });

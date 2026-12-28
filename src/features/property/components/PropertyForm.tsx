@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { PRICE_ON_REQUEST, isPriceOnRequest, priceOnRequestLabel, useTranslation } from "@/i18n";
 import { areaDisplayName } from "@/lib/allAreas";
@@ -15,6 +15,9 @@ import type { MapPoint } from "../constants/areaCenters";
 import { coordinateProblem } from "../utils/coordinates";
 import { EditLocationFields } from "./EditLocationFields";
 import { ImageUploader } from "./ImageUploader";
+import { MediaQualityTips } from "./MediaQualityTips";
+import { PhotoRequiredNote, revealInScroll } from "./PhotoRequirement";
+import { hasEnoughPhotos } from "../utils/photoRule";
 import { VideoUploader, type FormVideo } from "./VideoUploader";
 import { MAX_PHOTOS } from "../utils/removedPhotos";
 import { HOLIDAY_STAY_LABEL } from "../constants/holidayStay";
@@ -49,6 +52,8 @@ interface PropertyFormProps {
   error?: string | null;
   /** Edit only: saving takes this listing offline for review (it is live, or approved and held). */
   reviewNotice?: "offline" | "held" | null;
+  /** Edit only: a draft, which may be saved before it has a photo (photoRule.ts). */
+  photoOptional?: boolean;
 }
 
 const STEPS = ["Details", "Location", "Features", "Images"] as const;
@@ -64,6 +69,7 @@ export function PropertyForm({
   loading = false,
   error = null,
   reviewNotice = null,
+  photoOptional = false,
 }: PropertyFormProps) {
   const { t, language } = useTranslation();
   // "Contact for price" is stored as price 1; the box is then locked.
@@ -81,6 +87,22 @@ export function PropertyForm({
   const [pin, setPin] = useState(savedPin);
   const [images, setImages] = useState<{ uri: string; file?: Blob | File }[]>(initialImages);
   const [videos, setVideos] = useState<FormVideo[]>(initialVideos);
+  /** Save was pressed with no photo left (all removed, or an old listing that never had one). */
+  const [photoMissing, setPhotoMissing] = useState(0);
+  // A photo answers the note; forget the presses, so removing it later does not raise
+  // the note again before Save is pressed.
+  const [photosSeen, setPhotosSeen] = useState(images.length);
+  if (images.length !== photosSeen) {
+    setPhotosSeen(images.length);
+    if (hasEnoughPhotos(images.length)) setPhotoMissing(0);
+  }
+  const scrollRef = useRef<ScrollView>(null);
+  const photoNoteRef = useRef<View>(null);
+  // The web scrolls to the note itself (PhotoRequiredNote).
+  useEffect(() => {
+    if (photoMissing > 0 && Platform.OS !== "web") revealInScroll(scrollRef.current, photoNoteRef.current);
+  }, [photoMissing]);
+
   // A billboard for rent; one already listed with board facts keeps its own form even if the feature is switched off.
   const isBillboard =
     isBillboardListing(initialData) && (BILLBOARDS_ENABLED || Boolean(initialData?.amenities?.billboard));
@@ -129,6 +151,13 @@ export function PropertyForm({
   };
 
   const onFormSubmit = (data: PropertyFormData) => {
+    // `images` is what stays: the photos it opened with, less those removed, plus those added.
+    // A video does not count.
+    if (!photoOptional && !hasEnoughPhotos(images.length)) {
+      setStep(3);
+      setPhotoMissing((presses) => presses + 1);
+      return;
+    }
     const locationLat = pin?.lat ?? initialData?.location_lat;
     const locationLng = pin?.lng ?? initialData?.location_lng;
     const resolvedAreaId = resolveListingAreaIdPayload({
@@ -177,7 +206,7 @@ export function PropertyForm({
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "web" ? undefined : "padding"} style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {/* Step Indicator */}
         <View style={styles.stepIndicator}>
           {STEPS.map((s, i) => {
@@ -369,6 +398,7 @@ export function PropertyForm({
         {step === 3 && (
           <View style={styles.stepContent}>
             <Text style={styles.sectionTitle}>{t("wizard.form.imagesTitle")}</Text>
+            <MediaQualityTips showVideo={mode === "edit"} />
             <ImageUploader
               images={images}
               onAdd={(newImgs) => setImages((prev) => [...prev, ...newImgs])}
@@ -377,6 +407,8 @@ export function PropertyForm({
               // The API counts videos as media too, so a listing with one may lose its only photo.
               keepLast={mode === "edit" && reviewNotice !== null && videos.length === 0}
             />
+            {/* Adding a photo answers the note. */}
+            <PhotoRequiredNote attempt={photoMissing} noteRef={photoNoteRef} show={photoMissing > 0 && !hasEnoughPhotos(images.length)} />
             {mode === "edit" ? (
               <VideoUploader
                 videos={videos}
