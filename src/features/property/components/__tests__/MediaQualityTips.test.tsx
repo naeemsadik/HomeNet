@@ -66,6 +66,21 @@ describe("MediaQualityTips", () => {
     expect(tipCount()).toBe(2);
   });
 
+  it("lets stacked columns take their own height on a phone, so opened tips never overlap", async () => {
+    // A shared flex would split the height evenly and push the video tips over the photo tips.
+    const flexes = () =>
+      ["media-tips-photos", "media-tips-videos"].map((id) => getComputedStyle(container.querySelector(`[data-testid="${id}"]`)!).flexGrow || "0");
+    mockIsPhone = true;
+    await render(<MediaQualityTips />);
+    await act(async () => toggle()!.click());
+    expect(flexes()).toEqual(["0", "0"]);
+    await act(async () => root.unmount());
+
+    mockIsPhone = false;
+    await render(<MediaQualityTips />);
+    expect(flexes()).toEqual(["1", "1"]);
+  });
+
   it("speaks Bangla", async () => {
     useLanguageStore.setState({ language: "bn" });
     await render(<MediaQualityTips />);

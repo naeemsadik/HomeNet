@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { AlertCircle, Camera, Trash2, Video } from "@/components/icons";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { formatLocalizedNumber, useTranslation } from "@/i18n";
@@ -16,10 +17,12 @@ type WizardMediaStepProps = {
   photoMissing?: boolean;
   /** Counts those presses, so each one scrolls back to the note. */
   photoPrompt?: number;
+  /** The note, so the app can scroll to it. */
+  photoNoteRef?: RefObject<View | null>;
 };
 
 /** Step 4: photos and video. */
-export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia, photoMissing = false, photoPrompt = 0 }: WizardMediaStepProps) {
+export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia, photoMissing = false, photoPrompt = 0, photoNoteRef }: WizardMediaStepProps) {
   const { t, language } = useTranslation();
   const store = usePropertyWizardStore();
 
@@ -69,7 +72,7 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia, photo
           <Text style={styles.addMediaText}>{t("wizard.media.addImage")}</Text>
         </Pressable>
       </View>
-      <PhotoRequiredNote attempt={photoPrompt} show={photoMissing} />
+      <PhotoRequiredNote attempt={photoPrompt} noteRef={photoNoteRef} show={photoMissing} />
       <LowResHint show={store.media.some((media) => media.mediaType === "image" && media.lowRes)} />
       <Text style={styles.uploadHint}>{t("wizard.media.uploadHintImages")}</Text>
 

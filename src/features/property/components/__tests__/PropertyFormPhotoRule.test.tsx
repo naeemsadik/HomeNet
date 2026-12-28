@@ -35,7 +35,7 @@ const press = async (label: string) => {
   await act(async () => void (await jest.advanceTimersByTimeAsync(50)));
 };
 
-async function openAtPhotos(initialImages: Img[]) {
+async function openAtPhotos(initialImages: Img[], photoOptional = false) {
   await act(async () =>
     root.render(
       <QueryClientProvider client={new QueryClient()}>
@@ -45,6 +45,7 @@ async function openAtPhotos(initialImages: Img[]) {
           initialArea={area as never}
           initialImages={initialImages}
           initialVideos={[video] as never}
+          photoOptional={photoOptional}
           onSubmit={onSubmit}
         />
       </QueryClientProvider>,
@@ -98,6 +99,13 @@ describe("edit form: at least one photo", () => {
     expect(note()).toBeNull();
     await saveChanges();
     expect(note()).not.toBeNull();
+  });
+
+  it("saves a draft that has no photo yet", async () => {
+    await openAtPhotos([], true);
+    await saveChanges();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(note()).toBeNull();
   });
 
   it("opens an old listing with no photo and asks for one before saving", async () => {

@@ -53,12 +53,12 @@ export function MediaQualityTips({ showVideo = true }: { showVideo?: boolean }) 
       <Text style={[styles.summary, bn && styles.summaryBn]}>{t("mediaTips.summary")}</Text>
 
       <View style={[styles.columns, isPhone && styles.columnsPhone]}>
-        <View style={styles.column}>
+        <View style={isPhone ? null : styles.column} testID="media-tips-photos">
           <Text style={[styles.heading, bn && styles.headingBn]}>{t("mediaTips.photosHeading")}</Text>
           {photoTips.map(renderTip)}
         </View>
         {showVideo && !collapsed ? (
-          <View style={styles.column}>
+          <View style={isPhone ? null : styles.column} testID="media-tips-videos">
             <Text style={[styles.heading, bn && styles.headingBn]}>{t("mediaTips.videosHeading")}</Text>
             {VIDEO_TIPS.map(renderTip)}
           </View>
@@ -101,6 +101,7 @@ const styles = StyleSheet.create({
   summaryBn: { lineHeight: 24 },
   columns: { flexDirection: "row", columnGap: 32, marginTop: 12 },
   columnsPhone: { flexDirection: "column", marginTop: 8 },
+  // Side by side only. Stacked on a phone, flex would split the height evenly and overlap them.
   column: { flex: 1, minWidth: 0 },
   heading: { marginTop: 4, marginBottom: 2, color: colorTokens.muted, fontFamily: fonts.semiBold, fontSize: 12, lineHeight: 18 },
   headingBn: { lineHeight: 22 },
@@ -113,14 +114,14 @@ const styles = StyleSheet.create({
   toggle: {
     flexDirection: "row",
     alignItems: "center",
-    alignSelf: "flex-start",
     gap: 6,
     minHeight: layout.touchTarget,
     marginTop: 2,
     marginBottom: -10,
   },
   pressed: { opacity: 0.6 },
-  toggleText: { color: colorTokens.brandText, fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 20 },
+  // The full row: Android measures this Bangla label too narrow and drops its last word.
+  toggleText: { flex: 1, color: colorTokens.brandText, fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 20 },
   toggleTextBn: { lineHeight: 24 },
   chevronOpen: { transform: [{ rotate: "180deg" }] },
 });

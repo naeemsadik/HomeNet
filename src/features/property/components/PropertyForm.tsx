@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet, KeyboardAvoidingView, Platform } from "react-native";
 import { PRICE_ON_REQUEST, isPriceOnRequest, priceOnRequestLabel, useTranslation } from "@/i18n";
 import { areaDisplayName } from "@/lib/allAreas";
@@ -16,7 +16,7 @@ import { coordinateProblem } from "../utils/coordinates";
 import { EditLocationFields } from "./EditLocationFields";
 import { ImageUploader } from "./ImageUploader";
 import { MediaQualityTips } from "./MediaQualityTips";
-import { PhotoRequiredNote } from "./PhotoRequirement";
+import { PhotoRequiredNote, revealInScroll } from "./PhotoRequirement";
 import { hasEnoughPhotos } from "../utils/photoRule";
 import { VideoUploader, type FormVideo } from "./VideoUploader";
 import { MAX_PHOTOS } from "../utils/removedPhotos";
@@ -52,6 +52,8 @@ interface PropertyFormProps {
   error?: string | null;
   /** Edit only: saving takes this listing offline for review (it is live, or approved and held). */
   reviewNotice?: "offline" | "held" | null;
+  /** Edit only: a draft, which may be saved before it has a photo (photoRule.ts). */
+  photoOptional?: boolean;
 }
 
 const STEPS = ["Details", "Location", "Features", "Images"] as const;
@@ -67,6 +69,7 @@ export function PropertyForm({
   loading = false,
   error = null,
   reviewNotice = null,
+  photoOptional = false,
 }: PropertyFormProps) {
   const { t, language } = useTranslation();
   // "Contact for price" is stored as price 1; the box is then locked.
@@ -94,6 +97,11 @@ export function PropertyForm({
     if (hasEnoughPhotos(images.length)) setPhotoMissing(0);
   }
   const scrollRef = useRef<ScrollView>(null);
+  const photoNoteRef = useRef<View>(null);
+  // The web scrolls to the note itself (PhotoRequiredNote).
+  useEffect(() => {
+    if (photoMissing > 0 && Platform.OS !== "web") revealInScroll(scrollRef.current, photoNoteRef.current);
+  }, [photoMissing]);
 
   // A billboard for rent; one already listed with board facts keeps its own form even if the feature is switched off.
   const isBillboard =
@@ -145,11 +153,9 @@ export function PropertyForm({
   const onFormSubmit = (data: PropertyFormData) => {
     // `images` is what stays: the photos it opened with, less those removed, plus those added.
     // A video does not count.
-    if (!hasEnoughPhotos(images.length)) {
+    if (!photoOptional && !hasEnoughPhotos(images.length)) {
       setStep(3);
       setPhotoMissing((presses) => presses + 1);
-      // The web scrolls to the note itself (PhotoRequiredNote).
-      if (Platform.OS !== "web") scrollRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
     const locationLat = pin?.lat ?? initialData?.location_lat;
@@ -402,7 +408,7 @@ export function PropertyForm({
               keepLast={mode === "edit" && reviewNotice !== null && videos.length === 0}
             />
             {/* Adding a photo answers the note. */}
-            <PhotoRequiredNote attempt={photoMissing} show={photoMissing > 0 && !hasEnoughPhotos(images.length)} />
+            <PhotoRequiredNote attempt={photoMissing} noteRef={photoNoteRef} show={photoMissing > 0 && !hasEnoughPhotos(images.length)} />
             {mode === "edit" ? (
               <VideoUploader
                 videos={videos}

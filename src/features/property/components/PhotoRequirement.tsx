@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, type RefObject } from "react";
+import { Platform, type ScrollView, StyleSheet, Text, View } from "react-native";
 import { AlertCircle } from "@/components/icons";
 import { useTranslation } from "@/i18n";
 import { colorTokens, fonts } from "@/theme";
@@ -20,14 +20,26 @@ export function MediaLabel({ kind, style }: { kind: "photos" | "video"; style?: 
   );
 }
 
+/** Space left above the note in the app, so the add button over it stays in view. */
+const REVEAL_ABOVE = 160;
+
+/** In the app: scrolls the form to the note. The tips above it vary in height, so its place is measured. */
+export function revealInScroll(scroll: ScrollView | null, note: View | null) {
+  // getInnerViewRef is missing from React Native's own types.
+  const content = (scroll as unknown as { getInnerViewRef?: () => View | null } | null)?.getInnerViewRef?.();
+  if (!scroll || !content || !note) return;
+  note.measureLayout(content, (_x, y) => scroll.scrollTo({ y: Math.max(0, y - REVEAL_ABOVE), animated: true }));
+}
+
 /**
  * Said right under the photos when Next, Submit or Save is pressed with none:
  * a short red line with the reason, not a silent disabled button.
  */
 /** `attempt` counts the presses: each one scrolls back to the note, even if it is already showing. */
-export function PhotoRequiredNote({ show, attempt = 0 }: { show: boolean; attempt?: number }) {
+export function PhotoRequiredNote({ show, attempt = 0, noteRef }: { show: boolean; attempt?: number; noteRef?: RefObject<View | null> }) {
   const { t, language } = useTranslation();
-  const ref = useRef<View>(null);
+  const ownRef = useRef<View>(null);
+  const ref = noteRef ?? ownRef;
   // Bring the note itself into view: the button pressed is usually further
   // down, below the tips, the video and the virtual tour field.
   useEffect(() => {
@@ -37,7 +49,7 @@ export function PhotoRequiredNote({ show, attempt = 0 }: { show: boolean; attemp
       (ref.current as unknown as HTMLElement | null)?.scrollIntoView?.({ block: "center", behavior: "smooth" }),
     );
     return () => cancelAnimationFrame(frame);
-  }, [show, attempt]);
+  }, [show, attempt, ref]);
   if (!show) return null;
   const bn = language === "bn";
   return (

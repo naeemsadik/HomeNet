@@ -18,6 +18,7 @@ import { deletePropertyMedia, uploadPropertyMedia } from "@/services/propertyApi
 import type { UploadInput } from "@/services/upload";
 import { MAX_VIDEOS, type FormVideo } from "../components/VideoUploader";
 import { isListingPhoto, isListingVideo, listingVideos } from "@/features/property/utils/listingMedia";
+import { savesWithoutPhotos } from "@/features/property/utils/photoRule";
 import { applyPhotoEdits, MAX_PHOTOS, removalsToMakeRoom } from "@/features/property/utils/removedPhotos";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 import { useAuthStore } from "@/stores/authStore";
@@ -54,9 +55,11 @@ export function PropertyEditScreen() {
   // The media the form was opened with. The listing is read again while the form is open (after
   // a save, or on reconnecting); judged against that newer list, a file this form has just
   // uploaded looked like one its owner had taken out, and a second save deleted it.
-  const [opened, setOpened] = useState<{ id: string; media: NonNullable<Property["media"]> } | null>(null);
+  const [opened, setOpened] = useState<{ id: string; media: NonNullable<Property["media"]>; photoOptional: boolean } | null>(null);
   if (propertyData && opened?.id !== propertyData.id) {
-    setOpened({ id: propertyData.id, media: propertyData.media ?? [] });
+    const media = propertyData.media ?? [];
+    // Judged once, as opened: a first save can move a draft to pending, and its retry must still go through.
+    setOpened({ id: propertyData.id, media, photoOptional: savesWithoutPhotos(propertyData, media.filter(isListingPhoto).length) });
   }
   const photos = (opened?.media ?? []).filter(isListingPhoto);
   const videos = listingVideos(opened?.media);
@@ -224,6 +227,7 @@ export function PropertyEditScreen() {
           onSubmit={handleSubmit}
           onCancel={() => safeGoBack({ fallback: "/my-properties" })}
           reviewNotice={reviewNotice}
+          photoOptional={opened?.photoOptional}
           loading={saving}
           error={updateProperty.error ? toApiError(updateProperty.error).message : null}
         />

@@ -37,6 +37,7 @@ import { isTimeoutError } from "@/lib/queryClient";
 import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/lib/imagePrep";
 import { isLowResolution } from "@/lib/photoResolution";
 import { hasEnoughPhotos, photoCount } from "../utils/photoRule";
+import { revealInScroll } from "../components/PhotoRequirement";
 import { confirmAction, notify } from "@/lib/alert";
 import type { UploadInput } from "@/services/upload";
 import { colorTokens, webPointer } from "@/theme";
@@ -116,6 +117,7 @@ export function PropertyCreateWizard() {
     if (hasEnoughPhotos(photos)) setPhotoMissing(0);
   }
   const scrollRef = useRef<ScrollView>(null);
+  const photoNoteRef = useRef<View>(null);
   /** Photos that failed in the last save: how many went, how many did not. */
   const [uploadIssue, setUploadIssue] = useState<{ uploaded: number; failed: number; total: number } | null>(null);
   /** When a create timed out without an answer; the server may still have made the listing. */
@@ -241,10 +243,9 @@ export function PropertyCreateWizard() {
   useEffect(() => {
     if (localError) scrollRef.current?.scrollTo({ y: 0, animated: true });
   }, [localError]);
-  // In the app the photos sit near the top of the media step, so the note under them is
-  // in view. The web scrolls to the note itself (PhotoRequiredNote).
+  // The web scrolls to the note itself (PhotoRequiredNote).
   useEffect(() => {
-    if (photoMissing > 0 && Platform.OS !== "web") scrollRef.current?.scrollTo({ y: 0, animated: true });
+    if (photoMissing > 0 && Platform.OS !== "web") revealInScroll(scrollRef.current, photoNoteRef.current);
   }, [photoMissing]);
 
   const activeTypeConfig = PROPERTY_TYPE_CONFIGS[store.type] || PROPERTY_TYPE_CONFIGS.residential;
@@ -781,6 +782,7 @@ export function PropertyCreateWizard() {
                 // Adding a photo answers the note.
                 photoMissing={photoMissing > 0 && !hasEnoughPhotos(photos)}
                 photoPrompt={photoMissing}
+                photoNoteRef={photoNoteRef}
               />
             )}
 
