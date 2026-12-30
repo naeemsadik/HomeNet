@@ -1,4 +1,5 @@
 import { Linking, Platform } from "react-native";
+import { reportError } from "@/lib/errorLogger";
 
 const SAFE_LINK_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
 
@@ -23,7 +24,9 @@ export function openExternalUrl(url: string | null | undefined): boolean {
   if (Platform.OS === "web" && typeof window !== "undefined") {
     window.open(url, "_blank", "noopener,noreferrer");
   } else {
-    void Linking.openURL(url).catch(() => {});
+    void Linking.openURL(url).catch((error) => {
+      reportError(error, { endpoint: url, action: "openExternalUrl" });
+    });
   }
   return true;
 }

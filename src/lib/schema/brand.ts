@@ -1,5 +1,5 @@
 import { SUPPORT_EMAIL } from "@/content/legal";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { FACEBOOK_PAGE_URL, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 /**
  * Who HomeNet is, as structured data states it. Every field here is published
@@ -30,7 +30,7 @@ export const BRAND = {
     postalCode: string;
   } | null,
   geo: null as { latitude: number; longitude: number } | null,
-  sameAs: [] as string[],
+  sameAs: [FACEBOOK_PAGE_URL] as string[],
   areaServed: ["Dhaka", "Chattogram", "Sylhet", "Cox's Bazar"],
   /**
    * Dhaka neighbourhoods stated separately in `areaServed`, so a local search

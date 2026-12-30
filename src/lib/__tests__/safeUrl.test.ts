@@ -1,3 +1,6 @@
+import { Linking, Platform } from "react-native";
+import { FACEBOOK_PAGE_URL } from "@/constants/navigation";
+import * as errorLogger from "@/lib/errorLogger";
 import { isSafeLinkUrl, openExternalUrl } from "@/lib/safeUrl";
 
 describe("isSafeLinkUrl", () => {
@@ -43,8 +46,42 @@ describe("openExternalUrl (web)", () => {
     expect(open).toHaveBeenCalledWith("https://www.eporcha.gov.bd", "_blank", "noopener,noreferrer");
   });
 
+  it("preserves Facebook Page ?id= query parameters verbatim", () => {
+    expect(openExternalUrl(FACEBOOK_PAGE_URL)).toBe(true);
+    expect(open).toHaveBeenCalledWith("https://www.facebook.com/profile.php?id=61595520292301", "_blank", "noopener,noreferrer");
+  });
+
   it("never opens an unsafe URL", () => {
     expect(openExternalUrl("javascript:alert(document.cookie)")).toBe(false);
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+describe("openExternalUrl (native)", () => {
+  const originalOS = Platform.OS;
+
+  beforeEach(() => {
+    Object.defineProperty(Platform, "OS", { value: "android", configurable: true });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(Platform, "OS", { value: originalOS, configurable: true });
+    jest.restoreAllMocks();
+  });
+
+  it("passes the Facebook Page URL verbatim to Linking.openURL and reports rejections safely", async () => {
+    const failure = new Error("Cannot open URL");
+    const openUrlSpy = jest.spyOn(Linking, "openURL").mockRejectedValueOnce(failure);
+    const reportSpy = jest.spyOn(errorLogger, "reportError").mockImplementation(() => ({}) as never);
+
+    expect(openExternalUrl(FACEBOOK_PAGE_URL)).toBe(true);
+    expect(openUrlSpy).toHaveBeenCalledWith("https://www.facebook.com/profile.php?id=61595520292301");
+
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(reportSpy).toHaveBeenCalledWith(failure, {
+      endpoint: FACEBOOK_PAGE_URL,
+      action: "openExternalUrl",
+    });
   });
 });
