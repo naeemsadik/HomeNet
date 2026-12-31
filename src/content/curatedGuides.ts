@@ -1661,6 +1661,40 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
     author: {
       name: "HomeNet Team",
     },
+    faq: [
+      {
+        question: "Do you get your rent advance back in Bangladesh?",
+        answer:
+          "In law, yes. A landlord has no right to keep it. The Premises Rent Control Act 1991 allows at most one month's rent in advance without the Rent Controller's written permission, and it bars security deposits, so an advance is your money held against rent. When and how it comes back depends on your agreement, so write down whether it is adjusted against the last month's rent or refunded within a set number of days after you move out.",
+        questionBn: "বাংলাদেশে বাড়িভাড়ার অগ্রিম টাকা কি ফেরত পাওয়া যায়?",
+        answerBn:
+          "আইন অনুযায়ী পাবেন। এই টাকা রেখে দেওয়ার কোনো অধিকার বাড়িওয়ালার নেই। ১৯৯১ সালের বাড়ি ভাড়া নিয়ন্ত্রণ আইনে ভাড়া নিয়ন্ত্রকের লিখিত অনুমতি ছাড়া এক মাসের বেশি অগ্রিম নেওয়া যায় না, আর জামানত নেওয়া নিষিদ্ধ, তাই অগ্রিম মানে ভাড়ার বিপরীতে রাখা আপনারই টাকা। কবে ও কীভাবে ফেরত আসবে, তা চুক্তির ওপর নির্ভর করে, তাই চুক্তিতে লিখে রাখুন, টাকাটা শেষ মাসের ভাড়ার সঙ্গে কাটা যাবে, নাকি বাসা ছাড়ার নির্দিষ্ট কত দিনের মধ্যে ফেরত দেওয়া হবে।",
+      },
+      {
+        question: "How much can a landlord legally raise rent in Bangladesh, and how often?",
+        answer:
+          "Only up to the fair (standard) rent under the Premises Rent Control Act 1991, and not whenever the landlord likes. The Act sets rent by a formula and limits how often it can go up, but commentators describe the details differently, so confirm the exact rule with the Rent Controller's office. In Dhaka a yearly increase written into the agreement is common, so agree the amount in writing before you sign.",
+        questionBn: "বাংলাদেশে বাড়িওয়ালা আইনত কত ভাড়া বাড়াতে পারেন, কত দিন পরপর?",
+        answerBn:
+          "১৯৯১ সালের বাড়ি ভাড়া নিয়ন্ত্রণ আইনের মানসম্মত ভাড়া পর্যন্তই, আর বাড়িওয়ালার ইচ্ছামতো যখন-তখন নয়। আইনে একটি সূত্র ধরে ভাড়া ঠিক হয় এবং কত দিন পরপর বাড়ানো যাবে তার সীমা আছে, তবে বিভিন্ন ভাষ্যকার খুঁটিনাটি ভিন্নভাবে বলেন, তাই সঠিক নিয়ম ভাড়া নিয়ন্ত্রকের অফিস থেকে নিশ্চিত হয়ে নিন। ঢাকায় চুক্তিতে লেখা বছরে একবার ভাড়া বৃদ্ধি প্রচলিত, তাই সই করার আগে পরিমাণটা লিখিতভাবে ঠিক করে নিন।",
+      },
+      {
+        question: "Is a three-month advance illegal?",
+        answer:
+          "Without the Rent Controller's prior written permission, it is outside what the Act permits. Common, but not lawful.",
+        questionBn: "তিন মাসের অগ্রিম কি বেআইনি?",
+        answerBn:
+          "ভাড়া নিয়ন্ত্রকের পূর্ব লিখিত অনুমতি ছাড়া এটি আইনের অনুমোদিত সীমার বাইরে। প্রচলিত, কিন্তু আইনসম্মত নয়।",
+      },
+      {
+        question: "Can the landlord keep the advance if I leave early?",
+        answer:
+          "The agreement governs, which is exactly why the refund terms matter. The Act does not entitle a landlord to retain money as a penalty.",
+        questionBn: "আগে চলে গেলে বাড়িওয়ালা কি অগ্রিম রেখে দিতে পারেন?",
+        answerBn:
+          "চুক্তিই নির্ধারক, ঠিক এ কারণেই ফেরতের শর্ত লিখে রাখা জরুরি। শাস্তি হিসেবে টাকা আটকে রাখার অধিকার আইন দেয় না।",
+      },
+    ],
     contentMarkdown: `
 # How Much Advance Rent Can a Landlord Legally Demand?
 
