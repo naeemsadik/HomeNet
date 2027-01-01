@@ -63,6 +63,7 @@ describe("jsonLdDocument", () => {
     // Unset brand fields are left out rather than shipped as placeholders.
     expect(doc["@graph"][0]).not.toHaveProperty("telephone");
     expect(doc["@graph"][0]).not.toHaveProperty("geo");
+    expect(doc["@graph"][0].sameAs).toContain("https://www.facebook.com/profile.php?id=61595520292301");
   });
 
   it("cannot be broken out of its script tag", () => {
