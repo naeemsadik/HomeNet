@@ -79,9 +79,28 @@ describe("openExternalUrl (native)", () => {
 
     await Promise.resolve();
     await Promise.resolve();
-    expect(reportSpy).toHaveBeenCalledWith(failure, {
-      endpoint: FACEBOOK_PAGE_URL,
+    expect(reportSpy).toHaveBeenCalledWith(expect.any(Error), {
+      endpoint: "https://www.facebook.com",
       action: "openExternalUrl",
     });
+  });
+
+  it.each([
+    ["https://wa.me/8801700000000?text=Hello%20Rahim", "https://wa.me"],
+    ["tel:+8801700000000", "tel:"],
+    ["mailto:someone@example.com?body=Private", "mailto:"],
+  ])("keeps the number, address and message of %s out of the log", async (url, endpoint) => {
+    // Android repeats the whole link in the error it rejects with.
+    jest.spyOn(Linking, "openURL").mockRejectedValueOnce(new Error(`Could not open URL '${url}': No Activity found`));
+    const logged = jest.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(openExternalUrl(url)).toBe(true);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(logged).toHaveBeenCalledTimes(1);
+    const [, report] = logged.mock.calls[0];
+    expect(report.endpoint).toBe(endpoint);
+    expect(JSON.stringify(report)).not.toMatch(/8801700000000|Rahim|someone|Private/);
   });
 });
