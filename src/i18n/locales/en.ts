@@ -179,6 +179,10 @@ export const en = {
     quick2Q: "What is the lowest interest rate for a home loan in Bangladesh?",
     quick2A:
       "It depends on the bank, your income and the loan size. Bangladesh Bank publishes the rates that banks announce: for October 2026 its table lists home loan rates for 56 banks, from 4% at the lowest to 16% at the highest, and 45 of them quote within 9% to 15%. A very low figure may apply only to a particular scheme or borrower, so ask what you would actually be offered. The table covers banks only. The state-owned Bangladesh House Building Finance Corporation (BHBFC) and housing finance companies also lend for homes. Bangladesh Bank dropped its SMART reference rate formula in May 2024.",
+    quick3Q:
+      "How much home loan can I get in Bangladesh?",
+    quick3A:
+      "Usually up to 70% of the property's value. Bangladesh Bank's rules for housing loans keep a 70:30 debt-to-equity ratio, so at least 30% comes from your own money. A January 2026 circular also ties the most one borrower can get to the bank's own housing-loan default rate, from Tk 2 crore up to Tk 4 crore. Within those limits the bank checks how much of your monthly income the instalment would take, together with loans you already repay. Each lender sets its own cap on that share, so ask for it, then try your income in the calculator above.",
     quickNote:
       "Rates move over time. The bank figures above are announced rates for October 2026. Get a written quote from the lender before you budget.",
     metaTitle: "Mortgage Calculator for Bangladesh - HomeNet BD",
@@ -3110,6 +3114,14 @@ export const en = {
     quick3Q: "When do I pay stamp duty on a property?",
     quick3A:
       "Before or at the time the sale deed is executed, which section 17 of the Stamp Act 1899 requires, so it is not a bill that arrives later. Ask the Sub-Registry office how to pay it and which receipts to bring with the deed.",
+    quick4Q:
+      "Who pays stamp duty when buying or selling a house in Bangladesh?",
+    quick4A:
+      "The buyer, unless buyer and seller agree otherwise in writing. Section 29 of the Stamp Act 1899 puts the duty on a sale deed on the buyer by default. The seller pays no stamp duty, but does pay transfer tax (gain tax) under the Income Tax Act 2023, which is a separate charge.",
+    quick5Q:
+      "Is stamp duty different for a second home, a new flat or land in Bangladesh?",
+    quick5A:
+      "No. A sale deed carries the same 1.5% stamp duty whether it is for a second home, a new flat or a plot of land, and Schedule I lists no extra rate for buyers who already own property. What changes is the rest of the bill: a new flat bought from a developer carries VAT, and the deed value is checked against the government's rate for the mouza.",
     metaTitle: "Property Registration Steps, Stamp Duty & Fees - HomeNet BD",
     metaDescription:
       "How to register a flat or property in Bangladesh: the steps, the documents to bring, fees such as stamp duty and registration, and where to check rates.",
@@ -3349,6 +3361,14 @@ export const en = {
     faq4Q: "How can a seller maximize property valuation before listing?",
     faq4A:
       "Get the paperwork in order: up-to-date holding tax, utility bills, mutation and the original deeds. Small repairs and a thorough clean help buyers see the flat at its best. Do not count on getting the cost back.",
+    faq5Q:
+      "How can I find out the market value of my house or property in Bangladesh?",
+    faq5A:
+      "Compare it with recent sales of similar property in the same area, then check that against the price per square foot nearby and the government's rate for the mouza. Look for sales close by of a similar size, age and floor, and ask what they sold for, not what was asked. The mouza rate, which the Sub-Registry uses when it checks a deed, is often lower than the market price. For a quick first figure, try HomeNet's free Instant Valuation.",
+    faq6Q:
+      "Does it cost money to get a property valued in Bangladesh?",
+    faq6A:
+      "An online estimate is free. A formal valuation is not. HomeNet's Instant Valuation costs nothing and needs no sign-up, which is enough to set an asking price. A bank lending against the property will want its own valuation from a surveyor it approves, and that usually comes with a fee, so ask the bank what it charges before you apply.",
     ctaTitle:
       "Need an estimate for your property?",
     ctaDesc:

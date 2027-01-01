@@ -4,8 +4,17 @@ import { useRouter } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
 import { AlertCircle, ArrowRight, Building2, Check, ChevronDown, CircleHelp, Clock, Compass, FileCheck, Layers } from "@/components/icons";
 import { useResponsive } from "@/hooks/useResponsive";
-import { useTranslation } from "@/i18n";
+import { useTranslation, type TranslationKey } from "@/i18n";
 import { colorTokens, fonts, layout, radius, shadow, webPointer } from "@/theme";
+
+/** The guide's FAQ, shared by the page and its FAQPage schema so the two cannot drift. */
+export function valuationFaqEntries(t: (key: TranslationKey) => string): { question: string; answer: string }[] {
+  // The two most-searched questions lead, so the first card (open on load) answers one.
+  return (["faq5", "faq6", "faq1", "faq2", "faq3", "faq4"] as const).map((id) => ({
+    question: t(`propertyValuationGuide.${id}Q`),
+    answer: t(`propertyValuationGuide.${id}A`),
+  }));
+}
 
 export function PropertyValuationGuideScreen() {
   const { t } = useTranslation();
@@ -78,24 +87,7 @@ export function PropertyValuationGuideScreen() {
     },
   ];
 
-  const faqs = [
-    {
-      q: t("propertyValuationGuide.faq1Q"),
-      a: t("propertyValuationGuide.faq1A"),
-    },
-    {
-      q: t("propertyValuationGuide.faq2Q"),
-      a: t("propertyValuationGuide.faq2A"),
-    },
-    {
-      q: t("propertyValuationGuide.faq3Q"),
-      a: t("propertyValuationGuide.faq3A"),
-    },
-    {
-      q: t("propertyValuationGuide.faq4Q"),
-      a: t("propertyValuationGuide.faq4A"),
-    },
-  ];
+  const faqs = valuationFaqEntries(t).map((entry) => ({ q: entry.question, a: entry.answer }));
 
   return (
     <AppChrome>
@@ -324,11 +316,14 @@ export function PropertyValuationGuideScreen() {
                       <ChevronDown color={colorTokens.body} size={20} />
                     </View>
                   </Pressable>
-                  {isExpanded ? (
-                    <View style={styles.faqAnswerWrap}>
-                      <Text style={styles.faqAnswerText}>{faq.a}</Text>
-                    </View>
-                  ) : null}
+                  {/* Hidden, not unmounted: the static HTML must hold every
+                      answer the FAQPage markup lists. */}
+                  <View
+                    aria-hidden={!isExpanded}
+                    style={isExpanded ? styles.faqAnswerWrap : styles.faqAnswerHidden}
+                  >
+                    <Text style={styles.faqAnswerText}>{faq.a}</Text>
+                  </View>
                 </View>
               );
             })}
@@ -680,6 +675,10 @@ const styles = StyleSheet.create({
   },
   faqChevronWrapRotated: {
     transform: [{ rotate: "180deg" }],
+  },
+  faqAnswerHidden: {
+    height: 0,
+    overflow: "hidden",
   },
   faqAnswerWrap: {
     paddingHorizontal: 20,

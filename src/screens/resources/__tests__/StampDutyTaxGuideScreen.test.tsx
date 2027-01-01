@@ -52,7 +52,7 @@ describe("StampDutyTaxGuideScreen", () => {
       tree = renderer.create(<StampDutyTaxGuideScreen />);
     });
     const entries = stampDutyFaqEntries((key) => en.stampDutyGuide[key.split(".")[1] as "faq1Q"]);
-    expect(entries.length).toBe(8);
+    expect(entries.length).toBe(10);
     const fullText = textOf(tree!.root);
     for (const entry of entries) expect(fullText).toContain(entry.answer);
   });
@@ -94,6 +94,8 @@ describe("StampDutyTaxGuideScreen", () => {
       en.stampDutyGuide.quick1A,
       en.stampDutyGuide.quick2A,
       en.stampDutyGuide.quick3A,
+      en.stampDutyGuide.quick4A,
+      en.stampDutyGuide.quick5A,
     ].reduce((text, answer) => text.replace(answer, ""), fullText);
     expect(withoutSourcedAnswers).not.toMatch(/\d+(\.\d+)?\s?%/);
     expect(fullText).toContain(en.stampDutyGuide.feesNote);

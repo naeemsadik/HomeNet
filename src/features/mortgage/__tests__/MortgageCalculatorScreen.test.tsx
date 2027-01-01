@@ -51,7 +51,7 @@ describe("MortgageCalculatorScreen", () => {
   it("renders every answer the FAQ markup lists, with links to the sources", () => {
     const { root, text } = setup();
     const entries = mortgageFaqEntries((key) => en.mortgage[key.split(".")[1] as "quick1Q"]);
-    expect(entries.length).toBe(2);
+    expect(entries.length).toBe(3);
     for (const entry of entries) expect(text()).toContain(entry.answer);
     expect(text()).toContain(en.mortgage.sourceAverages);
     expect(text()).toContain(en.mortgage.sourceSmart);
