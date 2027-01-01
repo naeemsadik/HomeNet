@@ -1,4 +1,5 @@
 import { Linking, Platform } from "react-native";
+import { reportError } from "@/lib/errorLogger";
 
 const SAFE_LINK_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
 
@@ -65,7 +66,16 @@ export function openExternalUrl(url: string | null | undefined, onError?: () => 
   if (Platform.OS === "web" && typeof window !== "undefined" && /^https?:/i.test(safe)) {
     window.open(safe, "_blank", "noopener,noreferrer");
   } else {
-    Linking.openURL(safe).catch(() => onError?.());
+    void Linking.openURL(safe).catch(() => {
+      // Only the scheme and host: WhatsApp, phone and email links hold people's
+      // numbers and messages, and Android repeats the whole link in its error.
+      const { protocol, host } = new URL(safe);
+      reportError(new Error("Could not open an external link"), {
+        endpoint: host ? `${protocol}//${host}` : protocol,
+        action: "openExternalUrl",
+      });
+      onError?.();
+    });
   }
   return true;
 }

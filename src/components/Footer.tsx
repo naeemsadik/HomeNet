@@ -45,7 +45,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { openExternalUrl } from "@/lib/safeUrl";
+import { isSafeLinkUrl, openExternalUrl } from "@/lib/safeUrl";
 import { Facebook, Linkedin, Youtube } from "@/components/icons";
 
 const SOCIAL_ICONS = { Facebook, LinkedIn: Linkedin, YouTube: Youtube } as const;
@@ -66,13 +66,18 @@ function WebFooter({ style }: FooterProps) {
     <View style={styles.footerSocialIcons}>
       {SOCIAL_LINKS.map(({ name, url }) => {
         const Icon = SOCIAL_ICONS[name];
+        const webLinkProps =
+          Platform.OS === "web" && isSafeLinkUrl(url)
+            ? ({ href: url, hrefAttrs: { target: "_blank", rel: "noopener noreferrer" } } as Record<string, unknown>)
+            : undefined;
         return (
           <Pressable
             key={name}
             accessibilityRole="link"
             accessibilityLabel={name}
             hitSlop={8}
-            onPress={() => openExternalUrl(url)}
+            onPress={Platform.OS === "web" ? undefined : () => { if (isSafeLinkUrl(url)) openExternalUrl(url); }}
+            {...webLinkProps}
             style={({ pressed }) => [styles.socialIconBtn, webPointer, pressed && { opacity: 0.7 }]}
           >
             <Icon color={colorTokens.ink} size={18} strokeWidth={2} />
