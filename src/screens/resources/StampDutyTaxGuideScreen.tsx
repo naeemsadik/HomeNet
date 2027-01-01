@@ -20,6 +20,8 @@ export function stampDutyFaqEntries(t: (key: TranslationKey) => string): { quest
     { question: t("stampDutyGuide.quick1Q"), answer: t("stampDutyGuide.quick1A") },
     { question: t("stampDutyGuide.quick2Q"), answer: t("stampDutyGuide.quick2A") },
     { question: t("stampDutyGuide.quick3Q"), answer: t("stampDutyGuide.quick3A") },
+    { question: t("stampDutyGuide.quick4Q"), answer: t("stampDutyGuide.quick4A") },
+    { question: t("stampDutyGuide.quick5Q"), answer: t("stampDutyGuide.quick5A") },
     { question: t("stampDutyGuide.faq1Q"), answer: t("stampDutyGuide.faq1A") },
     { question: t("stampDutyGuide.faq2Q"), answer: t("stampDutyGuide.faq2A") },
     { question: t("stampDutyGuide.faq3Q"), answer: t("stampDutyGuide.faq3A") },

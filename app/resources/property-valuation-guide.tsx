@@ -1,10 +1,10 @@
 import { JsonLd } from "@/components/JsonLd";
 import { PageMeta } from "@/components/PageMeta";
 import { useTranslation } from "@/i18n";
-import { breadcrumbSchema, organizationSchema, ORGANIZATION_ID } from "@/lib/schema";
+import { breadcrumbSchema, faqPageSchema, organizationSchema, ORGANIZATION_ID } from "@/lib/schema";
 import type { SchemaNode } from "@/lib/schema/types";
 import { SITE_URL } from "@/lib/seo";
-import { PropertyValuationGuideScreen } from "@/screens/resources/PropertyValuationGuideScreen";
+import { PropertyValuationGuideScreen, valuationFaqEntries } from "@/screens/resources/PropertyValuationGuideScreen";
 
 export default function PropertyValuationGuideRoute() {
   const { t } = useTranslation();
@@ -48,6 +48,7 @@ export default function PropertyValuationGuideRoute() {
           organizationSchema(),
           breadcrumbSchema(crumbs),
           articleNode,
+          faqPageSchema(valuationFaqEntries(t), canonicalUrl),
         ]}
       />
       <PropertyValuationGuideScreen />

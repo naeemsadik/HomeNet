@@ -1,6 +1,6 @@
 import React from "react";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
-import { PropertyValuationGuideScreen } from "@/screens/resources/PropertyValuationGuideScreen";
+import { PropertyValuationGuideScreen, valuationFaqEntries } from "@/screens/resources/PropertyValuationGuideScreen";
 import { en } from "@/i18n";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -88,6 +88,17 @@ describe("PropertyValuationGuideScreen", () => {
     }
   });
 
+  it("renders every answer the FAQ markup lists, before any is opened", () => {
+    let tree: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<PropertyValuationGuideScreen />);
+    });
+    const entries = valuationFaqEntries((key) => en.propertyValuationGuide[key.split(".")[1] as "faq1Q"]);
+    expect(entries.length).toBe(6);
+    const fullText = textOf(tree!.root);
+    for (const entry of entries) expect(fullText).toContain(entry.answer);
+  });
+
   it("toggles FAQ accordion expansion when question is pressed", () => {
     let tree: renderer.ReactTestRenderer;
     act(() => {
@@ -103,17 +114,21 @@ describe("PropertyValuationGuideScreen", () => {
     );
     expect(faq2Buttons.length).toBeGreaterThan(0);
 
-    // Initial state: FAQ 2 answer not rendered
-    let fullText = textOf(tree!.root);
-    expect(fullText).not.toContain(en.propertyValuationGuide.faq2A);
+    // The answer is always in the page; aria-hidden says whether it is open.
+    const faq2Hidden = () =>
+      tree!.root
+        .findAll((node) => typeof node.props["aria-hidden"] === "boolean" && textOf(node).includes(en.propertyValuationGuide.faq2A))
+        .map((node) => node.props["aria-hidden"]);
+    expect(faq2Hidden()).toContain(true);
+    expect(faq2Hidden()).not.toContain(false);
 
     // Click to expand FAQ 2
     act(() => {
       faq2Buttons[0].props.onPress();
     });
 
-    fullText = textOf(tree!.root);
-    expect(fullText).toContain(en.propertyValuationGuide.faq2A);
+    expect(faq2Hidden()).toContain(false);
+    expect(faq2Hidden()).not.toContain(true);
   });
 
   it("navigates to /instant-valuation when CTA button is pressed", () => {

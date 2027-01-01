@@ -1,4 +1,5 @@
 import { BILLBOARDS_ENABLED, MESS_ENABLED } from "@/lib/features";
+import { FACEBOOK_PAGE_URL } from "@/lib/seo";
 import type { TranslationKey } from "@/i18n";
 
 export interface NavigationLinkItem {
@@ -181,9 +182,11 @@ export const MOBILE_LEGAL_ROWS: readonly (readonly NavigationLinkItem[])[] = [
 
 export const STUDENT_ACCOMMODATION_HREF: string | null = MESS_ENABLED ? "/mess" : null;
 
+export { FACEBOOK_PAGE_URL };
+
 /** HomeNet's social pages. Both footers show these and only these: every icon opens a real page. */
 export const SOCIAL_LINKS = [
-  { name: "Facebook", url: "https://www.facebook.com/homenetbd" },
+  { name: "Facebook", url: FACEBOOK_PAGE_URL },
   { name: "LinkedIn", url: "https://www.linkedin.com/company/homenetbd" },
   { name: "YouTube", url: "https://www.youtube.com/@homenetbd" },
 ] as const;

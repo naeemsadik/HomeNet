@@ -40,6 +40,10 @@ describe("MobileFooter", () => {
     for (const name of ["Facebook", "LinkedIn", "YouTube"]) {
       expect(container.querySelector(`[aria-label="${name}"]`)).toBeTruthy();
     }
+    const facebookLink = container.querySelector('a[aria-label="Facebook"]');
+    expect(facebookLink?.getAttribute("href")).toBe("https://www.facebook.com/profile.php?id=61595520292301");
+    expect(facebookLink?.getAttribute("target")).toBe("_blank");
+    expect(facebookLink?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(container.textContent).toContain("HOMENET BD (PVT.) LTD.");
     for (const name of ["X", "Instagram", "TikTok"]) {
       expect(container.querySelector(`[aria-label="${name}"]`)).toBeNull();

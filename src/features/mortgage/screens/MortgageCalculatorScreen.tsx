@@ -87,6 +87,7 @@ export function mortgageFaqEntries(t: (key: TranslationKey) => string): { questi
   return [
     { question: t("mortgage.quick1Q"), answer: t("mortgage.quick1A") },
     { question: t("mortgage.quick2Q"), answer: t("mortgage.quick2A") },
+    { question: t("mortgage.quick3Q"), answer: t("mortgage.quick3A") },
   ];
 }
 

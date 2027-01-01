@@ -4,6 +4,8 @@ export const SITE_URL = "https://www.homenetbd.com";
 export const SITE_NAME = "HomeNet BD";
 /** Shown when a link is shared (WhatsApp, Facebook, X). Lives in `public/`. */
 export const SITE_SHARE_IMAGE = `${SITE_URL}/og-image.png`;
+/** Canonical HomeNet BD Facebook Page URL. */
+export const FACEBOOK_PAGE_URL = "https://www.facebook.com/profile.php?id=61595520292301";
 
 /**
  * Pages that only mean something to a signed-in person. They show a sign-in

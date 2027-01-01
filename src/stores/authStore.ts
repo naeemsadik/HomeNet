@@ -33,7 +33,7 @@ interface AuthState {
   /** Signs in or up with the credential (ID token) Google Identity Services returns. */
   googleLogin: (idToken: string) => Promise<boolean>;
   logout: () => Promise<void>;
-  fetchMe: () => Promise<void>;
+  fetchMe: (options?: { silentAuthProbe?: boolean }) => Promise<void>;
   fetchUserRoles: (userId: string) => Promise<void>;
   changePassword: (dto: ChangePasswordDto) => Promise<boolean>;
   clearError: () => void;
@@ -41,7 +41,11 @@ interface AuthState {
   resetSession: () => void;
 }
 
-/** 401: the refresh in apiClient failed too. 404: the account is gone. */
+/**
+ * 401: the refresh in apiClient failed too. 404: the account is gone. Not 403: the API
+ * never answers /v1/auth/me with it, so it comes from a proxy or firewall in between and
+ * says nothing about the session.
+ */
 function isSessionGone(error: unknown) {
   const status = toApiError(error).status;
   return status === 401 || status === 404;
@@ -146,10 +150,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  fetchMe: async () => {
+  fetchMe: async (options) => {
     set({ loading: true, error: null, errorCode: null });
     try {
-      const response = await getCurrentUser();
+      const response = await getCurrentUser(
+        options?.silentAuthProbe ? { expectedStatuses: [401] } : undefined,
+      );
       if (!response.data) throw new Error(response.message || "Profile not found");
       const me = response.data;
       set({
@@ -225,7 +231,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (get().hydrated) return;
     try {
       if (await getAccessToken()) {
-        await fetchMeWithRetry(get().fetchMe);
+        await fetchMeWithRetry(() => get().fetchMe({ silentAuthProbe: true }));
         void useSavedStore.getState().syncGuestSaves();
       }
     } catch (error) {

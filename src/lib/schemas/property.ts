@@ -164,7 +164,6 @@ export const upsertPropertyDtoSchema = z
 
 /**
  * Resolves the `area_id` payload value for listing create/edit:
- * - Explicit clear -> `null`
  * - Non-empty ID -> trimmed string
  * - Blank with valid pin -> `undefined` (omitted so backend auto-fills from pin)
  * - Blank without valid pin -> throws validation error (no locationless listings, never sends `""`)
@@ -173,9 +172,7 @@ export function resolveListingAreaIdPayload(input: {
   areaId?: string | null;
   locationLat?: number | null;
   locationLng?: number | null;
-  areaCleared?: boolean;
-}): string | null | undefined {
-  if (input.areaCleared) return null;
+}): string | undefined {
   const trimmed = typeof input.areaId === "string" ? input.areaId.trim() : "";
   if (trimmed.length > 0) return trimmed;
   if (isValidCoordinatePair(input.locationLat, input.locationLng)) return undefined;
