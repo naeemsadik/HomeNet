@@ -7,6 +7,9 @@ import { filtersFromParams, toApiFilters } from "@/features/property/utils/searc
 import { useLanguageStore } from "@/i18n";
 import { SitemapScreen } from "@/screens/SitemapScreen";
 
+// The Content Portal's guides are not what these tests check; keep them offline.
+jest.mock("@/features/news/hooks/usePropertyGuides", () => ({ usePropertyGuides: () => ({ data: undefined }) }));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 jest.mock("expo-router", () => ({

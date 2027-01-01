@@ -6,6 +6,9 @@ import { useLanguageStore } from "@/i18n";
 import { isPrivatePath } from "@/lib/seo";
 import { SitemapScreen } from "@/screens/SitemapScreen";
 
+// The Content Portal's guides are not what these tests check; keep them offline.
+jest.mock("@/features/news/hooks/usePropertyGuides", () => ({ usePropertyGuides: () => ({ data: undefined }) }));
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 // `var`: the navigation constants read the flag while the imports above are still loading.
 // eslint-disable-next-line no-var

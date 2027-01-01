@@ -48,6 +48,13 @@ export function getLocalizedGuideContent(
   lang: SupportedLanguage,
 ): string {
   if (!guide) return "";
+  // A Content Portal guide may have its text in one language only (a video
+  // guide needs just one), or none at all (a video or a photo story). Show the
+  // other language rather than nothing, and never the excerpt as if it were
+  // the article.
+  if (guide.origin === "api") {
+    return (lang === "bn" ? guide.contentMarkdownBn || guide.contentMarkdown : guide.contentMarkdown || guide.contentMarkdownBn) || "";
+  }
   if (lang === "bn" && guide.contentMarkdownBn) {
     return guide.contentMarkdownBn;
   }

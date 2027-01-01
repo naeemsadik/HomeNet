@@ -1,24 +1,33 @@
 import { useLocalSearchParams } from "expo-router";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
-import { loadGuideBody, type LoadedGuideBody } from "@/content/lawGuides/load";
+import { loadGuideBody } from "@/content/lawGuides/load";
+import { fetchGuideExport, guideCard } from "@/features/news/api/guideExport";
+import type { GuideSnapshot } from "@/features/news/hooks/usePropertyGuides";
 import { GuideDetailScreen } from "@/features/news/screens/GuideDetailScreen";
 import { BuildSnapshot } from "@/lib/buildSnapshot";
 import { oncePerBuild, setBuildSnapshot } from "@/lib/buildTimeApi";
 
 /**
- * Each curated guide is exported as its own static page, with its own title,
- * canonical and text in the HTML. The title and description are set by
+ * Each guide is exported as its own static page, with its own title, canonical
+ * and text in the HTML. The title and description are set by
  * GuideDetailScreen from the guide itself.
  *
- * The article text is not in the main bundle (see content/lawGuides), so the
- * build loads it here and puts it in the page.
+ * Two sources: the bundled guides (whose article text is not in the main
+ * bundle, see content/lawGuides, so the build loads it here) and the Content
+ * Portal's published guides from `/v1/guides/export`. On a shared slug the
+ * Portal's copy wins. When the export cannot be read, the build goes on with
+ * the bundled guides and says so in its log (see guideExport).
  */
 export function generateStaticParams() {
   return oncePerBuild("guides", async () => {
-    await Promise.all(
-      CURATED_PROPERTY_GUIDES.map(async ({ slug }) => setBuildSnapshot(`/guides/${slug}`, await loadGuideBody(slug))),
-    );
-    return CURATED_PROPERTY_GUIDES.map(({ slug }) => ({ slug }));
+    const { guides: fromApi } = await oncePerBuild("guides-export", () => fetchGuideExport());
+    const apiSlugs = new Set(fromApi.map((guide) => guide.slug));
+    // The archive (app/guides/index.tsx) has no generateStaticParams of its own to do this.
+    if (fromApi.length) setBuildSnapshot("/guides", fromApi.map(guideCard));
+    for (const guide of fromApi) setBuildSnapshot(`/guides/${guide.slug}`, { apiGuide: guide } satisfies GuideSnapshot);
+    const bundled = CURATED_PROPERTY_GUIDES.filter(({ slug }) => !apiSlugs.has(slug));
+    await Promise.all(bundled.map(async ({ slug }) => setBuildSnapshot(`/guides/${slug}`, await loadGuideBody(slug))));
+    return [...fromApi.map(({ slug }) => ({ slug })), ...bundled.map(({ slug }) => ({ slug }))];
   });
 }
 
@@ -26,6 +35,6 @@ export default function GuideDetailRoute() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const key = String(slug || "");
   return (
-    <BuildSnapshot<LoadedGuideBody> key={key} render={(snapshot) => <GuideDetailScreen slug={key} snapshot={snapshot} />} />
+    <BuildSnapshot<GuideSnapshot> key={key} render={(snapshot) => <GuideDetailScreen slug={key} snapshot={snapshot} />} />
   );
 }

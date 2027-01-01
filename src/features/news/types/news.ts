@@ -58,11 +58,29 @@ export interface GuideVideoEmbed {
   /** The platform's player page. Width and height are set when it is shown. */
   embedUrl: string;
   aspectRatio: "9:16" | "16:9";
-  creatorName: string;
+  /** Left out when the editor credited nobody: the credit line then names the platform only. */
+  creatorName?: string;
   creatorNameBn?: string;
   creatorUrl?: string;
   /** e.g. "0:21" */
   durationLabel?: string;
+  /** The editor's note about the video (the API's `attribution.disclaimer_*`). Plain text. */
+  disclaimer?: string;
+  disclaimerBn?: string;
+}
+
+/** A cover the editor uploaded. Only guides from the Content Portal carry one. */
+export interface GuideCoverImage {
+  url: string;
+  alt?: string;
+  altBn?: string;
+}
+
+/** A short boxed note an editor adds to a guide. Plain text, never markup. */
+export interface GuideRiskNote {
+  type: "warning" | "legal_notice" | "tip";
+  text: string;
+  textBn: string;
 }
 
 export interface PropertyGuide {
@@ -129,6 +147,18 @@ export interface PropertyGuide {
   related?: string[];
   /** Shown under the headline in place of the cover photo, until play a placeholder only. */
   video?: GuideVideoEmbed;
+  /**
+   * Set only on guides from the Content Portal. `null` means the editor chose
+   * no cover, so the page and the card show none (no stock photo, no empty
+   * box). Bundled guides leave it out and keep their photo.
+   */
+  coverImage?: GuideCoverImage | null;
+  /** The Bangla `seoTitle` and `seoDescription`, from the Content Portal. */
+  seoTitleBn?: string;
+  seoDescriptionBn?: string;
+  riskNote?: GuideRiskNote;
+  /** Where the guide came from. "api" is the Content Portal. */
+  origin?: "api";
 }
 
 export interface PropertyGuideList {

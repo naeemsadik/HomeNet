@@ -1,13 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   curatedGuideBySlug,
-  curatedGuideList,
   fetchPropertyGuides,
   fetchPropertyGuideBySlug,
+  seededGuideList,
   withGuideBody,
 } from "../api/newsApi";
 import type { LoadedGuideBody } from "@/content/lawGuides/load";
-import type { FetchPropertyGuidesParams } from "../types/news";
+import type { FetchPropertyGuidesParams, PropertyGuide } from "../types/news";
+
+/**
+ * What the build put in a guide's page: a Content Portal guide whole, or the
+ * article text of a bundled one. Server and browser render the same one, so
+ * the page hydrates without a mismatch.
+ */
+export type GuideSnapshot = LoadedGuideBody | { apiGuide: PropertyGuide };
+
+const isApiSnapshot = (snapshot: GuideSnapshot | undefined): snapshot is { apiGuide: PropertyGuide } =>
+  Boolean(snapshot && "apiGuide" in snapshot && snapshot.apiGuide);
 
 /**
  * Editorial content changes rarely; cache hard so the app stays fast.
@@ -19,14 +29,16 @@ import type { FetchPropertyGuidesParams } from "../types/news";
  * HTML would otherwise carry the empty state and no link to a single guide.
  * The seed is marked stale, so the API replaces it once that endpoint ships.
  */
-export function usePropertyGuides(options?: number | FetchPropertyGuidesParams) {
+export function usePropertyGuides(options?: number | FetchPropertyGuidesParams, apiSeed?: PropertyGuide[]) {
   const params: FetchPropertyGuidesParams =
     typeof options === "number" ? { limit: options } : options || {};
 
   return useQuery({
     queryKey: ["guides", params],
     queryFn: () => fetchPropertyGuides(params),
-    initialData: () => curatedGuideList(params),
+    // The archive passes the guides the build exported, so its HTML and its first
+    // render in the browser list the same cards.
+    initialData: () => seededGuideList(params, apiSeed),
     initialDataUpdatedAt: 0,
     staleTime: 10 * 60 * 1000, // 10 minutes
     gcTime: 30 * 60 * 1000,    // 30 minutes
@@ -44,13 +56,18 @@ export function usePropertyGuides(options?: number | FetchPropertyGuidesParams) 
  * app/guides/[slug].tsx). Without it, a guide shows its summary until the text
  * has loaded.
  */
-export function usePropertyGuide(slug: string, snapshot?: LoadedGuideBody) {
+export function usePropertyGuide(slug: string, snapshot?: GuideSnapshot) {
   const curated = curatedGuideBySlug(slug);
+  const seed = isApiSnapshot(snapshot)
+    ? snapshot.apiGuide
+    : curated
+      ? withGuideBody(curated, snapshot as LoadedGuideBody | undefined)
+      : undefined;
   return useQuery({
     queryKey: ["guide", slug],
     queryFn: () => fetchPropertyGuideBySlug(slug),
     enabled: Boolean(slug),
-    initialData: curated ? withGuideBody(curated, snapshot) : undefined,
+    initialData: seed,
     // With the text already here there is nothing left to fetch.
     initialDataUpdatedAt: () => (snapshot ? Date.now() : 0),
     staleTime: 10 * 60 * 1000, // 10 minutes

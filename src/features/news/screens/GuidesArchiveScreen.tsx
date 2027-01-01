@@ -67,8 +67,11 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
       hoverStyle={styles.cardHovered}
       style={styles.card}
     >
+      {/* A Content Portal guide posted without a cover shows none: no stock photo, no empty box. */}
+      {guide.coverImage === null ? null : (
       <View style={styles.cardThumb}>
         <Image
+          accessibilityLabel={(language === "bn" && guide.coverImage?.altBn) || guide.coverImage?.alt || undefined}
           source={{ uri: image.uri }}
           style={styles.cardImage}
           contentFit="cover"
@@ -77,6 +80,7 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
           onError={image.onError}
         />
       </View>
+      )}
 
       <View style={styles.cardBody}>
         <View style={styles.badgeRow}>
@@ -124,13 +128,14 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
   );
 });
 
-export function GuidesArchiveScreen() {
+/** `apiGuides`: the Content Portal guides the build exported into this page, so the HTML lists them too. */
+export function GuidesArchiveScreen({ apiGuides }: { apiGuides?: PropertyGuide[] } = {}) {
   const { t } = useTranslation();
   const { isPhone, isTablet, width } = useResponsive();
   const [activeTab, setActiveTab] = useState<GuideTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, isLoading, isError, refetch } = usePropertyGuides({ limit: 200 });
+  const { data, isLoading, isError, refetch } = usePropertyGuides({ limit: 200 }, apiGuides);
   const allGuides = useMemo(() => data?.items ?? [], [data]);
 
   const filteredGuides = useMemo(() => {

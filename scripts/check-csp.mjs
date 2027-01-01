@@ -99,3 +99,14 @@ if (missing.size) {
   process.exit(1);
 }
 console.log(`check-csp: ${inlineCount} inline scripts, all allowed by script-src.`);
+
+// Guide videos play in the platforms' own players (src/features/news/utils/guideVideo.ts).
+// A host missing from frame-src shows a blank box instead of the video.
+const frameSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("frame-src ")) || "";
+const playerHosts = ["https://www.facebook.com", "https://www.youtube.com", "https://www.youtube-nocookie.com"];
+const blockedPlayers = playerHosts.filter((host) => !frameSrc.split(/\s+/).includes(host));
+if (blockedPlayers.length) {
+  console.error(`check-csp: frame-src does not allow the guide video player(s): ${blockedPlayers.join(", ")}`);
+  process.exit(1);
+}
+console.log(`check-csp: frame-src allows the ${playerHosts.length} guide video players.`);

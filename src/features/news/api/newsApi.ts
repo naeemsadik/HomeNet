@@ -1,7 +1,5 @@
 import type { FaqEntry } from "@/lib/schema";
 import { z } from "@/lib/zod";
-import apiClient from "@/services/apiClient";
-import type { ApiResponse } from "@/types/api";
 import { isSafeLinkUrl } from "@/lib/safeUrl";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
 import { loadGuideBody, type LoadedGuideBody } from "@/content/lawGuides/load";
@@ -14,7 +12,10 @@ import type {
   PropertyGuide,
   PropertyGuideList,
 } from "../types/news";
+import { ApiError } from "@/services/apiClient";
+import { getPublicGuide, listPublicGuides, MAX_PAGE_SIZE } from "@/services/contentApi";
 import { resolveGuideImage } from "../utils/guideImageStrategy";
+import { guideFromContent, mergeGuides } from "../utils/contentGuide";
 import { parseGuideVideo } from "../utils/guideVideo";
 
 /**
@@ -249,7 +250,12 @@ function normalizeFaq(raw: unknown): FaqEntry[] | undefined {
  * Filters the in-memory curated guides for zero-latency local fallback.
  */
 function filterCuratedGuides(params: FetchPropertyGuidesParams): PropertyGuideList {
-  let filtered = CURATED_PROPERTY_GUIDES.map(normalizeGuide);
+  return filterGuides(CURATED_PROPERTY_GUIDES.map(normalizeGuide), params);
+}
+
+/** Filters and pages a guide list the way the archive asks for it. */
+function filterGuides(all: PropertyGuide[], params: FetchPropertyGuidesParams): PropertyGuideList {
+  let filtered = all;
 
   if (params.category && params.category !== "All") {
     filtered = filtered.filter(
@@ -291,107 +297,84 @@ function filterCuratedGuides(params: FetchPropertyGuidesParams): PropertyGuideLi
 }
 
 /**
- * The API has no `/v1/guides` module yet. Asking anyway logged a 404 in the
- * browser console on every home and guides page view before the curated
- * fallback kicked in. Flip this once the backend ships the endpoint.
+ * Guides come from two places: the bundled list (content/curatedGuides) and
+ * the Content Portal API (`/v1/guides`). Both are shown, and on a shared slug
+ * the API's copy wins.
  *
- * While it is off, every guide is curated and exported as its own page, so
- * vercel.json has no /guides/:slug rewrite and an unknown slug answers a real
- * 404. Guides from the API would not be exported: when flipping this, add
- * { "source": "/guides/:slug", "destination": "/guides/[slug]" } back to its
- * rewrites.
+ * Production does not have the route until the API's content release is
+ * deployed there, and answers 404 with code 1002 ("Cannot GET"). The first
+ * such answer turns the API off for the rest of the visit, so a reader's
+ * console gets one 404, not one per page.
  */
-const GUIDES_API_ENABLED = false;
+let guidesRouteMissing = false;
+const ROUTE_MISSING = 1002;
 
-/** A page of guides as the API would send it: every item is unchecked until parseGuide. */
-type RawGuideList = {
-  items?: unknown[];
-  total?: number;
-  page?: number;
-  limit?: number;
-  total_pages?: number;
-  totalPages?: number;
-};
+function noteRouteMissing(error: unknown): void {
+  if (error instanceof ApiError && error.status === 404 && error.errorCode === ROUTE_MISSING) guidesRouteMissing = true;
+}
+
+/** For tests: forget that the route was missing. */
+export function resetGuidesRouteCheck(): void {
+  guidesRouteMissing = false;
+}
+
+/** The newest published guides from the API, or none when it cannot answer. Lists carry no article text. */
+async function apiGuideCards(): Promise<PropertyGuide[]> {
+  if (guidesRouteMissing) return [];
+  try {
+    const page = await listPublicGuides({ limit: MAX_PAGE_SIZE, page: 1 });
+    return page.items.map(guideFromContent).filter((guide): guide is PropertyGuide => guide !== null);
+  } catch (error) {
+    noteRouteMissing(error);
+    return [];
+  }
+}
 
 /**
- * Fetches the property guides and news feed.
- *
- * Tries the backend `/v1/guides` endpoint first. If the backend module is not yet deployed,
- * encounters a network issue, or returns empty, it falls back seamlessly to the curated guides.
+ * Fetches the property guides and news feed: the API's newest guides merged
+ * with the bundled ones, then filtered and paged here. The public API pages
+ * but does not search, and it holds few guides, so one page of 50 is enough
+ * for now; past that, the oldest API guides still reach the archive through
+ * the build's export.
  */
 export async function fetchPropertyGuides(
   options?: FetchPropertyGuidesParams | number,
 ): Promise<PropertyGuideList> {
   const params: FetchPropertyGuidesParams =
     typeof options === "number" ? { limit: options } : options || {};
-
-  if (!GUIDES_API_ENABLED) return filterCuratedGuides(params);
-
-  try {
-    const apiParams: Record<string, string | number> = {
-      limit: params.limit || 10,
-      page: params.page || 1,
-    };
-
-    if (params.category && params.category !== "All") {
-      apiParams.category = params.category;
-    }
-    if (params.sourceType) {
-      apiParams.source_type = params.sourceType;
-    }
-    if (params.search) {
-      apiParams.search = params.search;
-    }
-
-    const { data } = await apiClient.get<ApiResponse<RawGuideList>>("/v1/guides", {
-      params: apiParams,
-      timeout: 5000,
-    });
-
-    if (data?.data && Array.isArray(data.data.items) && data.data.items.length > 0) {
-      return {
-        items: data.data.items
-          .map(parseGuide)
-          .filter((guide: PropertyGuide | null): guide is PropertyGuide => guide !== null),
-        total: data.data.total ?? data.data.items.length,
-        page: data.data.page ?? params.page ?? 1,
-        limit: data.data.limit ?? params.limit ?? 10,
-        totalPages: data.data.total_pages ?? data.data.totalPages ?? 1,
-      };
-    }
-
-    // Fall back if response data is null or empty
-    return filterCuratedGuides(params);
-  } catch {
-    // Graceful offline fallback
-    return filterCuratedGuides(params);
-  }
+  const bundled = CURATED_PROPERTY_GUIDES.map(normalizeGuide);
+  if (params.sourceType === "rss") return filterGuides(bundled, params);
+  return filterGuides(mergeGuides(await apiGuideCards(), bundled), params);
 }
 
 /**
- * Fetches a single property guide by its slug.
+ * Fetches a single property guide by its slug: the API's copy when it has
+ * one, else the bundled one with its article text.
  */
 export async function fetchPropertyGuideBySlug(
   slug: string,
 ): Promise<PropertyGuide | null> {
   if (!slug) return null;
 
-  if (GUIDES_API_ENABLED) {
+  if (!guidesRouteMissing) {
     try {
-      const { data } = await apiClient.get<ApiResponse<unknown>>(`/v1/guides/${slug}`, {
-        timeout: 5000,
-      });
-
-      const guide = parseGuide(data?.data);
+      const guide = guideFromContent(await getPublicGuide(slug));
       if (guide) return guide;
-    } catch {
-      // Ignore and check curated fallback
+    } catch (error) {
+      // 1900 is "no such published guide": the bundled list may still have it.
+      noteRouteMissing(error);
     }
   }
 
   const guide = curatedGuideBySlug(slug);
   if (!guide) return null;
   return withGuideBody(guide, await loadGuideBody(slug));
+}
+
+/** The bundled list with the API guides the build exported, as the archive's first render. */
+export function seededGuideList(params: FetchPropertyGuidesParams, apiGuides: PropertyGuide[] | undefined): PropertyGuideList {
+  if (!apiGuides?.length || params.sourceType === "rss") return filterCuratedGuides(params);
+  return filterGuides(mergeGuides(apiGuides, CURATED_PROPERTY_GUIDES.map(normalizeGuide)), params);
 }
 
 /** A guide from the bundled list with the part that is loaded on its own page only. */
