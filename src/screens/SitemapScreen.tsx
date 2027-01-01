@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { AppChrome } from "@/components/AppChrome";
 import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
+import { LAW_GUIDE_SUMMARIES } from "@/content/lawGuides";
+import { getLocalizedGuideTitle } from "@/features/news/utils/guideTranslators";
 import { useTranslation } from "@/i18n";
 import { BILLBOARDS_ENABLED } from "@/lib/features";
 import { colorTokens, fonts, layout, webPointer } from "@/theme";
@@ -101,6 +103,7 @@ export function SitemapScreen() {
         { label: "Shop and Office Space Rent in Dhaka", labelBn: "ঢাকায় দোকান ও অফিস ভাড়া", href: "/guides/shop-office-space-rent-dhaka" },
         { label: "Garage and Car Parking Rent in Dhaka", labelBn: "ঢাকায় গ্যারেজ ও পার্কিং ভাড়া", href: "/guides/garage-car-parking-rent-dhaka" },
         { label: "Billboard and Outdoor Ad Space Rent", labelBn: "বিলবোর্ড ও আউটডোর বিজ্ঞাপনের জায়গা ভাড়া", href: "/guides/billboard-advertising-space-rent-dhaka" },
+        ...LAW_GUIDE_SUMMARIES.map((guide) => ({ label: getLocalizedGuideTitle(guide, language), href: guide.href })),
       ],
     },
     {

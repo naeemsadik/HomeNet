@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+jest.mock("@/features/presence/LiveVisitors", () => ({ LiveVisitors: () => null }));
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 jest.mock("expo-router", () => {
   const React = require("react");

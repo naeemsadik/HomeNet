@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import renderer, { act, type ReactTestInstance } from "react-test-renderer";
 import { PropertyNewsTrendsScreen } from "@/screens/resources/PropertyNewsTrendsScreen";
@@ -6,7 +7,11 @@ import { en } from "@/i18n";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: mockPush }),
+  Link: ({ children }: { children: React.ReactNode }) => children,
+  router: { push: jest.fn() },
+}));
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 
 let mockAppChromeProps: Record<string, unknown> = {};
@@ -26,7 +31,11 @@ const textOf = (node: ReactTestInstance | string | number | null | undefined): s
 const render = () => {
   let tree: renderer.ReactTestRenderer;
   act(() => {
-    tree = renderer.create(<PropertyNewsTrendsScreen />);
+    tree = renderer.create(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { gcTime: 0 } } })}>
+        <PropertyNewsTrendsScreen />
+      </QueryClientProvider>,
+    );
   });
   return tree!;
 };
@@ -49,11 +58,13 @@ describe("PropertyNewsTrendsScreen", () => {
     expect(textOf(h1[0])).toContain(en.propertyNewsTrends.headline);
   });
 
-  it("says plainly that there is no news yet, and invents none", () => {
-    const text = textOf(render().root);
-    expect(text).toContain("We do not publish news");
-    expect(text).not.toMatch(/Subscribe|newsletter|read\b/i);
-    expect(text).not.toMatch(/\d+(\.\d+)?\s?%/);
+  it("lists the law updates, says they are not our rules, and invents no figures", () => {
+    const tree = render();
+    const text = textOf(tree.root);
+    expect(text).toContain("We did not make these rules");
+    expect(text).toContain("Property Laws");
+    expect(tree.root.findAll((n) => n.props.href === "/guides/new-property-laws-bangladesh-2026").length).toBeGreaterThan(0);
+    expect(text).not.toMatch(/Subscribe|newsletter/i);
   });
 
   it("links to the three pages that hold real information", () => {

@@ -4,9 +4,13 @@ import apiClient from "@/services/apiClient";
 import type { ApiResponse } from "@/types/api";
 import { isSafeLinkUrl } from "@/lib/safeUrl";
 import { CURATED_PROPERTY_GUIDES } from "@/content/curatedGuides";
+import { loadGuideBody, type LoadedGuideBody } from "@/content/lawGuides/load";
 import type {
   FetchPropertyGuidesParams,
   GuideCategory,
+  GuideOffice,
+  GuideSource,
+  GuideTopic,
   PropertyGuide,
   PropertyGuideList,
 } from "../types/news";
@@ -75,6 +79,23 @@ const guideSchema = z.object({
   faq: z
     .array(z.object({ question: z.string(), answer: z.string(), questionBn: z.string().optional(), answerBn: z.string().optional() }))
     .optional(),
+  topics: z.array(z.enum(["news", "rent", "legal", "buysell", "tax"])).optional(),
+  // normalizeSources and normalizeOffice have already checked the addresses.
+  sources: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        titleBn: z.string().optional(),
+        publisher: z.string().min(1),
+        publisherBn: z.string().optional(),
+        author: z.string().optional(),
+        url: z.string(),
+        kind: z.enum(["official", "article"]),
+      }),
+    )
+    .optional(),
+  confirmWith: z.object({ name: z.string().min(1), nameBn: z.string().min(1), url: z.string() }).optional(),
+  related: z.array(z.string()).optional(),
   // parseGuideVideo has already checked the addresses.
   video: z
     .object({
@@ -175,8 +196,26 @@ function normalizeGuide(raw: any): PropertyGuide {
     contentMarkdownBn: raw.content_markdown_bn ?? raw.contentMarkdownBn ?? null,
     author,
     faq: normalizeFaq(raw.faq),
+    topics: Array.isArray(raw.topics) ? raw.topics.filter((topic: unknown) => TOPICS.has(topic as GuideTopic)) : undefined,
+    sources: normalizeSources(raw.sources),
+    confirmWith: normalizeOffice(raw.confirm_with ?? raw.confirmWith),
+    related: Array.isArray(raw.related) ? raw.related.filter((slug: unknown) => typeof slug === "string") : undefined,
     video: parseGuideVideo(raw.video),
   };
+}
+
+const TOPICS = new Set<GuideTopic>(["news", "rent", "legal", "buysell", "tax"]);
+
+/** The credited pages, without any whose link we would not open. */
+function normalizeSources(raw: unknown): GuideSource[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const sources = (raw as GuideSource[]).filter((source) => source?.title && source.publisher && isSafeLinkUrl(source.url));
+  return sources.length ? sources : undefined;
+}
+
+function normalizeOffice(raw: unknown): GuideOffice | undefined {
+  const office = raw as GuideOffice | null | undefined;
+  return office?.name && office.nameBn && isSafeLinkUrl(office.url) ? office : undefined;
 }
 
 /**
@@ -350,7 +389,14 @@ export async function fetchPropertyGuideBySlug(
     }
   }
 
-  return curatedGuideBySlug(slug);
+  const guide = curatedGuideBySlug(slug);
+  if (!guide) return null;
+  return withGuideBody(guide, await loadGuideBody(slug));
+}
+
+/** A guide from the bundled list with the part that is loaded on its own page only. */
+export function withGuideBody(guide: PropertyGuide, body: LoadedGuideBody | null | undefined): PropertyGuide {
+  return body ? { ...guide, ...body } : guide;
 }
 
 /**
@@ -367,7 +413,7 @@ export function curatedGuideList(params: FetchPropertyGuidesParams): PropertyGui
   return filterCuratedGuides(params);
 }
 
-/** The bundled copy of a guide, or null. Shown before the API answers. */
+/** The bundled copy of a guide, or null. The guides in content/lawGuides have no article text here. */
 export function curatedGuideBySlug(slug: string): PropertyGuide | null {
   const fallback = CURATED_PROPERTY_GUIDES.find((g) => g.slug === slug);
   return fallback ? normalizeGuide(fallback) : null;

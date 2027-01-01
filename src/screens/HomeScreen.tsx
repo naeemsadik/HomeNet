@@ -18,6 +18,7 @@ import { HomeNetExplainerSection } from "@/components/landing/HomeNetExplainerSe
 import { BrowseHubSection } from "@/components/landing/BrowseHubSection";
 import { BuildSnapshot } from "@/lib/buildSnapshot";
 import type { HubArea } from "@/lib/browseHub";
+import { LiveVisitors } from "@/features/presence/LiveVisitors";
 import { PropertyGuidesSection } from "@/features/news/components/PropertyGuidesSection";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
@@ -214,6 +215,7 @@ export function HomeScreen() {
           <MobileHeroSearchCard />
         </View>
       ) : null}
+      <LiveVisitors style={isMobile ? styles.liveVisitorsMobile : styles.liveVisitors} />
 
       {isMobile ? (
         <MobileHomeSections />
