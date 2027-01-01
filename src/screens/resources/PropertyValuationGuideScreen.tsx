@@ -316,11 +316,14 @@ export function PropertyValuationGuideScreen() {
                       <ChevronDown color={colorTokens.body} size={20} />
                     </View>
                   </Pressable>
-                  {isExpanded ? (
-                    <View style={styles.faqAnswerWrap}>
-                      <Text style={styles.faqAnswerText}>{faq.a}</Text>
-                    </View>
-                  ) : null}
+                  {/* Hidden, not unmounted: the static HTML must hold every
+                      answer the FAQPage markup lists. */}
+                  <View
+                    aria-hidden={!isExpanded}
+                    style={isExpanded ? styles.faqAnswerWrap : styles.faqAnswerHidden}
+                  >
+                    <Text style={styles.faqAnswerText}>{faq.a}</Text>
+                  </View>
                 </View>
               );
             })}
@@ -672,6 +675,10 @@ const styles = StyleSheet.create({
   },
   faqChevronWrapRotated: {
     transform: [{ rotate: "180deg" }],
+  },
+  faqAnswerHidden: {
+    height: 0,
+    overflow: "hidden",
   },
   faqAnswerWrap: {
     paddingHorizontal: 20,

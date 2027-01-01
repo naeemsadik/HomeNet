@@ -1665,18 +1665,18 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
       {
         question: "Do you get your rent advance back in Bangladesh?",
         answer:
-          "In law, yes. A landlord has no right to keep it. The Premises Rent Control Act 1991 allows at most one month's rent in advance without the Rent Controller's written permission, and it bars security deposits, so an advance is your money held against rent. When and how it comes back depends on your agreement, so write down whether it is adjusted against the last month's rent or refunded within a set number of days after you move out.",
+          "Yes for anything above one month's rent, if you claim it in time. The Premises Rent Control Act 1991 bars security deposits and lets a landlord take at most one month's rent in advance without the Rent Controller's permission. If you paid more, section 14 lets the Rent Controller order it refunded or adjusted, but you must apply within six months of paying it. For the rest, your agreement decides, so write down whether the advance is adjusted against the last month's rent or refunded within a set number of days after you move out.",
         questionBn: "বাংলাদেশে বাড়িভাড়ার অগ্রিম টাকা কি ফেরত পাওয়া যায়?",
         answerBn:
-          "আইন অনুযায়ী পাবেন। এই টাকা রেখে দেওয়ার কোনো অধিকার বাড়িওয়ালার নেই। ১৯৯১ সালের বাড়ি ভাড়া নিয়ন্ত্রণ আইনে ভাড়া নিয়ন্ত্রকের লিখিত অনুমতি ছাড়া এক মাসের বেশি অগ্রিম নেওয়া যায় না, আর জামানত নেওয়া নিষিদ্ধ, তাই অগ্রিম মানে ভাড়ার বিপরীতে রাখা আপনারই টাকা। কবে ও কীভাবে ফেরত আসবে, তা চুক্তির ওপর নির্ভর করে, তাই চুক্তিতে লিখে রাখুন, টাকাটা শেষ মাসের ভাড়ার সঙ্গে কাটা যাবে, নাকি বাসা ছাড়ার নির্দিষ্ট কত দিনের মধ্যে ফেরত দেওয়া হবে।",
+          "এক মাসের ভাড়ার বেশি যা দিয়েছেন, সময়মতো দাবি করলে তা ফেরত পেতে পারেন। ১৯৯১ সালের বাড়ি ভাড়া নিয়ন্ত্রণ আইনে জামানত নেওয়া নিষিদ্ধ, আর ভাড়া নিয়ন্ত্রকের অনুমতি ছাড়া এক মাসের বেশি অগ্রিম নেওয়া যায় না। এর বেশি দিয়ে থাকলে ১৪ ধারা অনুযায়ী ভাড়া নিয়ন্ত্রক টাকাটা ফেরত বা সমন্বয়ের আদেশ দিতে পারেন, তবে টাকা দেওয়ার ছয় মাসের মধ্যে আবেদন করতে হবে। বাকিটা চুক্তির ওপর নির্ভর করে, তাই চুক্তিতে লিখে রাখুন, অগ্রিমের টাকা শেষ মাসের ভাড়ার সঙ্গে কাটা যাবে, নাকি বাসা ছাড়ার নির্দিষ্ট কত দিনের মধ্যে ফেরত দেওয়া হবে।",
       },
       {
         question: "How much can a landlord legally raise rent in Bangladesh, and how often?",
         answer:
-          "Only up to the fair (standard) rent under the Premises Rent Control Act 1991, and not whenever the landlord likes. The Act sets rent by a formula and limits how often it can go up, but commentators describe the details differently, so confirm the exact rule with the Rent Controller's office. In Dhaka a yearly increase written into the agreement is common, so agree the amount in writing before you sign.",
+          "Up to the standard rent, which can be reset every two years. Under the Premises Rent Control Act 1991, the Rent Controller sets the standard rent for a year at 15% of the property's market value when the landlord or the tenant applies. A landlord cannot recover an increase above it, even if the agreement allows one, apart from a few exceptions such as extra rent both sides agree for improvements. In practice few people apply, and a yearly increase written into the agreement is common in Dhaka, so settle the amount before you sign.",
         questionBn: "বাংলাদেশে বাড়িওয়ালা আইনত কত ভাড়া বাড়াতে পারেন, কত দিন পরপর?",
         answerBn:
-          "১৯৯১ সালের বাড়ি ভাড়া নিয়ন্ত্রণ আইনের মানসম্মত ভাড়া পর্যন্তই, আর বাড়িওয়ালার ইচ্ছামতো যখন-তখন নয়। আইনে একটি সূত্র ধরে ভাড়া ঠিক হয় এবং কত দিন পরপর বাড়ানো যাবে তার সীমা আছে, তবে বিভিন্ন ভাষ্যকার খুঁটিনাটি ভিন্নভাবে বলেন, তাই সঠিক নিয়ম ভাড়া নিয়ন্ত্রকের অফিস থেকে নিশ্চিত হয়ে নিন। ঢাকায় চুক্তিতে লেখা বছরে একবার ভাড়া বৃদ্ধি প্রচলিত, তাই সই করার আগে পরিমাণটা লিখিতভাবে ঠিক করে নিন।",
+          "মানসম্মত ভাড়া পর্যন্ত, আর তা প্রতি দুই বছর পর নতুন করে ঠিক করা যায়। ১৯৯১ সালের বাড়ি ভাড়া নিয়ন্ত্রণ আইন অনুযায়ী বাড়িওয়ালা বা ভাড়াটিয়া আবেদন করলে ভাড়া নিয়ন্ত্রক মানসম্মত ভাড়া ঠিক করেন, বছরে বাড়ির বাজারমূল্যের ১৫%। চুক্তিতে লেখা থাকলেও এর চেয়ে বেশি বাড়ানো ভাড়া আদায় করা যায় না, তবে কয়েকটি ব্যতিক্রম আছে, যেমন বাড়ির উন্নয়নের জন্য দুই পক্ষ মিলে ঠিক করা বাড়তি ভাড়া। বাস্তবে খুব কম মানুষই আবেদন করেন, আর ঢাকায় চুক্তিতে বছরে একবার ভাড়া বাড়ানোর শর্ত লেখা প্রচলিত, তাই সই করার আগেই পরিমাণটা ঠিক করে নিন।",
       },
       {
         question: "Is a three-month advance illegal?",
