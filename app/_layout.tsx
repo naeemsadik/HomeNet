@@ -18,6 +18,7 @@ import { trackPageView } from "@/lib/ga";
 import { setUnauthorizedHandler } from "@/services/apiClient";
 import { useAuthStore } from "@/stores/authStore";
 import { appFonts } from "@/theme/appFonts";
+import { LiveVisitorsHeartbeat } from "@/features/presence/useLiveVisitors";
 import { restoreSavedLanguage } from "@/i18n";
 import { PageMeta } from "@/components/PageMeta";
 import { queryClient } from "@/lib/queryClient";
@@ -115,6 +116,7 @@ export default function RootLayout() {
           />
           <StatusBar style="dark" />
           <Stack screenOptions={{ contentStyle: { backgroundColor: "#f8faf9" }, headerShown: false }} />
+          <LiveVisitorsHeartbeat />
           <AuthModal />
           <NetworkBanner />
           <ToastHost />

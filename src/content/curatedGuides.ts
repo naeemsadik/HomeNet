@@ -1,4 +1,5 @@
 import type { PropertyGuide } from "@/features/news/types/news";
+import { LAW_GUIDE_SUMMARIES } from "./lawGuides";
 
 /**
  * Curated property and legal guides for Bangladesh.
@@ -13,11 +14,12 @@ import type { PropertyGuide } from "@/features/news/types/news";
  *   and `updatedAt` set to the date the figure was last checked. Rates change
  *   with every Finance Act.
  */
-export const CURATED_PROPERTY_GUIDES: PropertyGuide[] = [
+const EARLIER_PROPERTY_GUIDES: PropertyGuide[] = [
   {
     id: "guide-land-seven-checks",
     slug: "7-things-to-verify-before-buying-land-bangladesh",
     category: "Legal",
+    topics: ["buysell"],
     title: "Buying Land in Bangladesh? Check These 7 Things Before You Pay",
     seoTitle: "7 Checks Before Buying Land in Bangladesh",
     titleBn: "জমি কেনার টাকা দেওয়ার আগে এই ৭টি জিনিস দেখে নিন",
@@ -1327,6 +1329,7 @@ The modern survey. In Dhaka, it is commonly designated as **Dhaka City Survey**.
     seoTitle: "Dhaka Flat Registration Cost & Stamp Duty",
     seoDescription: "What it costs to register a flat in Dhaka: stamp duty, registration fee, local government tax, and seller taxes under the Income Tax Act 2023.",
     category: "Buying",
+    topics: ["tax"],
     title: "Dhaka Flat Registration Costs & Stamp Duty Breakdown",
     titleBn: "ঢাকায় ফ্ল্যাট রেজিস্ট্রেশন খরচ, স্ট্যাম্প ডিউটি ও সরকারি ফি-র হিসাব",
     excerpt:
@@ -1360,7 +1363,7 @@ Registering a flat you have bought in Dhaka involves several statutory charges, 
 | **Stamp Duty** | Buyer | 1.5% of the deed value | [Finance Act 2022, Schedule I](https://bdlaws.minlaw.gov.bd/act-1409/act-chapter-print-2323.html) |
 | **Registration Fee** | Buyer | Set by the Government's fee table. Sub-registry charters list 1% to 2% of the deed value; confirm the current rate | [Registration Act 1908, s.78](https://bdlaws.minlaw.gov.bd/act-90/part-details-293.html) |
 | **Local Government Tax** | Buyer | Varies by area: reported as 2% in Dhaka's city corporations; Sub-registry charters elsewhere list 3% | Confirm at your Sub-registry |
-| **Transfer Tax (s.125)** | Seller | Set by NBR rules and varies by area. Capped at the higher of Tk 20 lakh per katha of land, Tk 1,000 per sqft of flat, or 10% of the deed value | [Income Tax Act 2023, s.125](https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf) |
+| **Transfer Tax (s.125)** | Seller | Set by NBR rules and varies by area. The Act's ceiling is the higher of 10% of the deed value or Tk 12 lakh per decimal of land (Tk 1,000 per square metre for a flat or building) | [Income Tax Act 2023, s.125](https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf) |
 | **Developer Tax (s.126)** | Developer | Set by NBR rules and varies by area. Capped at Tk 1,600 per square metre of residential floor space, and 5% of the deed value for the land share | [Income Tax Act 2023, s.126](https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf) |
 
 The seller's transfer tax is often called "gain tax". Sections 125 and 126 of the Income Tax Act 2023 replaced sections 53H and 53FF of the old Income Tax Ordinance 1984.
@@ -1408,7 +1411,7 @@ The seller's transfer tax and the developer's tax are not in this total. If you 
 | **স্ট্যাম্প ডিউটি** | ক্রেতা | দলিলের মূল্যের ১.৫% | [অর্থ আইন ২০২২, প্রথম তফসিল](https://bdlaws.minlaw.gov.bd/act-1409/act-chapter-print-2323.html) |
 | **রেজিস্ট্রেশন ফি** | ক্রেতা | ১% থেকে ২% (সাব-রেজিস্ট্রি চার্টার অনুযায়ী) | [রেজিস্ট্রেশন আইন ১৯০৮, ধারা ৭৮](https://bdlaws.minlaw.gov.bd/act-90/part-details-293.html) |
 | **স্থানীয় সরকার কর** | ক্রেতা | সিটি কর্পোরেশন এলাকায় ২% (অন্যান্য এলাকায় ৩%) | সংশ্লিষ্ট সাব-রেজিস্ট্রি অফিস |
-| **উৎস কর / গেইন ট্যাক্স (ধারা ১২৫)** | বিক্রেতা | এলাকাভেদে ভিন্ন (কাঠাপ্রতি বা দলিলের মূল্যের সর্বোচ্চ ১০%) | [আয়কর আইন ২০২৩, ধারা ১২৫](https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf) |
+| **উৎস কর / গেইন ট্যাক্স (ধারা ১২৫)** | বিক্রেতা | এনবিআরের বিধিতে ঠিক হয়, এলাকাভেদে আলাদা। আইনে সর্বোচ্চ সীমা: দলিলমূল্যের ১০% অথবা জমিতে প্রতি শতাংশে ১২ লাখ টাকা (ফ্ল্যাট বা ভবনে প্রতি বর্গমিটারে ১,০০০ টাকা), যেটা বেশি | [আয়কর আইন ২০২৩, ধারা ১২৫](https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf) |
 | **ডেভেলপার ট্যাক্স (ধারা ১২৬)** | ডেভেলপার | এলাকাভেদে প্রতি বর্গমিটারে সর্বোচ্চ ১,৬০০ টাকা | [আয়কর আইন ২০২৩, ধারা ১২৬](https://nbr.gov.bd/uploads/acts/Income_tax_act_2023.pdf) |
 
 ---
@@ -1642,6 +1645,7 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
     seoTitle: "Advance Rent Limits for Tenants in Bangladesh",
     seoDescription: "The Premises Rent Control Act 1991 caps advance rent at one month and bars security deposits, yet three to six months is often demanded. Your rights.",
     category: "Renting",
+    topics: ["legal"],
     title: "How Much Advance Rent Can a Landlord Legally Demand in Bangladesh?",
     titleBn: "বাড়িভাড়ায় অগ্রিম কত মাস নেওয়া যায়? ভাড়াটিয়ার আইনি অধিকার",
     excerpt:
@@ -1651,7 +1655,7 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
     readTime: "6 min read",
     imageUrl: null,
     publishedAt: "2026-10-30T09:00:00.000Z",
-    updatedAt: "2026-10-30T00:00:00.000Z",
+    updatedAt: "2026-12-24T06:00:00.000Z",
     href: "/guides/bangladesh-rent-advance-law-tenant-rights",
     sourceType: "internal",
     sourceName: "HomeNet Team",
@@ -1698,10 +1702,8 @@ In Dhaka's traditional property market, informal brokers (*Dalals*) frequently i
     contentMarkdown: `
 # How Much Advance Rent Can a Landlord Legally Demand?
 
-> **Disclaimer:** This is general information, not legal advice. Section numbers and
-> penalties under the Premises Rent Control Act 1991 are reported differently by
-> different commentators. Confirm the current text with the Rent Controller's office
-> or a qualified lawyer before acting.
+> **Disclaimer:** This is general information, not legal advice. Confirm the current
+> text of the Act with the Rent Controller's office or a qualified lawyer before acting.
 
 Ask almost any tenant in Dhaka what they paid to move in and the answer is three months' advance. Sometimes six. Occasionally twelve. Ask what the law allows, and almost nobody knows.
 
@@ -1727,7 +1729,7 @@ So the ordinary Dhaka arrangement — three months' advance, non-refundable, agr
 Three reasons, and it is worth being honest about all three:
 
 1. **Demand outruns supply.** In sought-after areas a landlord can simply move to the next applicant, so the tenant who insists on the law loses the flat.
-2. **Penalties are weak.** The Act's fines were set in 1991 and have never been revised for inflation. Commentators disagree on the exact figures — some describe a multiple of the excess amount, others a flat sum in the low thousands of taka — but all agree the deterrent is negligible today.
+2. **Penalties are weak.** The fines in sections 23 to 27 were written in 1991. Taking more than the law allows can cost a landlord up to twice the extra amount the first time, but several other fines are only a few hundred taka. Our [guide to the 1991 Act](/guides/house-rent-control-act-1991-bangladesh) lists them.
 3. **Almost nobody files.** Enforcement requires a tenant to approach the Rent Controller, which most will not do while they still need the flat.
 
 ---
@@ -1771,9 +1773,8 @@ Browse [flats to rent](/rent) and ask the owner about the advance before you vis
     contentMarkdownBn: `
 # বাড়িভাড়ায় অগ্রিম কত মাস নেওয়া যায়?
 
-> **দ্রষ্টব্য:** এটি সাধারণ তথ্য, আইনি পরামর্শ নয়। ১৯৯১ সালের বাড়ি ভাড়া নিয়ন্ত্রণ আইনের ধারা
-> ও জরিমানার অঙ্ক নিয়ে বিভিন্ন সূত্রে ভিন্ন তথ্য আছে। পদক্ষেপ নেওয়ার আগে ভাড়া নিয়ন্ত্রকের
-> দপ্তর বা একজন আইনজীবীর সঙ্গে যাচাই করে নিন।
+> **দ্রষ্টব্য:** এটি সাধারণ তথ্য, আইনি পরামর্শ নয়। পদক্ষেপ নেওয়ার আগে ভাড়া নিয়ন্ত্রকের
+> দপ্তর বা একজন আইনজীবীর সঙ্গে আইনের বর্তমান পাঠ মিলিয়ে নিন।
 
 ঢাকায় যেকোনো ভাড়াটিয়াকে জিজ্ঞেস করুন বাসায় ওঠার সময় কত দিতে হয়েছিল — উত্তর আসবে তিন মাসের অগ্রিম। কখনো ছয় মাস, কখনো বারো। আর আইনে কত অনুমোদিত জিজ্ঞেস করলে প্রায় কেউই জানেন না।
 
@@ -1800,7 +1801,7 @@ Browse [flats to rent](/rent) and ask the owner about the advance before you vis
 
 ১. **চাহিদা জোগানের চেয়ে বেশি।** ভালো এলাকায় বাড়িওয়ালা সহজেই পরের আবেদনকারীর কাছে যেতে পারেন, ফলে আইন ধরে বসে থাকা ভাড়াটিয়া বাসাটাই হারান।
 
-২. **জরিমানা দুর্বল।** আইনের জরিমানা ১৯৯১ সালে নির্ধারিত, মূল্যস্ফীতি অনুযায়ী কখনো সংশোধন হয়নি। সঠিক অঙ্ক নিয়ে সূত্রে মতভেদ আছে — কেউ বলেন অতিরিক্ত অর্থের কয়েক গুণ, কেউ বলেন কয়েক হাজার টাকার নির্দিষ্ট জরিমানা — তবে সবাই একমত যে আজকের দিনে এটি কার্যত নিরুৎসাহক নয়।
+২. **জরিমানা দুর্বল।** ২৩ থেকে ২৭ ধারার জরিমানাগুলো ১৯৯১ সালে লেখা। আইনের বাইরে টাকা নিলে প্রথমবার বাড়তি টাকার দ্বিগুণ পর্যন্ত জরিমানা হতে পারে, তবে আরও কয়েকটি জরিমানা মাত্র কয়েক শ টাকা। তালিকা আছে আমাদের [১৯৯১ সালের আইনের গাইডে](/guides/house-rent-control-act-1991-bangladesh)।
 
 ৩. **প্রায় কেউ অভিযোগ করেন না।** এর জন্য ভাড়া নিয়ন্ত্রকের কাছে যেতে হয়, যা বাসায় থাকা অবস্থায় বেশিরভাগ মানুষ করতে চান না।
 
@@ -2031,6 +2032,7 @@ Browse [flats to rent](/rent) and message the owner directly with the questions 
     seoTitle: "Is the Flat RAJUK-Approved? How to Check",
     seoDescription: "An approval seal proves the design was approved, not that the building matches it. RAJUK has reported that most buildings deviate from their plans.",
     category: "Buying",
+    topics: ["legal"],
     title: "Is This Flat RAJUK-Approved? How to Check Before You Buy",
     titleBn: "ফ্ল্যাটটি কি রাজউক অনুমোদিত? কেনার আগে যেভাবে যাচাই করবেন",
     excerpt:
@@ -2195,6 +2197,7 @@ See our [pre-purchase inspection checklist](/guides/dhaka-apartment-buyer-inspec
     seoTitle: "Baina-nama: How It Protects Your Deposit",
     seoDescription: "A baina-nama is the agreement to sell signed before the deed. Unregistered, it is far weaker than buyers assume, and the deposit is usually already paid.",
     category: "Legal",
+    topics: ["buysell"],
     title: "What Is a Baina-nama? The Agreement That Protects Your Deposit",
     titleBn: "বায়না দলিল কী? যে চুক্তি আপনার অগ্রিম টাকা রক্ষা করে",
     excerpt:
@@ -2204,7 +2207,7 @@ See our [pre-purchase inspection checklist](/guides/dhaka-apartment-buyer-inspec
     readTime: "6 min read",
     imageUrl: null,
     publishedAt: "2026-10-30T10:30:00.000Z",
-    updatedAt: "2026-10-30T00:00:00.000Z",
+    updatedAt: "2026-12-24T06:00:00.000Z",
     href: "/guides/baina-nama-agreement-to-sell-bangladesh",
     sourceType: "internal",
     sourceName: "HomeNet Team",
@@ -2243,9 +2246,11 @@ It is a promise to transfer. It is **not** the transfer itself — ownership pas
 
 Many baina agreements in Bangladesh are written on stamp paper, signed by witnesses, and never registered. That is cheaper and quicker, and it is where buyers get hurt.
 
+It also falls short of the law. Section 17A of the Registration Act 1908 says a contract for the sale of land or a flat must be in writing, signed by both sides **and registered**. It has to be presented for registration within **60 days** of signing.
+
 An unregistered agreement is far harder to enforce if the seller changes their mind or sells to someone else. A **registered** baina-nama, by contrast, creates a public record that the property is already under agreement — which is what deters a second sale.
 
-The rule of thumb: the larger the earnest money, the less sense an unregistered baina makes.
+While the contract stands, section 53B of the Transfer of Property Act 1882 says the property may not be transferred to anyone else, and a transfer that breaks this is void.
 
 ---
 
@@ -2279,7 +2284,7 @@ See our guides on [khatian verification](/guides/how-to-verify-khatian-cs-sa-rs-
 ## Questions buyers ask
 
 **Is a baina-nama compulsory?**
-No, but paying any significant earnest money without one leaves nothing in writing about what the money was for.
+You can go straight to the sale deed without one. But if you do make a contract for sale, the Registration Act requires it to be written and registered.
 
 **How much earnest money is normal?**
 There is no fixed rule; it is negotiated. The relevant question is not the percentage but whether the agreement is registered and what the default terms say.
@@ -2323,9 +2328,11 @@ Browse [listings](/buy). HomeNet reviews each listing before it is published but
 
 বাংলাদেশে বেশিরভাগ বায়না স্ট্যাম্প কাগজে লেখা হয়, সাক্ষীরা সই করেন, কিন্তু রেজিস্ট্রি হয় না। এতে খরচ ও সময় বাঁচে — এবং ঠিক এখানেই ক্রেতারা ক্ষতিগ্রস্ত হন।
 
+আইনেও এটা যথেষ্ট নয়। রেজিস্ট্রেশন আইন, ১৯০৮-এর ১৭ক ধারা বলছে, জমি বা ফ্ল্যাট বিক্রির চুক্তি লিখিত হতে হবে, দুই পক্ষের সই থাকতে হবে **এবং রেজিস্ট্রি করতে হবে**। সই করার **৬০ দিনের** মধ্যে রেজিস্ট্রির জন্য জমা দিতে হয়।
+
 বিক্রেতা মত বদলালে বা অন্যের কাছে বিক্রি করে দিলে অরেজিস্ট্রিকৃত চুক্তি কার্যকর করা অনেক কঠিন। বিপরীতে **রেজিস্ট্রিকৃত** বায়না একটি সরকারি রেকর্ড তৈরি করে যে সম্পত্তিটি ইতিমধ্যে চুক্তির অধীন — দ্বিতীয়বার বিক্রি সেটিই ঠেকায়।
 
-সহজ নিয়ম: বায়নার অঙ্ক যত বড়, অরেজিস্ট্রিকৃত রাখার যুক্তি তত দুর্বল।
+চুক্তি বহাল থাকা পর্যন্ত সম্পত্তি অন্য কাউকে হস্তান্তর করা যায় না, করলে তা বাতিল। এ কথা আছে সম্পত্তি হস্তান্তর আইন, ১৮৮২-এর ৫৩খ ধারায়।
 
 ---
 
@@ -2359,7 +2366,7 @@ Browse [listings](/buy). HomeNet reviews each listing before it is published but
 ## যে প্রশ্নগুলো ক্রেতারা করেন
 
 **বায়না দলিল কি বাধ্যতামূলক?**
-না, তবে উল্লেখযোগ্য অঙ্কের অগ্রিম এটি ছাড়া দিলে টাকাটা কী বাবদ দেওয়া হলো তার কোনো লিখিত প্রমাণ থাকে না।
+বায়না ছাড়া সরাসরি সাফ-কবলা করা যায়। তবে বিক্রির চুক্তি করলে রেজিস্ট্রেশন আইন অনুযায়ী সেটা লিখিত ও রেজিস্ট্রি করা হতে হবে।
 
 **বায়না সাধারণত কত দিতে হয়?**
 নির্দিষ্ট নিয়ম নেই, আলোচনায় ঠিক হয়। আসল প্রশ্ন শতাংশ নয় — চুক্তিটি রেজিস্ট্রিকৃত কি না এবং খেলাপের শর্ত কী।
@@ -2390,7 +2397,7 @@ Browse [listings](/buy). HomeNet reviews each listing before it is published but
     readTime: "5 min read",
     imageUrl: null,
     publishedAt: "2026-10-30T11:00:00.000Z",
-    updatedAt: "2026-10-30T00:00:00.000Z",
+    updatedAt: "2026-12-24T06:00:00.000Z",
     href: "/guides/heba-gift-deed-vs-sale-deed-bangladesh",
     sourceType: "internal",
     sourceName: "HomeNet Team",
@@ -2469,10 +2476,10 @@ Once the three conditions are complete, revocation is difficult and in several s
 Between recognised close relatives it usually attracts lower duties. The exact rates change with each Finance Act — confirm current figures at the Sub-registry.
 
 **Can a flat be given by heba while the donor keeps living in it?**
-This is precisely where delivery of possession becomes contested. Discuss the arrangement with a lawyer before executing anything.
+This is where delivery of possession gets contested in a heba. Since September 2026 there is also a separate kind of registered gift that lets the giver keep lifetime use. See [the 2026 lifetime-use gift law](/guides/lifetime-use-property-gift-law-2026), and ask a lawyer which one fits.
 
 **Does a heba need to be registered?**
-Registration of immovable property transfers is the safe course, and is what makes the transfer provable later. Do not rely on an unregistered family arrangement.
+Yes, for land or a flat. The Registration Act 1908 lists a declaration of heba among the documents that must be registered. Do not rely on an unregistered family arrangement.
 
 ---
 
@@ -2547,10 +2554,10 @@ Our [khatian verification guide](/guides/how-to-verify-khatian-cs-sa-rs-bs) expl
 স্বীকৃত নিকটাত্মীয়দের মধ্যে সাধারণত কম ফি প্রযোজ্য হয়। সঠিক হার প্রতিটি অর্থ আইনে বদলায় — সাব-রেজিস্ট্রি অফিসে বর্তমান হার যাচাই করুন।
 
 **দাতা নিজে বসবাস করতে থাকলে কি হেবা করা যায়?**
-এখানেই দখল হস্তান্তরের শর্ত নিয়ে বিরোধ তৈরি হয়। দলিল করার আগে আইনজীবীর সঙ্গে বিষয়টি আলোচনা করে নিন।
+হেবায় এখানেই দখল হস্তান্তর নিয়ে বিরোধ বাধে। ২০২৬ সালের সেপ্টেম্বর থেকে আলাদা এক ধরনের রেজিস্ট্রি করা দানও আছে, যেখানে দাতা জীবনভর ভোগের অধিকার রাখতে পারেন। দেখুন [২০২৬ সালের আজীবন ভোগের দান আইন](/guides/lifetime-use-property-gift-law-2026)। কোনটা আপনার জন্য ঠিক, আইনজীবীর কাছে জেনে নিন।
 
 **হেবা কি রেজিস্ট্রি করতে হয়?**
-স্থাবর সম্পত্তির হস্তান্তর রেজিস্ট্রি করাই নিরাপদ পথ, আর এটিই পরে হস্তান্তর প্রমাণযোগ্য করে। অরেজিস্ট্রিকৃত পারিবারিক বোঝাপড়ার ওপর ভরসা করবেন না।
+হ্যাঁ, জমি বা ফ্ল্যাট হলে করতে হয়। রেজিস্ট্রেশন আইন, ১৯০৮-এ যেসব দলিল রেজিস্ট্রি করা বাধ্যতামূলক, হেবার ঘোষণা তার মধ্যে আছে। অরেজিস্ট্রিকৃত পারিবারিক বোঝাপড়ার ওপর ভরসা করবেন না।
 
 ---
 
@@ -3401,7 +3408,9 @@ to the latest survey record using the
 ## 3. Agree in writing
 
 Only once the papers are clean, sign an agreement to sell (baina nama) that says the price,
-the advance, the date for the sale deed and what happens if either side backs out.
+the advance, the date for the sale deed and what happens if either side backs out. The law
+also requires this agreement to be registered, within 60 days of signing:
+see [the baina nama guide](/guides/baina-nama-agreement-to-sell-bangladesh).
 
 ## 4. Register, then mutate quickly
 
@@ -3434,6 +3443,8 @@ See plots and land listed [for sale](/buy?type=land). If you own land you want t
 ## ৩. লিখিত চুক্তি
 
 কাগজ ঠিক থাকলে তবেই বায়নানামা করুন: দাম, অগ্রিম, সাফ কবলা দলিলের তারিখ, আর কোনো পক্ষ সরে গেলে কী হবে, সব লিখে।
+আইন অনুযায়ী এই চুক্তি সই করার ৬০ দিনের মধ্যে রেজিস্ট্রির জন্য জমাও দিতে হয়।
+বিস্তারিত আছে [বায়নানামার গাইডে](/guides/baina-nama-agreement-to-sell-bangladesh)।
 
 ## ৪. রেজিস্ট্রি, তারপর দ্রুত নামজারি
 
@@ -3447,10 +3458,10 @@ See plots and land listed [for sale](/buy?type=land). If you own land you want t
       {
         question: "When should I pay the advance (bayna) for land?",
         answer:
-          "Only after a lawyer has checked the deed chain, khatian, mutation and land tax receipts, and the plot matches the survey record. Then pay it against a written baina nama, never in cash without a receipt.",
+          "Only after a lawyer has checked the deed chain, khatian, mutation and land tax receipts, and the plot matches the survey record. Then pay it against a written baina nama that you also register, never in cash without a receipt.",
         questionBn: "জমির বায়না কখন দেব?",
         answerBn:
-          "আইনজীবী দলিলের ধারাবাহিকতা, খতিয়ান, নামজারি আর খাজনার রসিদ দেখার পরে, আর জমি জরিপের রেকর্ডের সঙ্গে মেলার পরে। তখনো লিখিত বায়নানামা করে দিন, রসিদ ছাড়া নগদে কখনো নয়।",
+          "আইনজীবী দলিলের ধারাবাহিকতা, খতিয়ান, নামজারি আর খাজনার রসিদ দেখার পরে, আর জমি জরিপের রেকর্ডের সঙ্গে মেলার পরে। তখনো লিখিত বায়নানামা করে দিন, সেটা রেজিস্ট্রিও করান, রসিদ ছাড়া নগদে কখনো নয়।",
       },
       {
         question: "Is the registered deed enough to prove I own the land?",
@@ -3611,4 +3622,14 @@ or read the [shop and office rent guide](/guides/shop-office-space-rent-dhaka).
       },
     ],
   },
+];
+
+/**
+ * Every guide on the site. The first two lead the homepage section, then the
+ * guides on laws, rent and tax (see ./lawGuides), then the rest.
+ */
+export const CURATED_PROPERTY_GUIDES: PropertyGuide[] = [
+  ...EARLIER_PROPERTY_GUIDES.slice(0, 3),
+  ...LAW_GUIDE_SUMMARIES,
+  ...EARLIER_PROPERTY_GUIDES.slice(3),
 ];

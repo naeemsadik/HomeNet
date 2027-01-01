@@ -6,6 +6,10 @@ export const styles = StyleSheet.create({
     marginTop: 40,
     width: "100%",
   },
+  // Sits in the 40px gap before the first section and takes no room of its own, so the page
+  // does not move when the count arrives.
+  liveVisitors: { alignSelf: "center", marginTop: -4, marginBottom: -27 },
+  liveVisitorsMobile: { alignSelf: "center", marginBottom: 12 },
   sectionGap: {
     height: 24,
   },
