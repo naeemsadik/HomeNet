@@ -52,16 +52,17 @@ function VideoCard({ video, title }: { video: GuideVideo; title: string }) {
   const bn = language === "bn";
   const facebook = video.platform === "facebook";
   const creator = bn && video.creatorNameBn ? video.creatorNameBn : video.creatorName;
+  const disclaimer = bn && video.disclaimerBn ? video.disclaimerBn : video.disclaimer;
   const platform = t(facebook ? "guides.video.facebook" : "guides.video.youtube");
   const playLabel = t(facebook ? "guides.video.playFacebook" : "guides.video.playYoutube");
   const watchLabel = t(facebook ? "guides.video.watchOnFacebook" : "guides.video.watchOnYoutube");
 
-  const creatorUrl = video.creatorUrl && isSafeLinkUrl(video.creatorUrl) ? video.creatorUrl : null;
+  const creatorUrl = creator && video.creatorUrl && isSafeLinkUrl(video.creatorUrl) ? video.creatorUrl : null;
   const source = (
     <>
       <Video color={colorTokens.muted} size={16} strokeWidth={2} />
       <Text style={[styles.sourceText, bn && styles.sourceTextBn, creatorUrl ? styles.sourceLink : null]}>
-        {t("guides.video.source", { creator, platform })}
+        {creator ? t("guides.video.source", { creator, platform }) : t("guides.video.sourcePlatform", { platform })}
       </Text>
     </>
   );
@@ -83,7 +84,7 @@ function VideoCard({ video, title }: { video: GuideVideo; title: string }) {
                 <ActivityIndicator accessibilityLabel={t("guides.video.loading")} color={colorTokens.brand} size="large" />
               </View>
             )}
-            <GuideVideoPlayer onSettled={() => setSettled(true)} src={src} title={t("guides.video.playerTitle", { title, creator })} />
+            <GuideVideoPlayer onSettled={() => setSettled(true)} src={src} title={creator ? t("guides.video.playerTitle", { title, creator }) : t("guides.video.playerTitlePlatform", { title, platform })} />
           </>
         ) : (
           <Pressable
@@ -111,17 +112,23 @@ function VideoCard({ video, title }: { video: GuideVideo; title: string }) {
 
       <View style={[styles.credit, { maxWidth }]}>
         {creatorUrl ? (
-          <AppLink accessibilityLabel={t("guides.video.creatorAria", { creator })} href={creatorUrl} style={styles.source}>
+          <AppLink accessibilityLabel={t("guides.video.creatorAria", { creator: creator ?? "" })} href={creatorUrl} style={styles.source}>
             {source}
           </AppLink>
         ) : (
           <View style={styles.source}>{source}</View>
         )}
-        <AppLink accessibilityLabel={t("guides.video.watchAria", { creator, platform })} href={video.originalUrl} style={styles.watch}>
+        <AppLink
+          accessibilityLabel={creator ? t("guides.video.watchAria", { creator, platform }) : t("guides.video.watchAriaPlatform", { platform })}
+          href={video.originalUrl}
+          style={styles.watch}
+        >
           <Text style={[styles.watchText, bn && styles.sourceTextBn]}>{watchLabel}</Text>
           <ExternalLink color={colorTokens.brandText} size={15} strokeWidth={2.2} />
         </AppLink>
         {src ? <Text style={[styles.help, bn && styles.sourceTextBn]}>{t("guides.video.notLoading", { platform })}</Text> : null}
+        {/* The editor's own words about the video: plain text, never markup. */}
+        {disclaimer ? <Text style={[styles.help, bn && styles.sourceTextBn]} testID="guide-video-disclaimer">{disclaimer}</Text> : null}
       </View>
     </View>
   );

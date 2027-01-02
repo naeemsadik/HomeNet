@@ -1,3 +1,4 @@
+import { uploadContentCover } from "@/services/contentApi";
 import { onlineManager } from "@tanstack/react-query";
 import { installNetworkListeners, isOnlineNow, refreshOnlineState, useNetworkStore } from "@/lib/network";
 import { isTimeoutError, queryClient, shouldRetryQuery } from "@/lib/queryClient";
@@ -85,6 +86,13 @@ describe("media upload request", () => {
       expect.objectContaining({ timeout: UPLOAD_TIMEOUT_MS }),
     );
     expect(UPLOAD_TIMEOUT_MS).toBe(90_000);
+    post.mockRestore();
+  });
+
+  it("gives a guide's cover photo the same time", async () => {
+    const post = jest.spyOn(apiClient, "post").mockResolvedValue({ data: { success: true, data: { id: "c1" } } });
+    await uploadContentCover("c1", { file: new Blob(["x"], { type: "image/jpeg" }), name: "c.jpg" } as never);
+    expect(post).toHaveBeenCalledWith(expect.any(String), expect.any(FormData), expect.objectContaining({ timeout: UPLOAD_TIMEOUT_MS }));
     post.mockRestore();
   });
 

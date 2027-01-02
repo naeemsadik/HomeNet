@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, type Href } from "expo-router";
 import { Check, Copy } from "@/components/icons";
 import { isSafeLinkUrl } from "@/lib/safeUrl";
+import { sanitizeMarkdown } from "@/lib/safeMarkdown";
 import { useTranslation } from "@/i18n";
 import { colors, fonts, radius, webPointer } from "@/theme";
 
@@ -118,9 +119,14 @@ function renderInlineText(text: string, keyPrefix: string) {
  */
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   const { t } = useTranslation();
-  if (!content) return null;
+  // Guide text can come from the Content Portal as an editor typed it. The
+  // API guides are cleaned when they are read (contentGuide), and this cleans
+  // again, so no path to the screen skips it: raw HTML goes, unsafe link
+  // targets go. Everything below renders as <Text>, never as HTML.
+  const safe = sanitizeMarkdown(content);
+  if (!safe) return null;
 
-  const rawLines = content.split("\n");
+  const rawLines = safe.split("\n");
   const elements: React.ReactNode[] = [];
   let index = 0;
 

@@ -42,6 +42,12 @@ describe("AdminDashboardScreen", () => {
     expect(renderAs([role("admin")], "users")).toBe("/admin/users");
   });
 
+  it("sends a content editor straight to the Content Studio, even with the default buyer_seller role", () => {
+    const editor = [role("content_editor", ["manage_content"]), role("buyer_seller", ["manage_properties"])];
+    expect(renderAs(editor)).toBe("/admin/content");
+    expect(renderAs(editor, "properties")).toBe("/admin/content");
+  });
+
   it("does not send anyone to a tab their permissions do not open", () => {
     expect(renderAs([role("moderator", ["moderate_listing"])], "users")).toBe("/admin/properties");
   });

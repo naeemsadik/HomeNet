@@ -4,6 +4,7 @@ import { AppChrome } from "@/components/AppChrome";
 import { AppLink } from "@/components/ui";
 import { useResponsive } from "@/hooks/useResponsive";
 import { LAW_GUIDE_SUMMARIES } from "@/content/lawGuides";
+import { usePropertyGuides } from "@/features/news/hooks/usePropertyGuides";
 import { getLocalizedGuideTitle } from "@/features/news/utils/guideTranslators";
 import { useTranslation } from "@/i18n";
 import { BILLBOARDS_ENABLED } from "@/lib/features";
@@ -41,6 +42,8 @@ export function SitemapScreen() {
   const { t, language } = useTranslation();
   const { isPhone, isTablet, containerMaxWidth } = useResponsive();
   const columns = isPhone ? 1 : isTablet ? 2 : 3;
+  const { data: allGuides } = usePropertyGuides({ limit: 200 });
+  const portalGuides = (allGuides?.items ?? []).filter((guide) => guide.origin === "api");
 
   const areas = LOCATION_LINKS.filter((loc) => loc.href.startsWith("/buy/"));
 
@@ -104,6 +107,10 @@ export function SitemapScreen() {
         { label: "Garage and Car Parking Rent in Dhaka", labelBn: "ঢাকায় গ্যারেজ ও পার্কিং ভাড়া", href: "/guides/garage-car-parking-rent-dhaka" },
         { label: "Billboard and Outdoor Ad Space Rent", labelBn: "বিলবোর্ড ও আউটডোর বিজ্ঞাপনের জায়গা ভাড়া", href: "/guides/billboard-advertising-space-rent-dhaka" },
         ...LAW_GUIDE_SUMMARIES.map((guide) => ({ label: getLocalizedGuideTitle(guide, language), href: guide.href })),
+        // Guides posted from the Content Portal, once the API has answered. The
+        // first render lists the bundled ones only, in the HTML and in the
+        // browser alike, so the page hydrates cleanly.
+        ...portalGuides.map((guide) => ({ label: getLocalizedGuideTitle(guide, language), href: guide.href })),
       ],
     },
     {

@@ -142,6 +142,51 @@ function guidesIn(file) {
   });
 }
 
+/**
+ * The Content Portal guides the build exported: app/guides/[slug].tsx puts
+ * each one whole in its page's snapshot as `{ apiGuide }`. Read from the
+ * HTML, so the sitemap lists exactly what was built and the API (10 requests
+ * a minute on its export) is not asked twice.
+ */
+function exportedApiGuides() {
+  const dir = resolve(DIST, "guides");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".html") && !name.startsWith("["))
+    .sort()
+    .flatMap((name) => {
+      const guide = snapshotFromHtml(readFileSync(resolve(dir, name), "utf8"))?.apiGuide;
+      if (!guide?.slug) return [];
+      return [{ slug: guide.slug, title: guide.title, excerpt: guide.excerpt, lastmod: isoDay(guide.updatedAt || guide.publishedAt) }];
+    });
+}
+
+/** The bundled guides with the exported Portal guides; on a shared slug the Portal's copy (and date) wins. */
+function allGuides(bundled, fromApi) {
+  const apiSlugs = new Set(fromApi.map((guide) => guide.slug));
+  return [...fromApi, ...bundled.filter((guide) => !apiSlugs.has(guide.slug))];
+}
+
+/**
+ * llms.txt is a plain file in public/, written by hand. The Portal's guides
+ * change without a code change, so the build adds the ones it is missing to
+ * the exported copy, as links under their own heading.
+ */
+function appendPortalGuidesToLlms(fromApi) {
+  const file = resolve(DIST, "llms.txt");
+  if (!fromApi.length || !existsSync(file)) return 0;
+  const text = readFileSync(file, "utf8");
+  const missing = fromApi.filter((guide) => !text.includes(`${DOMAIN}/guides/${guide.slug}`));
+  if (!missing.length) return 0;
+  const oneLine = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+  const lines = missing.map((guide) => {
+    const excerpt = oneLine(guide.excerpt);
+    return `- [${oneLine(guide.title) || guide.slug}](${DOMAIN}/guides/${encodeURIComponent(guide.slug)})${excerpt ? `: ${excerpt}` : ""}`;
+  });
+  writeFileSync(file, `${text.replace(/\s*$/, "")}\n\n## More guides from the HomeNet team\n\n${lines.join("\n")}\n`, "utf8");
+  return missing.length;
+}
+
 /** Whether an exported page exists and does not ask search engines to skip it. */
 function indexable(...segments) {
   const file = resolve(DIST, ...segments);
@@ -211,7 +256,8 @@ function urlEntry(path, { lastmod, changefreq, priority } = {}) {
 
 function main() {
   if (!existsSync(DIST)) throw new Error(`${DIST} does not exist: run expo export first`);
-  const guideList = guides();
+  const fromApi = exportedApiGuides();
+  const guideList = allGuides(guides(), fromApi);
   const areas = slugsIn("src/content/areas.ts");
   // When the API was down at build time no listing pages were exported, and
   // none are listed: the "[id]" shell that serves them is noindex.
@@ -252,9 +298,11 @@ function main() {
   xml += `</urlset>\n`;
 
   writeFileSync(resolve(DIST, "sitemap.xml"), xml, "utf8");
+  const llmsAdded = appendPortalGuidesToLlms(fromApi);
   console.log(
     `sitemap: ${staticPages.length} pages, ${areaPages} area pages (${empty.length} with no listings left out` +
-      `${unknown ? `, ${unknown} kept without build-time data` : ""}), ${guideList.length} guides, ${listings.length} listings`,
+      `${unknown ? `, ${unknown} kept without build-time data` : ""}), ${guideList.length} guides (${fromApi.length} from the Content Portal` +
+      `${llmsAdded ? `, ${llmsAdded} added to llms.txt` : ""}), ${listings.length} listings`,
   );
 }
 
