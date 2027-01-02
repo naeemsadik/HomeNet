@@ -109,6 +109,7 @@ export const en = {
     offerTitle: "Your business could be here",
     offerText: "Show your brand to people looking for property.",
     offerLink: "Advertise on HomeNet",
+    partnersTitle: "Services in the UK",
   },
   footer: {
     downloadHeading: "Download the Homenet app",

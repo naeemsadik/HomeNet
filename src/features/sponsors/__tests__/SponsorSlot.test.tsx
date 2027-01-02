@@ -1,7 +1,9 @@
 import React from "react";
 import renderer, { act } from "react-test-renderer";
 import { useLanguageStore } from "@/i18n";
-import { SponsorSlot } from "../SponsorSlot";
+import { existsSync } from "fs";
+import { join } from "path";
+import { SponsorPartners, SponsorSlot } from "../SponsorSlot";
 import { inlineSponsorIndex, SPONSORS, sponsorsFor, type Sponsor } from "../sponsors";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -13,8 +15,12 @@ jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
 
 const acme: Sponsor = {
   id: "acme",
+  on: true,
   name: "Acme Movers",
-  line: { en: "Moving house in a day", bn: "এক দিনে বাসা বদল" },
+  headline: { en: "Moving house in a day", bn: "এক দিনে বাসা বদল" },
+  text: { en: "We pack and carry", bn: "আমরা গুছিয়ে দিই" },
+  button: { en: "Book", bn: "বুক করুন" },
+  logo: "/sponsors/acme.svg",
   href: "https://acme.example",
   placements: ["home", "resultsInline"],
 };
@@ -32,7 +38,7 @@ it("marks a sponsor as sponsored, for people and for Google", () => {
   const page = show(<SponsorSlot placement="home" sponsors={[acme]} wide />);
   expect(page).toContain("Sponsored");
   expect(page).toContain("Moving house in a day");
-  expect(page).toContain('"href":"https://acme.example"');
+  expect(page).toContain('"href":"https://acme.example/?utm_source=homenetbd&utm_medium=ad"');
   expect(page).toMatch(/"rel":"sponsored noopener noreferrer"/);
   act(() => useLanguageStore.getState().setLanguage("bn"));
   expect(show(<SponsorSlot placement="home" sponsors={[acme]} wide />)).toContain("এক দিনে বাসা বদল");
@@ -68,8 +74,30 @@ it("puts one after the third listing and every eight after that, never last", ()
 
 it("keeps every booked sponsor complete", () => {
   for (const sponsor of SPONSORS) {
-    expect(sponsor.href).toMatch(/^https:\/\//);
-    expect(sponsor.line.bn && sponsor.line.en && sponsor.placements.length).toBeTruthy();
+    expect(sponsor.href).toMatch(/^https:\/\/[^?]+$/);
+    for (const words of [sponsor.headline, sponsor.text, sponsor.button, ...(sponsor.note ? [sponsor.note] : [])]) {
+      expect(words.en && words.bn).toBeTruthy();
+    }
+    expect(sponsor.placements.length).toBeGreaterThan(0);
+    for (const picture of [sponsor.logo, ...(sponsor.banner ? [sponsor.banner] : [])]) {
+      expect([picture, existsSync(join(process.cwd(), "public", picture))]).toEqual([picture, true]);
+    }
   }
   expect(new Set(SPONSORS.map((s) => s.id)).size).toBe(SPONSORS.length);
+});
+
+it("takes a sponsor down everywhere when it is switched off", () => {
+  const off = { ...acme, on: false, placements: ["home" as const, "partners" as const] };
+  expect(show(<SponsorSlot placement="home" sponsors={[off]} wide />)).not.toContain("Acme");
+  expect(show(<SponsorPartners sponsors={[off]} />)).toBe("null");
+});
+
+it("says on the UK services that they are independent, in both languages", () => {
+  const english = show(<SponsorPartners />);
+  expect(english).toContain("Not connected to the DVSA");
+  expect(english).toContain("Not connected to the embassy or the Swedish government");
+  expect(english).toContain("Looking for a room in the UK?");
+  act(() => useLanguageStore.getState().setLanguage("bn"));
+  expect(show(<SponsorPartners />)).toContain("DVSA-এর সঙ্গে সম্পর্ক নেই");
+  act(() => useLanguageStore.getState().setLanguage("en"));
 });

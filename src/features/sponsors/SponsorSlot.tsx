@@ -4,7 +4,7 @@ import { AppLink } from "@/components/ui";
 import { useTranslation } from "@/i18n";
 import { trackEvent } from "@/lib/analytics";
 import { colorTokens, fonts, layout, radius, webPointer } from "@/theme";
-import { SPONSORS, sponsorsFor, type Sponsor, type SponsorPlacement } from "./sponsors";
+import { SPONSORS, sponsorLink, sponsorsFor, type Sponsor, type SponsorPlacement } from "./sponsors";
 
 interface Pick {
   sponsor: Sponsor | null;
@@ -67,35 +67,68 @@ export function SponsorSlot({
     );
   }
 
-  const line = sponsor.line[bn ? "bn" : "en"];
+  return <SponsorCard placement={placement} sponsor={sponsor} style={style} wide={wide} />;
+}
+
+/** One sponsor. The whole card is the link, so the button in it is only its words. */
+function SponsorCard({
+  sponsor,
+  placement,
+  wide = false,
+  style,
+}: {
+  sponsor: Sponsor;
+  placement: SponsorPlacement;
+  wide?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { t, language } = useTranslation();
+  const bn = language === "bn";
+  const lang = bn ? "bn" : "en";
+  const banner = !wide && placement !== "partners" ? sponsor.banner : undefined;
+  const note = sponsor.note?.[lang];
   // "sponsored" tells Google the link is paid for; without it a paid link can count against the site.
-  const link = { href: sponsor.href, hrefAttrs: { target: "_blank", rel: "sponsored noopener noreferrer" } } as Record<string, unknown>;
+  const link = { href: sponsorLink(sponsor), hrefAttrs: { target: "_blank", rel: "sponsored noopener noreferrer" } } as Record<string, unknown>;
   return (
     <Pressable
-      accessibilityLabel={`${t("sponsors.label")}: ${sponsor.name}. ${line}`}
+      accessibilityLabel={[`${t("sponsors.label")}: ${sponsor.name}`, sponsor.headline[lang], sponsor.text[lang], note, sponsor.button[lang]].filter(Boolean).join(". ")}
       accessibilityRole="link"
       onPress={() => trackEvent("sponsor_click", { sponsor: sponsor.id, placement })}
       {...link}
-      style={({ pressed }) => [styles.card, wide ? styles.cardWide : styles.cardTall, style, webPointer, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, wide && styles.cardWide, style, webPointer, pressed && styles.pressed]}
       testID={`sponsor-${placement}`}
     >
-      <View style={[styles.picture, wide ? styles.pictureWide : styles.pictureTall]}>
-        {sponsor.image ? (
-          <Image accessibilityElementsHidden resizeMode="contain" source={{ uri: sponsor.image }} style={styles.image} />
-        ) : (
-          <Text style={[styles.pictureName, bn && styles.titleBn]}>{sponsor.name}</Text>
-        )}
+      <View style={[styles.picture, wide ? styles.pictureWide : banner ? styles.pictureBanner : styles.pictureLogo]}>
+        <Image accessibilityElementsHidden resizeMode="contain" source={{ uri: banner ?? sponsor.logo }} style={styles.image} />
       </View>
-      <View style={styles.copy}>
-        <Text style={[styles.label, bn && styles.labelBn]}>{t("sponsors.label")}</Text>
-        <Text numberOfLines={1} style={[styles.title, bn && styles.titleBn]}>
-          {sponsor.name}
-        </Text>
-        <Text numberOfLines={wide ? 2 : 3} style={[styles.text, bn && styles.textBn]}>
-          {line}
-        </Text>
+      <View style={[styles.copy, !wide && styles.copyTop]}>
+        <Text style={[styles.label, bn && styles.labelBn]}>{`${t("sponsors.label")} · ${sponsor.name}`}</Text>
+        <Text style={[styles.title, bn && styles.titleBn]}>{sponsor.headline[lang]}</Text>
+        <Text style={[styles.text, bn && styles.textBn]}>{sponsor.text[lang]}</Text>
+        {note ? <Text style={[styles.label, bn && styles.labelBn]}>{note}</Text> : null}
+        <Text style={[styles.button, bn && styles.textBn]}>{sponsor.button[lang]}</Text>
       </View>
     </Pressable>
+  );
+}
+
+/** The smaller row low on the home page, for services that are not in Bangladesh. Shows all of them, or nothing. */
+export function SponsorPartners({ sponsors = SPONSORS, style }: { sponsors?: Sponsor[]; style?: StyleProp<ViewStyle> }) {
+  const { t, language } = useTranslation();
+  const [shown, setShown] = useState<Sponsor[]>([]);
+  useEffect(() => setShown(sponsorsFor("partners", Date.now(), sponsors)), [sponsors]);
+  if (Platform.OS !== "web" || !shown.length) return null;
+  return (
+    <View style={[styles.partners, style]}>
+      <Text accessibilityRole="header" aria-level={2} style={[styles.partnersTitle, language === "bn" && styles.partnersTitleBn]}>
+        {t("sponsors.partnersTitle")}
+      </Text>
+      <View style={styles.partnersRow}>
+        {shown.map((sponsor) => (
+          <SponsorCard key={sponsor.id} placement="partners" sponsor={sponsor} style={styles.partner} />
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -109,7 +142,7 @@ const styles = StyleSheet.create({
     backgroundColor: colorTokens.surface,
   },
   cardWide: { minHeight: 122, flexDirection: "row", alignItems: "stretch" },
-  cardTall: { minHeight: 250 },
+  cardTall: { minHeight: 340 },
   empty: { borderColor: "transparent", backgroundColor: "transparent" },
   offer: { justifyContent: "center", alignItems: "center", gap: 12, padding: 20, backgroundColor: colorTokens.backgroundAlt },
   offerWide: { flexWrap: "wrap", alignContent: "center", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 24 },
@@ -123,17 +156,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colorTokens.brandText,
   },
-  picture: { alignItems: "center", justifyContent: "center", padding: 12, backgroundColor: colorTokens.backgroundAlt },
-  pictureWide: { width: "36%", maxWidth: 300 },
-  pictureTall: { height: 150, width: "100%" },
+  picture: { alignItems: "center", justifyContent: "center", backgroundColor: colorTokens.surface },
+  pictureWide: { width: "30%", maxWidth: 240, minHeight: 96, padding: 12 },
+  pictureBanner: { width: "100%", aspectRatio: 1200 / 630 },
+  pictureLogo: { width: "100%", height: 84, padding: 16, paddingBottom: 4 },
   image: { width: "100%", height: "100%" },
-  pictureName: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 25, color: colorTokens.ink, textAlign: "center" },
   copy: { flex: 1, minWidth: 0, justifyContent: "center", gap: 2, paddingHorizontal: 16, paddingVertical: 12 },
+  copyTop: { justifyContent: "flex-start" },
   label: { fontFamily: fonts.semiBold, fontSize: 12, lineHeight: 17, color: colorTokens.muted },
   labelBn: { lineHeight: 20 },
   title: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colorTokens.ink },
   titleBn: { lineHeight: 27 },
   text: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colorTokens.muted },
   textBn: { lineHeight: 24 },
+  button: { fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 20, marginTop: 6, color: colorTokens.brandText },
+  partners: { width: "100%", gap: 12 },
+  partnersTitle: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 25, color: colorTokens.ink },
+  partnersTitleBn: { lineHeight: 30 },
+  partnersRow: { flexDirection: "row", flexWrap: "wrap", gap: 16 },
+  partner: { flexGrow: 1, flexShrink: 1, flexBasis: 260, width: "auto" },
   pressed: { opacity: 0.8 },
 });

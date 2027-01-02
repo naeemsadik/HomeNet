@@ -662,7 +662,7 @@ export function BrowseScreen({
               />
             )}
           </ErrorBoundary>
-          {sponsorIndex === null ? null : <SponsorSlot index={sponsorIndex} placement="resultsInline" wide={!isMobile} />}
+          {sponsorIndex === null ? null : <SponsorSlot index={sponsorIndex + 1} placement="resultsInline" wide={!isMobile} />}
           </React.Fragment>
           );
         })}

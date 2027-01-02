@@ -12,7 +12,10 @@ export const styles = StyleSheet.create({
   visitorStats: { marginTop: 20, maxWidth: 1152, alignSelf: "center" },
   visitorStatsMobile: { marginBottom: 16 },
   sponsor: { marginTop: 20, maxWidth: 1152, alignSelf: "center" },
-  sponsorMobile: { marginBottom: 16 },
+  /* The height of the Bangla ad, so nothing below moves when it appears. */
+  sponsorMobile: { marginBottom: 16, minHeight: 184 },
+  partners: { marginTop: 32 },
+  partnersMobile: { marginTop: 24 },
   sectionGap: {
     height: 24,
   },

@@ -111,6 +111,7 @@ export const bn: TranslationSchema = {
     offerTitle: "এখানে থাকতে পারে আপনার ব্যবসা",
     offerText: "যাঁরা প্রপার্টি খুঁজছেন, তাঁদের কাছে আপনার ব্র্যান্ড তুলে ধরুন।",
     offerLink: "হোমনেটে বিজ্ঞাপন দিন",
+    partnersTitle: "যুক্তরাজ্যের সেবা",
   },
   footer: {
     downloadHeading: "HomeNet অ্যাপ ডাউনলোড করুন",
