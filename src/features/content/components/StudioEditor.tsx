@@ -11,6 +11,8 @@ import {
   requiredBlocks,
   slugify,
   slugProblem,
+  usualAspectRatio,
+  withVideoUrl,
   type Block,
   type FieldProblem,
   type StudioForm,
@@ -28,6 +30,18 @@ export interface CoverState {
   problem: "type" | "size" | null;
 }
 
+/** The input each problem belongs to, so the screen can take the editor there. */
+export const PROBLEM_FIELD: Record<FieldProblem, string> = {
+  title_en: "field-title-en",
+  title_bn: "field-title-bn",
+  video_url: "field-video-url",
+  creator_name: "field-creator-name",
+  creator_url: "field-creator-url",
+  risk_text_en: "field-risk-en",
+  risk_text_bn: "field-risk-bn",
+  slug: "field-slug",
+};
+
 export interface StudioEditorProps {
   form: StudioForm;
   onChange: (next: StudioForm) => void;
@@ -38,6 +52,8 @@ export interface StudioEditorProps {
   slugLocked: boolean;
   problems: FieldProblem[];
   cover: CoverState;
+  /** A save is running with the cover as it is: changing it now would be lost. */
+  coverLocked: boolean;
   onPickCover: () => void;
   onRemoveCover: () => void;
 }
@@ -54,6 +70,7 @@ export function StudioEditor(props: StudioEditorProps) {
   const set = (patch: Partial<StudioForm>) => onChange({ ...form, ...patch });
   const has = (problem: FieldProblem) => problems.includes(problem);
   const required = t("admin.content.blocks.required");
+  const aspect = form.video.aspect_ratio ?? usualAspectRatio(form.video.original_url);
   const suffix = bn ? "bn" : "en";
 
   return (
@@ -135,7 +152,7 @@ export function StudioEditor(props: StudioEditorProps) {
           hint={t("admin.content.blocks.videoUrlHint")}
           keyboardType="url"
           label={t("admin.content.blocks.videoUrl")}
-          onChangeText={(original_url) => set({ video: { ...form.video, original_url } })}
+          onChangeText={(original_url) => onChange(withVideoUrl(form, original_url))}
           placeholder="https://www.youtube.com/watch?v=…"
           readOnly={readOnly}
           required
@@ -144,12 +161,12 @@ export function StudioEditor(props: StudioEditorProps) {
         />
         <ChoiceRow label={t("admin.content.blocks.aspect")}>
           <Chip
-            active={form.video.aspect_ratio === "16:9"}
+            active={aspect === "16:9"}
             label={t("admin.content.blocks.aspectLandscape")}
             onPress={() => !readOnly && set({ video: { ...form.video, aspect_ratio: "16:9" } })}
           />
           <Chip
-            active={form.video.aspect_ratio === "9:16"}
+            active={aspect === "9:16"}
             label={t("admin.content.blocks.aspectPortrait")}
             onPress={() => !readOnly && set({ video: { ...form.video, aspect_ratio: "9:16" } })}
           />
@@ -190,6 +207,7 @@ export function StudioEditor(props: StudioEditorProps) {
           label={t("admin.content.blocks.creatorUrl")}
           onChangeText={(creator_url) => set({ attribution: { ...form.attribution, creator_url } })}
           readOnly={readOnly}
+          testID={PROBLEM_FIELD.creator_url}
           value={form.attribution.creator_url}
         />
         <Field
@@ -229,6 +247,7 @@ export function StudioEditor(props: StudioEditorProps) {
           onChangeText={(text_en) => set({ riskNote: { ...form.riskNote, text_en } })}
           readOnly={readOnly}
           required
+          testID={PROBLEM_FIELD.risk_text_en}
           value={form.riskNote.text_en}
         />
         <Field
@@ -239,6 +258,7 @@ export function StudioEditor(props: StudioEditorProps) {
           onChangeText={(text_bn) => set({ riskNote: { ...form.riskNote, text_bn } })}
           readOnly={readOnly}
           required
+          testID={PROBLEM_FIELD.risk_text_bn}
           value={form.riskNote.text_bn}
         />
       </BlockCard>
@@ -296,7 +316,7 @@ function BlockCard({
   );
 }
 
-function CoverBlock({ form, onChange, readOnly, cover, onPickCover, onRemoveCover }: StudioEditorProps) {
+function CoverBlock({ form, onChange, readOnly, cover, coverLocked, onPickCover, onRemoveCover }: StudioEditorProps) {
   const { t } = useTranslation();
   const bn = useBn();
   const set = (patch: Partial<StudioForm["cover"]>) => onChange({ ...form, cover: { ...form.cover, ...patch } });
@@ -315,13 +335,14 @@ function CoverBlock({ form, onChange, readOnly, cover, onPickCover, onRemoveCove
       {!readOnly ? (
         <View style={styles.buttonRow}>
           <StudioButton
+            disabled={coverLocked}
             icon={Upload}
             label={t(cover.previewUri ? "admin.content.blocks.coverReplace" : "admin.content.blocks.coverPick")}
             onPress={onPickCover}
             testID="cover-pick"
           />
           {cover.previewUri && !requiredBlocks(form.template_type).includes("cover") ? (
-            <StudioButton icon={Trash2} label={t("admin.content.blocks.coverRemove")} onPress={onRemoveCover} testID="cover-remove" tone="quiet" />
+            <StudioButton disabled={coverLocked} icon={Trash2} label={t("admin.content.blocks.coverRemove")} onPress={onRemoveCover} testID="cover-remove" tone="quiet" />
           ) : null}
         </View>
       ) : null}

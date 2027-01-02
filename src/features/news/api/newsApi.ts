@@ -309,8 +309,8 @@ function filterGuides(all: PropertyGuide[], params: FetchPropertyGuidesParams): 
 let guidesRouteMissing = false;
 const ROUTE_MISSING = 1002;
 
-function noteRouteMissing(error: unknown): void {
-  if (error instanceof ApiError && error.status === 404 && error.errorCode === ROUTE_MISSING) guidesRouteMissing = true;
+function isRouteMissing(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404 && error.errorCode === ROUTE_MISSING;
 }
 
 /** For tests: forget that the route was missing. */
@@ -318,24 +318,36 @@ export function resetGuidesRouteCheck(): void {
   guidesRouteMissing = false;
 }
 
-/** The newest published guides from the API, or none when it cannot answer. Lists carry no article text. */
+/** 20 pages of 50 is 1,000 guides: a stop if `total_pages` is ever wrong. */
+const MAX_LIST_PAGES = 20;
+
+/**
+ * Every published guide from the API, newest first. Lists carry no article text. None when the API
+ * has no such route yet. Any other failure is thrown, so React Query keeps the guides it is already
+ * showing instead of replacing them with a shorter list that looks complete.
+ */
 async function apiGuideCards(): Promise<PropertyGuide[]> {
   if (guidesRouteMissing) return [];
+  const guides: PropertyGuide[] = [];
   try {
-    const page = await listPublicGuides({ limit: MAX_PAGE_SIZE, page: 1 });
-    return page.items.map(guideFromContent).filter((guide): guide is PropertyGuide => guide !== null);
+    for (let page = 1, last = 1; page <= last && page <= MAX_LIST_PAGES; page += 1) {
+      const answer = await listPublicGuides({ limit: MAX_PAGE_SIZE, page });
+      last = Number(answer.total_pages) || 1;
+      guides.push(...answer.items.map(guideFromContent).filter((guide): guide is PropertyGuide => guide !== null));
+    }
   } catch (error) {
-    noteRouteMissing(error);
+    if (!isRouteMissing(error)) throw error;
+    guidesRouteMissing = true;
     return [];
   }
+  return guides;
 }
 
 /**
- * Fetches the property guides and news feed: the API's newest guides merged
- * with the bundled ones, then filtered and paged here. The public API pages
- * but does not search, and it holds few guides, so one page of 50 is enough
- * for now; past that, the oldest API guides still reach the archive through
- * the build's export.
+ * Fetches the property guides and news feed: the API's guides merged with the
+ * bundled ones, then filtered and paged here, because the public API pages but
+ * does not search. Rejects when the API fails; usePropertyGuides is seeded
+ * with the bundled guides, so readers still have a list.
  */
 export async function fetchPropertyGuides(
   options?: FetchPropertyGuidesParams | number,
@@ -350,25 +362,30 @@ export async function fetchPropertyGuides(
 /**
  * Fetches a single property guide by its slug: the API's copy when it has
  * one, else the bundled one with its article text.
+ *
+ * Null means the guide does not exist. When the API could not say (a timeout,
+ * a 5xx) and there is no bundled copy, this rejects, so the reader gets
+ * "try again" rather than "not found".
  */
 export async function fetchPropertyGuideBySlug(
   slug: string,
 ): Promise<PropertyGuide | null> {
   if (!slug) return null;
+  const bundled = curatedGuideBySlug(slug);
 
   if (!guidesRouteMissing) {
     try {
       const guide = guideFromContent(await getPublicGuide(slug));
       if (guide) return guide;
     } catch (error) {
-      // 1900 is "no such published guide": the bundled list may still have it.
-      noteRouteMissing(error);
+      if (isRouteMissing(error)) guidesRouteMissing = true;
+      // A 404 (code 1900) is "no such published guide": the bundled list may still have it.
+      const unknown = !(error instanceof ApiError) || error.status !== 404;
+      if (unknown && !bundled) throw error;
     }
   }
 
-  const guide = curatedGuideBySlug(slug);
-  if (!guide) return null;
-  return withGuideBody(guide, await loadGuideBody(slug));
+  return bundled ? withGuideBody(bundled, await loadGuideBody(slug)) : null;
 }
 
 /** The bundled list with the API guides the build exported, as the archive's first render. */

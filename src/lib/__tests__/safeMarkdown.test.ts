@@ -45,8 +45,27 @@ describe("sanitizeMarkdown", () => {
     expect(sanitizeMarkdown("<javascript:alert(1)>")).toBe("");
   });
 
-  it("drops HTML comments and an unclosed tag at the end", () => {
-    expect(sanitizeMarkdown("a<!-- hidden -->b<img src=x onerror=alert(1)")).toBe("ab");
+  it("drops HTML comments", () => {
+    expect(sanitizeMarkdown("a<!-- hidden -->b")).toBe("ab");
+  });
+
+  it("never drops the editor's words for an unclosed or made-up tag", () => {
+    const tax = "No tax if income <BDT 350,000 a year.\n\n## Next section\n\n> A quote\n\nMore.";
+    expect(sanitizeMarkdown(tax)).toBe(tax);
+    for (const text of ["Between <BDT 350,000 and >5 lakh", "Write <your name> here", "a <b and more\n\ntext > here", "An open <!-- comment"]) {
+      expect(sanitizeMarkdown(text)).toBe(text);
+    }
+    expect(sanitizeMarkdown("The <title> tag.\n\nNext part.")).toBe("The  tag.\n\nNext part.");
+  });
+
+  it("still drops a real tag that wraps onto the next line", () => {
+    expect(sanitizeMarkdown('a<img src="x"\n onerror="alert(1)">b')).toBe("ab");
+  });
+
+  it("keeps an address in angle brackets as a link", () => {
+    expect(sanitizeMarkdown("See <https://rajuk.gov.bd/a_(b)> now")).toBe("See [https://rajuk.gov.bd/a_(b)](https://rajuk.gov.bd/a_%28b%29) now");
+    expect(sanitizeMarkdown("[RAJUK](<https://rajuk.gov.bd>)")).toBe("[RAJUK](<https://rajuk.gov.bd>)");
+    expect(sanitizeMarkdown("<data:text/html,x>")).toBe("");
   });
 
   it("keeps ordinary markdown, safe links and a lone less-than sign", () => {

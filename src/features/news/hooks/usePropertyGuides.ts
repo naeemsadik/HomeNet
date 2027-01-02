@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   curatedGuideBySlug,
@@ -6,7 +7,7 @@ import {
   seededGuideList,
   withGuideBody,
 } from "../api/newsApi";
-import type { LoadedGuideBody } from "@/content/lawGuides/load";
+import { loadGuideBody, type LoadedGuideBody } from "@/content/lawGuides/load";
 import type { FetchPropertyGuidesParams, PropertyGuide } from "../types/news";
 
 /**
@@ -34,7 +35,10 @@ export function usePropertyGuides(options?: number | FetchPropertyGuidesParams, 
     typeof options === "number" ? { limit: options } : options || {};
 
   return useQuery({
-    queryKey: ["guides", params],
+    // A seeded list has its own key. The export renders every page with one query client, and
+    // initialData is ignored once a key has data: sharing the key, the home page's list (rendered
+    // first, without these guides) would decide what the archive's HTML shows.
+    queryKey: apiSeed?.length ? ["guides", params, "exported"] : ["guides", params],
     queryFn: () => fetchPropertyGuides(params),
     // The archive passes the guides the build exported, so its HTML and its first
     // render in the browser list the same cards.
@@ -53,8 +57,9 @@ export function usePropertyGuides(options?: number | FetchPropertyGuidesParams, 
  * than a spinner. The copy is marked stale, so the API version replaces it.
  *
  * `snapshot` is the article text the build put in this page (see
- * app/guides/[slug].tsx). Without it, a guide shows its summary until the text
- * has loaded.
+ * app/guides/[slug].tsx). Without it, a bundled guide's text is loaded from the
+ * site's own files next to the API request, not after it, so a slow API never
+ * holds back an article the reader already has.
  */
 export function usePropertyGuide(slug: string, snapshot?: GuideSnapshot) {
   const curated = curatedGuideBySlug(slug);
@@ -63,7 +68,13 @@ export function usePropertyGuide(slug: string, snapshot?: GuideSnapshot) {
     : curated
       ? withGuideBody(curated, snapshot as LoadedGuideBody | undefined)
       : undefined;
-  return useQuery({
+  const body = useQuery({
+    queryKey: ["guide-body", slug],
+    queryFn: async () => (await loadGuideBody(slug)) ?? null,
+    enabled: Boolean(curated) && !snapshot,
+    staleTime: Infinity,
+  });
+  const query = useQuery({
     queryKey: ["guide", slug],
     queryFn: () => fetchPropertyGuideBySlug(slug),
     enabled: Boolean(slug),
@@ -73,5 +84,10 @@ export function usePropertyGuide(slug: string, snapshot?: GuideSnapshot) {
     staleTime: 10 * 60 * 1000, // 10 minutes
     gcTime: 30 * 60 * 1000,    // 30 minutes
   });
-}
 
+  const guide = useMemo(
+    () => (query.data && query.data.origin !== "api" ? withGuideBody(query.data, body.data) : query.data),
+    [query.data, body.data],
+  );
+  return { data: guide, isLoading: query.isLoading, isError: query.isError, refetch: query.refetch };
+}

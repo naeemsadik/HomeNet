@@ -21,7 +21,6 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
 import { RelatedPropertyHubs } from "@/components/RelatedPropertyHubs";
-import { BuildSnapshot } from "@/lib/buildSnapshot";
 import type { HubArea } from "@/lib/browseHub";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
@@ -128,8 +127,11 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
   );
 });
 
-/** `apiGuides`: the Content Portal guides the build exported into this page, so the HTML lists them too. */
-export function GuidesArchiveScreen({ apiGuides }: { apiGuides?: PropertyGuide[] } = {}) {
+/**
+ * `apiGuides`: the Content Portal guides the build exported into this page, so the HTML lists them too.
+ * `areas`: the busiest area pages, from the same build.
+ */
+export function GuidesArchiveScreen({ apiGuides, areas }: { apiGuides?: PropertyGuide[]; areas?: HubArea[] } = {}) {
   const { t } = useTranslation();
   const { isPhone, isTablet, width } = useResponsive();
   const [activeTab, setActiveTab] = useState<GuideTab>("all");
@@ -238,7 +240,7 @@ export function GuidesArchiveScreen({ apiGuides }: { apiGuides?: PropertyGuide[]
             <ActivityIndicator color={colors.green} size="large" />
             <Text style={styles.stateText}>{t("guides.archive.loading")}</Text>
           </View>
-        ) : isError ? (
+        ) : isError && allGuides.length === 0 ? (
           <View style={styles.errorPanel}>
             <Text style={styles.errorTitle}>{t("guides.archive.errorTitle")}</Text>
             <Text style={styles.errorCopy}>
@@ -294,7 +296,7 @@ export function GuidesArchiveScreen({ apiGuides }: { apiGuides?: PropertyGuide[]
 
         {/* Internal links from the content hub to the pages that matter:
             search, valuation, listing, and the busiest area pages. */}
-        <BuildSnapshot<{ areas: HubArea[] }> render={(snapshot) => <RelatedPropertyHubs areas={snapshot?.areas} />} />
+        <RelatedPropertyHubs areas={areas} />
       </View>
     </AppChrome>
   );

@@ -148,7 +148,7 @@ export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
           (guide?.seoDescription && guideExcerpt === guide.excerpt ? guide.seoDescription : guideExcerpt) ||
           "Property advice, land verification procedures and Dhaka market updates."
         }
-        noindex={!isLoading && !guide ? true : undefined}
+        noindex={!isLoading && !isError && !guide ? true : undefined}
       />
       {guide && !isRss ? (
         <JsonLd
@@ -206,6 +206,21 @@ export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
           <View style={styles.stateBox}>
             <ActivityIndicator color={colors.green} size="large" />
             <Text style={styles.stateText}>{t("guides.detail.loading")}</Text>
+          </View>
+        ) : !guide && isError ? (
+          // The API did not answer. That says nothing about whether the guide exists.
+          <View style={styles.notFoundPanel} testID="guide-load-error">
+            <BookOpen color={colors.muted} size={32} />
+            <Text style={styles.notFoundTitle}>{t("guides.detail.loadErrorTitle")}</Text>
+            <Text style={styles.notFoundCopy}>{t("guides.detail.loadErrorCopy")}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void refetch()}
+              style={({ pressed }) => [styles.primaryActionBtn, pressed && { opacity: 0.7 }, webPointer]}
+              testID="guide-retry"
+            >
+              <Text style={styles.primaryActionBtnText}>{t("guides.archive.retry")}</Text>
+            </Pressable>
           </View>
         ) : !guide ? (
           <View style={styles.notFoundPanel}>

@@ -120,7 +120,7 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
   const { t, language } = useTranslation();
   const { isPhone, isTablet } = useResponsive();
   const [activeTab, setActiveTab] = useState<GuideTab>("all");
-  const { data, isLoading, isError } = usePropertyGuides(GUIDES_LIMIT);
+  const { data, isLoading } = usePropertyGuides(GUIDES_LIMIT);
 
   const plannedTopics = [
     t("guides.plannedTopics.topic1"),
@@ -168,7 +168,7 @@ export const PropertyGuidesSection = memo(function PropertyGuidesSection() {
         <View style={styles.stateBox}>
           <ActivityIndicator color={colors.green} size="small" />
         </View>
-      ) : isError || allItems.length === 0 ? (
+      ) : allItems.length === 0 ? (
         // No guides source yet. Say so plainly rather than shipping filler.
         <View style={styles.emptyPanel}>
           <View style={styles.emptyIconWell}>

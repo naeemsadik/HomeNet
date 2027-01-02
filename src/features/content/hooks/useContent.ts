@@ -21,16 +21,20 @@ export function useContentList(query: ContentListQuery) {
 }
 
 /**
- * One post, for the editor. Never refetched behind the editor's back: a
- * background refetch would replace the version the form was opened from, and
- * a save would then overwrite someone else's change instead of answering 1906.
+ * One post, for opening the editor: always asked of the server, never taken
+ * from the cache, or the editor would work on a version someone has since
+ * changed. The screen takes the answer once and passes `enabled: false` from
+ * then on, because a refetch behind the editor's back would swap the version
+ * the form was opened from and a save would overwrite that change.
  */
-export function useContentPost(id: string | null) {
+export function useContentPost(id: string | null, enabled: boolean) {
   return useQuery({
     queryKey: contentKeys.post(id ?? ""),
     queryFn: () => getAdminContent(id as string),
-    enabled: Boolean(id),
-    staleTime: Infinity,
+    enabled: Boolean(id) && enabled,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
     retry: 1,

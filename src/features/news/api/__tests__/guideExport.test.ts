@@ -1,4 +1,9 @@
+import { BuildApiError } from "@/lib/buildTimeApi";
 import { fetchGuideExport, guideCard } from "../guideExport";
+
+afterEach(() => {
+  delete process.env.GUIDES_EXPORT_OPTIONAL;
+});
 
 const item = (slug: string) => ({
   id: slug,
@@ -44,7 +49,7 @@ describe("fetchGuideExport", () => {
 
   it("falls back to the bundled guides and says why when the route is missing", async () => {
     const get = jest.fn(async () => {
-      throw new Error("GET /v1/guides/export?limit=50&page=1 answered 404");
+      throw new BuildApiError(404, "/v1/guides/export?limit=50&page=1");
     });
     const log = jest.fn();
     const result = await fetchGuideExport(get as never, log);
@@ -53,20 +58,29 @@ describe("fetchGuideExport", () => {
     expect(log).toHaveBeenCalledWith(expect.stringMatching(/export skipped .*404.*bundled guides only/));
   });
 
-  it("falls back when offline or when the answer has no items", async () => {
-    await expect(fetchGuideExport((async () => { throw new Error("fetch failed"); }) as never, jest.fn())).resolves.toMatchObject({ guides: [] });
-    await expect(fetchGuideExport((async () => ({ success: true, data: {} })) as never, jest.fn())).resolves.toMatchObject({ guides: [], skipped: expect.stringMatching(/no items/) });
+  it.each([
+    ["a broken server", new BuildApiError(503, "/x")],
+    ["no connection", new Error("fetch failed")],
+  ])("stops the build on %s, so the published guides stay live", async (_name, failure) => {
+    const get = (async () => { throw failure; }) as never;
+    await expect(fetchGuideExport(get, jest.fn())).rejects.toThrow(/build stops here/);
+    process.env.GUIDES_EXPORT_OPTIONAL = "1";
+    await expect(fetchGuideExport(get, jest.fn())).resolves.toMatchObject({ guides: [] });
   });
 
-  it("builds with the bundled guides only when a later page fails, never half an export", async () => {
+  it("stops the build when the answer has no items", async () => {
+    await expect(fetchGuideExport((async () => ({ success: true, data: {} })) as never, jest.fn())).rejects.toThrow(/no items/);
+  });
+
+  it("stops the build when a later page fails, never half an export", async () => {
     let calls = 0;
     const get = jest.fn(async () => {
       calls += 1;
-      if (calls === 2) throw new Error("answered 500");
+      if (calls === 2) throw new BuildApiError(404, "/x");
       return page([item("g1")], 1, 2);
     });
     // Half an export would publish a sitemap and archive that disagree with the next build.
-    await expect(fetchGuideExport(get as never, jest.fn())).resolves.toMatchObject({ guides: [] });
+    await expect(fetchGuideExport(get as never, jest.fn())).rejects.toThrow(/build stops here/);
   });
 
   it("skips a record it cannot use and keeps the rest", async () => {

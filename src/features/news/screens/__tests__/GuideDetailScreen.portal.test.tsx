@@ -51,6 +51,23 @@ const all = (tree: renderer.ReactTestRenderer, id: string) =>
 const textOf = (node: ReactTestInstance | string): string =>
   typeof node === "string" ? node : node.children.map((c) => textOf(c as ReactTestInstance)).join(" ");
 
+it("offers another try when the API did not answer, and says not found only when it did", () => {
+  const refetch = jest.fn();
+  const render = (isError: boolean) => {
+    (usePropertyGuide as jest.Mock).mockReturnValue({ data: isError ? undefined : null, isLoading: false, isError, refetch });
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(<GuideDetailScreen slug="some-guide" />);
+    });
+    return tree;
+  };
+  expect(all(render(false), "guide-load-error")).toHaveLength(0);
+  const failed = render(true);
+  expect(all(failed, "guide-load-error")).toHaveLength(1);
+  act(() => all(failed, "guide-retry")[0].props.onPress());
+  expect(refetch).toHaveBeenCalled();
+});
+
 function mount(guide: ReturnType<typeof guideFromContent>) {
   (usePropertyGuide as jest.Mock).mockReturnValue({ data: guide, isLoading: false, isError: false, refetch: jest.fn() });
   let tree!: renderer.ReactTestRenderer;

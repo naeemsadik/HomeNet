@@ -3,7 +3,7 @@ import { ContentStudioScreen } from "@/features/content/screens/ContentStudioScr
 
 export default function AdminContentNewRoute() {
   return (
-    <RequirePermission permission="manage_content">
+    <RequirePermission keepOnSessionEnd permission="manage_content">
       <ContentStudioScreen id={null} />
     </RequirePermission>
   );

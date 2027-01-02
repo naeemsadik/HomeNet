@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import * as ImagePicker from "expo-image-picker";
-import { router } from "expo-router";
+import { router, useIsFocused, useNavigation } from "expo-router";
+import { usePreventRemove } from "expo-router/react-navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Archive, Check, Eye, Pencil, RefreshCw, RotateCcw, Send, Trash2 } from "@/components/icons";
+import { Archive, Check, Copy, Eye, Pencil, RefreshCw, RotateCcw, Send, Trash2 } from "@/components/icons";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { ConfirmDialog } from "@/features/admin/components/ConfirmDialog";
 import { useResponsive } from "@/hooks/useResponsive";
@@ -23,9 +25,10 @@ import {
 } from "@/services/contentApi";
 import { useAuthStore } from "@/stores/authStore";
 import { colorTokens, fontTokens, radius } from "@/theme";
-import { StudioEditor, type CoverState } from "../components/StudioEditor";
+import { PROBLEM_FIELD, StudioEditor, type CoverState } from "../components/StudioEditor";
 import { StudioPreview } from "../components/StudioPreview";
 import { Chip, ContentStatusBadge, Notice, StudioButton } from "../components/StudioUi";
+import { useBrowserBackGuard } from "@/lib/browserBackGuard";
 import { contentKeys, useContentPost } from "../hooks/useContent";
 import type { ContentPost } from "../types/content";
 import { serverReadiness, studioError, type StudioError } from "../utils/studioErrors";
@@ -34,6 +37,7 @@ import {
   fieldProblems,
   formFromPost,
   formPublishProblems,
+  formText,
   isSlugLocked,
   previewGuide,
   updateInput,
@@ -43,7 +47,7 @@ import {
 } from "../utils/studioForm";
 import { saveStudio, type StudioApi } from "../utils/studioSave";
 
-const API: StudioApi = { create: createContent, update: updateContent, upload: uploadContentCover };
+const API: StudioApi = { get: getAdminContent, create: createContent, update: updateContent, upload: uploadContentCover };
 
 type Busy = "save" | "publish" | "status" | "archive" | "delete" | "reload" | null;
 interface PickedCover {
@@ -62,9 +66,16 @@ interface PickedCover {
  */
 export function ContentStudioScreen({ id }: { id: string | null }) {
   const { t } = useTranslation();
-  const query = useContentPost(id);
+  // Taken once. What happens to the query afterwards (the cache is emptied when a session ends)
+  // must not touch a form someone is writing in.
+  const [start, setStart] = useState<Start | null>(() => (id !== null && carried?.post.id === id ? carried : null));
+  useEffect(() => {
+    carried = null;
+  }, []);
+  const query = useContentPost(id, start === null);
+  if (id && !start && query.data && query.isFetchedAfterMount && !query.isFetching) setStart({ post: query.data });
 
-  if (id && query.isLoading) {
+  if (id && !start && (query.isFetching || query.isPending) && !query.isError) {
     return (
       <Shell>
         <View style={styles.center}>
@@ -73,27 +84,40 @@ export function ContentStudioScreen({ id }: { id: string | null }) {
       </Shell>
     );
   }
-  if (id && (query.isError || !query.data)) {
+  if (id && !start) {
     const gone = studioError(query.error).kind === "code";
     return (
       <Shell>
         <View style={styles.center}>
           <Notice tone="error">{t(gone ? "admin.content.studio.notFound" : "admin.content.studio.loadError")}</Notice>
-          <StudioButton label={t("admin.content.list.retry")} onPress={() => void query.refetch()} />
+          <StudioButton label={t("admin.content.list.retry")} loading={query.isFetching} onPress={() => void query.refetch()} />
         </View>
       </Shell>
     );
   }
-  return <Studio initial={query.data ?? null} />;
+  return <Studio start={start} />;
 }
 
 const goToList = () => router.replace("/admin/content" as never);
 
+/** What an editor opens with. Only `post`, unless it takes over from /new. */
+interface Start {
+  post: ContentPost;
+  /** The fields as they stand, with anything typed while the first save ran. */
+  form?: StudioForm;
+  /** The fields as that save sent them. */
+  saved?: StudioForm;
+  language?: "en" | "bn";
+  /** The site rebuilds after this save, and the new screen should still say so. */
+  rebuild?: boolean;
+}
+
 /**
- * What the first publish of a new post should still say after the screen
- * moves from /new to the post's own address (a new screen, so new state).
+ * The first save of a new post moves the screen from /new to the post's own
+ * address. That is a new screen with new state, so the old one leaves here
+ * what it should go on with.
  */
-let carriedNotice: { id: string; rebuild: boolean } | null = null;
+let carried: Start | null = null;
 
 function Shell({ children, onBack = goToList }: { children: React.ReactNode; onBack?: () => void }) {
   const { t } = useTranslation();
@@ -107,17 +131,19 @@ function Shell({ children, onBack = goToList }: { children: React.ReactNode; onB
   );
 }
 
-function Studio({ initial }: { initial: ContentPost | null }) {
+function Studio({ start }: { start: Start | null }) {
+  const initial = start?.post ?? null;
   const { t, language: siteLanguage } = useTranslation();
   const { isTablet } = useResponsive();
   const queryClient = useQueryClient();
+  const navigation = useNavigation();
   const user = useAuthStore((s) => s.user);
   const userRoles = useAuthStore((s) => s.userRoles);
   const viewer = user ? { id: user.id, roles: userRoles } : null;
 
   const [post, setPost] = useState<ContentPost | null>(initial);
-  const [form, setForm] = useState<StudioForm>(() => (initial ? formFromPost(initial) : emptyForm()));
-  const [language, setLanguage] = useState<"en" | "bn">(siteLanguage === "bn" ? "bn" : "en");
+  const [form, setForm] = useState<StudioForm>(() => start?.form ?? (initial ? formFromPost(initial) : emptyForm()));
+  const [language, setLanguage] = useState<"en" | "bn">(start?.language ?? (siteLanguage === "bn" ? "bn" : "en"));
   const [view, setView] = useState<"editor" | "preview">("editor");
   const [picked, setPicked] = useState<PickedCover | null>(null);
   const [coverProblem, setCoverProblem] = useState<"type" | "size" | null>(null);
@@ -125,19 +151,36 @@ function Studio({ initial }: { initial: ContentPost | null }) {
   const [error, setError] = useState<StudioError | null>(null);
   const [localNotReady, setLocalNotReady] = useState<string[]>([]);
   const [coverFailed, setCoverFailed] = useState(false);
-  const [carried] = useState(() => {
-    const notice = initial && carriedNotice?.id === initial.id ? carriedNotice : null;
-    carriedNotice = null;
-    return notice;
-  });
-  const [rebuildNotice, setRebuildNotice] = useState(Boolean(carried?.rebuild));
-  const [savedAt, setSavedAt] = useState<Date | null>(carried ? new Date() : null);
+  const [rebuildNotice, setRebuildNotice] = useState(Boolean(start?.rebuild));
+  const [savedAt, setSavedAt] = useState<Date | null>(start?.saved ? new Date() : null);
   const [busy, setBusy] = useState<Busy>(null);
-  const [confirm, setConfirm] = useState<"archive" | "delete" | "leave" | null>(null);
+  const [confirm, setConfirm] = useState<"archive" | "delete" | "leave" | "reload" | null>(null);
   // The form as last saved or loaded, to tell whether leaving would lose work.
-  const [baseline, setBaseline] = useState(() => JSON.stringify(initial ? formFromPost(initial) : emptyForm()));
+  const [baseline, setBaseline] = useState(() => JSON.stringify(start?.saved ?? (initial ? formFromPost(initial) : emptyForm())));
   const [openedAsNew] = useState(initial === null);
   const dirty = Boolean(picked) || JSON.stringify(form) !== baseline;
+
+  const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
+  // The fields as they are now, for a save that ends after more was typed.
+  const latestForm = useRef(form);
+  useEffect(() => {
+    latestForm.current = form;
+  }, [form]);
+
+  // Leaving by any route (an admin tab, a link, the back button) asks first while there is unsaved
+  // work. An approved leave runs in an effect, once the guard above it is off.
+  const [blockedLeave, setBlockedLeave] = useState<{ go: () => void } | null>(null);
+  const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
+  const askToLeave = (go: () => void) => {
+    setBlockedLeave({ go });
+    setConfirm("leave");
+  };
+  usePreventRemove(dirty && !leaving, ({ data }) => askToLeave(() => navigation.dispatch(data.action)));
+  // A page opened on top (the bottom bar does that) leaves the editor alive underneath, so Back is
+  // only held while the editor itself is in view.
+  const inView = useIsFocused();
+  useBrowserBackGuard(dirty && !leaving && inView, askToLeave);
+  useEffect(() => leaving?.go(), [leaving]);
 
   // Closing the tab or reloading with unsaved work asks first (web).
   useEffect(() => {
@@ -150,7 +193,7 @@ function Studio({ initial }: { initial: ContentPost | null }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const leave = () => (dirty ? setConfirm("leave") : goToList());
+  const leave = () => (dirty ? askToLeave(goToList) : goToList());
 
   // A picked photo's local address lives as long as the pick.
   useEffect(() => {
@@ -176,10 +219,8 @@ function Studio({ initial }: { initial: ContentPost | null }) {
     [form, post, picked?.uri, t],
   );
 
-  /** Keeps the cache in step with the server's latest copy, so reopening the post starts from its real version. */
   function adopt(next: ContentPost) {
     setPost(next);
-    queryClient.setQueryData(contentKeys.post(next.id), next);
     void queryClient.invalidateQueries({ queryKey: ["admin-contents"] });
   }
 
@@ -188,6 +229,29 @@ function Studio({ initial }: { initial: ContentPost | null }) {
     setLocalNotReady([]);
     setCoverFailed(false);
     setRebuildNotice(false);
+    setCopied(null);
+  }
+
+  // Only what is still wrong: a field the editor has since fixed leaves the list.
+  const nowWrong = problems.length ? fieldProblems(form, slugLocked) : [];
+  const shownProblems = problems.filter((problem) => nowWrong.includes(problem));
+
+  /** Opens whatever hides the first refused field, and puts the cursor in it. */
+  function showProblem(found: FieldProblem[]) {
+    setView("editor");
+    // A missing title in the other language would be invisible: open its tab.
+    const missingHere = found.includes(language === "bn" ? "title_bn" : "title_en");
+    if (!missingHere && found.includes(language === "bn" ? "title_en" : "title_bn")) setLanguage(language === "bn" ? "en" : "bn");
+    // The address sits in the search block, which may be folded away.
+    if (found.includes("slug")) setForm((f) => ({ ...f, blocks: { ...f.blocks, seo: true } }));
+    const first = missingHere ? (language === "bn" ? "title_bn" : "title_en") : found[0];
+    // Web only. In the app the notice in the publishing panel names the field.
+    if (typeof document === "undefined" || typeof requestAnimationFrame !== "function") return;
+    requestAnimationFrame(() => {
+      const field = document.querySelector<HTMLElement>(`[data-testid="${PROBLEM_FIELD[first]}"]`);
+      field?.scrollIntoView?.({ block: "center" });
+      field?.focus({ preventScroll: true });
+    });
   }
 
   async function save(publish: boolean) {
@@ -195,9 +259,7 @@ function Studio({ initial }: { initial: ContentPost | null }) {
     const found = fieldProblems(form, slugLocked);
     setProblems(found);
     if (found.length) {
-      // A missing title in the other language would be invisible: open its tab.
-      const missingHere = found.includes(language === "bn" ? "title_bn" : "title_en");
-      if (!missingHere && found.includes(language === "bn" ? "title_en" : "title_bn")) setLanguage(language === "bn" ? "en" : "bn");
+      showProblem(found);
       return;
     }
     if (publish && readiness.length) {
@@ -224,12 +286,16 @@ function Studio({ initial }: { initial: ContentPost | null }) {
     // Until then the screen keeps its state, so a failed cover upload retries
     // on the same draft.
     if (openedAsNew) {
-      carriedNotice = { id: result.post.id, rebuild };
-      router.replace(`/admin/content/${encodeURIComponent(result.post.id)}` as never);
+      // The server chose the address when the editor left it empty.
+      const withSlug = (f: StudioForm): StudioForm => ({ ...f, slug: f.slug.trim() || result.post.slug });
+      const address = `/admin/content/${encodeURIComponent(result.post.id)}`;
+      carried = { post: result.post, form: withSlug(latestForm.current), saved: withSlug(form), language, rebuild };
+      setLeaving({ go: () => router.replace(address as never) });
     }
   }
 
-  async function run(kind: Exclude<Busy, null>, work: () => Promise<ContentPost | null>) {
+  /** `sent`: the work carried this form with it, so the fields stay as they are, a picked photo included. */
+  async function run(kind: Exclude<Busy, null>, work: () => Promise<ContentPost | null>, sent?: StudioForm) {
     clearMessages();
     const wasPublished = post?.status === "published";
     setBusy(kind);
@@ -237,8 +303,12 @@ function Studio({ initial }: { initial: ContentPost | null }) {
       const next = await work();
       if (next) {
         adopt(next);
-        const nextForm = formFromPost(next);
-        setForm(nextForm);
+        const nextForm = sent ?? formFromPost(next);
+        if (!sent) {
+          setForm(nextForm);
+          setPicked(null);
+          setProblems([]);
+        }
         setBaseline(JSON.stringify(nextForm));
         if (wasPublished || next.status === "published") setRebuildNotice(true);
       }
@@ -257,16 +327,18 @@ function Studio({ initial }: { initial: ContentPost | null }) {
         ...(archived ? { version: post.version } : updateInput(form, post, { coverFileChosen: Boolean(picked) })),
         status: "draft",
       }),
+      archived ? undefined : form,
     );
   const archive = () => post && run("archive", () => archiveContent(post.id));
-  const reload = () =>
-    post &&
-    run("reload", async () => {
-      const latest = await getAdminContent(post.id);
-      setPicked(null);
-      setProblems([]);
-      return latest;
-    });
+  const reload = () => post && run("reload", () => getAdminContent(post.id));
+  async function copyText() {
+    try {
+      const done = await Clipboard.setStringAsync(formText(form));
+      setCopied(done ? "yes" : "failed");
+    } catch {
+      setCopied("failed");
+    }
+  }
   async function remove() {
     if (!post) return;
     setBusy("delete");
@@ -274,7 +346,7 @@ function Studio({ initial }: { initial: ContentPost | null }) {
       await deleteContentPermanently(post.id);
       queryClient.removeQueries({ queryKey: contentKeys.post(post.id) });
       void queryClient.invalidateQueries({ queryKey: ["admin-contents"] });
-      router.replace("/admin/content" as never);
+      setLeaving({ go: goToList });
     } catch (failure) {
       setError(studioError(failure));
       setBusy(null);
@@ -314,7 +386,10 @@ function Studio({ initial }: { initial: ContentPost | null }) {
       onDelete={() => setConfirm("delete")}
       onMoveToDraft={() => void moveToDraft()}
       onPublish={() => void save(true)}
-      onReload={() => void reload()}
+      copied={copied}
+      fieldProblems={shownProblems}
+      onCopyText={() => void copyText()}
+      onReload={() => (dirty ? setConfirm("reload") : void reload())}
       onSave={() => void save(false)}
       post={post}
       readiness={readiness}
@@ -326,6 +401,7 @@ function Studio({ initial }: { initial: ContentPost | null }) {
   const editor = (
     <StudioEditor
       cover={coverState}
+      coverLocked={busy !== null}
       form={form}
       language={language}
       onChange={setForm}
@@ -333,7 +409,7 @@ function Studio({ initial }: { initial: ContentPost | null }) {
       onPickCover={() => void pickCover()}
       onRemoveCover={removeCover}
       onTemplate={(template) => setForm((f) => withTemplate(f, template))}
-      problems={problems}
+      problems={shownProblems}
       readOnly={readOnly}
       slugLocked={slugLocked}
     />
@@ -406,11 +482,25 @@ function Studio({ initial }: { initial: ContentPost | null }) {
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
           setConfirm(null);
-          goToList();
+          setLeaving(blockedLeave);
         }}
         title={t("admin.content.studio.unsavedLeave")}
         variant="warning"
         visible={confirm === "leave"}
+      />
+      <ConfirmDialog
+        cancelLabel={t("admin.content.studio.keepEditing")}
+        confirmLabel={t("admin.content.errors.reload")}
+        icon={RefreshCw}
+        message={t("admin.content.errors.reloadMessage")}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => {
+          setConfirm(null);
+          void reload();
+        }}
+        title={t("admin.content.errors.reloadTitle")}
+        variant="warning"
+        visible={confirm === "reload"}
       />
       <ConfirmDialog
         confirmLabel={t("admin.content.publish.deletePermanent")}
@@ -430,6 +520,31 @@ function Studio({ initial }: { initial: ContentPost | null }) {
   );
 }
 
+/** The name of the input a problem is about, as the editor sees it. */
+function useProblemLabel() {
+  const { t } = useTranslation();
+  return (problem: FieldProblem): string => {
+    switch (problem) {
+      case "title_en":
+        return `${t("admin.content.studio.title")} (${t("admin.content.studio.english")})`;
+      case "title_bn":
+        return `${t("admin.content.studio.title")} (${t("admin.content.studio.bangla")})`;
+      case "video_url":
+        return t("admin.content.blocks.videoUrl");
+      case "creator_name":
+        return t("admin.content.blocks.creatorName");
+      case "creator_url":
+        return t("admin.content.blocks.creatorUrl");
+      case "risk_text_en":
+        return t("admin.content.blocks.riskTextEn");
+      case "risk_text_bn":
+        return t("admin.content.blocks.riskTextBn");
+      case "slug":
+        return t("admin.content.blocks.slug");
+    }
+  };
+}
+
 function PublishPanel({
   post,
   editable,
@@ -442,6 +557,9 @@ function PublishPanel({
   rebuildNotice,
   savedAt,
   canDelete,
+  copied,
+  fieldProblems: refused,
+  onCopyText,
   onSave,
   onPublish,
   onMoveToDraft,
@@ -460,6 +578,10 @@ function PublishPanel({
   rebuildNotice: boolean;
   savedAt: Date | null;
   canDelete: boolean;
+  copied: "yes" | "failed" | null;
+  /** Fields that stopped the last save. */
+  fieldProblems: FieldProblem[];
+  onCopyText: () => void;
   onSave: () => void;
   onPublish: () => void;
   onMoveToDraft: () => void;
@@ -472,6 +594,7 @@ function PublishPanel({
   const bn = language === "bn";
   const status = post?.status ?? "draft";
   const working = busy !== null;
+  const problemLabel = useProblemLabel();
   // The server's 1904 list names fields for developers; editors see the Studio's own sentences.
   const serverProblems = error?.kind === "notReady" ? serverReadiness(error.items, template) : [];
   const notReadyItems =
@@ -496,7 +619,7 @@ function PublishPanel({
               </View>
             ))}
           </View>
-        ) : (
+        ) : refused.length ? null : (
           <View style={styles.checkRow} testID="publish-ready">
             <Check color={colorTokens.brandText} size={16} strokeWidth={2} />
             <Text style={[styles.readyText, bn && styles.checkTextBn]}>{t("admin.content.publish.ready")}</Text>
@@ -504,9 +627,25 @@ function PublishPanel({
         )
       ) : null}
 
+      {refused.length ? (
+        <Notice items={refused.map(problemLabel)} testID="studio-fields" tone="error">
+          {t("admin.content.errors.fields")}
+        </Notice>
+      ) : null}
       {error?.kind === "conflict" ? (
         <Notice
-          action={<StudioButton icon={RefreshCw} label={t("admin.content.errors.reload")} loading={busy === "reload"} onPress={onReload} testID="conflict-reload" />}
+          action={
+            <>
+              <StudioButton
+                icon={copied === "yes" ? Check : Copy}
+                label={t(copied === "yes" ? "admin.content.errors.textCopied" : "admin.content.errors.copyText")}
+                onPress={onCopyText}
+                testID="conflict-copy"
+              />
+              <StudioButton icon={RefreshCw} label={t("admin.content.errors.reload")} loading={busy === "reload"} onPress={onReload} testID="conflict-reload" />
+            </>
+          }
+          items={copied === "failed" ? [t("admin.content.errors.copyFailed")] : undefined}
           testID="studio-conflict"
           tone="warning"
         >
@@ -526,15 +665,14 @@ function PublishPanel({
       ) : null}
       {error?.kind === "generic" ? (
         <Notice testID="studio-error-generic" tone="error">
-          {coverFailed ? `${t("admin.content.publish.coverFailed")} ` : ""}
-          {t("admin.content.errors.generic")}
+          {coverFailed ? `${t("admin.content.publish.coverFailed")} ${t("admin.content.errors.connection")}` : t("admin.content.errors.generic")}
         </Notice>
       ) : null}
       {rebuildNotice ? (
         <Notice testID="studio-rebuild" tone="success">
           {t("admin.content.publish.rebuildNotice")}
         </Notice>
-      ) : savedAt && !error ? (
+      ) : savedAt && !error && !refused.length ? (
         <Text style={[styles.savedText, bn && styles.checkTextBn]}>
           {t("admin.content.publish.lastSaved", {
             time: savedAt.toLocaleTimeString(bn ? "bn-BD" : "en-GB", { hour: "2-digit", minute: "2-digit" }),

@@ -51,7 +51,8 @@ export interface StudioForm {
   slug: string;
   blocks: Record<Block, boolean>;
   cover: { alt_en: string; alt_bn: string };
-  video: { original_url: string; aspect_ratio: VideoAspectRatio; duration_label: string };
+  /** `aspect_ratio` is null until the editor picks one: the API then goes by the link. */
+  video: { original_url: string; aspect_ratio: VideoAspectRatio | null; duration_label: string };
   attribution: { creator_name: string; creator_name_bn: string; creator_url: string; disclaimer_en: string; disclaimer_bn: string };
   riskNote: { type: RiskNoteType; text_en: string; text_bn: string };
   seo: { meta_title_en: string; meta_title_bn: string; meta_desc_en: string; meta_desc_bn: string; keywords: string };
@@ -84,16 +85,27 @@ export function emptyForm(template: TemplateType = "article"): StudioForm {
     slug: "",
     blocks,
     cover: { alt_en: "", alt_bn: "" },
-    video: { original_url: "", aspect_ratio: "16:9", duration_label: "" },
+    video: { original_url: "", aspect_ratio: null, duration_label: "" },
     attribution: { creator_name: "", creator_name_bn: "", creator_url: "", disclaimer_en: "", disclaimer_bn: "" },
     riskNote: { type: "warning", text_en: "", text_bn: "" },
     seo: { meta_title_en: "", meta_title_bn: "", meta_desc_en: "", meta_desc_bn: "", keywords: "" },
   };
 }
 
-/** Switching template turns on what it needs; blocks the editor already turned on stay on. */
+/** Nothing typed in a block that a save would refuse empty. */
+function isBlankBlock(form: StudioForm, block: Block): boolean {
+  if (block === "video") return !form.video.original_url.trim();
+  if (block === "attribution") return !Object.values(form.attribution).some((value) => value.trim());
+  return false;
+}
+
+/**
+ * Switching template turns on what it needs. A block only the old template needed, and nobody
+ * filled in, goes off again: left on, it refuses every save. Filled blocks stay.
+ */
 export function withTemplate(form: StudioForm, template: TemplateType): StudioForm {
   const blocks = { ...form.blocks };
+  for (const b of requiredBlocks(form.template_type)) if (isBlankBlock(form, b)) blocks[b] = false;
   for (const b of requiredBlocks(template)) blocks[b] = true;
   return { ...form, template_type: template, blocks };
 }
@@ -188,6 +200,24 @@ export function isVideoUrl(url: string): boolean {
   }
 }
 
+/** The shape the API gives a link when the editor picked none: upright for Shorts and Reels (its video-url.parser). */
+export function usualAspectRatio(url: string): VideoAspectRatio {
+  try {
+    const { hostname, pathname } = new URL(url.trim());
+    const host = hostname.replace(/^(www|m)\./, "");
+    return (host === "youtube.com" && pathname.startsWith("/shorts/")) || (host === "facebook.com" && pathname.startsWith("/reel/")) ? "9:16" : "16:9";
+  } catch {
+    return "16:9";
+  }
+}
+
+/** A new link brings its own shape, unless the editor had chosen another one than the old link's. */
+export function withVideoUrl(form: StudioForm, original_url: string): StudioForm {
+  const { video } = form;
+  const chosen = video.aspect_ratio !== null && video.aspect_ratio !== usualAspectRatio(video.original_url);
+  return { ...form, video: { ...video, original_url, aspect_ratio: chosen ? video.aspect_ratio : null } };
+}
+
 export function isHttpsUrl(url: string): boolean {
   try {
     return new URL(url.trim()).protocol === "https:";
@@ -237,13 +267,21 @@ export function fieldProblems(form: StudioForm, slugLocked: boolean): FieldProbl
   return out;
 }
 
+/** The editor's own words in one piece, to keep before loading someone else's version over them. */
+export function formText(form: StudioForm): string {
+  return [form.title_en, form.excerpt_en, form.content_md_en, form.title_bn, form.excerpt_bn, form.content_md_bn]
+    .map(trim)
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 // ─── Request bodies ────────────────────────────────────────────────────────
 
 function videoInput(form: StudioForm): ContentVideoInput {
   const duration = trim(form.video.duration_label).slice(0, LIMITS.duration);
   return {
     original_url: trim(form.video.original_url),
-    aspect_ratio: form.video.aspect_ratio,
+    ...(form.video.aspect_ratio ? { aspect_ratio: form.video.aspect_ratio } : {}),
     ...(duration ? { duration_label: duration } : {}),
   };
 }
@@ -390,7 +428,7 @@ export function previewGuide(
     content_md_en: form.content_md_en,
     content_md_bn: form.content_md_bn,
     cover_image: coverUrl ? { url: coverUrl, alt_en: form.cover.alt_en, alt_bn: form.cover.alt_bn } : null,
-    video: savedVideo ? { ...savedVideo, aspect_ratio: form.video.aspect_ratio } : null,
+    video: savedVideo ? { ...savedVideo, aspect_ratio: form.video.aspect_ratio ?? savedVideo.aspect_ratio } : null,
     attribution: form.blocks.attribution ? attributionInput(form) : null,
     risk_note: form.blocks.riskNote ? riskNoteInput(form) : null,
     seo: form.blocks.seo ? seoInput(form) : null,

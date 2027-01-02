@@ -1,4 +1,4 @@
-import apiClient, { ApiError, type ApiRequestConfig } from "./apiClient";
+import apiClient, { ApiError, UPLOAD_TIMEOUT_MS, type ApiRequestConfig } from "./apiClient";
 import type { UserRole } from "@/features/admin/types/admin";
 import { hasPermission, isAdmin } from "@/lib/permissions";
 import type { ApiResponse } from "@/types/api";
@@ -265,6 +265,7 @@ export async function uploadContentCover(
   if (alt.alt_bn) form.append("alt_bn", alt.alt_bn.slice(0, 300));
   const { data } = await apiClient.post<ApiResponse<ContentPost>>(`/v1/admin/contents/${encodeURIComponent(id)}/media`, form, {
     headers: { "Content-Type": "multipart/form-data" },
+    timeout: UPLOAD_TIMEOUT_MS,
   });
   return unwrap(data);
 }

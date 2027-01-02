@@ -6,7 +6,7 @@ export default function AdminContentEditRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const key = String(id || "");
   return (
-    <RequirePermission permission="manage_content">
+    <RequirePermission keepOnSessionEnd permission="manage_content">
       <ContentStudioScreen id={key} key={key} />
     </RequirePermission>
   );

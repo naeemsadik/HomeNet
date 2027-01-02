@@ -5,6 +5,7 @@ import { ApiError } from "@/services/apiClient";
 import { useAuthStore } from "@/stores/authStore";
 import type { ContentPost } from "../types/content";
 import * as api from "@/services/contentApi";
+import { RequirePermission } from "@/components/RequirePermission";
 import { ContentListScreen } from "../screens/ContentListScreen";
 import { ContentStudioScreen } from "../screens/ContentStudioScreen";
 
@@ -12,8 +13,31 @@ import { ContentStudioScreen } from "../screens/ContentStudioScreen";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
-jest.mock("expo-router", () => ({ router: { push: jest.fn(), replace: jest.fn() }, usePathname: () => "/admin/content/p1" }));
+const mockDispatch = jest.fn();
+/** The navigation guard as the screen last set it. */
+let mockInView = true;
+const mockGuard: { on: boolean; blocked: (event: { data: { action: unknown } }) => void } = { on: false, blocked: () => {} };
+jest.mock("expo-router", () => ({
+  router: { push: jest.fn(), replace: jest.fn() },
+  usePathname: () => "/admin/content/p1",
+  useNavigation: () => ({ dispatch: mockDispatch }),
+  useIsFocused: () => mockInView,
+}));
+const mockBackGuard = jest.fn();
+jest.mock("@/lib/browserBackGuard", () => ({ useBrowserBackGuard: (on: boolean) => mockBackGuard(on) }));
+jest.mock("expo-router/react-navigation", () => ({
+  usePreventRemove: (on: boolean, blocked: (event: { data: { action: unknown } }) => void) => {
+    const { useEffect } = jest.requireActual("react");
+    useEffect(() => {
+      mockGuard.on = on;
+      mockGuard.blocked = blocked;
+    });
+  },
+}));
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(async () => true) }));
 jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: jest.fn() }));
+jest.mock("@/components/AppChrome", () => ({ AppChrome: ({ children }: { children: React.ReactNode }) => children }));
+jest.mock("@/screens/NotFoundScreen", () => ({ NotFoundScreen: () => null }));
 jest.mock("@/features/admin/components/AdminShell", () => ({ AdminShell: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock("@/features/admin/components/ConfirmDialog", () => ({
   ConfirmDialog: ({ visible, onConfirm, title }: { visible: boolean; onConfirm: () => void; title: string }) => {
@@ -304,6 +328,170 @@ describe("ContentStudioScreen: keeping work safe", () => {
     await act(async () => byId(tree, "field-title-en").find((n) => n.props.onChangeText)!.props.onChangeText("Fixed title"));
     await press(tree, "action-to-draft");
     expect(mocked.updateContent).toHaveBeenCalledWith("p1", expect.objectContaining({ version: 5, status: "draft", title_en: "Fixed title" }));
+  });
+});
+
+const type = async (tree: renderer.ReactTestRenderer, id: string, text: string) =>
+  act(async () => byId(tree, id).find((n) => n.props.onChangeText)!.props.onChangeText(text));
+const valueOf = (tree: renderer.ReactTestRenderer, id: string) => byId(tree, id).find((n) => n.props.onChangeText)!.props.value;
+const pickPhoto = () =>
+  (jest.requireMock("expo-image-picker") as { launchImageLibraryAsync: jest.Mock }).launchImageLibraryAsync.mockResolvedValue({
+    canceled: false,
+    assets: [{ uri: "file:///c.jpg", mimeType: "image/jpeg", fileSize: 1000, fileName: "c.jpg" }],
+  });
+
+describe("ContentStudioScreen: nothing typed is lost", () => {
+  it("asks before any navigation takes unsaved text away, then lets it through", async () => {
+    signIn(EDITOR);
+    mocked.getAdminContent.mockResolvedValue(post());
+    const tree = await mount(<ContentStudioScreen id="p1" />);
+    expect(mockGuard.on).toBe(false);
+    await type(tree, "field-body-en", "New words");
+    expect(mockGuard.on).toBe(true);
+
+    const action = { type: "REPLACE" };
+    await act(async () => mockGuard.blocked({ data: { action } }));
+    expect(mockDispatch).not.toHaveBeenCalled();
+    await press(tree, "confirm");
+    expect(mockGuard.on).toBe(false);
+    expect(mockDispatch).toHaveBeenCalledWith(action);
+  });
+
+  it("holds the browser's Back only while the editor is the page in view", async () => {
+    signIn(EDITOR);
+    mocked.getAdminContent.mockResolvedValue(post());
+    const tree = await mount(<ContentStudioScreen id="p1" />);
+    await type(tree, "field-body-en", "New words");
+    expect(mockBackGuard).toHaveBeenLastCalledWith(true);
+    mockInView = false;
+    await type(tree, "field-body-en", "New words.");
+    mockInView = true;
+    expect(mockBackGuard).toHaveBeenLastCalledWith(false);
+  });
+
+  it("asks before loading the other version over the editor's text, and can copy the text first", async () => {
+    signIn(EDITOR);
+    mocked.getAdminContent.mockResolvedValueOnce(post());
+    mocked.updateContent.mockRejectedValueOnce(new ApiError("Changed", 409, 1906));
+    const tree = await mount(<ContentStudioScreen id="p1" />);
+    await type(tree, "field-body-en", "My paragraph");
+    await press(tree, "action-save");
+    await press(tree, "conflict-copy");
+    expect((jest.requireMock("expo-clipboard") as { setStringAsync: jest.Mock }).setStringAsync).toHaveBeenCalledWith(expect.stringContaining("My paragraph"));
+
+    await press(tree, "conflict-reload");
+    expect(mocked.getAdminContent).toHaveBeenCalledTimes(1);
+    expect(valueOf(tree, "field-body-en")).toBe("My paragraph");
+    mocked.getAdminContent.mockResolvedValueOnce(post({ version: 9, content_md_en: "Theirs" }));
+    await press(tree, "confirm");
+    expect(valueOf(tree, "field-body-en")).toBe("Theirs");
+  });
+
+  it("carries text typed during a new post's first save to the post's own address, still unsaved", async () => {
+    signIn(EDITOR);
+    let finish!: (p: ContentPost) => void;
+    mocked.createContent.mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+    const tree = await mount(<ContentStudioScreen id={null} />);
+    await type(tree, "field-title-en", "Rent deed");
+    await press(tree, "lang-bn");
+    await type(tree, "field-title-bn", "চুক্তি");
+    await press(tree, "action-save");
+    await type(tree, "field-body-bn", "পরে লেখা");
+    await act(async () => finish(post({ id: "p7", version: 1, title_en: "Rent deed", title_bn: "চুক্তি", content_md_bn: null })));
+    await flush();
+
+    const next = await mount(<ContentStudioScreen id="p7" />);
+    expect(valueOf(next, "field-body-bn")).toBe("পরে লেখা");
+    expect(mockGuard.on).toBe(true);
+    expect(mocked.getAdminContent).not.toHaveBeenCalled();
+  });
+
+  it("asks the server again each time a post is opened", async () => {
+    signIn(EDITOR);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const open = async () => {
+      let tree!: renderer.ReactTestRenderer;
+      await act(async () => {
+        tree = renderer.create(<QueryClientProvider client={client}><ContentStudioScreen id="p1" /></QueryClientProvider>);
+      });
+      await flush();
+      await flush();
+      return tree;
+    };
+    mocked.getAdminContent.mockResolvedValueOnce(post({ content_md_en: "Old" })).mockResolvedValueOnce(post({ version: 4, content_md_en: "New" }));
+    const first = await open();
+    await act(async () => first.unmount());
+    const second = await open();
+    expect(valueOf(second, "field-body-en")).toBe("New");
+    await act(async () => second.unmount());
+  });
+
+  it("uploads a photo picked before Move to draft on the next save", async () => {
+    signIn(EDITOR);
+    pickPhoto();
+    const live = post({ status: "published", version: 5, published_at: "2026-12-01T00:00:00Z" });
+    mocked.getAdminContent.mockResolvedValue(live);
+    mocked.updateContent.mockResolvedValueOnce({ ...live, status: "draft", version: 6 }).mockResolvedValueOnce({ ...live, status: "draft", version: 7 });
+    mocked.uploadContentCover.mockResolvedValue({ ...live, status: "draft", version: 8, cover_image: { url: "https://res.cloudinary.com/x/c.jpg", public_id: "c" } });
+    const tree = await mount(<ContentStudioScreen id="p1" />);
+    await press(tree, "toggle-cover");
+    await press(tree, "cover-pick");
+    await press(tree, "action-to-draft");
+    expect(has(tree, "cover-thumb")).toBe(true);
+    await press(tree, "action-save");
+    expect(mocked.uploadContentCover).toHaveBeenCalledTimes(1);
+  });
+
+  it("names the fields that stopped a save, and clears each one as it is fixed", async () => {
+    signIn(EDITOR);
+    const tree = await mount(<ContentStudioScreen id={null} />);
+    await type(tree, "field-body-en", "x");
+    await press(tree, "action-save");
+    const notice = () => textOf(byId(tree, "studio-fields")[0]);
+    expect(notice()).toContain("Title (English)");
+    expect(has(tree, "publish-ready")).toBe(false);
+    await type(tree, "field-title-en", "Rent deed");
+    expect(notice()).not.toContain("Title (English)");
+    expect(notice()).toContain("Title (বাংলা)");
+  });
+
+  it("keeps the text through an ended session, and gives it only to the same person", async () => {
+    signIn(EDITOR);
+    mocked.getAdminContent.mockResolvedValue(post());
+    const gate = (
+      <RequirePermission keepOnSessionEnd permission="manage_content">
+        <ContentStudioScreen id="p1" />
+      </RequirePermission>
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<QueryClientProvider client={client}>{gate}</QueryClientProvider>);
+    });
+    mounted.push(tree);
+    await flush();
+    await flush();
+    await type(tree, "field-body-en", "Half an article");
+
+    // What app/_layout does when the refresh token is refused.
+    await act(async () => {
+      useAuthStore.getState().resetSession();
+      client.clear();
+    });
+    await flush();
+    expect(has(tree, "session-ended")).toBe(true);
+
+    // The user arrives before the roles.
+    await act(async () => useAuthStore.setState({ user: { id: "u1", full_name: "x", email: "x@y.z", avatar_url: null } }));
+    signIn(EDITOR);
+    expect(has(tree, "session-ended")).toBe(false);
+    expect(valueOf(tree, "field-body-en")).toBe("Half an article");
+
+    await act(async () => useAuthStore.getState().resetSession());
+    signIn(ADMIN);
+    await flush();
+    await flush();
+    expect(valueOf(tree, "field-body-en")).toBe("Body");
   });
 });
 

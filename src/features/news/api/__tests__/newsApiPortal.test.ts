@@ -55,11 +55,17 @@ describe("fetchPropertyGuides with the Content Portal", () => {
     expect(one).not.toHaveBeenCalled();
   });
 
-  it("keeps asking after an ordinary failure", async () => {
+  it("rejects on an ordinary failure, so a shorter list never replaces the one on screen", async () => {
     list.mockRejectedValue(new ApiError("Server error", 500, 1));
-    await fetchPropertyGuides({ limit: 500 });
-    await fetchPropertyGuides({ limit: 500 });
+    await expect(fetchPropertyGuides({ limit: 500 })).rejects.toThrow();
+    await expect(fetchPropertyGuides({ limit: 500 })).rejects.toThrow();
     expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads every page, not only the newest 50", async () => {
+    list.mockImplementation(async ({ page }: { page: number }) => ({ items: [{ ...portal, id: `p${page}`, slug: `portal-${page}` }], page, limit: 50, total: 2, total_pages: 2 }));
+    const { items } = await fetchPropertyGuides({ limit: 500 });
+    expect(items.map((g) => g.slug)).toEqual(expect.arrayContaining(["portal-1", "portal-2"]));
   });
 });
 
@@ -75,6 +81,13 @@ describe("fetchPropertyGuideBySlug with the Content Portal", () => {
     const guide = await fetchPropertyGuideBySlug(slug);
     expect(guide?.slug).toBe(slug);
     expect(guide?.origin).toBeUndefined();
+  });
+
+  it("rejects when the API could not say, instead of answering that the guide does not exist", async () => {
+    one.mockRejectedValue(new ApiError("timeout of 5000ms exceeded", null, null));
+    await expect(fetchPropertyGuideBySlug("portal-only-guide")).rejects.toThrow();
+    // A bundled guide still opens.
+    expect((await fetchPropertyGuideBySlug(CURATED_PROPERTY_GUIDES[0].slug))?.slug).toBe(CURATED_PROPERTY_GUIDES[0].slug);
   });
 
   it("is null for a slug neither side knows", async () => {

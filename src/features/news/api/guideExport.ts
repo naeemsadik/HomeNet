@@ -1,4 +1,4 @@
-import { buildTimeGet, BUILD_API_URL } from "@/lib/buildTimeApi";
+import { BuildApiError, buildTimeGet, BUILD_API_URL } from "@/lib/buildTimeApi";
 import type { ApiResponse } from "@/types/api";
 import type { ContentPage, PublicGuide } from "@/features/content/types/content";
 import type { PropertyGuide } from "../types/news";
@@ -11,10 +11,14 @@ import { guideFromContent } from "../utils/contentGuide";
  * 50 at a time, page by page up to `total_pages`. `buildTimeGet` waits out a
  * 429's Retry-After and retries a 5xx.
  *
- * The build must not fail because of it. Production has no such route until
- * the API's content release reaches it (404), a local build may be offline,
- * and either way the site still has every bundled guide. So any failure
- * returns an empty list and says why in the build log.
+ * Only one failure is expected: production has no such route until the API's
+ * content release reaches it, and answers 404. Then the site builds with its
+ * bundled guides. Any other failure stops the build. Going on would deploy a
+ * site where every published guide is a 404 and gone from the sitemap, while
+ * stopping leaves the last good deploy live.
+ *
+ * GUIDES_EXPORT_OPTIONAL=1 builds without them on purpose: an offline machine,
+ * or an urgent deploy while the API is down.
  */
 export const EXPORT_PAGE_SIZE = 50;
 /** 20 pages is 1,000 guides: far past today, and a stop if `total_pages` is ever wrong. */
@@ -44,6 +48,14 @@ export async function fetchGuideExport(get: Get = buildTimeGet, log: Log = (m) =
     }
   } catch (error) {
     const skipped = `${(error as Error).message || error}`;
+    const routeMissing = error instanceof BuildApiError && error.status === 404 && guides.length === 0;
+    if (!routeMissing && process.env.GUIDES_EXPORT_OPTIONAL !== "1") {
+      throw new Error(
+        `guides: the Content Portal export failed (${skipped}) from ${BUILD_API_URL}. ` +
+          "The build stops here so the published guides do not vanish from the site. " +
+          "Run it again, or set GUIDES_EXPORT_OPTIONAL=1 to build without them.",
+      );
+    }
     log(`guides: Content Portal export skipped (${skipped}) from ${BUILD_API_URL}; building with the bundled guides only.`);
     return { guides: [], skipped };
   }

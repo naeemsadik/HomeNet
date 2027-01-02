@@ -14,6 +14,7 @@ import {
   slugify,
   slugProblem,
   updateInput,
+  withVideoUrl,
   withTemplate,
 } from "../utils/studioForm";
 import { saveStudio, type StudioApi } from "../utils/studioSave";
@@ -167,6 +168,28 @@ describe("what a post needs", () => {
     expect(formPublishProblems(form, { hasCover: true })).toEqual([]);
   });
 
+  it("turns off the blocks only the old post type needed, unless they were filled in", () => {
+    const back = withTemplate(emptyForm("video_only"), "article");
+    expect(back.blocks).toMatchObject({ video: false, attribution: false });
+    expect(fieldProblems({ ...back, title_en: "a", title_bn: "b" }, false)).toEqual([]);
+    const filled = withTemplate({ ...emptyForm("video_only"), video: { original_url: "https://youtu.be/dQw4w9WgXcQ", aspect_ratio: null, duration_label: "" } }, "article");
+    expect(filled.blocks).toMatchObject({ video: true, attribution: false });
+  });
+
+  it("leaves the video's shape to the API until the editor picks one", () => {
+    const short = "https://www.youtube.com/shorts/dQw4w9WgXcQ";
+    const form = { ...withVideoUrl(emptyForm("video_guide"), short), title_en: "a", title_bn: "b" };
+    expect(createInput(form).video).toEqual({ original_url: short });
+    expect(createInput({ ...form, video: { ...form.video, aspect_ratio: "16:9" } }).video).toMatchObject({ aspect_ratio: "16:9" });
+  });
+
+  it("does not keep a saved link's shape for a new link, but keeps a shape the editor chose", () => {
+    const wide = { ...emptyForm(), video: { original_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", aspect_ratio: "16:9" as const, duration_label: "" } };
+    expect(withVideoUrl(wide, "https://www.facebook.com/reel/123").video.aspect_ratio).toBeNull();
+    const chosen = { ...wide, video: { ...wide.video, aspect_ratio: "9:16" as const } };
+    expect(withVideoUrl(chosen, "https://youtu.be/otherVideo1").video.aspect_ratio).toBe("9:16");
+  });
+
   it("asks for titles, a usable video link and a credit before any save", () => {
     const form = withTemplate({ ...emptyForm(), video: { original_url: "http://vimeo.com/1", aspect_ratio: "16:9", duration_label: "" } }, "video_only");
     expect(fieldProblems(form, false)).toEqual(["title_en", "title_bn", "video_url", "creator_name"]);
@@ -178,6 +201,7 @@ describe("saveStudio", () => {
     let version = 1;
     const calls: string[] = [];
     const impl: StudioApi = {
+      get: jest.fn(async () => post({ id: "new", version: 1 })),
       create: jest.fn(async () => {
         calls.push("create");
         return post({ id: "new", status: "draft", version: version++ });
@@ -214,6 +238,25 @@ describe("saveStudio", () => {
     expect(calls.filter((c) => c === "create")).toHaveLength(1);
     expect(calls.slice(1)).toEqual(["update:1:-", "upload", "update:3:published"]);
     expect(retry.ok).toBe(true);
+  });
+
+  it("counts a photo the server stored after the browser gave up, and goes on to publish", async () => {
+    const { impl, calls } = api();
+    (impl.upload as jest.Mock).mockRejectedValueOnce(new ApiError("timeout of 90000ms exceeded", null, null));
+    (impl.get as jest.Mock).mockResolvedValueOnce(post({ id: "new", version: 2, cover_image: { url: "u", public_id: "c" } }));
+    const result = await saveStudio(impl, { form: photoStory, post: null, cover: file, publish: true });
+    expect(calls).toEqual(["create", "update:2:published"]);
+    expect(result.ok).toBe(true);
+  });
+
+  it.each([
+    ["nothing was stored", { version: 1, cover_image: null }],
+    ["a colleague saved in between", { version: 3, cover_image: { url: "u", public_id: "theirs" } }],
+  ])("reports the failed upload, on the version it knew, when %s", async (_name, now) => {
+    const { impl } = api();
+    (impl.upload as jest.Mock).mockRejectedValueOnce(new ApiError("timeout of 90000ms exceeded", null, null));
+    (impl.get as jest.Mock).mockResolvedValueOnce(post({ id: "new", ...now }));
+    expect(await saveStudio(impl, { form: photoStory, post: null, cover: file, publish: false })).toMatchObject({ ok: false, stage: "cover", post: { version: 1 } });
   });
 
   it("publishes an existing draft in one PATCH when there is no file to upload", async () => {
