@@ -32,7 +32,7 @@ const shown = () => JSON.stringify(tree.toJSON());
 beforeEach(() => {
   jest.useFakeTimers();
   localStorage.clear();
-  server.mockReset().mockImplementation(async () => ({ ok: true, json: async () => ({ active: 12 }) }));
+  server.mockReset().mockImplementation(async () => ({ ok: true, json: async () => ({ active: 25 }) }));
   global.fetch = server;
 });
 afterEach(() => {
@@ -46,7 +46,7 @@ afterEach(() => {
 
 it("shows the real count, sends one ping for both places it is shown, and pings again each minute", async () => {
   await open();
-  expect(shown()).toContain("12 people are on HomeNet now");
+  expect(shown()).toContain("25 people are on HomeNet now");
   expect(server).toHaveBeenCalledTimes(1);
   expect(JSON.parse(server.mock.calls[0][1].body)).toEqual({ id: expect.stringMatching(/^[0-9a-f]{32}$/) });
   await act(async () => {
@@ -66,15 +66,19 @@ it("keeps asking after one lost ping, and shows the count again", async () => {
   expect(shown()).toBe("null");
   await minute();
   expect(server).toHaveBeenCalledTimes(3);
-  expect(shown()).toContain("12 people are on HomeNet now");
+  expect(shown()).toContain("25 people are on HomeNet now");
 });
 
-it("says person for one, and counts in Bangla numerals for a Bangla reader", async () => {
-  server.mockImplementation(async () => ({ ok: true, json: async () => ({ active: 1 }) }));
+it("counts in Bangla numerals for a Bangla reader", async () => {
   await open();
-  expect(shown()).toContain("1 person is on HomeNet now");
   act(() => useLanguageStore.getState().setLanguage("bn"));
-  expect(shown()).toContain("এখন ১ জন হোমনেটে আছেন");
+  expect(shown()).toContain("এখন ২৫ জন হোমনেটে আছেন");
+});
+
+it("shows nothing while the real count is small, and never rounds it up", async () => {
+  server.mockImplementation(async () => ({ ok: true, json: async () => ({ active: 19 }) }));
+  await open();
+  expect(shown()).toBe("null");
 });
 
 it.each([

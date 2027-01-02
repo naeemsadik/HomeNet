@@ -112,6 +112,10 @@ function checkAndroidRelease(root = path.resolve(__dirname, "..")) {
   if (buildProps.enableProguardInReleaseBuilds !== true || buildProps.enableShrinkResourcesInReleaseBuilds !== true) {
     fail("R8 must be on for release builds: expo-build-properties android.enableProguardInReleaseBuilds and enableShrinkResourcesInReleaseBuilds = true");
   }
+  // Without it, Android 15+ hides the last word of some Bangla buttons and links.
+  if (!plugin("./plugins/withAndroidTextWidth")) {
+    fail("the ./plugins/withAndroidTextWidth plugin is not configured: Bangla text loses its last word on Android 15 and newer");
+  }
   // Android 16 ignores a portrait lock on tablets and foldables; Play Console asks to remove it.
   if (expo.orientation === "portrait" || expo.orientation === "landscape") {
     fail("expo.orientation must be \"default\": a locked orientation is ignored on large screens from Android 16");

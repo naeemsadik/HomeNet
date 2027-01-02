@@ -26,6 +26,8 @@ jest.mock("@/components/icons", () => {
   return new Proxy({}, { get: () => Icon });
 });
 
+jest.mock("@/features/presence/useLiveVisitors", () => ({ useVisitorNumbers: () => null }));
+
 jest.mock("@/features/notification/hooks/useNotifications", () => ({
   useUnreadCount: () => ({ data: { data: { count: 3 } } }),
 }));
