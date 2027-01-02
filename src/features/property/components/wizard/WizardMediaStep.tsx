@@ -8,13 +8,14 @@ import { usePropertyWizardStore } from "../../stores/propertyWizardStore";
 import { MediaQualityTips } from "../MediaQualityTips";
 import { LowResHint, LowResNote } from "../LowResNote";
 import { MediaLabel, PhotoRequiredNote } from "../PhotoRequirement";
+import { photoCount } from "../../utils/photoRule";
 import { styles } from "../../screens/PropertyCreateWizard.styles";
 
 type WizardMediaStepProps = {
   isUploading: boolean;
   onPickMedia: (mediaType: "image" | "video") => Promise<void>;
   onDeleteMedia: (mediaId: string) => Promise<void>;
-  /** Next or Submit was pressed with no photo: say why under the photos. */
+  /** Next or Submit was pressed with too few photos: say why under the photos. */
   photoMissing?: boolean;
   /** Counts those presses, so each one scrolls back to the note. */
   photoPrompt?: number;
@@ -73,7 +74,7 @@ export function WizardMediaStep({ isUploading, onPickMedia, onDeleteMedia, photo
           <Text style={styles.addMediaText}>{t("wizard.media.addImage")}</Text>
         </Pressable>
       </View>
-      <PhotoRequiredNote attempt={photoPrompt} noteRef={photoNoteRef} show={photoMissing} />
+      <PhotoRequiredNote count={photoCount(store.media)} attempt={photoPrompt} noteRef={photoNoteRef} show={photoMissing} />
       <LowResHint show={store.media.some((media) => media.mediaType === "image" && media.lowRes)} />
       <Text style={styles.uploadHint}>{t("wizard.media.uploadHintImages")}</Text>
 

@@ -7,8 +7,8 @@ import { PropertyForm } from "@/features/property/components/PropertyForm";
 import { PropertyCreateWizard } from "@/features/property/screens/PropertyCreateWizard";
 import { usePropertyWizardStore } from "@/features/property/stores/propertyWizardStore";
 
-// A saved listing has a photo: Save is refused without one (photoRule.ts).
-const PHOTO = [{ uri: "https://x/photo.jpg" }];
+// A saved listing has four photos: Save is refused with fewer (photoRule.ts).
+const PHOTO = Array.from({ length: 4 }, () => ({ uri: "https://x/photo.jpg" }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let mockParams: Record<string, string> = {};
