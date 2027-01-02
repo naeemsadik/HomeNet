@@ -21,7 +21,6 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { AppChrome } from "@/components/AppChrome";
 import { RelatedPropertyHubs } from "@/components/RelatedPropertyHubs";
-import { BuildSnapshot } from "@/lib/buildSnapshot";
 import type { HubArea } from "@/lib/browseHub";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
@@ -67,8 +66,11 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
       hoverStyle={styles.cardHovered}
       style={styles.card}
     >
+      {/* A Content Portal guide posted without a cover shows none: no stock photo, no empty box. */}
+      {guide.coverImage === null ? null : (
       <View style={styles.cardThumb}>
         <Image
+          accessibilityLabel={(language === "bn" && guide.coverImage?.altBn) || guide.coverImage?.alt || undefined}
           source={{ uri: image.uri }}
           style={styles.cardImage}
           contentFit="cover"
@@ -77,6 +79,7 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
           onError={image.onError}
         />
       </View>
+      )}
 
       <View style={styles.cardBody}>
         <View style={styles.badgeRow}>
@@ -124,13 +127,17 @@ const ArchiveGuideCard = memo(function ArchiveGuideCard({ guide }: { guide: Prop
   );
 });
 
-export function GuidesArchiveScreen() {
+/**
+ * `apiGuides`: the Content Portal guides the build exported into this page, so the HTML lists them too.
+ * `areas`: the busiest area pages, from the same build.
+ */
+export function GuidesArchiveScreen({ apiGuides, areas }: { apiGuides?: PropertyGuide[]; areas?: HubArea[] } = {}) {
   const { t } = useTranslation();
   const { isPhone, isTablet, width } = useResponsive();
   const [activeTab, setActiveTab] = useState<GuideTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, isLoading, isError, refetch } = usePropertyGuides({ limit: 200 });
+  const { data, isLoading, isError, refetch } = usePropertyGuides({ limit: 200 }, apiGuides);
   const allGuides = useMemo(() => data?.items ?? [], [data]);
 
   const filteredGuides = useMemo(() => {
@@ -233,7 +240,7 @@ export function GuidesArchiveScreen() {
             <ActivityIndicator color={colors.green} size="large" />
             <Text style={styles.stateText}>{t("guides.archive.loading")}</Text>
           </View>
-        ) : isError ? (
+        ) : isError && allGuides.length === 0 ? (
           <View style={styles.errorPanel}>
             <Text style={styles.errorTitle}>{t("guides.archive.errorTitle")}</Text>
             <Text style={styles.errorCopy}>
@@ -289,7 +296,7 @@ export function GuidesArchiveScreen() {
 
         {/* Internal links from the content hub to the pages that matter:
             search, valuation, listing, and the busiest area pages. */}
-        <BuildSnapshot<{ areas: HubArea[] }> render={(snapshot) => <RelatedPropertyHubs areas={snapshot?.areas} />} />
+        <RelatedPropertyHubs areas={areas} />
       </View>
     </AppChrome>
   );

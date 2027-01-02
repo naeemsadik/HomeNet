@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Bell, Building2, GraduationCap, MapPinned, Settings, ShieldCheck, Users } from "@/components/icons";
+import { Bell, Building2, FileText, GraduationCap, MapPinned, Settings, ShieldCheck, Users } from "@/components/icons";
 import { MESS_ENABLED } from "@/lib/features";
 import { colorTokens, fontTokens } from "@/theme";
 import type { UserRole } from "../types/admin";
@@ -7,8 +7,9 @@ import type { UserRole } from "../types/admin";
 import { hasPermission, isAdmin } from "@/lib/permissions";
 
 import { LiveText } from "@/components/LiveText";
+import { useTranslation } from "@/i18n";
 
-export type AdminTab = "properties" | "notifications" | "users" | "roles" | "areas" | "universities" | "settings";
+export type AdminTab = "properties" | "content" | "notifications" | "users" | "roles" | "areas" | "universities" | "settings";
 
 interface AdminTabNavProps {
   active: AdminTab;
@@ -21,6 +22,7 @@ interface AdminTabNavProps {
 /** Each tab is its own page, so the address bar, the back button and a shared link all name it. */
 export const ADMIN_TAB_PATH: Record<AdminTab, string> = {
   properties: "/admin/properties",
+  content: "/admin/content",
   notifications: "/admin/notifications",
   users: "/admin/users",
   roles: "/admin/roles",
@@ -29,13 +31,19 @@ export const ADMIN_TAB_PATH: Record<AdminTab, string> = {
   settings: "/admin/settings",
 };
 
+/** Every staff permission except content editing. */
+const STAFF_TOOL_PERMISSIONS = ["moderate_listing", "review_verification", "manage_users", "view_roles", "manage_roles", "manage_areas"];
+
 const TABS: {
   key: AdminTab;
   label: string;
   icon: typeof Building2;
   permissions?: string[];
 }[] = [
-  { key: "properties", label: "Properties", icon: Building2, permissions: ["manage_properties", "moderate_listing", "review_verification"] },
+  // Not manage_properties: the buyer_seller role every account gets holds it,
+  // so a content editor would land on the listing queue.
+  { key: "properties", label: "Properties", icon: Building2, permissions: ["moderate_listing", "review_verification"] },
+  { key: "content", label: "Content", icon: FileText, permissions: ["manage_content"] },
   // The API sends admin notifications to holders of moderate_listing. Not
   // manage_properties: every buyer_seller account has that one.
   { key: "notifications", label: "Notifications", icon: Bell, permissions: ["moderate_listing"] },
@@ -44,10 +52,9 @@ const TABS: {
   { key: "areas", label: "Areas", icon: MapPinned, permissions: ["manage_areas"] },
   // The campus catalogue behind Mess & Seat Share, shown with the module.
   ...(MESS_ENABLED ? [{ key: "universities" as const, label: "Universities", icon: GraduationCap, permissions: ["manage_areas"] }] : []),
-  { key: "settings", label: "Settings", icon: Settings },
+  // Staff settings, not a content editor's business.
+  { key: "settings", label: "Settings", icon: Settings, permissions: STAFF_TOOL_PERMISSIONS },
 ];
-
-import { useTranslation } from "@/i18n";
 
 /** The tabs this user may open: all of them for an admin, otherwise those their permissions allow. */
 export function visibleAdminTabs(userRoles: UserRole[]) {

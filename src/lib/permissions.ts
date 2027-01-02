@@ -33,6 +33,8 @@ export function hasAnyAdminPermission(userRoles: UserRole[]): boolean {
           "manage_areas",
           "moderate_listing",
           "review_verification",
+          // Content editors work in the admin area's Content Studio.
+          "manage_content",
         ].includes(rp.permission.name),
       ),
   );

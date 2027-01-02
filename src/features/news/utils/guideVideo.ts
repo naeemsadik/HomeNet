@@ -4,9 +4,8 @@ import type { GuideVideoEmbed, PropertyGuide } from "../types/news";
 /**
  * Which addresses a guide's video may use. A guide can come from the API, and
  * its video goes into an iframe (or a web view in the app), so only the
- * platforms' own player pages are accepted. The website also needs each
- * player's host in vercel.json's `frame-src`: Facebook's is there, YouTube's
- * has to be added with the first YouTube guide.
+ * platforms' own player pages are accepted. Each player host here must also be
+ * in vercel.json's `frame-src` (scripts/check-csp.mjs checks it).
  */
 const PLAYER_HOSTS = {
   facebook: ["www.facebook.com"],
@@ -66,7 +65,12 @@ export function playerUrl(video: Pick<GuideVideoEmbed, "platform" | "embedUrl" |
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
-/** A video from a raw guide (camelCase or the API's snake_case), or undefined when any required part is missing or untrusted. */
+/**
+ * A video from a raw guide (camelCase or the API's snake_case), or undefined
+ * when any required part is missing or untrusted. The creator is optional: a
+ * Content Portal "video guide" may credit nobody, and then the credit line
+ * names the platform only.
+ */
 export function parseGuideVideo(raw: unknown): GuideVideoEmbed | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const r = raw as Record<string, unknown>;
@@ -78,7 +82,7 @@ export function parseGuideVideo(raw: unknown): GuideVideoEmbed | undefined {
   const aspectRatio = r.aspectRatio ?? r.aspect_ratio;
   const creatorName = text(r.creatorName ?? r.creator_name);
   if (!httpsUrl(originalUrl, ORIGINAL_HOSTS[platform]) || !trustedPlayer(platform, embedUrl)) return undefined;
-  if ((aspectRatio !== "9:16" && aspectRatio !== "16:9") || !creatorName) return undefined;
+  if (aspectRatio !== "9:16" && aspectRatio !== "16:9") return undefined;
 
   const creatorUrl = text(r.creatorUrl ?? r.creator_url);
   return {
@@ -89,7 +93,9 @@ export function parseGuideVideo(raw: unknown): GuideVideoEmbed | undefined {
     creatorName,
     creatorNameBn: text(r.creatorNameBn ?? r.creator_name_bn),
     creatorUrl: creatorUrl?.startsWith("https://") && isSafeLinkUrl(creatorUrl) ? creatorUrl : undefined,
-    durationLabel: text(r.durationLabel ?? r.duration_label),
+    durationLabel: text(r.durationLabel ?? r.duration_label)?.slice(0, 20),
+    disclaimer: text(r.disclaimer ?? r.disclaimer_en),
+    disclaimerBn: text(r.disclaimerBn ?? r.disclaimer_bn),
   };
 }
 

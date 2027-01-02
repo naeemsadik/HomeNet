@@ -9,6 +9,14 @@ import { GuideCaution, GuideNotice, GuideSources } from "../GuideCredits";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 jest.mock("expo-router", () => ({ Link: ({ children }: { children: React.ReactNode }) => children, router: { push: jest.fn() } }));
 jest.mock("@/components/icons", () => new Proxy({}, { get: () => () => null }));
+// The guide list asks the Content Portal too; keep the test offline.
+jest.mock("@/services/contentApi", () => ({
+  MAX_PAGE_SIZE: 50,
+  listPublicGuides: async () => ({ items: [], page: 1, limit: 50, total: 0, total_pages: 0 }),
+  getPublicGuide: async () => {
+    throw new Error("offline");
+  },
+}));
 
 const textOf = (node: ReactTestInstance | string): string =>
   typeof node === "string" ? node : node.children.map((child) => textOf(child)).join(" ");

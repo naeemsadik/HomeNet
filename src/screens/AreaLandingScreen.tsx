@@ -8,7 +8,7 @@ import { areaFaq, areaFaqForSchema } from "@/content/areaFaq";
 import { useTranslation } from "@/i18n";
 import { areaPageMeta } from "@/lib/areaPageMeta";
 import { browseSnapshot, type BrowseSnapshot } from "@/lib/browseSnapshot";
-import { oncePerBuild, setBuildSnapshot } from "@/lib/buildTimeApi";
+import { addToBuildSnapshot, oncePerBuild, setBuildSnapshot } from "@/lib/buildTimeApi";
 import {
   areaCrumbs,
   breadcrumbSchema,
@@ -38,7 +38,7 @@ export function areaStaticParams(intent: ListingIntent): Promise<{ area: string 
     // Both intents run this, and each leaves the combined list.
     setBuildSnapshot("/", { areas: hubAreas() });
     // The guides archive links the same areas (RelatedPropertyHubs).
-    setBuildSnapshot("/guides", { areas: hubAreas() });
+    addToBuildSnapshot("/guides", { areas: hubAreas() });
     return SEO_AREAS.map((area) => ({ area: area.slug }));
   });
 }

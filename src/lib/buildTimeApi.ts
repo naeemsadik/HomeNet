@@ -37,6 +37,17 @@ function release(): void {
   else inFlight -= 1;
 }
 
+/** The API answered, but not with what was asked for. `status` tells a missing route from a broken server. */
+export class BuildApiError extends Error {
+  constructor(
+    readonly status: number,
+    path: string,
+  ) {
+    super(`API returned HTTP ${status} for ${path}`);
+    this.name = "BuildApiError";
+  }
+}
+
 /**
  * GET a path on the API and return the parsed body. Retries a 429 (after its
  * Retry-After), a 5xx and a timeout; throws on anything else, or when the
@@ -49,7 +60,7 @@ export async function buildTimeGet<T>(path: string): Promise<T> {
       const response = await fetch(`${BUILD_API_URL}${path}`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
       if (response.ok) return (await response.json()) as T;
       const retryable = response.status === 429 || response.status >= 500;
-      if (!retryable || attempt === MAX_ATTEMPTS) throw new Error(`API returned HTTP ${response.status} for ${path}`);
+      if (!retryable || attempt === MAX_ATTEMPTS) throw new BuildApiError(response.status, path);
       const retryAfter = Number(response.headers.get("retry-after"));
       const pause = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 2_000 * attempt;
       pausedUntil = Math.max(pausedUntil, Date.now() + Math.min(pause, MAX_PAUSE_MS));
@@ -96,6 +107,15 @@ const scriptSafeJson = (value: unknown) =>
 /** Keeps a page's data for its render. Null is a failed fetch: nothing is kept. */
 export function setBuildSnapshot(path: string, snapshot: unknown): void {
   if (snapshot !== null && snapshot !== undefined) buildState.snapshots.set(path, scriptSafeJson(snapshot));
+}
+
+/**
+ * Adds one part to a page's data and keeps the parts already there. For a page whose data comes
+ * from more than one route's generateStaticParams, which run in no fixed order.
+ */
+export function addToBuildSnapshot(path: string, part: Record<string, unknown>): void {
+  const existing = buildState.snapshots.get(path);
+  setBuildSnapshot(path, { ...(existing ? (JSON.parse(existing) as Record<string, unknown>) : {}), ...part });
 }
 
 /** The page's data as script-safe JSON, or undefined when the build has none. */

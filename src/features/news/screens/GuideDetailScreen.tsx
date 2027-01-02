@@ -22,12 +22,13 @@ import { SITE_URL } from "@/lib/seo";
 import { colors, fonts, layout, radius, shadow, webPointer } from "@/theme";
 import { FaqSection } from "@/components/FaqSection";
 import { GuideCaution, GuideNotice, GuideSources } from "../components/GuideCredits";
+import { GuideRiskNote } from "../components/GuideRiskNote";
 import { GuideLink } from "../components/GuideLink";
 import { GuideVideoEmbed } from "../components/GuideVideoEmbed";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
 import { usePropertyGuide, usePropertyGuides } from "../hooks/usePropertyGuides";
 import type { WebPressState } from "@/lib/pressState";
-import type { LoadedGuideBody } from "@/content/lawGuides/load";
+import type { GuideSnapshot } from "../hooks/usePropertyGuides";
 import type { PropertyGuide } from "../types/news";
 import { useGuideImage } from "../hooks/useGuideImage";
 import {
@@ -44,7 +45,7 @@ import {
 interface GuideDetailScreenProps {
   slug: string;
   /** The article text the build put in this page, if this is the page the visitor landed on. */
-  snapshot?: LoadedGuideBody;
+  snapshot?: GuideSnapshot;
 }
 
 /** Above the number of guides we have, so the related ones are found wherever they sit in the list. */
@@ -138,12 +139,16 @@ export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
       <PageMeta
         title={
           guide && guideTitle
-            ? `${guide.seoTitle ?? guideTitle} - HomeNet BD`
+            ? `${(language === "bn" && guide.seoTitleBn) || guide.seoTitle || guideTitle} - HomeNet BD`
             : "Property Guide - HomeNet BD"
         }
         // The short search description is English; a Bengali reader keeps the Bengali excerpt.
-        description={(guide?.seoDescription && guideExcerpt === guide.excerpt ? guide.seoDescription : guideExcerpt) || "Property advice, land verification procedures and Dhaka market updates."}
-        noindex={!isLoading && !guide ? true : undefined}
+        description={
+          (language === "bn" && guide?.seoDescriptionBn) ||
+          (guide?.seoDescription && guideExcerpt === guide.excerpt ? guide.seoDescription : guideExcerpt) ||
+          "Property advice, land verification procedures and Dhaka market updates."
+        }
+        noindex={!isLoading && !isError && !guide ? true : undefined}
       />
       {guide && !isRss ? (
         <JsonLd
@@ -201,6 +206,21 @@ export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
           <View style={styles.stateBox}>
             <ActivityIndicator color={colors.green} size="large" />
             <Text style={styles.stateText}>{t("guides.detail.loading")}</Text>
+          </View>
+        ) : !guide && isError ? (
+          // The API did not answer. That says nothing about whether the guide exists.
+          <View style={styles.notFoundPanel} testID="guide-load-error">
+            <BookOpen color={colors.muted} size={32} />
+            <Text style={styles.notFoundTitle}>{t("guides.detail.loadErrorTitle")}</Text>
+            <Text style={styles.notFoundCopy}>{t("guides.detail.loadErrorCopy")}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void refetch()}
+              style={({ pressed }) => [styles.primaryActionBtn, pressed && { opacity: 0.7 }, webPointer]}
+              testID="guide-retry"
+            >
+              <Text style={styles.primaryActionBtnText}>{t("guides.archive.retry")}</Text>
+            </Pressable>
           </View>
         ) : !guide ? (
           <View style={styles.notFoundPanel}>
@@ -421,7 +441,7 @@ export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
                       stock photo, so it stays on the guide cards. */}
                   {guide.video ? (
                     <GuideVideoEmbed title={guideTitle} video={guide.video} />
-                  ) : (
+                  ) : guide.coverImage === null ? null : (
                     <View
                       style={[
                         styles.coverBannerWrap,
@@ -429,6 +449,7 @@ export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
                       ]}
                     >
                       <Image
+                        accessibilityLabel={(language === "bn" && guide.coverImage?.altBn) || guide.coverImage?.alt || undefined}
                         source={{ uri: cover.uri }}
                         style={styles.coverBannerImage}
                         contentFit="cover"
@@ -441,12 +462,16 @@ export function GuideDetailScreen({ slug, snapshot }: GuideDetailScreenProps) {
 
                   <View style={styles.divider} />
 
+                  {guide.riskNote ? <GuideRiskNote note={guide.riskNote} /> : null}
+
                   {/* Markdown Body Content */}
                   <View style={styles.markdownWrapper}>
                     <MarkdownRenderer
                       content={guideContent}
                     />
-                    {guide.contentMarkdown ? null : isError ? (
+                    {/* A Content Portal guide arrives whole: no text means it has
+                        none (a video or a photo story), not that it is loading. */}
+                    {guide.contentMarkdown || guide.origin === "api" ? null : isError ? (
                       <Pressable
                         accessibilityRole="button"
                         onPress={() => void refetch()}
