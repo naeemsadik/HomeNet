@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { Platform } from "react-native";
 import { currentVisitorId } from "./visitorId";
+import { largeEnough, readVisitorNumbers, type VisitorNumbers } from "./visitorNumbers";
 
 const QUERY_KEY = ["live-visitors"];
 /** Shorter than the 90 seconds after which api/presence.js forgets a visitor. */
 const EVERY_MS = 60 * 1000;
 
-/** Tells the server this page is open and returns how many people are on the site, or null when it cannot say. */
-export async function pingPresence(): Promise<number | null> {
+/** Tells the server this page is open and returns its counts, or null when it cannot say. */
+export async function pingPresence(): Promise<VisitorNumbers | null> {
   try {
     const response = await fetch("/api/presence", {
       method: "POST",
@@ -16,8 +17,7 @@ export async function pingPresence(): Promise<number | null> {
       body: JSON.stringify({ id: currentVisitorId() }),
     });
     if (!response.ok) return null;
-    const { active } = (await response.json()) as { active?: unknown };
-    return typeof active === "number" && Number.isInteger(active) && active > 0 ? active : null;
+    return readVisitorNumbers(await response.json());
   } catch {
     // Offline, or a host with no such function (local development).
     return null;
@@ -52,8 +52,14 @@ export function LiveVisitorsHeartbeat() {
   return null;
 }
 
-/** The latest count, or null. Reads what the heartbeat fetched and sends nothing itself. */
-export function useLiveVisitors(): number | null {
+/** The latest counts, or null. Reads what the heartbeat fetched and sends nothing itself. */
+export function useVisitorNumbers(): VisitorNumbers | null {
   const { data } = useQuery({ queryKey: QUERY_KEY, queryFn: pingPresence, enabled: false });
   return data ?? null;
+}
+
+/** How many people are here now, once there are enough to show (SHOW_FROM). */
+export function useLiveVisitors(): number | null {
+  const active = useVisitorNumbers()?.active;
+  return largeEnough("active", active) ? active : null;
 }

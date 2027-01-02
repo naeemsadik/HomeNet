@@ -18,7 +18,8 @@ import { HomeNetExplainerSection } from "@/components/landing/HomeNetExplainerSe
 import { BrowseHubSection } from "@/components/landing/BrowseHubSection";
 import { BuildSnapshot } from "@/lib/buildSnapshot";
 import type { HubArea } from "@/lib/browseHub";
-import { LiveVisitors } from "@/features/presence/LiveVisitors";
+import { VisitorStats } from "@/features/presence/VisitorStats";
+import { SponsorPartners, SponsorSlot } from "@/features/sponsors/SponsorSlot";
 import { PropertyGuidesSection } from "@/features/news/components/PropertyGuidesSection";
 import { useResponsive } from "@/hooks/useResponsive";
 import { useTranslation } from "@/i18n";
@@ -215,7 +216,8 @@ export function HomeScreen() {
           <MobileHeroSearchCard />
         </View>
       ) : null}
-      <LiveVisitors style={isMobile ? styles.liveVisitorsMobile : styles.liveVisitors} />
+      <VisitorStats style={isMobile ? styles.visitorStatsMobile : styles.visitorStats} />
+      <SponsorSlot placement="home" style={isMobile ? styles.sponsorMobile : styles.sponsor} wide />
 
       {isMobile ? (
         <MobileHomeSections />
@@ -246,6 +248,8 @@ export function HomeScreen() {
           </View>
         </>
       )}
+
+      <SponsorPartners style={isMobile ? styles.partnersMobile : styles.partners} />
 
       {/* Plain links to every browse page, guide and area page with listings,
           at every width: the hero's tabs are buttons, so without this Google's
