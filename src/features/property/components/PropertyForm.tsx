@@ -52,7 +52,7 @@ interface PropertyFormProps {
   error?: string | null;
   /** Edit only: saving takes this listing offline for review (it is live, or approved and held). */
   reviewNotice?: "offline" | "held" | null;
-  /** Edit only: a draft, which may be saved before it has a photo (photoRule.ts). */
+  /** Edit only: a draft, which may be saved before it has enough photos (photoRule.ts). */
   photoOptional?: boolean;
 }
 
@@ -401,11 +401,11 @@ export function PropertyForm({
               onAdd={(newImgs) => setImages((prev) => [...prev, ...newImgs])}
               onRemove={(idx) => setImages((prev) => prev.filter((_, i) => i !== idx))}
               maxImages={MAX_PHOTOS}
-              // The API counts videos as media too, so a listing with one may lose its only photo.
-              keepLast={mode === "edit" && reviewNotice !== null && videos.length === 0}
+              // Videos do not count: a live listing must keep its photos whatever else it has.
+              keepMinimum={mode === "edit" && reviewNotice !== null}
             />
-            {/* Adding a photo answers the note. */}
-            <PhotoRequiredNote attempt={photoMissing} noteRef={photoNoteRef} show={photoMissing > 0 && !hasEnoughPhotos(images.length)} />
+            {/* Enough photos answer the note. */}
+            <PhotoRequiredNote count={images.length} attempt={photoMissing} noteRef={photoNoteRef} show={photoMissing > 0 && !hasEnoughPhotos(images.length)} />
             {mode === "edit" ? (
               <VideoUploader
                 videos={videos}

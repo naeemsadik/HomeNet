@@ -188,3 +188,13 @@ it("asks a live listing for a photo", async () => {
   await openForm([]);
   expect(mockForm.photoOptional).toBe(false);
 });
+
+it("says how many photos are still needed when a waiting listing is saved with too few", async () => {
+  mockStatus = "pending";
+  await openForm();
+  await save([{ uri: PHOTO }], [{ uri: VIDEO }]);
+  expect(notify).toHaveBeenLastCalledWith("Success", "Changes saved. Add at least 4 photos: an admin can't approve this listing with fewer. You have 1 so far.", expect.anything());
+
+  await save([{ uri: PHOTO }, pick("2.jpg"), pick("3.jpg"), pick("4.jpg")], [{ uri: VIDEO }]);
+  expect(notify).toHaveBeenLastCalledWith("Success", "Property updated successfully.", expect.anything());
+});

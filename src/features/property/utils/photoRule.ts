@@ -1,12 +1,12 @@
 import type { PropertyStatus } from "@/types/api";
 
 /**
- * Every listing needs at least one photo before it is sent for review or
- * saved from Edit. A video does not count: the cards, search results and
- * shared links all show a photo, and a listing without one looks broken.
- * Drafts may still be saved without photos (savesWithoutPhotos).
+ * Every listing needs at least four photos before it is sent for review or
+ * saved from Edit, the same number the API asks for (MIN_IMAGES_PER_LISTING).
+ * A video does not count. Drafts may still be saved with fewer
+ * (savesWithFewPhotos).
  */
-export const MIN_PHOTOS = 1;
+export const MIN_PHOTOS = 4;
 
 type MediaLike = { mediaType: "image" | "video" };
 
@@ -19,15 +19,15 @@ export function hasEnoughPhotos(count: number): boolean {
 }
 
 /**
- * Whether Edit may save this listing with no photo. A draft may. The API files a draft as
+ * Whether Edit may save this listing with too few photos. A draft may. The API files a draft as
  * "pending" once its title, type, purpose, price and phone are in, so a pending listing that
- * was opened with no photo counts as one too. `ready_to_publish` is approved, not a draft,
+ * was opened with too few photos counts as one too. `ready_to_publish` is approved, not a draft,
  * whatever its status says.
  */
-export function savesWithoutPhotos(
+export function savesWithFewPhotos(
   listing: { status: PropertyStatus; ready_to_publish?: boolean | null },
   photosWhenOpened: number,
 ): boolean {
   if (listing.ready_to_publish) return false;
-  return listing.status === "draft" || (listing.status === "pending" && photosWhenOpened === 0);
+  return listing.status === "draft" || (listing.status === "pending" && !hasEnoughPhotos(photosWhenOpened));
 }

@@ -38,6 +38,9 @@ jest.mock("@/features/property/hooks/usePropertyMutations", () => ({
 
 const store = () => usePropertyWizardStore.getState();
 const photo: WizardMediaItem = { id: "local-p", url: "blob:p", displayOrder: 0, mediaType: "image", file: new Blob(["p"]) as never };
+/** `n` photos, each its own item. */
+const photos = (n: number) => Array.from({ length: n }, (_, i) => ({ ...photo, id: `local-p${i}` }));
+const say = (text: string, count = 0) => text.replace("{{min}}", "4").replace("{{count}}", String(count));
 const video: WizardMediaItem = { id: "local-v", url: "blob:v", displayOrder: 1, mediaType: "video", file: new Blob(["v"]) as never };
 
 let container: HTMLDivElement;
@@ -83,25 +86,25 @@ const open = (step: 4 | 5, media: WizardMediaItem[]) =>
     root.render(<PropertyCreateWizard />);
   });
 
-describe("create wizard: at least one photo", () => {
+describe("create wizard: at least four photos", () => {
   it("keeps the seller on the media step with no photo and says why under the photos", async () => {
     await open(4, []);
-    expect(container.textContent).toContain(en.photoRule.required);
+    expect(container.textContent).toContain(say(en.photoRule.required));
     expect(container.textContent).toContain(en.photoRule.optional);
     await press(en.wizard.actions.next);
     expect(store().currentStep).toBe(4);
-    expect(note()?.textContent).toBe(en.photoRule.missing);
+    expect(note()?.textContent).toBe(say(en.photoRule.missing));
   });
 
-  it("does not let a video stand in for a photo", async () => {
-    await open(4, [video]);
+  it("says how many there are when there are too few, and does not count a video", async () => {
+    await open(4, [...photos(3), video]);
     await press(en.wizard.actions.next);
     expect(store().currentStep).toBe(4);
-    expect(note()).not.toBeNull();
+    expect(note()?.textContent).toBe(say(en.photoRule.missingSome, 3));
   });
 
-  it("does not raise the note again by itself when a photo is added and then deleted", async () => {
-    await open(4, []);
+  it("does not raise the note again by itself when the last photo needed is added and then deleted", async () => {
+    await open(4, photos(3));
     await press(en.wizard.actions.next);
     expect(note()).not.toBeNull();
     await act(async () => store().addMedia(photo));
@@ -110,34 +113,36 @@ describe("create wizard: at least one photo", () => {
     expect(note()).toBeNull();
   });
 
-  it("goes on to review once there is a photo, with or without a video", async () => {
-    await open(4, [photo, video]);
+  it("goes on to review once there are four photos, with or without a video", async () => {
+    await open(4, [...photos(4), video]);
     await press(en.wizard.actions.next);
     expect(store().currentStep).toBe(5);
     expect(note()).toBeNull();
   });
 
-  it("sends Submit with only a video back to the photos and creates nothing", async () => {
-    await open(5, [video]);
+  it("sends Submit with three photos and a video back to the photos and creates nothing", async () => {
+    await open(5, [...photos(3), video]);
     await pressSubmit();
     expect(mockCreate).not.toHaveBeenCalled();
     expect(store().currentStep).toBe(4);
     expect(note()).not.toBeNull();
   });
 
-  it("never says submitted when the only photo failed to upload, and retries on the same listing", async () => {
+  it("never says submitted when one of the four photos failed to upload, and retries on the same listing", async () => {
     mockCreate.mockResolvedValue({ data: { id: "prop-1" } });
+    const stored = (n: number) => ({ data: { id: `m${n}`, url: `https://cdn/${n}.jpg`, media_type: "image", display_order: n } });
+    for (const n of [0, 1, 2]) mockUpload.mockResolvedValueOnce(stored(n));
     mockUpload.mockRejectedValue(new Error("timeout"));
-    await open(5, [photo]);
+    await open(5, photos(4));
     await pressSubmit();
     expect(mockCreate).toHaveBeenCalledTimes(1);
     expect(mockSubmit).not.toHaveBeenCalled();
     expect(notify).not.toHaveBeenCalled();
     expect(store().propertyId).toBe("prop-1");
-    expect(store().media[0]).toMatchObject({ id: "local-p", failed: true });
+    expect(store().media[3]).toMatchObject({ id: "local-p3", failed: true });
 
     // The retry uploads to the listing already made instead of creating another.
-    mockUpload.mockResolvedValue({ data: { id: "m1", url: "https://cdn/p.jpg", media_type: "image", display_order: 0 } });
+    mockUpload.mockResolvedValue(stored(3));
     mockSubmit.mockResolvedValue({});
     await pressSubmit();
     expect(mockCreate).toHaveBeenCalledTimes(1);

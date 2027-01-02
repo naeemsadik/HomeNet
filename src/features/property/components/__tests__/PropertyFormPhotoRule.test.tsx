@@ -53,6 +53,7 @@ async function openAtPhotos(initialImages: Img[], photoOptional = false) {
   );
   for (let i = 0; i < 3; i += 1) await press(en.wizard.form.next);
 }
+const stored = (n: number) => Array.from({ length: n }, (_, i) => ({ uri: `https://x/${i}.jpg` }));
 const saveChanges = () => press(en.wizard.form.saveChanges);
 
 beforeEach(() => {
@@ -68,30 +69,30 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-describe("edit form: at least one photo", () => {
-  it("saves a listing that keeps its photo", async () => {
-    await openAtPhotos([{ uri: "https://x/a.jpg" }]);
+describe("edit form: at least four photos", () => {
+  it("saves a listing that keeps its four photos", async () => {
+    await openAtPhotos(stored(4));
     await saveChanges();
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(note()).toBeNull();
   });
 
-  it("blocks saving once every photo is removed, even with a video, and saves after a replacement", async () => {
-    await openAtPhotos([{ uri: "https://x/a.jpg" }]);
+  it("blocks saving once a photo is removed and three are left, even with a video, and saves after a replacement", async () => {
+    await openAtPhotos(stored(4));
     await act(async () => mockUploader.props!.onRemove(0));
     await saveChanges();
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(note()?.textContent).toBe(en.photoRule.missing);
+    expect(note()?.textContent).toBe(en.photoRule.missingSome.replace("{{min}}", "4").replace("{{count}}", "3"));
 
     await act(async () => mockUploader.props!.onAdd([{ uri: "blob:new" }]));
     expect(note()).toBeNull();
     await saveChanges();
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit.mock.calls[0][1]).toEqual([{ uri: "blob:new" }]);
+    expect(onSubmit.mock.calls[0][1]).toEqual([...stored(4).slice(1), { uri: "blob:new" }]);
   });
 
   it("stays quiet when a photo added after the note is removed again, until Save is pressed", async () => {
-    await openAtPhotos([]);
+    await openAtPhotos(stored(3));
     await saveChanges();
     expect(note()).not.toBeNull();
     await act(async () => mockUploader.props!.onAdd([{ uri: "blob:new" }]));
@@ -101,16 +102,16 @@ describe("edit form: at least one photo", () => {
     expect(note()).not.toBeNull();
   });
 
-  it("saves a draft that has no photo yet", async () => {
-    await openAtPhotos([], true);
+  it("saves a draft that has too few photos yet", async () => {
+    await openAtPhotos(stored(2), true);
     await saveChanges();
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(note()).toBeNull();
   });
 
-  it("opens an old listing with no photo and asks for one before saving", async () => {
-    await openAtPhotos([]);
-    expect(mockUploader.props!.images).toEqual([]);
+  it("opens an old listing with one photo and asks for more before saving", async () => {
+    await openAtPhotos(stored(1));
+    expect(mockUploader.props!.images).toEqual(stored(1));
     await saveChanges();
     expect(onSubmit).not.toHaveBeenCalled();
     expect(note()).not.toBeNull();

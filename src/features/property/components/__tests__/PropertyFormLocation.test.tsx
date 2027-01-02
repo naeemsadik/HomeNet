@@ -7,8 +7,8 @@ import { fetchAreaAtPoint } from "@/services/areaApi";
 import { PropertyForm } from "../PropertyForm";
 import type { LocationPickerProps } from "../wizard/LocationPicker.types";
 
-// A saved listing has a photo: Save is refused without one (photoRule.ts).
-const PHOTO = [{ uri: "https://x/photo.jpg" }];
+// A saved listing has four photos: Save is refused with fewer (photoRule.ts).
+const PHOTO = Array.from({ length: 4 }, () => ({ uri: "https://x/photo.jpg" }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const mockPicker: { props?: LocationPickerProps } = {};

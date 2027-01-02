@@ -106,10 +106,10 @@ export function PropertyCreateWizard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [areaPickerVisible, setAreaPickerVisible] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
-  /** How many times Next or Submit was pressed with no photo; the media step says so under the photos. */
+  /** How many times Next or Submit was pressed with too few photos; the media step says so under the photos. */
   const [photoMissing, setPhotoMissing] = useState(0);
   const photos = photoCount(store.media);
-  // A photo answers the note; forget the presses, so deleting it later does not raise
+  // Enough photos answer the note; forget the presses, so deleting it later does not raise
   // the note (and scroll to it) before Next or Submit is pressed again.
   const [photosSeen, setPhotosSeen] = useState(photos);
   if (photos !== photosSeen) {
@@ -779,7 +779,7 @@ export function PropertyCreateWizard() {
                 isUploading={store.isSubmitting || preparingMedia}
                 onDeleteMedia={handleDeleteMedia}
                 onPickMedia={handlePickMedia}
-                // Adding a photo answers the note.
+                // Enough photos answer the note.
                 photoMissing={photoMissing > 0 && !hasEnoughPhotos(photos)}
                 photoPrompt={photoMissing}
                 photoNoteRef={photoNoteRef}
