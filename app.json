@@ -11,6 +11,7 @@
       "expo-router",
       "expo-font",
       "expo-image",
+      "./plugins/withAndroidTextWidth",
       [
         "expo-splash-screen",
         {

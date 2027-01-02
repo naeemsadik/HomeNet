@@ -71,6 +71,13 @@ describe("the Android release preflight", () => {
     expect(problems.join("\n")).toMatch(/cleartext/);
   });
 
+  it("fails when the plugin that keeps Bangla text from losing its last word is removed", () => {
+    const problems = problemsFor(({ app }) => {
+      app.expo.plugins = app.expo.plugins.filter((p: unknown) => p !== "./plugins/withAndroidTextWidth");
+    });
+    expect(problems.join("\n")).toMatch(/withAndroidTextWidth/);
+  });
+
   it("fails when R8 is switched off for release builds", () => {
     const problems = problemsFor(({ app }) => {
       const plugin = app.expo.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-build-properties");
@@ -166,5 +173,33 @@ describe("the Android release preflight", () => {
     const root = project();
     fs.writeFileSync(path.join(root, "src/key.ts"), "export const key = process.env.EXPO_PUBLIC_GROQ_API_KEY;\n");
     expect(checkAndroidRelease(root).join("\n")).toMatch(/src\/key\.ts reads a secret/);
+  });
+});
+
+describe("the Android text width plugin", () => {
+  type Style = { $: { name: string; parent?: string }; item?: { $: { name: string }; _: string }[] };
+  const { addAdvanceWidthText } = require("../../plugins/withAndroidTextWidth") as {
+    addAdvanceWidthText: (styles: { resources: { style?: Style[] } }) => { resources: { style: Style[] } };
+  };
+  const theme = (): { resources: { style: Style[] } } => ({
+    resources: { style: [{ $: { name: "AppTheme", parent: "Theme.AppCompat" }, item: [{ $: { name: "colorPrimary" }, _: "#fff" }] }] },
+  });
+  const items = (style: Style | undefined) => Object.fromEntries((style?.item ?? []).map((i) => [i.$.name, i._]));
+
+  it("makes every app text break lines the way React Native measures them", () => {
+    const styles = addAdvanceWidthText(theme()).resources.style;
+    const name = items(styles.find((s) => s.$.name === "AppTheme"))["android:textViewStyle"].replace("@style/", "");
+    expect(items(styles.find((s) => s.$.name === name))["android:useBoundsForWidth"]).toBe("false");
+  });
+
+  it("keeps the theme's other settings and adds nothing twice", () => {
+    const once = addAdvanceWidthText(theme());
+    const copy = JSON.parse(JSON.stringify(once));
+    expect(addAdvanceWidthText(once)).toEqual(copy);
+    expect(items(copy.resources.style[0]).colorPrimary).toBe("#fff");
+  });
+
+  it("stops the build when the theme it changes is missing", () => {
+    expect(() => addAdvanceWidthText({ resources: {} })).toThrow(/AppTheme/);
   });
 });

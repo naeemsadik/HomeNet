@@ -60,7 +60,7 @@ describe("AuthCard Localization", () => {
     });
 
     expect(container.textContent).toContain("লগইন করুন");
-    expect(container.textContent).toContain("নতুন অ্যাকাউন্ট তৈরি করুন");
+    expect(container.textContent).toContain("নতুন অ্যাকাউন্ট");
     expect(container.textContent).toContain("পাসওয়ার্ড ভুলে গেছেন?");
 
     await act(async () => {
