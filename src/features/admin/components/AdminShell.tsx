@@ -1,5 +1,5 @@
 import React, { type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 import { ArrowLeft } from "@/components/icons";
 import { AppChrome } from "@/components/AppChrome";
@@ -9,6 +9,7 @@ import { useUnreadCount } from "@/features/notification/hooks/useNotifications";
 import { hasAnyAdminPermission } from "@/lib/permissions";
 import { colorTokens, fontTokens, radius, webPointer } from "@/theme";
 import { useTranslation } from "@/i18n";
+import { AdminVisitorNumbers } from "@/features/presence/VisitorStats";
 import { ADMIN_TAB_PATH, AdminTabNav, type AdminTab } from "./AdminTabNav";
 
 export interface AdminShellProps {
@@ -88,6 +89,9 @@ export function AdminShell({ children, activeTab, backAction }: AdminShellProps)
           userRoles={userRoles}
           badges={{ notifications: adminUnread?.data?.count ?? 0 }}
         />
+
+        {/* On one tab, the first, so the numbers are not repeated on every page. */}
+        {activeTab === "properties" && Platform.OS === "web" && !backAction ? <AdminVisitorNumbers /> : null}
 
         <View style={styles.tabContent}>{children}</View>
       </ScrollView>

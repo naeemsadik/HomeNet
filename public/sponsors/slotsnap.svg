@@ -1,0 +1,28 @@
+<svg width="218" height="56" viewBox="0 0 218 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SlotSnap UK">
+  <!-- SlotSnap Official Brand Mark -->
+  <svg x="0" y="5" width="46" height="46" viewBox="0 0 100 100">
+    <defs>
+      <mask id="slotsnap-wheel">
+        <rect width="100" height="100" fill="#FFFFFF" />
+        <circle cx="50" cy="56.5" r="7.5" fill="#000000" />
+      </mask>
+      <mask id="slotsnap-cap-gap">
+        <rect width="100" height="100" fill="#FFFFFF" />
+        <path d="M50 7L86 23L50 38L14 23L50 7Z" fill="none" stroke="#000000" stroke-width="3" stroke-linejoin="round" />
+      </mask>
+    </defs>
+    <g mask="url(#slotsnap-wheel)">
+      <circle cx="50" cy="58" r="33" stroke="#000000" stroke-width="8.5" fill="none" />
+      <path d="M21 57C21 50 32 46 50 46C68 46 79 50 79 57C79 64 69 66 50 66C31 66 21 64 21 57Z" fill="#000000" />
+      <path d="M45.5 58H54.5V87C54.5 87 52.5 87.5 50 87.5C47.5 87.5 45.5 87 45.5 87V58Z" fill="#000000" />
+    </g>
+    <path d="M32 30V37C32 41 40 44 50 44C60 44 68 41 68 37V30L50 37L32 30Z" fill="#000000" mask="url(#slotsnap-cap-gap)" />
+    <path d="M50 7L86 23L50 38L14 23L50 7Z" fill="#000000" />
+    <path d="M50 22.5L20 28V43" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M20 42C17.5 42 16.5 44 16.5 46.5C16.5 49 18 51 20 51C22 51 23.5 49 23.5 46.5C23.5 44 22.5 42 20 42Z" fill="#000000" />
+  </svg>
+  <!-- SlotSnap Wordmark & UK Badge -->
+  <text x="53" y="39" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="30" font-weight="800" fill="#000000" letter-spacing="-0.8">SlotSnap</text>
+  <rect x="180" y="17" width="32" height="21" rx="5" fill="none" stroke="#000000" stroke-width="2" />
+  <text x="196" y="32" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="800" fill="#000000" letter-spacing="0.6">UK</text>
+</svg>

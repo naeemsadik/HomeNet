@@ -8,8 +8,14 @@ export const styles = StyleSheet.create({
   },
   // Sits in the 40px gap before the first section and takes no room of its own, so the page
   // does not move when the count arrives.
-  liveVisitors: { alignSelf: "center", marginTop: -4, marginBottom: -27 },
-  liveVisitorsMobile: { alignSelf: "center", marginBottom: 12 },
+  /* As wide as the cards of HomeFeatureSections below it. */
+  visitorStats: { marginTop: 20, maxWidth: 1152, alignSelf: "center" },
+  visitorStatsMobile: { marginBottom: 16 },
+  sponsor: { marginTop: 20, maxWidth: 1152, alignSelf: "center" },
+  /* The height of the Bangla ad, so nothing below moves when it appears. */
+  sponsorMobile: { marginBottom: 16, minHeight: 184 },
+  partners: { marginTop: 32 },
+  partnersMobile: { marginTop: 24 },
   sectionGap: {
     height: 24,
   },

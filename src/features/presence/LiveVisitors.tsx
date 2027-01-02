@@ -4,7 +4,7 @@ import { formatLocalizedNumber } from "@/i18n/dataTranslators";
 import { colorTokens, fonts, radius } from "@/theme";
 import { useLiveVisitors } from "./useLiveVisitors";
 
-/** "12 people are on HomeNet now". Shows nothing until there is a real count. */
+/** "12 people are on HomeNet now". Shows nothing until there is a real count, large enough to show. */
 export function LiveVisitors({ style }: { style?: StyleProp<ViewStyle> }) {
   const { t, language } = useTranslation();
   const active = useLiveVisitors();
