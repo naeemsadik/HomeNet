@@ -37,6 +37,8 @@ import { AppChrome } from "@/components/AppChrome";
 import { PropertyCard } from "@/components/PropertyCard";
 import { RightmoveFilterCard } from "@/components/RightmoveFilterCard";
 import { ResultListingCard } from "@/components/ResultListingCard";
+import { SponsorSlot } from "@/features/sponsors/SponsorSlot";
+import { inlineSponsorIndex } from "@/features/sponsors/sponsors";
 import { SearchFilterBar } from "@/components/SearchFilterBar";
 import { SelectField } from "@/components/SelectField";
 import { AppButton } from "@/components/ui";
@@ -642,9 +644,12 @@ export function BrowseScreen({
   ) : results.length > 0 ? (
     <SectionErrorBoundary>
       <View style={styles.resultsList}>
-        {sortedResults.map((prop, index) => (
-          // One malformed listing hides itself instead of taking the list down.
-          <ErrorBoundary fallback={null} key={prop.id}>
+        {sortedResults.map((prop, index) => {
+          const sponsorIndex = inlineSponsorIndex(index, sortedResults.length);
+          return (
+          <React.Fragment key={prop.id}>
+          {/* One malformed listing hides itself instead of taking the list down. */}
+          <ErrorBoundary fallback={null}>
             {isMobile ? (
               <PropertyCard onSave={handleToggleSaved} priority={index === 0} property={prop} saved={isSaved(prop.id)} />
             ) : (
@@ -657,7 +662,10 @@ export function BrowseScreen({
               />
             )}
           </ErrorBoundary>
-        ))}
+          {sponsorIndex === null ? null : <SponsorSlot index={sponsorIndex} placement="resultsInline" wide={!isMobile} />}
+          </React.Fragment>
+          );
+        })}
         {loadMoreButton}
       </View>
     </SectionErrorBoundary>
@@ -911,6 +919,7 @@ export function BrowseScreen({
                     <ChevronRight color={colorTokens.ink} size={16} strokeWidth={2.2} />
                   </Pressable>
                 ) : null}
+                <SponsorSlot placement="resultsSide" />
               </View>
             ) : null}
           </View>
