@@ -552,7 +552,7 @@ export const bn: TranslationSchema = {
     resetPassword: "পাসওয়ার্ড রিসেট করুন",
     brandSubtitle: "প্রপার্টি মার্কেটপ্লেস · বাংলাদেশ",
     signInTab: "লগইন করুন",
-    signUpTab: "নতুন অ্যাকাউন্ট তৈরি করুন",
+    signUpTab: "নতুন অ্যাকাউন্ট",
     email: "ইমেইল",
     emailPlaceholder: "আপনার ইমেইল লিখুন",
     emailAddressPlaceholder: "ইমেইল ঠিকানা",
