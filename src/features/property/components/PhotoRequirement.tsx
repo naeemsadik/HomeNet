@@ -1,10 +1,11 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { Platform, type ScrollView, StyleSheet, Text, View } from "react-native";
 import { AlertCircle } from "@/components/icons";
-import { useTranslation } from "@/i18n";
+import { formatLocalizedNumber, useTranslation } from "@/i18n";
 import { colorTokens, fonts } from "@/theme";
+import { MIN_PHOTOS } from "../utils/photoRule";
 
-/** "Photos" with its rule beside it: required, at least 1 (photoRule.ts). Video says optional. */
+/** "Photos" with its rule beside it: required, and how many (photoRule.ts). Video says optional. */
 export function MediaLabel({ kind, style }: { kind: "photos" | "video"; style?: object }) {
   const { t, language } = useTranslation();
   const bn = language === "bn";
@@ -14,7 +15,7 @@ export function MediaLabel({ kind, style }: { kind: "photos" | "video"; style?: 
       {t(kind === "photos" ? "wizard.media.imagesLabel" : "photoRule.videoLabel")}
       <Text style={styles.rule}>
         {"  ·  "}
-        {t(kind === "photos" ? "photoRule.required" : "photoRule.optional")}
+        {kind === "photos" ? t("photoRule.required", { min: formatLocalizedNumber(MIN_PHOTOS, language) }) : t("photoRule.optional")}
       </Text>
     </Text>
   );
@@ -32,11 +33,11 @@ export function revealInScroll(scroll: ScrollView | null, note: View | null) {
 }
 
 /**
- * Said right under the photos when Next, Submit or Save is pressed with none:
+ * Said right under the photos when Next, Submit or Save is pressed with too few:
  * a short red line with the reason, not a silent disabled button.
  */
-/** `attempt` counts the presses: each one scrolls back to the note, even if it is already showing. */
-export function PhotoRequiredNote({ show, attempt = 0, noteRef }: { show: boolean; attempt?: number; noteRef?: RefObject<View | null> }) {
+/** `count` is how many photos there are now. `attempt` counts the presses: each one scrolls back to the note, even if it is already showing. */
+export function PhotoRequiredNote({ show, count, attempt = 0, noteRef }: { show: boolean; count: number; attempt?: number; noteRef?: RefObject<View | null> }) {
   const { t, language } = useTranslation();
   const ownRef = useRef<View>(null);
   const ref = noteRef ?? ownRef;
@@ -57,7 +58,10 @@ export function PhotoRequiredNote({ show, attempt = 0, noteRef }: { show: boolea
       <View style={[styles.icon, bn && styles.iconBn]}>
         <AlertCircle color={colorTokens.errorText} size={16} strokeWidth={1.75} />
       </View>
-      <Text style={[styles.text, bn && styles.textBn]}>{t("photoRule.missing")}</Text>
+      <Text style={[styles.text, bn && styles.textBn]}>{t(count ? "photoRule.missingSome" : "photoRule.missing", {
+        min: formatLocalizedNumber(MIN_PHOTOS, language),
+        count: formatLocalizedNumber(count, language),
+      })}</Text>
     </View>
   );
 }

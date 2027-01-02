@@ -6,6 +6,7 @@ import { checkPickedMedia, isTooLargeAfterPrep, prepareImageForUpload } from "@/
 import { isLowResolution } from "@/lib/photoResolution";
 import { LowResHint, LowResNote } from "./LowResNote";
 import { MediaLabel } from "./PhotoRequirement";
+import { MIN_PHOTOS } from "../utils/photoRule";
 import { showToast } from "@/lib/toast";
 import * as ImagePicker from "expo-image-picker";
 import { Camera, Trash2, Plus } from "@/components/icons";
@@ -19,13 +20,13 @@ interface ImageUploaderProps {
   onAdd: (images: UploaderImage[]) => void;
   onRemove: (index: number) => void;
   maxImages?: number;
-  /** The last photo cannot be removed: a live listing must keep one while it is reviewed. */
-  keepLast?: boolean;
+  /** No photo can be removed below the minimum: a live listing must keep that many while it is reviewed. */
+  keepMinimum?: boolean;
 }
 
-export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLast = false }: ImageUploaderProps) {
+export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepMinimum = false }: ImageUploaderProps) {
   const { t, language } = useTranslation();
-  const lastIsLocked = keepLast && images.length <= 1;
+  const locked = keepMinimum && images.length <= MIN_PHOTOS;
 
   const handlePick = async () => {
     // No permission request: the system photo picker needs none. On Android 11-12 the
@@ -85,7 +86,7 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
         max: formatLocalizedNumber(maxImages, language),
         current: formatLocalizedNumber(images.length, language),
       })}</Text>
-      {lastIsLocked ? <Text style={styles.hint}>{t("wizard.media.keepOneHint")}</Text> : null}
+      {locked ? <Text style={styles.hint}>{t("wizard.media.keepMinimumHint", { min: formatLocalizedNumber(MIN_PHOTOS, language) })}</Text> : null}
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scrollArea}>
         <View style={styles.imageRow}>
@@ -93,7 +94,7 @@ export function ImageUploader({ images, onAdd, onRemove, maxImages = 10, keepLas
             <View key={`${img.uri}-${index}`} style={styles.imageWrap}>
               <Image source={{ uri: img.uri }} style={styles.image} />
               {img.lowRes ? <LowResNote index={index + 1} /> : null}
-              {lastIsLocked ? null : (
+              {locked ? null : (
                 <Pressable
                   onPress={() => onRemove(index)}
                   style={[styles.removeTarget, webPointer]}

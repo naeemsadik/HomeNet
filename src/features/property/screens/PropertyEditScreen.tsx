@@ -18,7 +18,7 @@ import { deletePropertyMedia, uploadPropertyMedia } from "@/services/propertyApi
 import type { UploadInput } from "@/services/upload";
 import { MAX_VIDEOS, type FormVideo } from "../components/VideoUploader";
 import { isListingPhoto, isListingVideo, listingVideos } from "@/features/property/utils/listingMedia";
-import { savesWithoutPhotos } from "@/features/property/utils/photoRule";
+import { savesWithFewPhotos } from "@/features/property/utils/photoRule";
 import { applyPhotoEdits, MAX_PHOTOS, removalsToMakeRoom } from "@/features/property/utils/removedPhotos";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 import { useAuthStore } from "@/stores/authStore";
@@ -59,7 +59,7 @@ export function PropertyEditScreen() {
   if (propertyData && opened?.id !== propertyData.id) {
     const media = propertyData.media ?? [];
     // Judged once, as opened: a first save can move a draft to pending, and its retry must still go through.
-    setOpened({ id: propertyData.id, media, photoOptional: savesWithoutPhotos(propertyData, media.filter(isListingPhoto).length) });
+    setOpened({ id: propertyData.id, media, photoOptional: savesWithFewPhotos(propertyData, media.filter(isListingPhoto).length) });
   }
   const photos = (opened?.media ?? []).filter(isListingPhoto);
   const videos = listingVideos(opened?.media);

@@ -20,7 +20,7 @@ function render(props: Partial<React.ComponentProps<typeof ImageUploader>> & { c
   const root = createRoot(container);
   const images = Array.from({ length: props.count }, (_, i) => ({ uri: `https://img/${i}.jpg` }));
   act(() => {
-    root.render(<ImageUploader images={images} onAdd={jest.fn()} onRemove={jest.fn()} keepLast={props.keepLast} />);
+    root.render(<ImageUploader images={images} onAdd={jest.fn()} onRemove={jest.fn()} keepMinimum={props.keepMinimum} />);
   });
   return { container, unmount: () => act(() => root.unmount()) };
 }
@@ -44,20 +44,20 @@ describe("ImageUploader on a phone", () => {
   });
 });
 
-describe("ImageUploader keepLast", () => {
-  it("hides the remove button of the only photo and says why", () => {
-    const { container, unmount } = render({ count: 1, keepLast: true });
+describe("ImageUploader keepMinimum", () => {
+  it("hides the remove buttons at four photos and says why", () => {
+    const { container, unmount } = render({ count: 4, keepMinimum: true });
 
     expect(removeButtons(container)).toHaveLength(0);
-    expect(container.textContent).toContain("at least one photo");
+    expect(container.textContent).toContain("at least 4 photos");
     unmount();
   });
 
-  it("lets the owner remove a photo once another is there", () => {
-    const { container, unmount } = render({ count: 2, keepLast: true });
+  it("lets the owner remove a photo once a fifth is there", () => {
+    const { container, unmount } = render({ count: 5, keepMinimum: true });
 
-    expect(removeButtons(container)).toHaveLength(2);
-    expect(container.textContent).not.toContain("at least one photo");
+    expect(removeButtons(container)).toHaveLength(5);
+    expect(container.textContent).not.toContain("at least 4 photos");
     unmount();
   });
 
