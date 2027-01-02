@@ -18,7 +18,7 @@ import { deletePropertyMedia, uploadPropertyMedia } from "@/services/propertyApi
 import type { UploadInput } from "@/services/upload";
 import { MAX_VIDEOS, type FormVideo } from "../components/VideoUploader";
 import { isListingPhoto, isListingVideo, listingVideos } from "@/features/property/utils/listingMedia";
-import { savesWithFewPhotos } from "@/features/property/utils/photoRule";
+import { hasEnoughPhotos, MIN_PHOTOS, savesWithFewPhotos } from "@/features/property/utils/photoRule";
 import { applyPhotoEdits, MAX_PHOTOS, removalsToMakeRoom } from "@/features/property/utils/removedPhotos";
 import { NotFoundScreen } from "@/screens/NotFoundScreen";
 import { useAuthStore } from "@/stores/authStore";
@@ -157,7 +157,15 @@ export function PropertyEditScreen() {
       // not an error.
       const saved = reviewNotice ? await fetchPropertyForViewer(propertyId, { ownFirst: true }).catch(() => null) : null;
       const inReview = saved?.status === "pending";
-      notify(t("common.success"), t(inReview ? "property.editInReview" : "property.updateSuccess"), { onConfirm: () => safeGoBack({ fallback: "/my-properties" }) });
+      // A draft may be saved with too few photos, and so may a listing already waiting for review
+      // (the API calls both "pending"). Neither can be approved like that, so say so.
+      const message = hasEnoughPhotos(images.length)
+        ? t(inReview ? "property.editInReview" : "property.updateSuccess")
+        : t("property.updateNeedsPhotos", {
+            min: formatLocalizedNumber(MIN_PHOTOS, language),
+            count: formatLocalizedNumber(images.length, language),
+          });
+      notify(t("common.success"), message, { onConfirm: () => safeGoBack({ fallback: "/my-properties" }) });
     } catch (err: any) {
       notify(t("common.error"), toApiError(err).message);
     } finally {

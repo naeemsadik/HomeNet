@@ -2003,6 +2003,7 @@ export const en = {
     loadingProperty: "Loading property",
     notFound: "Property not found.",
     updateSuccess: "Property updated successfully.",
+    updateNeedsPhotos: "Changes saved. Add at least {{min}} photos: an admin can't approve this listing with fewer. You have {{count}} so far.",
     thisListing: "this listing",
     editOfflineTitle: "Saving takes this listing offline",
     editOfflineBody: "After you save a change, your listing is hidden from search until an admin approves it again. We will notify you.",
